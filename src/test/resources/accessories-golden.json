@@ -1,0 +1,722 @@
+{
+ "comment": "Shared by the mod (MissingListTest) and the website (accessories.test.ts). Expected values worked out by hand. Counts are families.",
+ "catalog": {
+  "formatVersion": 1,
+  "hypixelLastUpdated": 1,
+  "fetchedAt": 0,
+  "items": [
+   {
+    "id": "FEATHER_TALISMAN",
+    "name": "Feather Talisman",
+    "tier": "COMMON",
+    "obtainment": "Crafted from %%green%%Feathers%%gray%%."
+   },
+   {
+    "id": "FEATHER_RING",
+    "name": "Feather Ring",
+    "tier": "UNCOMMON"
+   },
+   {
+    "id": "FEATHER_ARTIFACT",
+    "name": "Feather Artifact",
+    "tier": "RARE"
+   },
+   {
+    "id": "WOLF_TALISMAN",
+    "name": "Wolf Talisman",
+    "tier": "COMMON",
+    "obtainment": "Dropped rarely from %%green%%Old Wolves%%gray%% in the {mode:hub}."
+   },
+   {
+    "id": "WOLF_RING",
+    "name": "Wolf Ring",
+    "tier": "RARE",
+    "obtainment": "Upgrade unlocked from {recipe_unlock:WOLF_RING}.",
+    "requirements": [
+     {
+      "type": "SLAYER",
+      "slayer_boss_type": "wolf",
+      "level": 5
+     }
+    ]
+   },
+   {
+    "id": "ARCHAEOLOGIST_COMPASS",
+    "name": "Archaeologist's Compass",
+    "tier": "COMMON",
+    "soulbound": "SOLO",
+    "obtainment": "Earned by talking to the {npc:archaeologist} on the {zone:spiders_den}."
+   },
+   {
+    "id": "RIFT_THING",
+    "name": "Rift Thing",
+    "tier": "EPIC",
+    "origin": "RIFT",
+    "obtainment": "Upgraded by progressing through {npc:ROMERO|'s} quest in {zone:the_park}."
+   },
+   {
+    "id": "OLD_BOOT",
+    "name": "Old Boot",
+    "tier": "COMMON"
+   },
+   {
+    "id": "HEGEMONY_ARTIFACT",
+    "name": "Hegemony Artifact",
+    "tier": "LEGENDARY",
+    "obtainment": "Crafted with {item:PLASMA|s}."
+   }
+  ],
+  "names": {
+   "PLASMA": "Plasma"
+  },
+  "upgrades": {
+   "FEATHER_TALISMAN": [
+    "FEATHER_RING",
+    "FEATHER_ARTIFACT"
+   ],
+   "FEATHER_RING": [
+    "FEATHER_ARTIFACT"
+   ],
+   "WOLF_TALISMAN": [
+    "WOLF_RING"
+   ]
+  },
+  "ignored": [
+   "OLD_BOOT"
+  ]
+ },
+ "owned": [
+  "FEATHER_TALISMAN",
+  "SKYBLOCK_MENU"
+ ],
+ "lowestBin": {
+  "FEATHER_RING": 1000,
+  "FEATHER_ARTIFACT": 50000,
+  "WOLF_TALISMAN": 200,
+  "WOLF_RING": 3000,
+  "HEGEMONY_ARTIFACT": 320000000,
+  "OLD_BOOT": 5
+ },
+ "how": {
+  "WOLF_TALISMAN": "Dropped rarely from Old Wolves in the Hub.",
+  "WOLF_RING": "Upgrade unlocked from a collection, skill or slayer reward. Needs Sven Slayer 5.",
+  "ARCHAEOLOGIST_COMPASS": "Earned by talking to the Archaeologist on the Spiders Den.",
+  "RIFT_THING": "Upgraded by progressing through Romero's quest in The Park.",
+  "HEGEMONY_ARTIFACT": "Crafted with Plasmas."
+ },
+ "cases": [
+  {
+   "name": "default",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": false,
+    "hideSoulbound": false,
+    "hideRift": false,
+    "showDiscontinued": false,
+    "showRecombs": true
+   },
+   "recombed": [],
+   "ownedCount": 1,
+   "activeCount": 5,
+   "missingCount": 5,
+   "recombCount": 1,
+   "mpToGain": 54,
+   "pricedCost": 325001200,
+   "expect": [
+    {
+     "id": "WOLF_TALISMAN",
+     "kind": "PRICED",
+     "mpGain": 3,
+     "price": 200,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "FEATHER_RING",
+     "kind": "PRICED",
+     "mpGain": 2,
+     "price": 1000,
+     "upgradeFrom": "Feather Talisman",
+     "recomb": false
+    },
+    {
+     "id": "FEATHER_TALISMAN",
+     "kind": "PRICED",
+     "mpGain": 2,
+     "price": 5000000,
+     "upgradeFrom": null,
+     "recomb": true
+    },
+    {
+     "id": "HEGEMONY_ARTIFACT",
+     "kind": "PRICED",
+     "mpGain": 32,
+     "price": 320000000,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "RIFT_THING",
+     "kind": "NO_LISTING",
+     "mpGain": 12,
+     "price": null,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "ARCHAEOLOGIST_COMPASS",
+     "kind": "SOULBOUND",
+     "mpGain": 3,
+     "price": null,
+     "upgradeFrom": null,
+     "recomb": false
+    }
+   ]
+  },
+  {
+   "name": "coins per MP, soulbound free",
+   "options": {
+    "sort": "COINS_PER_MP",
+    "maxTierOnly": false,
+    "soulboundFree": true,
+    "hideSoulbound": false,
+    "hideRift": false,
+    "showDiscontinued": false,
+    "showRecombs": true
+   },
+   "recombed": [],
+   "ownedCount": 1,
+   "activeCount": 5,
+   "missingCount": 5,
+   "recombCount": 1,
+   "mpToGain": 54,
+   "pricedCost": 325001200,
+   "expect": [
+    {
+     "id": "ARCHAEOLOGIST_COMPASS",
+     "kind": "FREE_SOULBOUND",
+     "mpGain": 3,
+     "price": 0,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "WOLF_TALISMAN",
+     "kind": "PRICED",
+     "mpGain": 3,
+     "price": 200,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "FEATHER_RING",
+     "kind": "PRICED",
+     "mpGain": 2,
+     "price": 1000,
+     "upgradeFrom": "Feather Talisman",
+     "recomb": false
+    },
+    {
+     "id": "FEATHER_TALISMAN",
+     "kind": "PRICED",
+     "mpGain": 2,
+     "price": 5000000,
+     "upgradeFrom": null,
+     "recomb": true
+    },
+    {
+     "id": "HEGEMONY_ARTIFACT",
+     "kind": "PRICED",
+     "mpGain": 32,
+     "price": 320000000,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "RIFT_THING",
+     "kind": "NO_LISTING",
+     "mpGain": 12,
+     "price": null,
+     "upgradeFrom": null,
+     "recomb": false
+    }
+   ]
+  },
+  {
+   "name": "max tier, most expensive, no rift",
+   "options": {
+    "sort": "EXPENSIVE",
+    "maxTierOnly": true,
+    "soulboundFree": false,
+    "hideSoulbound": false,
+    "hideRift": true,
+    "showDiscontinued": false,
+    "showRecombs": true
+   },
+   "recombed": [],
+   "ownedCount": 1,
+   "activeCount": 5,
+   "missingCount": 4,
+   "recombCount": 1,
+   "mpToGain": 50,
+   "pricedCost": 325053000,
+   "expect": [
+    {
+     "id": "HEGEMONY_ARTIFACT",
+     "kind": "PRICED",
+     "mpGain": 32,
+     "price": 320000000,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "FEATHER_TALISMAN",
+     "kind": "PRICED",
+     "mpGain": 2,
+     "price": 5000000,
+     "upgradeFrom": null,
+     "recomb": true
+    },
+    {
+     "id": "FEATHER_ARTIFACT",
+     "kind": "PRICED",
+     "mpGain": 5,
+     "price": 50000,
+     "upgradeFrom": "Feather Talisman",
+     "recomb": false
+    },
+    {
+     "id": "WOLF_RING",
+     "kind": "PRICED",
+     "mpGain": 8,
+     "price": 3000,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "ARCHAEOLOGIST_COMPASS",
+     "kind": "SOULBOUND",
+     "mpGain": 3,
+     "price": null,
+     "upgradeFrom": null,
+     "recomb": false
+    }
+   ]
+  },
+  {
+   "name": "no soulbound, discontinued shown",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": false,
+    "hideSoulbound": true,
+    "hideRift": false,
+    "showDiscontinued": true,
+    "showRecombs": true
+   },
+   "recombed": [],
+   "ownedCount": 1,
+   "activeCount": 5,
+   "missingCount": 5,
+   "recombCount": 1,
+   "mpToGain": 54,
+   "pricedCost": 325001205,
+   "expect": [
+    {
+     "id": "OLD_BOOT",
+     "kind": "PRICED",
+     "mpGain": 3,
+     "price": 5,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "WOLF_TALISMAN",
+     "kind": "PRICED",
+     "mpGain": 3,
+     "price": 200,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "FEATHER_RING",
+     "kind": "PRICED",
+     "mpGain": 2,
+     "price": 1000,
+     "upgradeFrom": "Feather Talisman",
+     "recomb": false
+    },
+    {
+     "id": "FEATHER_TALISMAN",
+     "kind": "PRICED",
+     "mpGain": 2,
+     "price": 5000000,
+     "upgradeFrom": null,
+     "recomb": true
+    },
+    {
+     "id": "HEGEMONY_ARTIFACT",
+     "kind": "PRICED",
+     "mpGain": 32,
+     "price": 320000000,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "RIFT_THING",
+     "kind": "NO_LISTING",
+     "mpGain": 12,
+     "price": null,
+     "upgradeFrom": null,
+     "recomb": false
+    }
+   ]
+  },
+  {
+   "name": "owned talisman already recombobulated",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": false,
+    "hideSoulbound": false,
+    "hideRift": false,
+    "showDiscontinued": false,
+    "showRecombs": true
+   },
+   "recombed": [
+    "FEATHER_TALISMAN"
+   ],
+   "ownedCount": 1,
+   "activeCount": 5,
+   "missingCount": 5,
+   "recombCount": 0,
+   "mpToGain": 50,
+   "pricedCost": 320001200,
+   "expect": [
+    {
+     "id": "WOLF_TALISMAN",
+     "kind": "PRICED",
+     "mpGain": 3,
+     "price": 200,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "FEATHER_RING",
+     "kind": "PRICED",
+     "mpGain": 0,
+     "price": 1000,
+     "upgradeFrom": "Feather Talisman",
+     "recomb": false
+    },
+    {
+     "id": "HEGEMONY_ARTIFACT",
+     "kind": "PRICED",
+     "mpGain": 32,
+     "price": 320000000,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "RIFT_THING",
+     "kind": "NO_LISTING",
+     "mpGain": 12,
+     "price": null,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "ARCHAEOLOGIST_COMPASS",
+     "kind": "SOULBOUND",
+     "mpGain": 3,
+     "price": null,
+     "upgradeFrom": null,
+     "recomb": false
+    }
+   ]
+  },
+  {
+   "name": "recombs off",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": false,
+    "hideSoulbound": false,
+    "hideRift": false,
+    "showDiscontinued": false,
+    "showRecombs": false
+   },
+   "recombed": [],
+   "ownedCount": 1,
+   "activeCount": 5,
+   "missingCount": 5,
+   "recombCount": 0,
+   "mpToGain": 52,
+   "pricedCost": 320001200,
+   "expect": [
+    {
+     "id": "WOLF_TALISMAN",
+     "kind": "PRICED",
+     "mpGain": 3,
+     "price": 200,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "FEATHER_RING",
+     "kind": "PRICED",
+     "mpGain": 2,
+     "price": 1000,
+     "upgradeFrom": "Feather Talisman",
+     "recomb": false
+    },
+    {
+     "id": "HEGEMONY_ARTIFACT",
+     "kind": "PRICED",
+     "mpGain": 32,
+     "price": 320000000,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "RIFT_THING",
+     "kind": "NO_LISTING",
+     "mpGain": 12,
+     "price": null,
+     "upgradeFrom": null,
+     "recomb": false
+    },
+    {
+     "id": "ARCHAEOLOGIST_COMPASS",
+     "kind": "SOULBOUND",
+     "mpGain": 3,
+     "price": null,
+     "upgradeFrom": null,
+     "recomb": false
+    }
+   ]
+  }
+ ],
+ "recombPrice": 5000000,
+ "currentMp": [
+  {
+   "recombed": [],
+   "mp": 3
+  },
+  {
+   "recombed": [
+    "FEATHER_TALISMAN"
+   ],
+   "mp": 5
+  }
+ ],
+ "plans": [
+  {
+   "name": "default to 20: jumps, upgrades, recomb tie by name",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": false,
+    "hideSoulbound": false,
+    "hideRift": false,
+    "showDiscontinued": false,
+    "showRecombs": true
+   },
+   "recombed": [],
+   "startMp": null,
+   "target": 20,
+   "expect": [
+    {
+     "id": "WOLF_TALISMAN",
+     "recomb": false,
+     "mpGain": 3,
+     "price": 200,
+     "mpAfter": 6,
+     "coinsAfter": 200,
+     "upgradeFrom": null
+    },
+    {
+     "id": "FEATHER_RING",
+     "recomb": false,
+     "mpGain": 2,
+     "price": 1000,
+     "mpAfter": 8,
+     "coinsAfter": 1200,
+     "upgradeFrom": "Feather Talisman"
+    },
+    {
+     "id": "WOLF_RING",
+     "recomb": false,
+     "mpGain": 5,
+     "price": 3000,
+     "mpAfter": 13,
+     "coinsAfter": 4200,
+     "upgradeFrom": "Wolf Talisman"
+    },
+    {
+     "id": "FEATHER_ARTIFACT",
+     "recomb": false,
+     "mpGain": 3,
+     "price": 50000,
+     "mpAfter": 16,
+     "coinsAfter": 54200,
+     "upgradeFrom": "Feather Ring"
+    },
+    {
+     "id": "FEATHER_ARTIFACT",
+     "recomb": true,
+     "mpGain": 4,
+     "price": 5000000,
+     "mpAfter": 20,
+     "coinsAfter": 5054200,
+     "upgradeFrom": null
+    }
+   ],
+   "reached": true,
+   "endMp": 20,
+   "cost": 5054200,
+   "notCountedMp": 15,
+   "notCountedCount": 2
+  },
+  {
+   "name": "soulbound free, no rift, no recombs, cannot reach 100",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": true,
+    "hideSoulbound": false,
+    "hideRift": true,
+    "showDiscontinued": false,
+    "showRecombs": false
+   },
+   "recombed": [],
+   "startMp": null,
+   "target": 100,
+   "expect": [
+    {
+     "id": "ARCHAEOLOGIST_COMPASS",
+     "recomb": false,
+     "mpGain": 3,
+     "price": 0,
+     "mpAfter": 6,
+     "coinsAfter": 0,
+     "upgradeFrom": null
+    },
+    {
+     "id": "WOLF_TALISMAN",
+     "recomb": false,
+     "mpGain": 3,
+     "price": 200,
+     "mpAfter": 9,
+     "coinsAfter": 200,
+     "upgradeFrom": null
+    },
+    {
+     "id": "FEATHER_RING",
+     "recomb": false,
+     "mpGain": 2,
+     "price": 1000,
+     "mpAfter": 11,
+     "coinsAfter": 1200,
+     "upgradeFrom": "Feather Talisman"
+    },
+    {
+     "id": "WOLF_RING",
+     "recomb": false,
+     "mpGain": 5,
+     "price": 3000,
+     "mpAfter": 16,
+     "coinsAfter": 4200,
+     "upgradeFrom": "Wolf Talisman"
+    },
+    {
+     "id": "FEATHER_ARTIFACT",
+     "recomb": false,
+     "mpGain": 3,
+     "price": 50000,
+     "mpAfter": 19,
+     "coinsAfter": 54200,
+     "upgradeFrom": "Feather Ring"
+    },
+    {
+     "id": "HEGEMONY_ARTIFACT",
+     "recomb": false,
+     "mpGain": 32,
+     "price": 320000000,
+     "mpAfter": 51,
+     "coinsAfter": 320054200,
+     "upgradeFrom": null
+    }
+   ],
+   "reached": false,
+   "endMp": 51,
+   "cost": 320054200,
+   "notCountedMp": 0,
+   "notCountedCount": 0
+  },
+  {
+   "name": "typed MP already above target",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": false,
+    "hideSoulbound": false,
+    "hideRift": false,
+    "showDiscontinued": false,
+    "showRecombs": true
+   },
+   "recombed": [],
+   "startMp": 50,
+   "target": 40,
+   "expect": [],
+   "reached": true,
+   "endMp": 50,
+   "cost": 0,
+   "notCountedMp": 15,
+   "notCountedCount": 2
+  },
+  {
+   "name": "owned talisman recombobulated",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": false,
+    "hideSoulbound": false,
+    "hideRift": false,
+    "showDiscontinued": false,
+    "showRecombs": true
+   },
+   "recombed": [
+    "FEATHER_TALISMAN"
+   ],
+   "startMp": null,
+   "target": 10,
+   "expect": [
+    {
+     "id": "WOLF_TALISMAN",
+     "recomb": false,
+     "mpGain": 3,
+     "price": 200,
+     "mpAfter": 8,
+     "coinsAfter": 200,
+     "upgradeFrom": null
+    },
+    {
+     "id": "WOLF_RING",
+     "recomb": false,
+     "mpGain": 5,
+     "price": 3000,
+     "mpAfter": 13,
+     "coinsAfter": 3200,
+     "upgradeFrom": "Wolf Talisman"
+    }
+   ],
+   "reached": true,
+   "endMp": 13,
+   "cost": 3200,
+   "notCountedMp": 15,
+   "notCountedCount": 2
+  }
+ ]
+}

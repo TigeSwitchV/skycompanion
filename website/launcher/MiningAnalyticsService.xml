@@ -1,0 +1,23 @@
+<!-- Windows service settings for Mining Analytics (server mode). Used by "Server mode - install service.bat"
+     together with MiningAnalyticsService.exe (WinSW 2.12.0, downloaded by that .bat). -->
+<service>
+  <id>MiningAnalytics</id>
+  <name>Mining Analytics</name>
+  <description>SkyBlock Mining Suite analytics website (server mode). Reads session files synced from your gaming PCs.</description>
+  <executable>node</executable>
+  <arguments>--disable-warning=ExperimentalWarning "%BASE%\server.mjs"</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <env name="MINING_ANALYTICS_SERVICE" value="1"/>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>15 sec</stoptimeout>
+  <logpath>%BASE%\data\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>1024</sizeThreshold>
+    <keepFiles>3</keepFiles>
+  </log>
+</service>

@@ -1,0 +1,618 @@
+# Feature Status
+
+Truthful status of every feature. Last updated 2026-11-14 (2.5.2 built: dashboard pages also show the top two drops plus Misc with an option to list what is inside, and pie slices are back in true proportion, both asked for by Tige. Tige has run 2.5.0/2.5.1 and seen the pies; other 2.2.0 to 2.5.2 features are not confirmed in a game).
+
+Status words:
+
+- **Planned**: not started.
+- **Implemented**: code written and compiles.
+- **Unit tested**: automated tests pass.
+- **Verified in game**: Tige confirmed it on Hypixel. Only this counts as complete.
+- **Partial** or **Blocked**: with a note saying why.
+
+## Existing in 1.3.0
+
+No in-game test results are recorded in the project, so nothing here is marked verified yet. "Unit tested" means the counting logic is covered by the 30 automated tests added in 1.3.1; the parts that read the live game (inventory scan, chat hook, location, HUD drawing) are not. Tige, if you have been using 1.3.0 and these work, say so and they will be marked.
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Coal collection per hour | Unit tested | Inventory, sacks and stash merged into one counter |
+| Hard Stone collection per hour | Unit tested | |
+| Compacted forms counted in base units | Unit tested | 1.3.1 accepts both "Enchanted Coal Block" and "Enchanted Block of Coal"; real wording still to be confirmed from a capture |
+| Sack gains from chat hover | Unit tested | 1.3.2 fixes every sack gain being counted twice (found in Tige's capture, covered by a test built from the real message). Removals ignored |
+| Material stash overflow | Replaced in 1.5.0 by stash menu readings, see below. Old note: Partial | Credited to last material gained, which is a guess. The capture shows the message this relies on does not reach the mod when SkyHanni is installed, so it is likely inactive for Tige |
+| Coins and coins per hour | Implemented | Single total, no tax, silent NPC fallback when prices are missing |
+| Price source choice (instant sell, sell offer, NPC) | Implemented | |
+| Bazaar price refresh every 20 s | Implemented | 1.3.1 shows "not loaded, using NPC" or "stale" on the HUD (label logic unit tested) |
+| Session and lifetime views | Implemented | |
+| Lifetime save file, compatible across versions | Unit tested | Load, unknown-field preservation, backup and delete-to-reset covered |
+| Idle pause after 30 s | Unit tested | |
+| Manual pause, reset | Unit tested | |
+| Crystal Hollows only mode | Implemented | |
+| Draggable HUD | Implemented | |
+| Commands | Implemented | |
+
+## Suite features
+
+| Area | Feature | Status |
+| --- | --- | --- |
+| Foundations | Unit test harness | Unit tested (108 tests pass in the build) |
+| Foundations | Diagnostic capture tool | Verified in game 2026-11-14 for chat, tab list, sidebar, inventory and block changes. Menu capture and the snapshot command have not been exercised yet |
+| Foundations | Package restructure, event bus, background storage, HUD model | Unit tested. 1.4.0 ran in Tige's game and wrote the second capture; Tige has not yet said whether the HUD, commands and lifetime totals looked right |
+| Tracking | Data-driven material registry | Unit tested (29 materials in 1.5.0) |
+| Tracking | Mithril, Titanium, 12 gemstones, Glacite, Tungsten, Umber, Iron, Gold, Redstone, Lapis, Diamond, Emerald, Quartz, Cobblestone, Obsidian, Sulphur | Unit tested in 1.5.0. Not yet seen in a game. Still limited to the Crystal Hollows by the location rule |
+| Tracking | Mining XP | Planned, needs investigation U5 |
+| Tracking | Session survives warps and lobby swaps | Implemented in 1.5.0. Tige's 1.5.0 test did not include a warp |
+| Tracking | Session start, pause, resume, stop, reset, auto-start after stop, optional idle end | Unit tested in 1.6.0, not yet run in a game |
+| Tracking | Extra tracked areas (`/coaltracker area`) | Unit tested in 1.6.0 for the rule itself; area names other than Crystal Hollows are unverified |
+| Storage | Session history files and timeline, `/coaltracker history` | Unit tested in 1.6.0, not yet run in a game |
+| Accounting | Per-source quantities (inventory, sacks, material stash), `/coaltracker sources` | Verified in game by Tige on 2026-11-14 with 1.5.0. Totals are kept per source; a full event history comes with session storage in Phase 3 |
+| Accounting | Confirmed versus estimated | Partial: everything counted is confirmed; nothing is estimated yet, so there is no separate estimated figure |
+| Accounting | Unresolved bucket | Unit tested in 1.5.0 for stash growth not yet read from the menu; shown on the HUD |
+| Accounting | Material Stash snapshots and reconciliation | Verified in game by Tige on 2026-11-14 with 1.5.0 ("numbers look right"); the third capture shows the two readings it used |
+| Accounting | De-duplication across sources | Unit tested: inventory to sack, stash to inventory, sack to inventory (exact match only). Sack removal wording unverified |
+| Economy | PriceManager with Bazaar provider and bundled NPC prices | Unit tested in 1.7.0, not yet run in a game |
+| Economy | Bazaar tax (default 1.25%), selling method per material, `/coaltracker prices` comparison, refresh interval, price cache on disk | Unit tested in 1.7.0 for the pricing rules and cache loading; the commands and the live fetch are not yet run in a game |
+| Economy | Expenses and profit (`/coaltracker expense`), coins per material | Unit tested in 1.7.0, not yet run in a game |
+| Economy | Local price history (one reading per half hour; 90 days and raw quotes since 2.20.0, anywhere on SkyBlock) | Unit tested; shown on the dashboard Analytics page and the website Sell timing page (app 1.15.0) |
+| Analytics | Analytics page: recent and session coins per hour, uptime, graphs of rate and coins over the session, comparison with the previous session and the average of the last ten | Unit tested in 2.1.0 for the numbers. Tige ran 2.1.0 and said it looks good (2026-11-14) |
+| Analytics | Local price graph for the top material | Implemented in 2.1.0; needs at least two half-hourly readings to appear |
+| Analytics | Session History page (list, details of a picked session, comparison with the current one), personal bests | Unit tested in 2.1.0 for contents. Tige ran 2.1.0 and said it looks good (2026-11-14) |
+| Analytics | Export to CSV and JSON (History page buttons, `/coaltracker export`) | Unit tested in 2.1.0 for file contents. Not recorded whether Tige tried an export |
+| HUD | Separate elements (tracker, collection, profit, mining stats, session timer) with saved position, size and visibility; `/coaltracker hud` | Unit tested in 1.8.0 for the text, defaults and old-position carry-over. Tige ran 1.8.0 and said it looks good (2026-11-14); which elements were turned on is not recorded |
+| HUD | Editor: drag, corner or scroll resize, snapping, right-click show or hide, reset | Implemented in 1.8.0. Snapping and scale limits are unit tested. Tige ran 1.8.0 and said it looks good; not recorded whether resize and snapping were tried |
+| HUD | Tracker and Collection elements name only the two drops earning the most coins; the rest are one "Misc" line (Tige's request, 2026-11-14) | Unit tested in 2.5.0. Not yet run in a game |
+| GUI | Pie chart (default) or bar graph switch on the Profit Tracker and Collection pages; in 2.5.2 the pages show the top two drops plus Misc, with a "List the drops inside Misc" switch | Tige ran 2.5.0 and saw the pies (small slices were hard to see). 2.5.1 draws them at full screen resolution, larger, with lines between slices (the minimum slice size was removed in 2.5.2 at Tige's request); unit tested, not yet run in a game |
+| HUD | XP and buff elements | Planned, with phases 7 and 9 |
+| GUI | Dashboard window, dark theme, row kit (cards, tables, bars, toggles, sliders, cycles, buttons), scrolling, adapts to screen size | Tige ran 2.0.0 and said it looks good (2026-11-14) |
+| GUI | Opening: M key (rebindable), `/miningsuite`, `/coaltracker gui` | Tige ran 2.0.0 and said it looks good (2026-11-14) |
+| GUI | Overview, Profit Tracker, Collection, Settings pages | Unit tested in 2.0.0 for the page contents and that settings rows change the real settings. Tige ran 2.0.0 and said it looks good (2026-11-14) |
+| GUI | Text entry (exact expense amount, area names), per-material selling method in Settings | Planned; commands cover these for now |
+| GUI | Analytics, Session History, Goals, Routes | Planned |
+| Goals | Goals page, `/coaltracker goal`, progress, time to goal, chat message when reached | Unit tested in 2.2.0 for the maths and page. Not yet run in a game |
+| Routes | Waypoints (`/coaltracker waypoint`, Routes page) shown as markers over the world | Unit tested in 2.2.0 for the screen-position maths and storage. Marker drawing not yet run in a game; markers show through walls and ignore view bobbing |
+| Routes | Route recording, following with next-point markers, laps, per-route coins per hour and comparison | Unit tested in 2.2.0 for recording, laps and earnings. Not yet run in a game |
+| Utilities | Pickaxe ability state and cooldown (measured in game, then estimated), Utilities page and HUD element | Unit tested in 2.3.0 against the chat lines in Tige's fourth capture. Not yet run in a game |
+| Utilities | Drill fuel from the action bar, low-fuel notice | Unit tested in 2.3.0 against the captured action bar. Not yet run in a game |
+| Utilities | Forge ready notice, tab list timers, Mining Speed / Fortune / Pristine read-out, treasure chest and Compact counters | Unit tested in 2.3.0 against the captured tab list. Not yet run in a game |
+| Utilities | Notifications (ability, fuel, forge, goals) with optional sound | Implemented in 2.3.0. Sound and chat delivery not yet run in a game |
+| Utilities | Commissions, powder | Blocked: neither widget is on Tige's tab list, so there is nothing to read. Needs the Commissions and Powders widgets turned on in /tablist and a new capture |
+| Utilities | Consumable timers | Partial: timers Hypixel shows on the tab list are displayed as read; no expiry notices |
+| Tracking | Blocks mined and blocks per hour, through the read-only block hook (Tige approved it on 2026-11-14) | Unit tested in 2.4.0 for the counting. The hook itself has never run in a game: if it fails to load the Analytics page says so and nothing else is affected |
+| Analytics | Fortune estimates (items per ore block, implied fortune), labelled as estimates | Unit tested in 2.4.0 for the maths. Not yet run in a game. No estimate for Hard Stone |
+| Utilities | Mining XP | Blocked: Tige is Mining 60 and the game shows no XP |
+| Utilities | Benchmarks, gear comparison, data import | Planned, not started |
+
+## Local analytics system (built 2026-11-15, Tige chose the full stack: Node + SQLite)
+
+Source: `/mnt/project-files/coaltracker/analytics/mining-analytics-source.zip`. Built app: `analytics/MiningAnalytics/` (also copied to `C:\Users\krbat\Downloads\MiningAnalytics`). Nothing below has been run on Tige's Windows PC yet.
+
+| Area | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| Mod 2.6.0 | Session format 2: uuid, status, durationMs, utcOffsetMinutes, primaryArea, areaActiveMs, method, pricing, per-material pricePerUnit / priceSource / npcValue / unitsConfirmed / unitsEstimated, confidence, explicit xp null | Unit tested (112 mod tests pass) | Additive; format 1 readers keep working |
+| Mod 2.6.0 | File names `<time>-<uuid8>.json`; never overwrites another session's file | Implemented, unit tested in SessionStorageTest | |
+| Mod 2.6.0 | Crash recovery: leftover in-progress files marked `status: interrupted` at startup, numbers unchanged | Implemented, unit tested | |
+| Mod 2.6.0 | Method = followed route name, else "untagged" | Implemented | Waiting on Tige's answer to D-A4 |
+| Backend | Fastify on 127.0.0.1:3000, Host check, custom header on changes, no outside requests | Unit tested | |
+| Backend | SQLite (node:sqlite) with migrations, schema 1 | Unit tested | |
+| Backend | Import: watch + interval scan, validation, UUID de-duplication, update of autosaved sessions, removal of discarded in-progress sessions, bad files logged and skipped | Unit tested (13 backend tests) | |
+| Backend | Format 1 files imported with a stable derived UUID | Unit tested | |
+| Backend | Backup (VACUUM INTO), restore with safety backup, rebuild from JSON, JSON and CSV export, manual file import | Unit tested | |
+| Website | Overview, Profit, Collection, Sessions (search/sort/filter, detail), Performance, Compare (ranges, sessions, areas, methods, materials), Records and Goals, Settings and Data | Checked in a headless browser against 70 generated sample sessions (desktop and phone width, no console errors); 6 web unit tests | Not yet seen with Tige's real data |
+| Website | Top two drops + Misc with "List the drops inside Misc", pie default with bar switch | Implemented | Tige's in-game rule carried over |
+| Website | Lifetime counter file shown separately, in-game goals shown read-only | Implemented | |
+| Launcher | Start / Stop / Create desktop shortcut .bat | Written, not run on Windows | Needs Node.js 22.13+ (LTS 24 recommended) |
+| Website | Actual sale value | Not planned | Sales are not observed (A5) |
+| Website | Mining XP | Blocked | Mining 60, no XP shown |
+| Website | History before 1.6.0 | Not possible | Only the lifetime file's undated totals exist |
+
+## Efficiency analyzer (app 1.3.0, 2026-11-16)
+
+Backend only (the Efficiency page comes in 1.4.0): migration 2 with efficiency tables, `/api/efficiency`, `/api/efficiency/trend`, `/api/efficiency/sessions/:uuid`, efficiency blocks on the compare routes. Unit tested, including against efficiency objects written by the mod. Details in the mod's docs (efficiency sections, decisions E1 to E17).
+
+## Efficiency page (app 1.4.0, 2026-11-16)
+
+New Efficiency page (`web/src/pages/Efficiency.tsx`), activity timeline on Session detail (`components/ActivityTimeline.tsx`), efficiency rows in Compare. Helpers in `web/src/efficiency.ts` (the API sends percentages 0-100; `frac()` converts for `pct()`). Checked in a headless browser with generated sessions. Also fixed the hash router ignoring `?a=` (the "Compare with another session" link opened Overview). Known, not fixed: the Performance page scrolls sideways at phone width (its two-column grid lets wide tables stretch it).
+
+## Collection goals from the real Hypixel collection (2026-11-15, Tige's request)
+
+| Area | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| Mod 2.7.0 | Reads "Total Collected" and the co-op shares from a single collection menu (e.g. "Coal Collection") when Tige opens it; saves `config/coaltracker/collections.json` | Unit tested against Tige's capture of 2026-11-15 (115 mod tests pass). Not yet run in a game | Read only; the mod never opens menus. Gemstones are one collection (GEMSTONE_COLLECTION) |
+| App 1.2.0 | Collection goals: target is your own Hypixel collection; progress = your number from the last menu reading + tracked gains since | Unit tested (14 backend tests) | Own number = co-op total minus the other members' shares; co-op total shown only for reference |
+| App 1.1.0 | "Your Hypixel collections" table on the Collection page | Checked in a browser on sample data | |
+
+## Mining Efficiency Analyzer (Tige's brief of 2026-11-15, approved 2026-11-16)
+
+Stage 1 is mod 2.8.0. Proposal: Claude Doc "Mining Efficiency Analyzer: proposal".
+
+| Part | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| Mod 2.8.0 | Activity tracker: tracked time split into ACTIVE_MINING, TRAVELING, INVENTORY_MANAGEMENT, WAITING, IDLE, OTHER, UNKNOWN intervals with confidence (confirmed / estimated / unknown) | Ran in game 2026-11-15 (Tige: "looks good"; capture-20261115-183119 shows mining, menu and chat transitions). Traveling, idle and alt-tab not yet exercised in a capture | Package `efficiency`. Invariants checked in every test: no overlap, no gaps, sum = tracked time |
+| Mod 2.8.0 | Runs only while mining: starts at the first block, pauses on leaving the area (after 5 s, warp-out loading screen not counted), on /coaltracker pause or stop, and after 5 min without mining (idle tail dropped) | Unit tested | Tige's decision 2026-11-16 |
+| Mod 2.8.0 | Mining bursts (5 s timeout, start backdated to when attack began on the first block), burst drops (estimate) | Unit tested | Lone blocks are not bursts |
+| Mod 2.8.0 | Efficiency calculator: time split, %, downtime, coverage, blocks/items/profit per active and per total time, burst stats, travel distance and speed | Unit tested | Rates are null with no time to divide by |
+| Mod 2.8.0 | `/coaltracker efficiency` chat report; activity changes written to debug captures | Compiles. Not yet run in a game | |
+| Mod 2.8.0 | Menu classification by title (inventory/storage vs known other vs unknown) | Verified in the 2026-11-15 capture for SkyBlock Menu (other), Storage, Jumbo Backpack, View Stash (inventory), Collections (other) | Sack and ender chest titles not yet seen |
+| Mod 2.8.0 | Block hook | Verified working in game 2026-11-15 (89 block breaks logged in capture-20261115-183119: coal, gold, emerald, redstone, iron ore and stone) | Also confirms Blocks mined (2.4.0) runs |
+| Mod 2.9.0 | `efficiency` object in session files: totals, metrics, bursts, compact timeline (offsets from startedAt), settings used | Unit tested (141 mod tests). Not yet run in a game | Format stays 2; website 1.2.0 ignores the new object |
+| Mod 2.9.0 | Efficiency HUD element (off by default, movable, scalable), lines chosen in Settings | Unit tested for text. Not yet run in a game | Uses running totals, no copying, rebuilt 4 times a second like the others |
+| Mod 2.9.0 | Efficiency settings on the M Settings page with explanations; Efficiency section on the Analytics page | Compiles, settings row test. Not yet seen in a game | |
+| App 1.3.0 | SQLite migration 2 (session_efficiency, session_activity, session_bursts), back-filled from stored raw_json; old sessions get no rows | Unit tested (13 efficiency backend tests, 27 backend tests in all) | Runs by itself the first time 1.3.0 starts |
+| App 1.3.0 | `/api/efficiency` (overview, allocation, opportunity cost, per session), `/api/efficiency/trend` (per session or day), `/api/efficiency/sessions/:uuid` (timeline in UTC, bursts), efficiency blocks on `/api/compare/sessions`, `/ranges`, `/groups` | Unit tested | All with the existing date, area and method filters |
+| App 1.3.0 | Same numbers as the mod | Unit tested: the backend reproduces the metrics in three efficiency objects written by the mod (`efficiency-golden.json`, kept in both test suites; the mod's test fails if its output changes) | |
+| App 1.4.0 | Efficiency page: 8 overview cards, time split (pie with bar switch, every category shown), cost of not mining (labelled Estimate, assumption shown), trends per session or per day (active %, blocks per active minute, profit per active hour, travel %, inventory %, average burst), bursts, moving and menus, per-session table; area and method filters plus the global date range; warning for sessions without efficiency data | Checked in a headless browser with 8 generated sessions (desktop and phone width, no console errors); 4 new web unit tests (10 in all) | Not yet seen with Tige's real data |
+| App 1.4.0 | Session detail: Efficiency card with activity timeline strip (pauses squeezed out and marked, estimated time striped, unknown faded, hover shows times and the reason) | Checked in a headless browser | |
+| App 1.4.0 | Compare: efficiency rows for two sessions and date ranges (travel and inventory turning down count as better), efficiency table for areas and methods | Checked in a headless browser | Sides without data show a dash, never zero |
+| App 1.4.0 | Fix: "Compare with another session" link opened the Overview instead of Compare | Fixed | Hash route ignored the `?a=` part |
+
+## Mining Fiesta Profit Analyzer (Tige's brief of 2026-11-16, method chosen 2026-11-16)
+
+Method: known fortune multiplier (Tige picked it over the historical baseline). See decisions F1 to F8 in TECHNICAL_DECISIONS.md.
+
+| Part | Status |
+| --- | --- |
+| Mod 2.10.0: `fiesta` object in session files (Fiesta/flask stretches, mayor/minister, per-material units, coins, tab-list fortune) | Built, 9 unit tests (151 total pass). Not yet run in game |
+| Mod: Fiesta status from tab list (`Mayor:`/`Minister:` lines, "Mining Fiesta" text) plus `/coaltracker fiesta confirm` | Built. Hypixel's real text for an active Fiesta never captured; Cole as minister may or may not give the Fiesta |
+| Mod: `/coaltracker fiesta` status, `fiesta flask on/off` (manual), `fiesta toggle` (analyzer on/off) | Built, not yet run in game |
+| Automatic Fiesta Flask detection | Blocked: needs a capture with a flask active (tab list, /effects) |
+| Mod: whether Hypixel's "+25%" multiplies fortune (assumed) or adds 25 flat | Unverified: needs tab-list Mining Fortune before and after drinking a flask |
+| App 1.5.0: `/api/fiesta`, `/api/fiesta/sessions/:uuid`, settings fiestaEnabled / flaskPrice / flaskHours | Built, 11 backend tests (38 total pass) |
+| App 1.5.0: Mining Fiesta page (overview, profit split, flask cost/net/ROI, session table with breakdown, material table) | Built, checked in a headless browser with sample data (wide and phone width). Not yet seen by Tige |
+
+## Time to goal (Tige's request of 2026-11-16, settings chosen 2026-11-16)
+
+Before this, the dashboard already showed "about X of mining to go" at the all-time average (all sessions, so a coal goal counted gemstone hours as zero coal), and the in-game Goals page used the current session's rate only. See decisions G1 to G6 in TECHNICAL_DECISIONS.md.
+
+| Part | Status |
+| --- | --- |
+| Mod 2.11.0: time left at the average of the last 10 sessions that mined it (live session counts as one), per active hour; rough date from hours mined a day over the last 14 days | Built, 7 unit tests (158 total pass). Not yet run in game |
+| Mod 2.11.0: collection goals in game (`/coaltracker goal add 1b coal collection`, "Counted as: Collection total" on the Goals page), own share from the collection menu reading plus later gains | Built, unit tested. Needs Tige to open /collection → Coal once with 2.11.0 or older readings |
+| Mod 2.11.0: pinned goal on the HUD (line at the bottom of the Tracker, and a "Pinned Goal" element, hidden by default) and `/coaltracker goal pin <n>`; the first goal added is pinned | Built, not yet seen in game |
+| App 1.6.0: same average and date on Records & Goals, with the rate and hours a day shown; in-game collection goals listed as "collection total · on HUD" | Built, 2 new backend tests (40 + 10 pass). Not yet seen by Tige |
+
+## Sell Hard Stone as big items (Tige's request of 2026-11-16, mod 2.12.0)
+
+The pricing already compared every Hard Stone item per raw unit and picked NPC (1 coin), which really pays most (2026-11-17: Enchanted Hard Stone 0.87 instasell / 0.975 sell offer, Concentrated Stone 0.83 / 0.91, Silex 0.82 / 0.99 per Hard Stone after tax). Tige still wants Hard Stone valued as Concentrated Stone or Silex, because NPC-selling tens of millions of Hard Stone takes far too long. See decisions P1 to P5 in TECHNICAL_DECISIONS.md.
+
+| Part | Status |
+| --- | --- |
+| Mod 2.12.0: Hard Stone valued at the best of Concentrated Stone and Silex on the Bazaar (never NPC) under the chosen Bazaar method; falls back to the normal choice if neither has a price | Built, 4 new unit tests (162 total pass). Not yet seen in game |
+| Mod 2.12.0: Silex added as a price-only item (`sellForms` in materials.json); never counted as collected | Built, unit tested |
+| Mod 2.12.0: `/coaltracker sellas` (list), `sellas <item>` (limit that item's material), `sellas any <material>` (undo); `/coaltracker prices` names the item behind each number; dashboard Profit page notes the limit | Built, not yet seen in game |
+
+| App 1.7.0 | Route quality: coins per block (coins from sessions that counted blocks ÷ blocks, Hard Stone included) on the Efficiency page, in trends, the session table, session detail and Compare; "What makes up your profit" breakdown (uptime × blocks per active minute × coins per block = profit per tracked hour) | Unit tested (1 new backend test, 41 in all); checked in a headless browser with generated sessions | Chosen by Tige 2026-11-17 over coal share of blocks and a blended score. Follows market prices |
+| Mod 2.13.0 | Efficiency tracker counts coal ore blocks (coal_ore, deepslate_coal_ore) from the existing read-only block hook; session files gain `coalBlocks` and metrics `coalSharePercent`, `efficiencyPercent`; new HUD line "Efficiency % (uptime x coal share)" (on by default for new configs), "Active mining %" HUD line renamed Uptime; Analytics page and /coaltracker efficiency show it | Unit tested (163 mod tests; golden file regenerated) | Not yet run in game |
+| App 1.8.0 | Efficiency % = uptime × coal share is the headline on the Efficiency page, trends (default), session table, session detail and Compare; old "Active mining %" shown as Uptime; migration 3 adds `coal_blocks` (back-filled from raw_json; null for sessions before 2.13.0, which are left out of efficiency % and coal share) | Unit tested (43 backend tests); checked in a headless browser | |
+
+## Sack auto-compaction fix (mod 2.14.0, 2026-11-17)
+
+| Feature | Status |
+| --- | --- |
+| Items compacted inside sacks are not counted twice | Built, 6 new unit tests from Tige's 2026-11-17 capture (169 tests pass). Waiting for Tige's in-game check. |
+
+## Coleweight tracker and goals (Tige's request of 2026-11-18, mod 2.15.0)
+
+| Feature | Status |
+| --- | --- |
+| Cost table from ninjune.dev, cached in `config/coaltracker/coleweight-rates.json`, refreshed daily | Built, matching tested against the real table (2.15.1) |
+| Official Coleweight from ninjune.dev (`/coaltracker cw sync`, automatic every 6 h on SkyBlock), kept in `coleweight.json` | Built, unit tested, not confirmed in game |
+| Live total = official total + Coleweight of counted gains since the sync | Built, unit tested |
+| CW/hr this session, "Coleweight" HUD element (off by default), `/coaltracker cw`, `cw rates [update]`, `cw online` | Built, not confirmed in game |
+| Powder gains from the Powders tab widget | Built; widget text confirmed by capture-20261118-073346 (2.15.1), not yet confirmed counting in game |
+| Mining XP, Scatha/Worm kills, Nucleus runs | Not counted live (not shown in game); only change with a sync |
+| Coleweight goals (`goal add 5000 coleweight`), pin and ETA from the last 10 sessions | Built, unit tested, not confirmed in game |
+| `coleweight` object in session files (add-only) | Built. The website ignores it for now |
+| Fastest-method helper | Skipped for now (Tige, 2026-11-18) |
+
+## Mining method labels (Tige's request of 2026-11-20, mod 2.16.0 + app 1.10.0)
+
+| Feature | Status |
+| --- | --- |
+| Auto label per session from drops (Coal, Gemstones, Mithril, Glacite, Other, Mixed, Unlabeled) | Built, unit tested (mod + website). Not yet checked in game |
+| `/coaltracker method <name|auto>` manual label | Built. Not yet checked in game |
+| Efficiency % = time breaking the method's blocks | Built, unit tested, golden file shared with the website. Glacite/Mithril block ids unconfirmed |
+| Goal time-left uses same-method sessions | Built, existing goal tests pass |
+| In-game history method filter + column | Built. Not yet checked in game |
+| Website: header Method filter on every page, migration 4 relabels old sessions | Built, 63 tests pass, checked in a headless browser |
+
+## Server hosting, several gaming PCs (app 1.11.0, 2026-11-20)
+
+| Feature | Status |
+| --- | --- |
+| Several session sources, one per PC, session labelled by PC (migration 5) | Built, 61 backend + 10 web tests pass, checked in a headless browser |
+| PC filter in the header, PC column in session lists and detail | Built, checked in a headless browser |
+| Lifetime per PC + total; newest collection reading wins | Built, unit tested |
+| Server mode (network listening, remote-safe changes only) | Built, unit tested. Not yet run on Tige's server |
+| Windows service install/uninstall .bat (WinSW) + firewall rule | Written, not yet run on Windows |
+| Syncthing setup (SERVER-SETUP.txt) | Written, not yet tried by Tige |
+
+## Session recap and weekly report (Tige's request of 2026-11-21, mod 2.17.0 + app 1.12.0)
+
+| Feature | Status |
+| --- | --- |
+| Recap in chat when a session is stopped (`/coaltracker stop`) or ends by idling while you are there | Built, unit tested (193 tests). Not yet run in game. |
+| "Last session" recap in chat about 5 s after you next join SkyBlock, for a session ended by disconnect, quit or crash (shown once, sessions under 1 min of mining or older than 7 days skipped) | Built. Not yet run in game. |
+| `/coaltracker recap` (last finished session), `/coaltracker recap on|off` (config `recapInChat`, default on) | Built. Not yet run in game. |
+| Recap card at the top of the dashboard's Session History page (clicked session, else the last finished one) | Built, unit tested. Not yet run in game. |
+| Recap content: coins and coins/hr vs the same mining method's time-weighted average, mining time, efficiency %, uptime, Coleweight gained, top 2 drops by coins, best 2-minute coins/hr, up to 2 goals moved (pinned first) | Built, unit tested. |
+| Website Recap card on each session page (`/api/sessions/:uuid/recap`) | Built, tested (backend), checked in a browser with sample data. |
+| Website Weekly report page (`/api/weekly`): Monday-Sunday week, profit, time, profit/h, coal, Hard Stone, Coleweight, efficiency, sessions, change vs last week, profit per day, best day, best session per hour (5 min minimum) and biggest session, goals moved (website + mod goals), profit by drop, by mining method, week picker; header Method/PC filters apply | Built, tested (backend), checked in a browser with sample data. |
+
+## Pickaxe ability usage analysis (Tige's request of 2026-11-21, mod 2.18.0 + app 1.13.0)
+
+| Feature | Status |
+| --- | --- |
+| Fix: Hypixel's "X is now available!" about 1 s after every cast (capture 2026-11-17) is ignored for 10 s after a cast, so no false "ready" notice and no false READY state | Built, unit tested with the capture lines. Not yet run in game. |
+| Per session (`utilities/AbilityUsage`): casts, max possible casts (mining time / measured cooldown, rounded up), ready-unused time while the efficiency tracker runs (3 s grace per ready stretch), longest wait, "Not enough mana" while ready, blocks/min with the ability on vs off | Built, unit tested (205 tests). Not yet run in game. |
+| Estimated blocks lost (wasted time x rate difference) and coins lost (x session coins per block), saved as estimates; null with under 20 s on either side | Built, unit tested. |
+| Session file `ability` object (add-only) | Built, unit tested. |
+| Recap line ("Ability 18/22 casts · ready unused 3m 10s · ~140 blocks, ~45.0k coins lost"), `/coaltracker efficiency` line | Built, unit tested. |
+| Dashboard Efficiency page "Pickaxe ability" section with last-10-sessions averages | Built. Not yet run in game. |
+| HUD element "Ability Usage", off by default (turn on in the HUD editor) | Built. Not yet run in game. |
+| Website: "Pickaxe ability" section on the Efficiency page (totals + per-session trend) and a session card (`/api/ability`, `/api/ability/sessions/:uuid`) | Built, tested (backend 68 tests), checked in a browser with sample data. |
+
+## Upgrade what-if calculator (Tige's request of 2026-11-21, mod 2.19.0 + app 1.14.0)
+
+Option A of `NEXT_UPGRADE_PLAN.md`: no upgrade catalogue. You enter what an upgrade adds; the calculator scales your own coins/hr. Decisions U1 to U8 in TECHNICAL_DECISIONS.md.
+
+| Feature | Status |
+| --- | --- |
+| Session file `gear` object (add-only): tab-list Mining Fortune / Speed / Pristine averaged over mining time with pickaxe-ability time left out, held tool name, block types mined | Built, unit tested (214 tests). Not yet run in game |
+| Baseline per method (Coal, Gemstones): last 10 sessions of 1 min+; stats from `gear`, else Fiesta fortune readings, else the tab list now | Built, unit tested |
+| Maths: fortune (100+F)/100, speed via block strength ticks (min 4, instant at 30x / 60x for ores) plus your own measured overhead per block, pristine 1 + 0.79 x P on gem coins; payback time | Built, golden fixture shared by mod and website tests |
+| `/coaltracker upgrade` (baselines) and `/coaltracker upgrade <coal|gems> [fortune N] [speed N] [pristine N] [cost 12m | item ID [x2]] [basefortune N] ...` | Built, parser unit tested. Not yet run in game |
+| Item prices: Bazaar instant-buy (all Bazaar products now kept), else lowest Auction House BIN from Hypixel's public auctions endpoint, read only when you price an item and the last read is over 1 h old; saved to `ah-prices.json` | Built, page parser tested with real auction data. Live read not yet run in game |
+| Dashboard "Upgrades" page: baselines, speed breakpoint table, "+10 Fortune" / "+1 Pristine" / next speed step gains, last checks this game, price status | Built. Not yet run in game |
+| Website "Upgrades" page (`/api/upgrade/baseline`, `/api/upgrade/check`): same maths, prices read from the mod's price files only | Built, tested (backend 73 tests), checked in a headless browser with sample data |
+| Not built (option B/C): reading equipment / HOTM menus, an upgrade catalogue, "next best upgrade" ranking | Not started, by Tige's choice of option A |
+
+## Price alerts and best time to sell (Tige's request of 2026-11-22, mod 2.20.0 + app 1.15.0)
+
+Idea E2 of `FEATURE_IDEAS.md`. Tige holds stock and chooses when to sell; chose option A (mod-only data, no outside requests from the website), items Enchanted Coal, Concentrated Stone and Silex, chat-only alerts. Decisions PA1 to PA7 in TECHNICAL_DECISIONS.md.
+
+| Feature | Status |
+| --- | --- |
+| Price history keeps 90 days (4,320 readings) and adds raw instasell and sell offer prices of Enchanted Coal, Concentrated Stone and Silex (`quotes`, add-only; 2.19.0 files still load) | Built, unit tested (220 tests). Not yet run in game |
+| Bazaar prices, price history and alerts run anywhere on SkyBlock, not only in tracked areas; outside them the Bazaar is read every 5 min (the setting if slower) | Built, unit tested. Not yet run in game |
+| Chat price alerts: `/coaltracker alert [offer] <above|below> <price> <item>`, `alert`, `alert remove <n>`, `alert clear`; one line per crossing, ready again once the price goes back | Built, unit tested. Not yet run in game |
+| Dashboard Utilities page "Price alerts": list with current price and state, remove, add with item / instasell or sell offer / above or below / price steps of ±1% and ±5% from the current price | Built. Not yet run in game |
+| Website "Sell timing" page (`/api/prices/history`): weekday x hour grid vs the 7-day average, hour-of-day bars, price history line, best slot and best hour, low-data warning, grid or table view; merges readings from every source PC | Built, tested (backend 75, web 13 tests), checked in a headless browser with sample data |
+
+## Profile awareness (Tige's request of 2026-11-22, mod 2.21.0 + app 1.16.0)
+
+Idea A2 of `FEATURE_IDEAS.md`. Decisions PR1 to PR8 in TECHNICAL_DECISIONS.md.
+
+| Feature | Status |
+| --- | --- |
+| Profile read from the join chat ("You are playing on profile" + "Profile ID"), remembered across restarts; `/coaltracker profile`; chat notice on the first profile and on switches | Built, unit tested (231 tests). Not yet run in game |
+| Sessions saved with a `profile` object; a profile switch ends the session and starts a new one | Built, unit tested. Not yet run in game |
+| Lifetime totals per profile (`byProfile` in the lifetime file, add-only); HUD / dashboard / lifetime goals show all profiles by default, `/coaltracker lifetime profile` or the dashboard setting for the current one | Built, unit tested. Not yet run in game |
+| Goals, collection readings and Coleweight kept per profile; old ones belong to the first profile seen (Grapes) | Built, unit tested. Not yet run in game. Which profile ninjune.dev reports is unverified |
+| Website: profile filter on every page, old sessions counted as Grapes, per-profile collections, mod goals and lifetime card, profile on the session page | Built, tested (backend 78, web 13 tests), checked in a headless browser with sample data |
+
+## Pickaxe ability cooldown display (Tige's request of 2026-11-22, mod 2.22.0)
+
+Idea G8 of `FEATURE_IDEAS_2.md`, cut down to the drill by Tige's choice (the pickaxe ability is the only cooldown item used). Decisions CD1 to CD5 in TECHNICAL_DECISIONS.md.
+
+| Feature | Status |
+| --- | --- |
+| Grey sweep with seconds left over the drill's hotbar slot while the ability is on cooldown (`hud/CooldownOverlay`) | Built, unit tested (234 tests). Not yet run in game; the hotbar position is vanilla's layout, unchecked on screen |
+| "Ability Cooldown" HUD element (ability line + bar), on by default | Built, unit tested. Not yet run in game |
+| Mining areas only, with a setting to show it anywhere on SkyBlock | Built. Not yet run in game |
+| Ready notice | Already existed (2.4.0 utilities, "Pickaxe ability is ready" toggle); unchanged |
+
+
+## Activity framework and fishing tracker (Tige's request of 2026-11-22, mod 2.23.0 + app 1.17.0)
+
+Idea S1 of `FEATURE_IDEAS_2.md`, built together with the first non-mining tracker (fishing, Tige's pick). Plan: `ACTIVITY_FRAMEWORK_PLAN.md`. Decisions AF1 to AF10 in TECHNICAL_DECISIONS.md.
+
+| Feature | Status |
+| --- | --- |
+| Every session has an activity (`activity` field; files without it are mining) | Built, unit tested (250 mod tests). Not yet run in game |
+| Changing activity saves the session and starts a new one (an empty session just changes activity) | Built, unit tested. Not yet run in game |
+| Items belong to an activity (`materials.json` `activity` / `alsoIn`); only that activity's items count | Built, unit tested |
+| Other activities' all-time totals in the lifetime file's `byActivity`; top-level totals stay mining only | Built, unit tested (round trip + older-save keeps the block) |
+| Mining-only parts (efficiency, Fiesta, Coleweight, ability, gear, blocks mined, mining method, HUD elements Mining Stats / Utilities / Efficiency / Coleweight / Ability Usage) left out of other activities | Built, unit tested for the session file. HUD not yet seen in game |
+| Fishing detection: a catch while your own bobber was out in the last 30 s, any area; ends after 3 min (`fishingEndMinutes`, 2.23.2) without catching or casting | Built, unit tested. Not yet run in game |
+| Fishing catch lines: sea creatures (6 lava creatures confirmed from capture-20261122-110651, 21 others from usual wording, unconfirmed), DOUBLE HOOK, TROPHY FISH, GOOD/GREAT/OUTSTANDING CATCH, RARE DROP | Built, unit tested on the captured lines. Water fishing lines need a capture |
+| 26 fishing items (water fish, prismarine, sponge, ink, lily pad, clay, shark teeth, magmafish, lava creature drops); Sulphur and Quartz count in both mining and fishing. Ids and NPC prices checked against Hypixel's public item list | Built, unit tested |
+| "Fishing" HUD element (sea creatures/hr, double hooks, trophy fish, treasure, rare drops), on by default, empty outside fishing; tracker titled "Fishing Tracker" in fishing sessions | Built. Not yet run in game |
+| Fishing session recap in chat (compared only with fishing sessions) | Built, unit tested |
+| In-game dashboard history and averages use mining sessions only; other activities are on the website | Built |
+| Website: activity switch in the menu (Mining default, Fishing, All), every page filtered; Efficiency, Mining Fiesta and Upgrades hidden for other activities; fishing card on the session page; migration 7 | Built, 94 tests pass, checked in a browser with sample data. Not yet seen on Tige's data |
+| `/coaltracker activity` override from the plan | Not built: detection is by what you do, so it was not needed. Easy to add if wanted |
+| Fishing ends on a warp or island change; mining in a mining area wins unless the bobber is in use (2.23.1) | Built, unit tested (251 tests). Not yet run in game |
+
+## Mining heatmap of your routes (Tige's request of 2026-11-22, idea M17, mod 2.24.0 + app 1.18.0)
+
+Tige chose a map per session plus a cross-session zone and height chart (Crystal Hollows lobbies are generated differently, so exact spots do not carry over). Defaults kept: 4×4 squares, website only, coins marked estimated. Decisions HM1 to HM6.
+
+| Feature | Status |
+| --- | --- |
+| Mod: own broken blocks (from `BlockWatch`) in 4×4 squares per lobby, with average height, zone and counts by block (`heatmap/HeatmapRecorder`, session field `heatmap`, mining sessions only, max 4,000 squares) | Built, unit tested (255 mod tests). Not yet run in game |
+| Mod: zone and lobby read from the sidebar (`heatmap/SidebarInfo`, `LocationService.zone()/lobby()`), tested on capture-20261114-112236 lines | Built, unit tested. Not yet run in game |
+| Mod: followed route saved with the map; `/coaltracker heatmap` shows blocks, squares, zone and lobby | Built. Not yet run in game |
+| Website: session page "Mining heatmap" card (blocks / estimated coins, block filter, lobby picker, hover details, route line, best squares table) | Built, backend tested, checked in a browser with generated data |
+| Website: "Zones & heights" page (coins and coins per block by zone, height bands per zone) | Built, backend tested, checked in a browser with generated data |
+
+## 3.0.1 lag fix (2026-11-22)
+- Built: dashboard and card HUD draw shapes from cached textures (UI9). Dashboard frame building 77 ms -> about 1 ms in the test client. Awaiting Tige's in-game check.
+
+## 3.0.0 dashboard and HUD revamp (2026-11-22)
+
+| Feature | Status |
+| --- | --- |
+| Dashboard: grouped sidebar, logo with version, search (settings + page names, Ctrl+F), Session/Lifetime switch, Edit HUD, close, blurred background | Built, compiles, rendered in a real 26.2 client in the cloud; awaiting Tige's in-game check |
+| Settings as two-column cards with descriptions; Look section (Smooth font, HUD style) | Built; awaiting in-game check |
+| Stats pages restyled (tiles, list panels, smooth graph, anti-aliased ring pie) | Built; only checked with empty data in the cloud |
+| Account page: Minecraft name/UUID, SkyBlock profile, SB level (tab list), skill average (SkyBlock Menu "Your Skills" lore) | Built. SB level format from a real capture; skill average text confirmed by capture-20261122-144315 ("52.7 Skill Avg. (non-cosmetic)" on the "Your Skills" item, slot 4 of the Your Skills menu) |
+| Card HUD (tracker card with coins/hr, trend vs last 10 min, sparkline, stat row, top 2 + Misc, profit, goal bar, version) and card frame for every other element; Classic kept | Built; checked with example data in the cloud; awaiting in-game check |
+| Smooth font (Inter, OFL, subset to Latin) default, Minecraft font switch | Built |
+
+## Missing accessories finder (Tige's request of 2026-11-22, mod 3.1.0 + app 1.19.0)
+
+| Feature | Status |
+| --- | --- |
+| Accessory list (bundled + daily download, how-to-get text, families) | Built, unit tested (bundled list loads, real Hypixel list trimmed in the cloud: 432 accessories) |
+| Accessory Bag reader (per page, per profile, `accessories.json`) | Built; title format from Tige's capture. Item reading not yet confirmed in game |
+| Missing list: next tier / max tier, MP gain, AH price, soulbound free, filters, three sorts | Built, golden-tested in mod and website |
+| Dashboard page Accessories (You group) | Built, checked in the test client with real AH prices |
+| Website page Accessories | Built, tested, checked in a browser |
+| Family-based Owned / total, Recombobulate rows (3.1.1 / 1.19.1) | Built, golden-tested, checked in the test client; recombobulated detection not yet confirmed in game |
+| In-game check by Tige | Waiting |
+
+## Break Ticks page (Tige's request of 2026-11-22, mod 3.2.0 + app 1.20.0)
+
+| Feature | Status |
+| --- | --- |
+| Block table (41 blocks in 5 groups) and tick formula with soft cap and instant mining | Built, unit tested, golden-tested in mod and website (`ticks-golden.json`) |
+| Mining Speed from the tab list (drill held 4 s, no ability, no block for 10 s) | Built; tab Stats line format already confirmed. Not yet checked in game |
+| Professional / Strong Arm from the HotM menu | Built with loose patterns; lore text NOT yet confirmed (needs a capture of the HotM menu) |
+| Flow State level from the held tool's enchantments (`ultimate_flowstate`), max streak 200 x level | Built; not yet checked in game |
+| Dashboard page Break Ticks (Tools group) | Built, checked in the test client with example readings |
+| Website page Break ticks with typed speed / perks / Flow State boxes, `break-ticks.json` | Built, tested, checked in a browser (desktop and phone width) |
+| In-game check by Tige | Waiting |
+
+## Sack value (Tige's pick of idea E7, 2026-11-23, mod 3.3.0)
+
+- Reading sack menus (items + Gemstones Sack tiers): built, unit tested against Tige's capture of 2026-11-22 21:52. Not yet run in a game.
+- Value panel beside the open sack: built, checked in the cloud test client with example data. Not yet run in a game.
+- Dashboard page "Sacks" (overall total, per-sack values, Forget): built, screenshot checked. Not yet run in a game.
+- Website page: not built (waiting on Tige).
+
+## Route waypoints in the Skyblocker style (Tige's request of 2026-11-22, mod 3.4.0)
+
+| Feature | Status |
+| --- | --- |
+| Routes are ordered lists of blocks; add key / `/coaltracker route add` adds the looked-at block (or removes it if already in the route), new route if none followed | Built, unit tested, checked in the cloud test client |
+| 3D box on each shown waypoint, line from the crosshair to the current one, number + distance label, through walls by default | Built, checked in the cloud test client (singleplayer). Not yet run on Hypixel |
+| Only previous, current and next shown (counts adjustable 0 to 5 each) | Built, unit tested, checked in the test client |
+| Move on within 4 blocks (adjustable), wrap to the first and count a lap; skipping does not count a lap | Built, unit tested |
+| Keys: `]` next, `[` previous, add/remove looked-at block (unbound) | Built; `]` and the add command checked in the test client |
+| Routes page: new route, rename, follow, waypoint table, add after, edit X/Y/Z in a form, move up/down, make current, remove; look settings (colours, fill, outline, line, width, labels, reach) | Built, checked in the test client (coordinate edit saved to routes.json) |
+| Coleweight clipboard import / export (page buttons, `/coaltracker route import|export`) | Built, unit tested (numbered order, round trip, bad text). Not yet tried with a real shared route |
+| Saved waypoints (not in a route) drawn as boxes with their name, no line; added at the looked-at block, editable | Built, checked in the test client |
+| Old walked routes from before 3.4.0 | Load with their statistics; their points are foot positions, so boxes sit where you stood |
+| Beacon beam switch per route (Routes page, off by default) and for saved waypoints (on by default), 3.4.1 | Built, checked in the test client |
+| In-game check by Tige | Waiting |
+
+
+## Treasure chest loot (M11, mod 3.5.0)
+
+| Feature | Status |
+| --- | --- |
+| Chest reward parser (powder, items, Serendipity) | Built; unit tested against Tige's real capture of 2026-11-23. Not yet confirmed in game |
+| HUD element "Treasure Chests" (shows once a chest is opened this session) | Built. Not yet run in game |
+| Dashboard page Treasure Chests, Profit page chest loot line | Built; page previewed in the cloud client |
+| Session file part `chests` (add-only) | Built. Website does not show it yet |
+| Whether Serendipity-doubled amounts are listed before or after doubling | Open |
+
+## Sky Mall and mining event log (M2, mod 3.6.0, app 1.21.0)
+
+| Feature | Status |
+| --- | --- |
+| Event banner parser and lobby handling | Built; unit tested with lines from Tige's captures. Not yet confirmed in game |
+| Sky Mall from /hotm lore (and "New buff:" chat if it shows) | Built; lore format from capture-20261123-164226. Not yet confirmed in game. Whether Hypixel or SkyHanni drops the "New buff" chat line is open |
+| Nearby Players during events | Built. Not yet run in game |
+| Recap line, Overview and history tables in the mod dashboard | Built. Not yet run in game |
+| Session part `events`, sample wall time `w` | Built (add-only) |
+| Website session card and "Buffs & events" page | Built; checked with generated sessions in the cloud |
+
+## Dailies checklist (G20, mod 3.7.0, 2026-11-24)
+
+| Part | Status |
+| --- | --- |
+| Dashboard Dailies page (checklist, hand ticks, settings, per-item on/off) | Built, compiles, unit tests pass, screenshot `screenshots/dailies-3.7.0.png`; in-game check waiting |
+| HUD card `dailies` (open items, reset countdown; everywhere on SkyBlock by default) | Built; screenshot `screenshots/dailies-hud-3.7.0.png`; in-game check waiting |
+| Chat reminder on join and at the daily reset; `/coaltracker dailies` | Built; in-game check waiting |
+| Commissions (per island) from the Commissions menu | Built from captured lore; done state (no bonus) not yet seen in game |
+| Forge slots from the tab list | Built; "working slot" text format not yet captured |
+| Faction quests from the Crimson Isle tab list | Built; ✖ confirmed, done (✔) state not yet captured |
+| Experimentation Table | Hand tick only; needs a capture of the table and its experiments |
+
+
+## Trophy fish collection and fishing luck (Tige's picks S13 + S14 of 2026-11-25, mod 3.8.0)
+
+Plan: `TROPHY_LUCK_PLAN.md`. Decisions TF1 to TF6. No website part (Tige's choice).
+
+| Feature | Status |
+| --- | --- |
+| `fishing-book.json` per profile (trophy counts, since-last per tier, creature and drop tallies), unknown fields kept | Built, unit tested |
+| Odger's "Trophy Fish" menu read (lore "Gold ✔ (12)" / "Diamond ✖", wording from SkyHanni's patterns; title confirmed in capture-20261125-093931, lore not captured) | Built, unit tested. Needs in-game check |
+| TROPHY FISH chat lines add to counts and since-last (Gold, Diamond); chat notice for a new tier once Odger was read | Built, unit tested. Not yet run in game |
+| Dashboard page Trophy Fish (18 fish x 4 tiers, missing-only switch) | Built, checked in preview screenshot |
+| Fishing luck: sea creatures since last per creature, your lifetime average (1 in N), rare drops since last; followed creatures default Jawbus, Thunder, Plhlegblast, Ragnarok, Fiery Scuttler | Built, unit tested |
+| Dashboard page Fishing Luck, chat line on a followed creature, recap "Luck" line in fishing recaps | Built, page checked in preview screenshot. Not yet run in game |
+| HUD element "Fishing Luck" (off by default, fishing sessions only) | Built. Not yet run in game |
+| Capture tool now dumps menus with "trophy" in the title | Built |
+
+## Real drop-down menus (Tige's request of 2026-11-25, mod 3.9.0)
+
+| Feature | Status |
+| --- | --- |
+| Every choice control in the dashboard (`Row.Dropdown`, was `Row.Cycle`) opens a list of all options instead of stepping to the next one: Goals What / How much / Counted as, History mining method, Show as (pie/bar), waypoint colours, price alert Item / Price / Alert when, HUD style, Selling method, Numbers shown, Lifetime totals, Accessories Sort / Tiers | Built, unit tested (322 tests), list checked in preview screenshot (`screenshots/dropdown-3.9.0.png`). Not yet run in game |
+
+## Event calendar and reminders (Tige's pick of idea G2 on 2026-11-25, mod 3.10.0 + app 1.22.0)
+
+| Feature | Status |
+| --- | --- |
+| Schedule of 20 events from the SkyBlock clock (`calendar/SkyblockClock`, `SbEvent`, `Schedule`): Dark Auction, Jacob's contests, Cult of the Fallen Star, Starlyn contests, Hoppity's Hunt, election over / booth opens, Traveling Zoo, Harvest Feast, Spooky Festival, Jerry's Workshop, Season of Jerry, New Year, and the mayor events (Fishing Festival, Stock Exchange, Foxy's extra Fiesta / Fishing Festival, Mining Fiesta, Mythological Ritual, Carnival) | Built, unit tested (DA at real :55 and Jacob at :15 checked). Dates from the wiki Events page, read 2026-11-26. Not yet run in game |
+| Mayor and minister from the tab list (via the Fiesta tracker's reading), saved so it holds until the next term (Late Spring 27); mayor events show "?" until read | Built, unit tested. Not yet run in game |
+| Chat reminders per event, each with its own time (Off, when it starts, 1 min to 12 hours before), once per occurrence, also when joining inside the lead time; fired list saved | Built, unit tested. Not yet run in game |
+| Jacob's contest crops in the reminder and lists, from the tab list "Jacob's Contest" lines and from menus the player opens (Calendar, Jacob) | Built with loose readers and unit tested on made-up text; Hypixel's real tab list / Calendar text NOT captured yet (EC4) |
+| Dashboard page Calendar (Tools): SkyBlock date and time, mayor, minister, next reminder, coming up list, next 6 Jacob contests, a reminder drop-down per event; `/coaltracker calendar` | Built, preview screenshot `screenshots/calendar-3.10.0.png`. Not yet run in game |
+| Website page Upcoming events (app 1.22.0, `services/calendar.ts`, `pages/Upcoming.tsx`, `/api/calendar`): same schedule, live countdowns, crops, mayor, reminders set in game, from event-calendar.json | Built, tests pass (98 + 13), screenshot `screenshots/upcoming-website-1.22.0.png` |
+| HUD card with the next events | Not built: Tige skipped the question; asked 2026-11-26 |
+
+
+## Buff expiry notices and Booster Cookie warning (3.11.0, idea G6)
+
+| Part | Status |
+| --- | --- |
+| Tab list footer reader (reflection, read-only) + footer in `/coaltracker debug` | Built. Not yet run in game; footer wording never captured |
+| Big on-screen "no Booster Cookie" warning (not active or under 1 h), hourly chat with 1 day or less, chat when it runs out | Built, unit tested on made-up footer text. Needs Tige's in-game check |
+| God Potion notice at 1 h left and at the end | Built, unit tested. Footer wording assumed |
+| Filet O' Fortune: chat warning while mining without it, 5 s on-screen countdown, from tab list / footer / Active Effects menu | Built, unit tested. Where Hypixel shows the Filet and in what format NOT captured yet |
+| Buffs HUD element (cookie, God Potion, Filet) and dashboard Utilities section with switches | Built |
+
+
+## Skill sections in the dashboard (mod 3.12.0, 2026-11-26)
+
+Built: General / Mining / Fishing sidebar sections, All / Mining / Fishing switch, Buffs & Alerts and Mining Settings pages split off, HUD switches grouped by skill, scrolling sidebar. Compiles, 346 unit tests pass, checked in the cloud client (screenshots/skills-*-3.12.0.png). Installed on kolee-laptop (TEST); LOLZ pending. Awaiting Tige's in-game check.
+
+## History and analytics per skill (mod 3.13.0, 2026-11-26)
+
+Built: Account History (General), Fishing History + Fishing Analytics (Fishing), mining pages renamed Mining History / Mining Analytics and stay mining-only. 347 unit tests pass. Installed on kolee-laptop; LOLZ pending. Awaiting Tige's in-game check.
+
+## Foraging tracker (Tige's pick of idea S5, mod 3.14.0 + app 1.23.0, 2026-11-26)
+
+| Feature | Status |
+| --- | --- |
+| Foraging activity (`Activity.FORAGING`), detected by tree blocks (log / wood / stem) the player breaks within reach on the foraging islands (tab "Area:" Galatea, Moonglade Marsh, Torrhus Canyon; `Config.foragingAreas`); session ends after `Config.foragingEndMinutes` (3) without breaking one; warping does not end it | Built, unit tested. Block ids, areas and lines from capture-20261126-140024. Not yet run in game |
+| Items: Fig, Mangrove, Helix logs (+ enchanted), Tender Wood (+ enchanted), Stretching Sticks, Honeycomb (+ enchanted), counted from sacks / inventory like every other item; sack auto-compact handled | Built, unit tested on the two captured [Sacks] messages |
+| Tree gifts: trees per type, your % per tree, gift rewards (Forest Essence, Foraging XP, Tender Wood, Forest / Desert Whispers), bonus drop and creature line after a gift | Built, unit tested on captured lines |
+| Dashboard: Foraging sidebar section with Foraging History + Foraging Analytics (rates, comparison, bests, end-time setting); All / Mine / Fish / Forage switch; Account History lists Foraging | Built, preview screenshot `screenshots/foraging-analytics-3.14.0.png`. Not yet run in game |
+| HUD Foraging card (logs/hr, trees/hr, last tree, whispers/hr, bonus drops), shown only in a foraging session, on by default | Built, unit tested. Not yet run in game |
+| Chat recap for foraging sessions (trees, bonus drops) | Built |
+| Website (app 1.23.0): Foraging in the Activity switch (automatic), foraging items in materials, Foraging card on the session page | Built, 100 + 13 tests pass |
+| Hunting / shards (S12) | Not built: Tige wants it as its own tracker later |
+
+## Compare skills (Tige's pick of idea A10, mod 3.15.0 + app 1.24.0, 2026-11-26)
+
+| Feature | Status |
+| --- | --- |
+| Dashboard page Compare Skills (General): period drop-down This week (from Monday) / This month / This year / All time; "best" card (needs 30 min in the period); table Time, Coins/hr, Change vs the period before, Last 10/hr; own numbers (coins, sessions, coal / sea creatures / logs per hour); best session (15 min+). Reads every saved session (not just the newest 200) through `analytics/CompareHistory`, cached per file | Built, 3 unit tests (`SkillCompareTest`), 361 total pass, preview screenshot `screenshots/compare-3.15.0.png`. Not yet run in game |
+| Website page Compare skills (`/api/skills`, `services/skills.ts`, `pages/Skills.tsx`): same periods and rules, bars per skill, links to the best session; ignores the Activity switch, honours PC and profile | Built, 3 tests (`skills.test.ts`), 103 + 13 pass, screenshot `screenshots/compare-skills-website-1.24.0.png` |
+| XP per hour | Skipped by Tige's choice (no skill XP is tracked; would need an action bar reader + capture) |
+| HUD | None, by Tige's choice |
+
+## Collection goals for any collection (Tige's pick of idea S9, mod 3.16.0 + app 1.25.0, 2026-11-26)
+
+| Feature | Status |
+| --- | --- |
+| Bundled list of all 90 Hypixel collections in 6 skills (Farming, Mining, Combat, Foraging, Fishing, Rift) with tier amounts and item forms (`collections/CollectionCatalog`, `collection-catalog.json`, built by `tools/genforms.py`) | Built, unit tested. Boss collections are not in Hypixel's public list, so not offered |
+| Pickup counter for every collection the session tracker does not feed (crops, mob drops, logs...), anywhere on SkyBlock except dungeons/Kuudra: inventory gains with no menu open, sack lines, deposit/withdraw matching, auto-compaction (`collections/CollectionCounter`, saved per profile in collections.json "counter") | Built, unit tested. Not yet run in game |
+| Per hour (time spent collecting, last 10 days that collected it) and per day (last 14 days) averages for those collections; time left in hours of collecting and a date | Built, unit tested |
+| Skill overview menus ("Farming Collections") read as rounded own shares for every collection at once, flagged "~" with a warning to open the item's own menu; kept only when the estimate is outside the rounding | Built, unit tested from capture-20261115-114912. Solo-profile overview lore not seen yet |
+| Dashboard Goals: new "Add a collection goal" section (Skill, Collection, Target with Next tier / Max tier / amounts); tier line and "~" warning on selected goals; "Counted as" no longer offers Collection total (moved there) | Built, unit tested |
+| `/coaltracker goal add <amount or next or max> <any collection name> collection` | Built |
+| Readings keyed by Hypixel's collection id; Lapis moves from INK_SACK to INK_SACK:4 (file and goals migrated once, config version 4) | Built, unit tested |
+| Website: every collection with skill, tier, "~" warning; goals for any collection (grouped picker) with per hour/day time left; in-game collection goals show progress | Built, 104 + 13 tests pass |
+| Not counted live: items taken from minions (menu open), Material Stash for these collections, dungeon drops. Reopening the collection menu corrects the total | Known limit |
+
+## Spotify now playing card, mod 3.22.0 (2026-11-27)
+
+- Tige's request and answers (2026-11-27): Spotify Web API (option B), display only (Spotify's own keys for play/pause/skip), shows everywhere with an option for only picked islands, Spotify only, play/pause icon shows the state, time as 1:23 / 3:45.
+- Built: HUD element `spotify` (card: cover 32 px, title, artist, state icon, green bar moved every frame, time), Classic text style too; dashboard page Spotify (connect, status, island filter); `/coaltracker spotify [clientid <id>|login|logout]`. 420 tests pass. Not yet checked against a real Spotify account (needs Tige's Client ID).
+
+## Item list cosmetics toggle, mod 3.21.3 (2026-11-27)
+
+- Tige's request: a toggle to hide cosmetics. Dashboard Item List page, "Show cosmetics" (on by default). Cosmetic = rarity line type COSMETIC (skins, pet skins) or DYE, or "Furniture" / "... Cosmetic" in the first two lore lines. Recipes that use them still show them. 409 tests pass.
+
+## Item list tooltip fix, mod 3.21.1 (2026-11-27)
+
+- Tige's report: menu item tooltips were drawn under the item list, and hovering a list item showed no tooltip. The list now draws right after the screen background (Fabric afterBackground), before Minecraft's tooltip pass; the recipe view stays on top and draws its own tooltips at once. Checked in the dev client with the cursor on a list item and on a menu item (itemlist-tooltips-3.21.1.png).
+
+## Item list and recipes (NEU/JEI style), mod 3.21.0 (2026-11-27)
+
+- Built: package `itemlist`. Every SkyBlock item from the NotEnoughUpdates repo (MIT), downloaded on the player's PC (GitHub zip, checked at most daily, kept in `config/coaltracker/item-repo/`). Display stacks use the item's modern model id, head textures, leather colour, glint, and Hypixel's own pack model when the pack is loaded.
+- Panel right of every menu and the inventory (toggle key O, dashboard toggles): pages, scroll, search (names first, then lore; `r:` rarity, `t:` type, `id:`, `-word`, quotes), category / rarity / sort (name, rarity, price) buttons. Tooltips add Bazaar buy/sell, lowest BIN (last read), NPC sell and "You have" (Storage + Sacks memory).
+- Recipe view over the menu: Recipes / Uses tabs; crafting, Forge (time), NPC shop (seller + location), trades, mob drops (chance, scroll), Kat upgrades. Click ingredient = its recipes, right-click = uses, Backspace/Esc back. R / U / W on any hovered item, also menu slots. W opens the wiki (only repo wiki hosts, https).
+- Stand-alone browser: `/coaltracker items` and dashboard page Item List.
+- Checked: reader on 5,271 real repo files (cloud copy), new unit tests; previews in a dev client world. Unconfirmed: the GitHub download on Tige's PC (the cloud blocks GitHub zips), Hypixel pack models (no pack in the dev client); pet lore placeholders like {STRENGTH} show unfilled.
+
+## Forge profit ledger (E3), mod 3.25.0 + app 1.26.0 (2026-11-28)
+
+- Tige's answers 2026-11-28: forges regularly (anything); wants the "What to forge" ranking; input price switchable between Bazaar buy order and instabuy; its own section in the mod menu plus a website page. Plan in `FORGE_LEDGER_PLAN.md`.
+- Mod: package `forge` (`ForgeBook` pure ledger, `ForgePrices` pure pricing and ranking, `Forge` glue), file `forge-ledger.json` per profile, sidebar section Forge (shown under All and Mining) with pages Forge Ledger (cards, live slots, history with details and Remove, by week, settings) and What to Forge (ranking, sort per slot-hour or per forge, Bazaar-only, hide recipes under 10 min on by default, inputs on click). Chat line with profit on collect (toggle). Quick Forge read from /hotm (default 30 %).
+- Website: page Forge (`services/forge.ts`, `/api/forge`, `pages/Forge.tsx`): cards, slots, history, by week, by item, ranking from the mod's last snapshot. Forges seen by both PCs count once.
+- Checked: unit tests (mod 425 pass, website 112 pass); dev client previews of both pages with live Bazaar and AH prices and real NEU recipes; website screenshot with a sample file.
+- Unconfirmed: the tab text of a working slot ("N) Item: <time>") was never captured, so start detection is unconfirmed; tab item names are assumed to match NEU names. Awaiting Tige's capture and in-game check.
+
+## Renamed to SkyCompanion, mod 3.24.0 (2026-11-27)
+
+- Tige asked to rename the mod to SkyCompanion. Changed what players see: mod name in the mod list, dashboard window and sidebar logo, HUD footer, HUD editor title, chat prefix `[SkyCompanion]` (was `[Mining Suite]` / `[Coal Tracker]`), keybind category and "Open SkyCompanion" key, feature health report header, Spotify login page, log line. New command `/skycompanion` opens the dashboard (`/miningsuite` and `/coaltracker gui` still work).
+- Kept on purpose: mod id `coaltracker`, `/coaltracker` command, jar name, all save and config files and folders (`coaltracker-lifetime.json`, `config/coaltracker/`, `coaltracker-debug/`). The mining HUD card is still titled "Coal Tracker" (it is the coal tracker feature, next to "Fishing Tracker" / "Foraging Tracker").
+- Built on 3.23.0; all unit tests pass. Awaiting Tige's in-game check.
+
+## Storage preview in the /storage menu, mod 3.23.0 (2026-11-27)
+
+- Tige asked for the preview inside the real Storage menu, NEU style. While Hypixel's "Storage" menu is open, a full-screen preview covers it: every Ender Chest page and backpack (remembered ones plus ones the menu lists but were never opened, "Not seen yet"), items with tooltips, worth, last seen, search (non-matching pages hidden, matches highlighted), total worth.
+- Clicking a page card opens it (Tige chose the NEU way 2026-11-27): the left click is passed as one normal click on that page's icon. "Hypixel menu" button shows the real menu for that visit; "Storage preview" button brings it back. Clicks, drags, scrolls and keys are held back from the menu while it shows; Escape and the inventory key close it. Setting: Storage page > "Storage preview in the /storage menu".
+- Built on 3.22.0 (item list panel hides while the preview covers the menu). Checked in a dev world (screenshots/storage-preview-3.21.0.png); 420 tests pass. Unconfirmed in game: icon names "Ender Chest Page N" / "Backpack Slot N".
+
+## Storage memory and search (G3), mod 3.20.0 (2026-11-27)
+
+- Built: Ender Chest pages ("Ender Chest (N/9)"), backpacks ("<Size> Backpack (Slot #N)") and the Personal Vault are copied while open (twice a second and on close), the inventory every 3 s on SkyBlock. Full items saved per profile in `storage.json`; glass/button rows dropped.
+- Dashboard page Storage (General): every page as a chest grid with hover tooltips, worth (Bazaar/NPC, else last AH read), last seen; top search box searches items on this page and shows only pages with matches, highlighted.
+- Search bar under open storage menus and the Storage menu: highlights matching slots (others dimmed), "N here", "Also in: ..." other pages. Keys and clicks on the focused bar never reach the menu.
+- Unconfirmed in game: Ender Chest and Personal Vault titles, Storage-menu icon names ("Ender Chest Page N", "Backpack Slot N"), which row is the glass row. Feature Health reader `menu.storage`.
+- Checked in a dev client world (screenshots storage-page-3.20.0.png, storage-search-bar-3.20.0.png); 401 tests pass.
+
+## HUD background opacity, mod 3.19.0 (2026-11-27)
+
+- Tige's request: HUD opacity customizable. Tige chose (2026-11-27) one slider "HUD background opacity" (0 to 100 %, steps of 5, default 85 % = the 3.0.0 look) on Settings > Look. Fades every card's background and border, and the Classic HUD's box (50 % at default); text is never faded. `Config.hudOpacity`, `HudCards.cardFill/cardBorder/classicFill` (decision UI11). The sack value panel beside menus is not a HUD card and is unchanged.
+- Built, 394 unit tests pass (new `HudOpacityTest`); checked at 35 % in the dev client (`screenshots/hud-opacity-35-3.19.0.png`). Awaiting Tige's in-game check.
+
+## HUD stat row overlap fix, mod 3.18.1 (2026-11-27)
+
+- Bug (Tige's screenshot): on the card HUD the middle stat row (COAL/HR, HARD STONE/HR, TIME) used equal columns, so "HARD STONE/HR" ran into "TIME". Columns now size to their widest label or value (`HudCards.statColumns`, decision UI10); equal columns kept when everything fits; if the row still cannot fit, two-word labels drop to their last word (HARD STONE/HR -> STONE/HR), and only then is text cut with "…". The HUD preview now shows HARD STONE/HR.
+- Built, all unit tests pass (new `StatColumnsTest`). Awaiting Tige's in-game check.
+
+## Feature health page (G16), mod 3.18.0 (2026-11-27)
+
+- Built, compiled, 388 unit tests pass (new `HealthTest`: book counts, errors/unread kept apart, JSON round trip keeps other versions' readers, every reported id is in the catalog). Screenshot of the dev client: `screenshots/feature-health-3.18.0.png`. Report export tested in the dev client.
+- 54 readers (package `health`: `Readers` catalog, `HealthBook` state, `Health` facade) report matches, errors (exception, now caught per reader) and "couldn't read" lines. Dashboard page Feature Health (General), `/coaltracker health`, `/coaltracker health export` → `coaltracker-debug/feature-health-report.txt`. Saved in `config/coaltracker/feature-health.json`; lifetime file untouched.
+- Built with Claude's recommended answers while Tige's are pending: mod only, kept forever with a Clear button, feeds shown per reader, page only (no chat notice on errors).
+- Installed kolee-laptop (3.17.0 removed); LOLZ pending. Not yet run in a game.
+
+## Wrong gear warning (G21), mod 3.17.0 (2026-11-27)
+
+Status: built, compiles, 379 unit tests pass (GearTest). Installed on kolee-laptop TEST (3.16.0 removed); LOLZ pending. Not yet confirmed in game.
+
+- Checks armor (own equipment slots), pet (tab Pet widget "[Lvl N] Name", or summon/despawn chat), equipment (necklace/cloak/belt/gloves, only from the /equipment menu once opened) and the held tool (first check of a session only).
+- Saved gear per skill (up to 5 sets, closest set used) from the Wrong Gear page; skills without saved gear use the automatic rule (lore stats boost only another skill; small built-in pet list).
+- On the skill's first action (mining clock running, a cast, a log broken): one chat line + 4 s on-screen title (switchable). Each problem once per session.
+- Unconfirmed: /equipment menu title and item layout (rarity line "... NECKLACE" etc.), Autopet chat wording, tab Pet line with no pet.
+
+## Skill XP check (3.21.2, idea S8 groundwork)
+- Capture now also logs the action bar as the server sent it ("actionbar-raw"), read in an early Fabric ALLOW_GAME phase before other mods (SkyblockAddons, SkyHanni, Skyblocker) can rewrite or hide it. Always allows the message; changes nothing. Skill gains ("+X Mining") logged once a second. No Mixin.
+- Reason: Tige sees "+X Mining" XP on block breaks while maxed, but 14 captures never saw it in the action bar text. Waiting for a 1 to 2 minute mining capture.
+
+## Session coach (M22), mod 3.26.0 + app 1.27.0 (2026-11-28)
+
+Status: built, compiles, mod 428 unit tests pass (CoachTest golden), app 124 + 13 tests pass (coach.test.ts). Not yet confirmed in game or on Tige's real sessions.
+- Up to 3 tips per finished mining session (ability unused, coins/hr fade with lobby hint, slow restart after warps, coal share, inventory time, idle time, low mana), ranked by estimated coins lost, against the last 10 same-method sessions.
+- Website: Coach card on session pages, Coach page. Mod: Coach block under the recap on Session History.
+
+
+## Magical Power target (app 1.29.0, mod 3.30.0, 2026-11-28)
+
+Accessories page card: Target MP and Your MP boxes (default to what the mod saved per profile), cheapest coins-per-MP path with recombs and tier jumps, same rules as the mod (golden `plans`). Built and tested; not yet checked by Tige.
+
+## Slayer sessions (app 1.30.0, mod 3.36.0, 2026-11-29)
+Status: built, all tests pass (new slayer.test.ts). Activity switch shows Slayer once a slayer session is imported; session page Slayer card (bosses, profit per boss, quest cost, kill times, drop lines, RNG meter); Compare Skills main rate Bosses/hr. Revenant Flesh, Tarantula Web, Wolf Tooth, Null Sphere, Derelict Ashe added to materials.json (group Slayer).
+
+## Dungeon sessions (app 1.31.0, mod 3.37.0, 2026-11-29)
+Status: built, all tests pass (new dungeons.test.ts). Activity switch shows Dungeons once a dungeons session is imported; session page Dungeons card (runs, profit per run, average run, costs, per floor table, run list with chests and Croesus claims); Compare Skills main rate Runs/hr.

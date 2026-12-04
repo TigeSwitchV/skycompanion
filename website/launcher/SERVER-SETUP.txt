@@ -1,0 +1,89 @@
+Mining Analytics on your own server
+===================================
+
+What you end up with
+--------------------
+- Each gaming PC keeps saving its sessions locally, exactly as now. The mod and
+  coaltracker-lifetime.json are not changed, and the local files stay your backup.
+- Syncthing copies each PC's files, one way only, into its own folder on the server.
+  The server can never change or delete anything on a gaming PC.
+- The server runs Mining Analytics as a Windows service. It imports from every PC's folder,
+  labels each session with the PC it came from, and any device at home (or on Tailscale) can view it.
+
+You need: Node.js LTS on the server (https://nodejs.org), Syncthing on the server and on both gaming PCs.
+
+
+Step 1. Install Syncthing (all three PCs)
+-----------------------------------------
+Download "Syncthing Windows Setup" from https://github.com/Bill-Stewart/SyncthingWindowsSetup/releases
+and install it with the default options. It opens the Syncthing page at http://127.0.0.1:8384.
+Then connect each gaming PC to the server: Syncthing page > "Add Remote Device" and paste the
+server's Device ID (Actions > Show ID on the server), then accept it on the server.
+
+
+Step 2. Share each gaming PC's game folder (on each gaming PC)
+--------------------------------------------------------------
+"Add Folder":
+  - Folder Label:  Mining LOLZ   (use "Mining Laptop" on the other PC)
+  - Folder Path:   C:\Users\krbat\AppData\Roaming\PrismLauncher\instances\26.2\minecraft
+                   (that PC's game folder)
+  - Ignore Patterns tab, paste exactly:
+        !/coaltracker-lifetime.json
+        !/config/coaltracker.json
+        !/config/coaltracker/collections.json
+        !/config/coaltracker/sessions
+        *
+    This sends only the mod's files, nothing else from the game folder.
+  - Sharing tab: tick the server.
+  - Advanced tab: Folder Type = "Send Only".
+
+
+Step 3. Accept the folders on the server
+----------------------------------------
+Accept each folder when Syncthing asks and give each its own path, for example:
+    C:\MiningSync\LOLZ
+    C:\MiningSync\Laptop
+Advanced tab: Folder Type = "Receive Only". After a minute you should see
+C:\MiningSync\LOLZ\config\coaltracker\sessions filling up.
+
+
+Step 4. Install Mining Analytics on the server
+----------------------------------------------
+1. Unzip MiningAnalytics to a permanent place, for example C:\MiningAnalytics.
+   (Moving the old one over? Copy its data folder too, so your goals and settings come along.)
+2. Right-click "Server mode - install service.bat" > Run as administrator.
+   It downloads the service wrapper (WinSW), installs the service, switches on server mode
+   and opens port 3000 for your home network and Tailscale only. The site opens in the browser.
+3. On the server, in the site: Settings & Data > "Use session files from several PCs…".
+   Make one row per PC:
+       LOLZ      C:\MiningSync\LOLZ
+       Laptop    C:\MiningSync\Laptop
+   Save. The Import card then lists each PC with its session count.
+
+Sessions are matched by their ID, so a session that is on both PCs (a copied game folder)
+is only counted once. Collections use whichever PC opened the collection menu most recently.
+The lifetime card shows each PC's lifetime counter and the total.
+
+
+Step 5. Open it from other devices
+----------------------------------
+At home:  http://SERVERNAME:3000  (the server's computer name) or http://192.168.x.x:3000
+Away from home: install Tailscale (https://tailscale.com, free) on the server and on your phone or
+laptop, sign in with the same account, then open http://SERVERNAME:3000 or the server's
+Tailscale name (….ts.net). No router changes needed.
+
+Please do not forward port 3000 on your router: the site has no password.
+
+From other devices you can view everything, add or remove goals, change display settings and
+press "Scan folder now". Folders, backups, restore, rebuild and stopping the app only work in
+a browser on the server itself.
+
+
+Day to day
+----------
+- Nothing to do: the service starts with Windows. Gaming PCs sync whenever both are on.
+- The gaming PCs no longer need Mining Analytics, but you can keep running it locally too.
+- Logs: C:\MiningAnalytics\data\logs
+- Update the app: replace server.mjs, the web folder and the .bat files, then in Services
+  restart "Mining Analytics" (or run the install .bat again). Keep the data folder.
+- Remove the service: "Server mode - uninstall service.bat" (as administrator).

@@ -1,0 +1,14 @@
+{
+  "id": "mining-gemstone",
+  "activity": "mining",
+  "method": "gemstone",
+  "title": "Gemstone mining",
+  "credit": {
+    "guide": "Gemstone mining progression guide",
+    "authors": [],
+    "source": "Mining Cult",
+    "url": "",
+    "note": "Used with credit, as Mining Cult allows. Author names are added with the guide text."
+  },
+  "stages": []
+}

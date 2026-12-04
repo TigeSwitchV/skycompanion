@@ -1,0 +1,47 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base { archivesName = "skycompanion" }
+version = "${project.version}+26.2"
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") { expand "version": version }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+dependencies {
+	testImplementation platform("org.junit:junit-bom:5.13.4")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+	useJUnitPlatform()
+	testLogging { events "failed" }
+	// Regenerates the efficiency examples shared with the website: ./gradlew test -DupdateGolden=/path/efficiency-golden.json
+	systemProperty "updateGolden", System.getProperty("updateGolden", "")
+	systemProperty "neu.dir", System.getProperty("neu.dir", "")
+	systemProperty "craft.prices", System.getProperty("craft.prices", "")
+}
+
+// Development previews only: ./gradlew runClient -Dcoaltracker.preview=ITEMLIST passes the switches on to the game.
+tasks.matching { it.name == "runClient" }.configureEach { t ->
+	["coaltracker.preview", "coaltracker.itemRepoDir", "coaltracker.previewQuery", "coaltracker.previewMouse", "coaltracker.previewBag", "coaltracker.previewMpTarget", "coaltracker.previewSkill", "coaltracker.previewElection", "coaltracker.previewSearch", "coaltracker.previewDrop", "coaltracker.previewReplay", "coaltracker.previewJob"].each { k ->
+		def v = System.getProperty(k)
+		if (v) t.jvmArgs("-D${k}=${v}")
+	}
+}

@@ -1,0 +1,23 @@
+{
+  "id": "sample", "activity": "mining", "method": "gemstone", "title": "Sample gemstone guide",
+  "credit": {"guide": "Sample Guide", "authors": ["Alice", "Bob", "Cara"], "source": "Mining Cult", "url": "https://example.com"},
+  "stages": [
+    {"id": "start", "name": "Start", "goal": "Ruby in 4 ticks",
+     "picks": [
+       {"slot": "helmet", "item": "DIVAN_HELMET", "alts": ["GLOSSY_MINERAL_HELMET"], "name": "Divan's Helmet",
+        "enchants": [{"id": "growth", "level": 7}],
+        "upgrades": [{"type": "recomb"}, {"type": "gem", "id": "PERFECT_AMBER", "count": 2}, {"type": "reforge", "id": "jaded"}]},
+       {"slot": "necklace", "item": "DIVAN_PENDANT"},
+       {"slot": "pet", "item": "SCATHA", "upgrades": [{"type": "pet_level", "level": 100}]},
+       {"slot": "tool", "item": "DIVAN_DRILL", "enchants": [{"id": "pristine", "level": 5}, {"id": "compact", "level": 10}],
+        "upgrades": [{"type": "part", "id": "GOBLIN_OMELETTE_BLUE_CHEESE"}]}
+     ],
+     "steps": [
+       {"text": "Reach HotM 7", "check": "hotm", "min": 7},
+       {"text": "Have 1M Gemstone Powder", "check": "powder", "key": "gemstone", "min": 1000000},
+       {"text": "Do the thing", "check": "manual"},
+       {"text": "1,000 MP", "check": "mp", "min": 1000}
+     ]},
+    {"id": "end", "name": "End", "goal": "", "picks": [], "steps": [{"text": "manual", "check": "manual"}]}
+  ]
+}

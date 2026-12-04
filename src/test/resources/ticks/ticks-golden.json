@@ -1,0 +1,796 @@
+{
+ "cases": [
+  {
+   "block": "RUBY",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 46
+  },
+  {
+   "block": "TOPAZ",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 76
+  },
+  {
+   "block": "PERIDOT",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 104
+  },
+  {
+   "block": "MITHRIL_LOW",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 10
+  },
+  {
+   "block": "TITANIUM",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 40
+  },
+  {
+   "block": "TUNGSTEN",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 112
+  },
+  {
+   "block": "GLACITE",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 120
+  },
+  {
+   "block": "COAL_ORE",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 4
+  },
+  {
+   "block": "PURE_COAL",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 12
+  },
+  {
+   "block": "HARD_STONE",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 1
+  },
+  {
+   "block": "COBBLESTONE",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 1
+  },
+  {
+   "block": "RUBY",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2850,
+   "ticks": 24
+  },
+  {
+   "block": "TOPAZ",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2850,
+   "ticks": 40
+  },
+  {
+   "block": "PERIDOT",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2850,
+   "ticks": 55
+  },
+  {
+   "block": "MITHRIL_LOW",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2600,
+   "ticks": 6
+  },
+  {
+   "block": "TITANIUM",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2600,
+   "ticks": 23
+  },
+  {
+   "block": "TUNGSTEN",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2600,
+   "ticks": 65
+  },
+  {
+   "block": "GLACITE",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2600,
+   "ticks": 69
+  },
+  {
+   "block": "COAL_ORE",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2100,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COAL",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2100,
+   "ticks": 9
+  },
+  {
+   "block": "HARD_STONE",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2100,
+   "ticks": 1
+  },
+  {
+   "block": "COBBLESTONE",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2100,
+   "ticks": 1
+  },
+  {
+   "block": "RUBY",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 17
+  },
+  {
+   "block": "TOPAZ",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 29
+  },
+  {
+   "block": "PERIDOT",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 39
+  },
+  {
+   "block": "MITHRIL_LOW",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 4
+  },
+  {
+   "block": "TITANIUM",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 15
+  },
+  {
+   "block": "TUNGSTEN",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 42
+  },
+  {
+   "block": "GLACITE",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 45
+  },
+  {
+   "block": "COAL_ORE",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COAL",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 4
+  },
+  {
+   "block": "HARD_STONE",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 1
+  },
+  {
+   "block": "COBBLESTONE",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 1
+  },
+  {
+   "block": "RUBY",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 5350,
+   "ticks": 13
+  },
+  {
+   "block": "TOPAZ",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 5350,
+   "ticks": 21
+  },
+  {
+   "block": "PERIDOT",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 5350,
+   "ticks": 29
+  },
+  {
+   "block": "MITHRIL_LOW",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 5100,
+   "ticks": 4
+  },
+  {
+   "block": "TITANIUM",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 5100,
+   "ticks": 12
+  },
+  {
+   "block": "TUNGSTEN",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 5100,
+   "ticks": 33
+  },
+  {
+   "block": "GLACITE",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 5100,
+   "ticks": 35
+  },
+  {
+   "block": "COAL_ORE",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 4600,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COAL",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 4600,
+   "ticks": 4
+  },
+  {
+   "block": "HARD_STONE",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 4600,
+   "ticks": 1
+  },
+  {
+   "block": "COBBLESTONE",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 4600,
+   "ticks": 1
+  },
+  {
+   "block": "RUBY",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 8
+  },
+  {
+   "block": "TOPAZ",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 14
+  },
+  {
+   "block": "PERIDOT",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 18
+  },
+  {
+   "block": "MITHRIL_LOW",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 4
+  },
+  {
+   "block": "TITANIUM",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 7
+  },
+  {
+   "block": "TUNGSTEN",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 20
+  },
+  {
+   "block": "GLACITE",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 21
+  },
+  {
+   "block": "COAL_ORE",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COAL",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 4
+  },
+  {
+   "block": "HARD_STONE",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 1
+  },
+  {
+   "block": "COBBLESTONE",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 1
+  },
+  {
+   "block": "RUBY",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9794,
+   "ticks": 7
+  },
+  {
+   "block": "TOPAZ",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9794,
+   "ticks": 12
+  },
+  {
+   "block": "PERIDOT",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9794,
+   "ticks": 16
+  },
+  {
+   "block": "MITHRIL_LOW",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9544,
+   "ticks": 4
+  },
+  {
+   "block": "TITANIUM",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9544,
+   "ticks": 6
+  },
+  {
+   "block": "TUNGSTEN",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9544,
+   "ticks": 18
+  },
+  {
+   "block": "GLACITE",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9544,
+   "ticks": 19
+  },
+  {
+   "block": "COAL_ORE",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9044,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COAL",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9044,
+   "ticks": 4
+  },
+  {
+   "block": "HARD_STONE",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9044,
+   "ticks": 1
+  },
+  {
+   "block": "COBBLESTONE",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9044,
+   "ticks": 1
+  },
+  {
+   "block": "RUBY",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 6
+  },
+  {
+   "block": "TOPAZ",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 10
+  },
+  {
+   "block": "PERIDOT",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 13
+  },
+  {
+   "block": "MITHRIL_LOW",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 4
+  },
+  {
+   "block": "TITANIUM",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 5
+  },
+  {
+   "block": "TUNGSTEN",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 14
+  },
+  {
+   "block": "GLACITE",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 15
+  },
+  {
+   "block": "COAL_ORE",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COAL",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 4
+  },
+  {
+   "block": "HARD_STONE",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 1
+  },
+  {
+   "block": "COBBLESTONE",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 1
+  },
+  {
+   "block": "RUBY",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 13350,
+   "ticks": 5
+  },
+  {
+   "block": "TOPAZ",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 13350,
+   "ticks": 9
+  },
+  {
+   "block": "PERIDOT",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 13350,
+   "ticks": 12
+  },
+  {
+   "block": "MITHRIL_LOW",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 13100,
+   "ticks": 4
+  },
+  {
+   "block": "TITANIUM",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 13100,
+   "ticks": 5
+  },
+  {
+   "block": "TUNGSTEN",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 13100,
+   "ticks": 13
+  },
+  {
+   "block": "GLACITE",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 13100,
+   "ticks": 14
+  },
+  {
+   "block": "COAL_ORE",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 12600,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COAL",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 12600,
+   "ticks": 4
+  },
+  {
+   "block": "HARD_STONE",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 12600,
+   "ticks": 1
+  },
+  {
+   "block": "COBBLESTONE",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 12600,
+   "ticks": 1
+  }
+ ]
+}

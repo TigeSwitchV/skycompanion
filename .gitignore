@@ -1,0 +1,26 @@
+# Build output
+build/
+out/
+.gradle/
+run/
+logs/
+*.class
+
+# Website
+node_modules/
+dist/
+website/**/data/
+*.db
+*.sqlite
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Never commit secrets or saves
+.env*
+spotify.json
+discord-pending.json

@@ -1,0 +1,257 @@
+{
+ "note": "Shared by the mod (UpgradeTest) and the website (upgrade.test.ts). Expected values from an independent Python version of the formulas.",
+ "ticks": [
+  {
+   "strength": 30,
+   "ore": true,
+   "speed": 8400,
+   "ticks": 1
+  },
+  {
+   "strength": 30,
+   "ore": true,
+   "speed": 1799,
+   "ticks": 4
+  },
+  {
+   "strength": 50,
+   "ore": false,
+   "speed": 1500,
+   "ticks": 1
+  },
+  {
+   "strength": 3800,
+   "ore": false,
+   "speed": 9000,
+   "ticks": 13
+  },
+  {
+   "strength": 3800,
+   "ore": false,
+   "speed": 9180,
+   "ticks": 12
+  },
+  {
+   "strength": 3800,
+   "ore": false,
+   "speed": 25000,
+   "ticks": 5
+  },
+  {
+   "strength": 3800,
+   "ore": false,
+   "speed": 114000,
+   "ticks": 1
+  },
+  {
+   "strength": 600,
+   "ore": true,
+   "speed": 4001,
+   "ticks": 4
+  },
+  {
+   "strength": 2300,
+   "ore": false,
+   "speed": 1000,
+   "ticks": 69
+  }
+ ],
+ "cases": [
+  {
+   "name": "coal fortune 60 with cost",
+   "baseline": {
+    "method": "Coal",
+    "sessions": 10,
+    "coinsPerHour": 4000000,
+    "gemCoinShare": 0,
+    "fortune": 1800,
+    "speed": 8400,
+    "pristine": 0,
+    "blockMix": {
+     "coal_ore": 900,
+     "stone": 100
+    },
+    "blocks": 50000,
+    "blockSeconds": 36000
+   },
+   "candidate": {
+    "fortune": 60,
+    "speed": 0,
+    "pristine": 0,
+    "cost": 12000000.0
+   },
+   "expected": {
+    "fortuneFactor": 1.0315789473684212,
+    "speedFactor": 1,
+    "pristineFactor": 1,
+    "coinsPerHourNew": 4126315.7894736845,
+    "gainPerHour": 126315.7894736845,
+    "paybackHours": 94.99999999999977
+   }
+  },
+  {
+   "name": "coal speed adds nothing (instant)",
+   "baseline": {
+    "method": "Coal",
+    "sessions": 10,
+    "coinsPerHour": 4000000,
+    "gemCoinShare": 0,
+    "fortune": 1800,
+    "speed": 8400,
+    "pristine": 0,
+    "blockMix": {
+     "coal_ore": 900,
+     "stone": 100
+    },
+    "blocks": 50000,
+    "blockSeconds": 36000
+   },
+   "candidate": {
+    "fortune": 0,
+    "speed": 500,
+    "pristine": 0,
+    "cost": 0
+   },
+   "expected": {
+    "fortuneFactor": 1,
+    "speedFactor": 1.0,
+    "pristineFactor": 1,
+    "coinsPerHourNew": 4000000.0,
+    "gainPerHour": 0.0,
+    "paybackHours": null
+   }
+  },
+  {
+   "name": "gems speed 400",
+   "baseline": {
+    "method": "Gemstones",
+    "sessions": 6,
+    "coinsPerHour": 6000000,
+    "gemCoinShare": 0.9,
+    "fortune": 1200,
+    "speed": 9000,
+    "pristine": 5,
+    "blockMix": {
+     "yellow_stained_glass": 700,
+     "yellow_stained_glass_pane": 200,
+     "stone": 100
+    },
+    "blocks": 20000,
+    "blockSeconds": 21600
+   },
+   "candidate": {
+    "fortune": 0,
+    "speed": 400,
+    "pristine": 0,
+    "cost": 30000000.0
+   },
+   "expected": {
+    "fortuneFactor": 1,
+    "speedFactor": 1.0434782608695652,
+    "pristineFactor": 1,
+    "coinsPerHourNew": 6260869.565217392,
+    "gainPerHour": 260869.5652173916,
+    "paybackHours": 114.99999999999987
+   }
+  },
+  {
+   "name": "gems speed to next step",
+   "baseline": {
+    "method": "Gemstones",
+    "sessions": 6,
+    "coinsPerHour": 6000000,
+    "gemCoinShare": 0.9,
+    "fortune": 1200,
+    "speed": 9000,
+    "pristine": 5,
+    "blockMix": {
+     "yellow_stained_glass": 700,
+     "yellow_stained_glass_pane": 200,
+     "stone": 100
+    },
+    "blocks": 20000,
+    "blockSeconds": 21600
+   },
+   "candidate": {
+    "fortune": 0,
+    "speed": 1180,
+    "pristine": 0,
+    "cost": 0
+   },
+   "expected": {
+    "fortuneFactor": 1,
+    "speedFactor": 1.0909090909090908,
+    "pristineFactor": 1,
+    "coinsPerHourNew": 6545454.545454545,
+    "gainPerHour": 545454.545454545,
+    "paybackHours": null
+   }
+  },
+  {
+   "name": "gems pristine 1",
+   "baseline": {
+    "method": "Gemstones",
+    "sessions": 6,
+    "coinsPerHour": 6000000,
+    "gemCoinShare": 0.9,
+    "fortune": 1200,
+    "speed": 9000,
+    "pristine": 5,
+    "blockMix": {
+     "yellow_stained_glass": 700,
+     "yellow_stained_glass_pane": 200,
+     "stone": 100
+    },
+    "blocks": 20000,
+    "blockSeconds": 21600
+   },
+   "candidate": {
+    "fortune": 0,
+    "speed": 0,
+    "pristine": 1,
+    "cost": 0
+   },
+   "expected": {
+    "fortuneFactor": 1,
+    "speedFactor": 1,
+    "pristineFactor": 1.1595959595959595,
+    "coinsPerHourNew": 6861818.181818182,
+    "gainPerHour": 861818.1818181816,
+    "paybackHours": null
+   }
+  },
+  {
+   "name": "gems all three",
+   "baseline": {
+    "method": "Gemstones",
+    "sessions": 6,
+    "coinsPerHour": 6000000,
+    "gemCoinShare": 0.9,
+    "fortune": 1200,
+    "speed": 9000,
+    "pristine": 5,
+    "blockMix": {
+     "yellow_stained_glass": 700,
+     "yellow_stained_glass_pane": 200,
+     "stone": 100
+    },
+    "blocks": 20000,
+    "blockSeconds": 21600
+   },
+   "candidate": {
+    "fortune": 50,
+    "speed": 2000,
+    "pristine": 2,
+    "cost": 100000000.0
+   },
+   "expected": {
+    "fortuneFactor": 1.0384615384615385,
+    "speedFactor": 1.1428571428571428,
+    "pristineFactor": 1.3191919191919192,
+    "coinsPerHourNew": 9166513.486513486,
+    "gainPerHour": 3166513.486513486,
+    "paybackHours": 31.580475000630983
+   }
+  }
+ ]
+}

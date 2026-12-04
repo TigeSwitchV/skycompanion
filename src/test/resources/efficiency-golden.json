@@ -1,0 +1,529 @@
+{
+  "about": "Efficiency objects written by the mod for fixed example sessions; metrics inside each are the mod's answers",
+  "cases": [
+    {
+      "name": "mixed session",
+      "efficiency": {
+        "efficiencyVersion": 1,
+        "settings": {
+          "idleSeconds": 30,
+          "moveBlocks": 3.0,
+          "burstTimeoutSeconds": 5,
+          "transitionSeconds": 2,
+          "pauseMinutes": 5,
+          "waitingOnLoading": true
+        },
+        "trackedMs": 116450,
+        "awayMs": 50,
+        "stretches": 1,
+        "activityMs": {
+          "ACTIVE_MINING": 42800,
+          "TRAVELING": 12050,
+          "INVENTORY_MANAGEMENT": 7000,
+          "WAITING": 4000,
+          "IDLE": 15050,
+          "OTHER": 3000,
+          "UNKNOWN": 32550
+        },
+        "activityIntervals": {
+          "ACTIVE_MINING": 4,
+          "TRAVELING": 1,
+          "INVENTORY_MANAGEMENT": 1,
+          "WAITING": 1,
+          "IDLE": 1,
+          "OTHER": 1,
+          "UNKNOWN": 2
+        },
+        "confidenceMs": {
+          "confirmed": 56800,
+          "estimated": 27100,
+          "unknown": 32550
+        },
+        "metrics": {
+          "activeMiningPercent": 36.754,
+          "coalSharePercent": 34.783,
+          "efficiencyPercent": 15.414,
+          "coalEfficiencyPercentOld": 12.784,
+          "travelPercent": 10.348,
+          "inventoryPercent": 6.011,
+          "downtimePercent": 63.246,
+          "coveragePercent": 72.048,
+          "blocksPerTotalMinute": 59.253,
+          "blocksPerActiveMinute": 161.215,
+          "itemsPerTotalHour": 129841.134,
+          "itemsPerActiveHour": 353271.028,
+          "profitPerTotalHour": 3053289.442,
+          "profitPerActiveHour": 8307372.793
+        },
+        "blocks": 115,
+        "coalBlocks": 40,
+        "efficiencyMethod": "time breaking the method's blocks",
+        "miningMethod": "Coal",
+        "methodMs": {
+          "Coal": 17950,
+          "Gemstones": 0,
+          "Mithril": 0,
+          "Glacite": 0,
+          "Other": 0
+        },
+        "methodBlocks": {
+          "Coal": 40,
+          "Gemstones": 0,
+          "Mithril": 0,
+          "Glacite": 0,
+          "Other": 0
+        },
+        "blocksSource": "block hook",
+        "items": 4200,
+        "coins": 98765.4321,
+        "inventoryOpens": 1,
+        "travelDistance": 35,
+        "bursts": {
+          "count": 3,
+          "longestMs": 18450,
+          "avgMs": 15116.667,
+          "avgGapMs": 35550.0,
+          "avgBreakIntervalMs": 395.536,
+          "blocksPerMinute": 152.15,
+          "dropsAre": "estimated",
+          "list": [
+            [
+              50,
+              11950,
+              30,
+              0,
+              0.0
+            ],
+            [
+              34050,
+              14950,
+              50,
+              0,
+              0.0
+            ],
+            [
+              98050,
+              18450,
+              35,
+              0,
+              0.0
+            ]
+          ]
+        },
+        "timelineStored": true,
+        "timelineFolded": 0,
+        "timeline": [
+          [
+            "M",
+            50,
+            11950,
+            "c",
+            null
+          ],
+          [
+            "T",
+            12000,
+            12050,
+            "e",
+            null
+          ],
+          [
+            "I",
+            24050,
+            7000,
+            "c",
+            "Mining Sack"
+          ],
+          [
+            "O",
+            31050,
+            3000,
+            "c",
+            "SkyBlock Menu"
+          ],
+          [
+            "M",
+            34050,
+            14950,
+            "c",
+            null
+          ],
+          [
+            "U",
+            49000,
+            30000,
+            "u",
+            "Short pause"
+          ],
+          [
+            "D",
+            79000,
+            15050,
+            "e",
+            null
+          ],
+          [
+            "W",
+            94050,
+            4000,
+            "c",
+            "Loading screen"
+          ],
+          [
+            "M",
+            98050,
+            12450,
+            "c",
+            null
+          ],
+          [
+            "U",
+            110500,
+            2550,
+            "u",
+            "Mod Screen"
+          ],
+          [
+            "M",
+            113050,
+            3450,
+            "c",
+            null
+          ]
+        ],
+        "notes": [
+          "Tracked time is time spent mining in a tracked area; time outside it, paused, or after 5 min without mining is awayMs and is not in any percentage",
+          "Burst drops are estimates: sack messages arrive up to 30 s late"
+        ]
+      }
+    },
+    {
+      "name": "nothing tracked",
+      "efficiency": {
+        "efficiencyVersion": 1,
+        "settings": {
+          "idleSeconds": 30,
+          "moveBlocks": 3.0,
+          "burstTimeoutSeconds": 5,
+          "transitionSeconds": 2,
+          "pauseMinutes": 5,
+          "waitingOnLoading": true
+        },
+        "trackedMs": 0,
+        "awayMs": 30000,
+        "stretches": 0,
+        "activityMs": {
+          "ACTIVE_MINING": 0,
+          "TRAVELING": 0,
+          "INVENTORY_MANAGEMENT": 0,
+          "WAITING": 0,
+          "IDLE": 0,
+          "OTHER": 0,
+          "UNKNOWN": 0
+        },
+        "activityIntervals": {
+          "ACTIVE_MINING": 0,
+          "TRAVELING": 0,
+          "INVENTORY_MANAGEMENT": 0,
+          "WAITING": 0,
+          "IDLE": 0,
+          "OTHER": 0,
+          "UNKNOWN": 0
+        },
+        "confidenceMs": {
+          "confirmed": 0,
+          "estimated": 0,
+          "unknown": 0
+        },
+        "metrics": {},
+        "blocks": 0,
+        "coalBlocks": 0,
+        "efficiencyMethod": "time breaking the method's blocks",
+        "miningMethod": "Coal",
+        "methodMs": {
+          "Coal": 0,
+          "Gemstones": 0,
+          "Mithril": 0,
+          "Glacite": 0,
+          "Other": 0
+        },
+        "methodBlocks": {
+          "Coal": 0,
+          "Gemstones": 0,
+          "Mithril": 0,
+          "Glacite": 0,
+          "Other": 0
+        },
+        "blocksSource": "block hook",
+        "items": 0,
+        "coins": 0.0,
+        "inventoryOpens": 0,
+        "travelDistance": 0,
+        "bursts": {
+          "count": 0,
+          "longestMs": 0,
+          "dropsAre": "estimated",
+          "list": []
+        },
+        "timelineStored": true,
+        "timelineFolded": 0,
+        "timeline": [],
+        "notes": [
+          "Tracked time is time spent mining in a tracked area; time outside it, paused, or after 5 min without mining is awayMs and is not in any percentage",
+          "Burst drops are estimates: sack messages arrive up to 30 s late"
+        ]
+      }
+    },
+    {
+      "name": "break in the middle",
+      "efficiency": {
+        "efficiencyVersion": 1,
+        "settings": {
+          "idleSeconds": 30,
+          "moveBlocks": 3.0,
+          "burstTimeoutSeconds": 5,
+          "transitionSeconds": 2,
+          "pauseMinutes": 5,
+          "waitingOnLoading": true
+        },
+        "trackedMs": 65900,
+        "awayMs": 390100,
+        "stretches": 2,
+        "activityMs": {
+          "ACTIVE_MINING": 35900,
+          "TRAVELING": 0,
+          "INVENTORY_MANAGEMENT": 0,
+          "WAITING": 0,
+          "IDLE": 0,
+          "OTHER": 0,
+          "UNKNOWN": 30000
+        },
+        "activityIntervals": {
+          "ACTIVE_MINING": 2,
+          "TRAVELING": 0,
+          "INVENTORY_MANAGEMENT": 0,
+          "WAITING": 0,
+          "IDLE": 0,
+          "OTHER": 0,
+          "UNKNOWN": 1
+        },
+        "confidenceMs": {
+          "confirmed": 35900,
+          "estimated": 0,
+          "unknown": 30000
+        },
+        "metrics": {
+          "activeMiningPercent": 54.476,
+          "coalSharePercent": 50.0,
+          "efficiencyPercent": 27.238,
+          "coalEfficiencyPercentOld": 27.238,
+          "travelPercent": 0.0,
+          "inventoryPercent": 0.0,
+          "downtimePercent": 45.524,
+          "coveragePercent": 54.476,
+          "blocksPerTotalMinute": 72.838,
+          "blocksPerActiveMinute": 133.705,
+          "itemsPerTotalHour": 87405.159,
+          "itemsPerActiveHour": 160445.682,
+          "profitPerTotalHour": 1365705.615,
+          "profitPerActiveHour": 2506963.788
+        },
+        "blocks": 80,
+        "coalBlocks": 40,
+        "efficiencyMethod": "time breaking the method's blocks",
+        "miningMethod": "Coal",
+        "methodMs": {
+          "Coal": 17950,
+          "Gemstones": 0,
+          "Mithril": 0,
+          "Glacite": 0,
+          "Other": 0
+        },
+        "methodBlocks": {
+          "Coal": 40,
+          "Gemstones": 0,
+          "Mithril": 0,
+          "Glacite": 0,
+          "Other": 0
+        },
+        "blocksSource": "block hook",
+        "items": 1600,
+        "coins": 25000.0,
+        "inventoryOpens": 0,
+        "travelDistance": 0,
+        "bursts": {
+          "count": 2,
+          "longestMs": 17950,
+          "avgMs": 17950.0,
+          "avgGapMs": 420050.0,
+          "avgBreakIntervalMs": 450.0,
+          "blocksPerMinute": 133.705,
+          "dropsAre": "estimated",
+          "list": [
+            [
+              50,
+              17950,
+              40,
+              0,
+              0.0
+            ],
+            [
+              438050,
+              17950,
+              40,
+              0,
+              0.0
+            ]
+          ]
+        },
+        "timelineStored": true,
+        "timelineFolded": 0,
+        "timeline": [
+          [
+            "M",
+            50,
+            17950,
+            "c",
+            null
+          ],
+          [
+            "U",
+            18000,
+            30000,
+            "u",
+            "Short pause"
+          ],
+          [
+            "M",
+            438050,
+            17950,
+            "c",
+            null
+          ]
+        ],
+        "notes": [
+          "Tracked time is time spent mining in a tracked area; time outside it, paused, or after 5 min without mining is awayMs and is not in any percentage",
+          "Burst drops are estimates: sack messages arrive up to 30 s late"
+        ]
+      }
+    },
+    {
+      "name": "gemstone session",
+      "efficiency": {
+        "efficiencyVersion": 1,
+        "settings": {
+          "idleSeconds": 30,
+          "moveBlocks": 3.0,
+          "burstTimeoutSeconds": 5,
+          "transitionSeconds": 2,
+          "pauseMinutes": 5,
+          "waitingOnLoading": true
+        },
+        "trackedMs": 47950,
+        "awayMs": 50,
+        "stretches": 1,
+        "activityMs": {
+          "ACTIVE_MINING": 27950,
+          "TRAVELING": 0,
+          "INVENTORY_MANAGEMENT": 0,
+          "WAITING": 0,
+          "IDLE": 0,
+          "OTHER": 0,
+          "UNKNOWN": 20000
+        },
+        "activityIntervals": {
+          "ACTIVE_MINING": 1,
+          "TRAVELING": 0,
+          "INVENTORY_MANAGEMENT": 0,
+          "WAITING": 0,
+          "IDLE": 0,
+          "OTHER": 0,
+          "UNKNOWN": 1
+        },
+        "confidenceMs": {
+          "confirmed": 27950,
+          "estimated": 0,
+          "unknown": 20000
+        },
+        "metrics": {
+          "activeMiningPercent": 58.29,
+          "coalSharePercent": 0.0,
+          "efficiencyPercent": 49.948,
+          "coalEfficiencyPercentOld": 0.0,
+          "travelPercent": 0.0,
+          "inventoryPercent": 0.0,
+          "downtimePercent": 41.71,
+          "coveragePercent": 58.29,
+          "blocksPerTotalMinute": 75.078,
+          "blocksPerActiveMinute": 128.801,
+          "itemsPerTotalHour": 67570.386,
+          "itemsPerActiveHour": 115921.288,
+          "profitPerTotalHour": 3.0031282586E7,
+          "profitPerActiveHour": 5.1520572451E7
+        },
+        "blocks": 60,
+        "coalBlocks": 0,
+        "efficiencyMethod": "time breaking the method's blocks",
+        "miningMethod": "Gemstones",
+        "methodMs": {
+          "Coal": 0,
+          "Gemstones": 23950,
+          "Mithril": 0,
+          "Glacite": 0,
+          "Other": 0
+        },
+        "methodBlocks": {
+          "Coal": 0,
+          "Gemstones": 40,
+          "Mithril": 0,
+          "Glacite": 0,
+          "Other": 0
+        },
+        "blocksSource": "block hook",
+        "items": 900,
+        "coins": 400000.0,
+        "inventoryOpens": 0,
+        "travelDistance": 0,
+        "bursts": {
+          "count": 1,
+          "longestMs": 27950,
+          "avgMs": 27950.0,
+          "avgBreakIntervalMs": 464.407,
+          "blocksPerMinute": 128.801,
+          "dropsAre": "estimated",
+          "list": [
+            [
+              50,
+              27950,
+              60,
+              0,
+              0.0
+            ]
+          ]
+        },
+        "timelineStored": true,
+        "timelineFolded": 0,
+        "timeline": [
+          [
+            "M",
+            50,
+            27950,
+            "c",
+            null
+          ],
+          [
+            "U",
+            28000,
+            20000,
+            "u",
+            "Short pause"
+          ]
+        ],
+        "notes": [
+          "Tracked time is time spent mining in a tracked area; time outside it, paused, or after 5 min without mining is awayMs and is not in any percentage",
+          "Burst drops are estimates: sack messages arrive up to 30 s late"
+        ]
+      }
+    }
+  ]
+}

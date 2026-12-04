@@ -1,0 +1,410 @@
+[
+  {
+    "key": "COAL",
+    "label": "Coal",
+    "group": "Ore",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "HARD_STONE",
+    "label": "Hard Stone",
+    "group": "Ore",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "MITHRIL",
+    "label": "Mithril",
+    "group": "Ore",
+    "npcPerUnit": 8.0
+  },
+  {
+    "key": "TITANIUM",
+    "label": "Titanium",
+    "group": "Ore",
+    "npcPerUnit": 20.0
+  },
+  {
+    "key": "GLACITE",
+    "label": "Glacite",
+    "group": "Ore",
+    "npcPerUnit": 12.0
+  },
+  {
+    "key": "TUNGSTEN",
+    "label": "Tungsten",
+    "group": "Ore",
+    "npcPerUnit": 10.0
+  },
+  {
+    "key": "UMBER",
+    "label": "Umber",
+    "group": "Ore",
+    "npcPerUnit": 10.0
+  },
+  {
+    "key": "RUBY",
+    "label": "Ruby",
+    "group": "Gemstone",
+    "npcPerUnit": 3.0
+  },
+  {
+    "key": "AMBER",
+    "label": "Amber",
+    "group": "Gemstone",
+    "npcPerUnit": 3.0
+  },
+  {
+    "key": "SAPPHIRE",
+    "label": "Sapphire",
+    "group": "Gemstone",
+    "npcPerUnit": 3.0
+  },
+  {
+    "key": "JADE",
+    "label": "Jade",
+    "group": "Gemstone",
+    "npcPerUnit": 3.0
+  },
+  {
+    "key": "AMETHYST",
+    "label": "Amethyst",
+    "group": "Gemstone",
+    "npcPerUnit": 3.0
+  },
+  {
+    "key": "TOPAZ",
+    "label": "Topaz",
+    "group": "Gemstone",
+    "npcPerUnit": 3.0
+  },
+  {
+    "key": "JASPER",
+    "label": "Jasper",
+    "group": "Gemstone",
+    "npcPerUnit": 4.0
+  },
+  {
+    "key": "OPAL",
+    "label": "Opal",
+    "group": "Gemstone",
+    "npcPerUnit": 3.0
+  },
+  {
+    "key": "AQUAMARINE",
+    "label": "Aquamarine",
+    "group": "Gemstone",
+    "npcPerUnit": 4.0
+  },
+  {
+    "key": "CITRINE",
+    "label": "Citrine",
+    "group": "Gemstone",
+    "npcPerUnit": 4.0
+  },
+  {
+    "key": "ONYX",
+    "label": "Onyx",
+    "group": "Gemstone",
+    "npcPerUnit": 4.0
+  },
+  {
+    "key": "PERIDOT",
+    "label": "Peridot",
+    "group": "Gemstone",
+    "npcPerUnit": 4.0
+  },
+  {
+    "key": "IRON",
+    "label": "Iron",
+    "group": "Ore",
+    "npcPerUnit": 2.0
+  },
+  {
+    "key": "GOLD",
+    "label": "Gold",
+    "group": "Ore",
+    "npcPerUnit": 3.0
+  },
+  {
+    "key": "REDSTONE",
+    "label": "Redstone",
+    "group": "Ore",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "LAPIS",
+    "label": "Lapis",
+    "group": "Ore",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "DIAMOND",
+    "label": "Diamond",
+    "group": "Ore",
+    "npcPerUnit": 8.0
+  },
+  {
+    "key": "EMERALD",
+    "label": "Emerald",
+    "group": "Ore",
+    "npcPerUnit": 4.0
+  },
+  {
+    "key": "QUARTZ",
+    "label": "Quartz",
+    "group": "Ore",
+    "npcPerUnit": 4.0
+  },
+  {
+    "key": "COBBLESTONE",
+    "label": "Cobblestone",
+    "group": "Ore",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "OBSIDIAN",
+    "label": "Obsidian",
+    "group": "Ore",
+    "npcPerUnit": 9.0
+  },
+  {
+    "key": "SULPHUR",
+    "label": "Sulphur",
+    "group": "Ore",
+    "npcPerUnit": 10.0
+  },
+  {
+    "key": "RAW_COD",
+    "label": "Raw Cod",
+    "group": "Fishing",
+    "npcPerUnit": 6.0
+  },
+  {
+    "key": "RAW_SALMON",
+    "label": "Raw Salmon",
+    "group": "Fishing",
+    "npcPerUnit": 10.0
+  },
+  {
+    "key": "TROPICAL_FISH",
+    "label": "Tropical Fish",
+    "group": "Fishing",
+    "npcPerUnit": 20.0
+  },
+  {
+    "key": "PUFFERFISH",
+    "label": "Pufferfish",
+    "group": "Fishing",
+    "npcPerUnit": 15.0
+  },
+  {
+    "key": "PRISMARINE_SHARD",
+    "label": "Prismarine Shard",
+    "group": "Fishing",
+    "npcPerUnit": 5.0
+  },
+  {
+    "key": "PRISMARINE_CRYSTALS",
+    "label": "Prismarine Crystals",
+    "group": "Fishing",
+    "npcPerUnit": 5.0
+  },
+  {
+    "key": "SPONGE",
+    "label": "Sponge",
+    "group": "Fishing",
+    "npcPerUnit": 50.0
+  },
+  {
+    "key": "INK_SAC",
+    "label": "Ink Sac",
+    "group": "Fishing",
+    "npcPerUnit": 2.0
+  },
+  {
+    "key": "LILY_PAD",
+    "label": "Lily Pad",
+    "group": "Fishing",
+    "npcPerUnit": 10.0
+  },
+  {
+    "key": "CLAY",
+    "label": "Clay",
+    "group": "Fishing",
+    "npcPerUnit": 3.0
+  },
+  {
+    "key": "SHARK_FIN",
+    "label": "Shark Fin",
+    "group": "Fishing",
+    "npcPerUnit": 200.0
+  },
+  {
+    "key": "NURSE_SHARK_TOOTH",
+    "label": "Nurse Shark Tooth",
+    "group": "Fishing",
+    "npcPerUnit": 500.0
+  },
+  {
+    "key": "BLUE_SHARK_TOOTH",
+    "label": "Blue Shark Tooth",
+    "group": "Fishing",
+    "npcPerUnit": 5000.0
+  },
+  {
+    "key": "TIGER_SHARK_TOOTH",
+    "label": "Tiger Shark Tooth",
+    "group": "Fishing",
+    "npcPerUnit": 50000.0
+  },
+  {
+    "key": "GREAT_WHITE_SHARK_TOOTH",
+    "label": "Great White Shark Tooth",
+    "group": "Fishing",
+    "npcPerUnit": 500000.0
+  },
+  {
+    "key": "MAGMAFISH",
+    "label": "Magmafish",
+    "group": "Fishing",
+    "npcPerUnit": 20.0
+  },
+  {
+    "key": "LUMP_OF_MAGMA",
+    "label": "Lump of Magma",
+    "group": "Fishing",
+    "npcPerUnit": 50.0
+  },
+  {
+    "key": "FLAMING_HEART",
+    "label": "Flaming Heart",
+    "group": "Fishing",
+    "npcPerUnit": 200.0
+  },
+  {
+    "key": "MOOGMA_PELT",
+    "label": "Moogma Pelt",
+    "group": "Fishing",
+    "npcPerUnit": 50.0
+  },
+  {
+    "key": "PYROCLASTIC_SCALE",
+    "label": "Pyroclastic Scale",
+    "group": "Fishing",
+    "npcPerUnit": 50.0
+  },
+  {
+    "key": "CUP_OF_BLOOD",
+    "label": "Cup of Blood",
+    "group": "Fishing",
+    "npcPerUnit": 200.0
+  },
+  {
+    "key": "THUNDER_FRAGMENT",
+    "label": "Thunder Fragment",
+    "group": "Fishing",
+    "npcPerUnit": 50000.0
+  },
+  {
+    "key": "MAGMA_CREAM",
+    "label": "Magma Cream",
+    "group": "Fishing",
+    "npcPerUnit": 8.0
+  },
+  {
+    "key": "BLAZE_ROD",
+    "label": "Blaze Rod",
+    "group": "Fishing",
+    "npcPerUnit": 9.0
+  },
+  {
+    "key": "DIGESTED_MUSHROOMS",
+    "label": "Digested Mushrooms",
+    "group": "Fishing",
+    "npcPerUnit": 50.0
+  },
+  {
+    "key": "CORRUPTED_FRAGMENT",
+    "label": "Corrupted Fragment",
+    "group": "Fishing",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "FIG_LOG",
+    "label": "Fig Log",
+    "group": "Foraging",
+    "npcPerUnit": 8.0
+  },
+  {
+    "key": "MANGROVE_LOG",
+    "label": "Mangrove Log",
+    "group": "Foraging",
+    "npcPerUnit": 14.0
+  },
+  {
+    "key": "HELIX_LOG",
+    "label": "Helix Log",
+    "group": "Foraging",
+    "npcPerUnit": 20.0
+  },
+  {
+    "key": "TENDER_WOOD",
+    "label": "Tender Wood",
+    "group": "Foraging",
+    "npcPerUnit": 200.0
+  },
+  {
+    "key": "STRETCHING_STICKS",
+    "label": "Stretching Sticks",
+    "group": "Foraging",
+    "npcPerUnit": 200.0
+  },
+  {
+    "key": "HONEYCOMB",
+    "label": "Honeycomb",
+    "group": "Foraging",
+    "npcPerUnit": 100.0
+  },
+  {
+    "key": "REVENANT_FLESH",
+    "label": "Revenant Flesh",
+    "group": "Slayer",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "TARANTULA_WEB",
+    "label": "Tarantula Web",
+    "group": "Slayer",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "WOLF_TOOTH",
+    "label": "Wolf Tooth",
+    "group": "Slayer",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "NULL_SPHERE",
+    "label": "Null Sphere",
+    "group": "Slayer",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "DERELICT_ASHE",
+    "label": "Derelict Ashe",
+    "group": "Slayer",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "GRIFFIN_FEATHER",
+    "label": "Griffin Feather",
+    "group": "Diana",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "ANCIENT_CLAW",
+    "label": "Ancient Claw",
+    "group": "Diana",
+    "npcPerUnit": 1.0
+  }
+]

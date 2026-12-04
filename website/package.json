@@ -1,0 +1,11 @@
+{
+  "name": "mining-analytics",
+  "private": true,
+  "version": "1.34.0",
+  "type": "module",
+  "workspaces": ["backend", "web"],
+  "scripts": {
+    "test": "npm run test -w backend && npm run test -w web",
+    "build": "npm run build -w web && npm run build -w backend && node scripts/package.mjs"
+  }
+}

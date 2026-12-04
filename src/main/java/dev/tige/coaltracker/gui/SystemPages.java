@@ -1,0 +1,678 @@
+package dev.tige.coaltracker.gui;
+
+import dev.tige.coaltracker.config.Config;
+import dev.tige.coaltracker.config.Config.PriceMode;
+import dev.tige.coaltracker.core.Events;
+import dev.tige.coaltracker.core.Mod;
+import dev.tige.coaltracker.core.TextUtil;
+import dev.tige.coaltracker.data.Material;
+import dev.tige.coaltracker.data.MaterialRegistry;
+import dev.tige.coaltracker.economy.PriceManager;
+import dev.tige.coaltracker.goals.Goal;
+import dev.tige.coaltracker.goals.Goals;
+import dev.tige.coaltracker.hud.HudElement;
+import dev.tige.coaltracker.routes.Route;
+import dev.tige.coaltracker.routes.Waypoint;
+import dev.tige.coaltracker.hud.HudManager;
+import dev.tige.coaltracker.hud.HudPlacement;
+import dev.tige.coaltracker.analytics.Analytics;
+import dev.tige.coaltracker.analytics.SessionSummary;
+import dev.tige.coaltracker.core.IoThread;
+import dev.tige.coaltracker.economy.PriceHistory;
+import dev.tige.coaltracker.storage.Exporter;
+import dev.tige.coaltracker.storage.SessionStorage;
+import dev.tige.coaltracker.tracking.SessionManager;
+import dev.tige.coaltracker.tracking.Stats;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.DoubleConsumer;
+
+import static dev.tige.coaltracker.gui.CombatPages.*;
+import static dev.tige.coaltracker.gui.ForgePages.*;
+import static dev.tige.coaltracker.gui.GoalPages.*;
+import static dev.tige.coaltracker.gui.HistoryPages.*;
+import static dev.tige.coaltracker.gui.HomePages.*;
+import static dev.tige.coaltracker.gui.InventoryPages.*;
+import static dev.tige.coaltracker.gui.LivePages.*;
+import static dev.tige.coaltracker.gui.MiningHistoryPages.*;
+import static dev.tige.coaltracker.gui.MiningPages.*;
+import static dev.tige.coaltracker.gui.MoneyPages.*;
+import static dev.tige.coaltracker.gui.Pages.*;
+import static dev.tige.coaltracker.gui.RoutePages.*;
+import static dev.tige.coaltracker.gui.SkillPages.*;
+import static dev.tige.coaltracker.gui.YouPages.*;
+
+/** Settings, feature health, backups, price alerts and Spotify. Split out of {@link Pages} (audit A11); shared helpers stay in Pages. */
+public final class SystemPages {
+	private SystemPages() {}
+
+
+	// ---- Feature health (3.18.0, idea G16) ------------------------------------------------------
+
+	static int healthFilter = 0;
+	static volatile String healthMessage = "";
+	static long healthClearArmedAt = 0;
+	static final List<String> HEALTH_FILTERS = List.of("Everything", "Never seen", "Errors or unread", "Seen");
+
+	static List<Row> health() {
+		List<Row> rows = new ArrayList<>();
+		List<dev.tige.coaltracker.health.Health.Row> all = dev.tige.coaltracker.health.Health.rows();
+		int[] c = dev.tige.coaltracker.health.Health.counts(all);
+		int unread = 0;
+		for (var r : all) if (r.entry().odd > 0) unread++;
+		rows.add(new Row.Title("Feature health"));
+		rows.add(new Row.Note("Every part of the mod that reads Hypixel text notes when it matched real text and when it could not read it.", Theme.MUTED));
+		rows.add(new Row.Note("Seen means the reader works on real text; it does not prove the numbers are right. Kept on this PC only.", Theme.MUTED));
+		rows.add(new Row.Cards(List.of(
+				new Row.Card("Seen", c[0] + " of " + all.size(), Theme.GOOD),
+				new Row.Card("Never seen", String.valueOf(c[1]), c[1] > 0 ? Theme.TEXT : Theme.MUTED),
+				new Row.Card("Errors", String.valueOf(c[2]), c[2] > 0 ? Theme.BAD : Theme.MUTED),
+				new Row.Card("Couldn't read", String.valueOf(unread), unread > 0 ? Theme.WARN : Theme.MUTED))));
+		rows.add(new Row.Dropdown("Show", HEALTH_FILTERS, healthFilter, i -> healthFilter = i));
+		long now = System.currentTimeMillis();
+		boolean armed = now - healthClearArmedAt < 5000;
+		rows.add(new Row.Buttons(List.of(
+				new Row.Button("Write report file", () -> {
+					healthMessage = "Writing the report...";
+					dev.tige.coaltracker.health.Health.export(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir(),
+							path -> healthMessage = path == null ? "Could not write the report (see the log)." : "Report written: coaltracker-debug/" + path.getFileName());
+				}),
+				new Row.Button(armed ? "Click again to clear" : "Clear history", () -> {
+					if (System.currentTimeMillis() - healthClearArmedAt < 5000) {
+						dev.tige.coaltracker.health.Health.clear();
+						healthClearArmedAt = 0;
+						healthMessage = "Feature health cleared.";
+					} else {
+						healthClearArmedAt = System.currentTimeMillis();
+					}
+				}))));
+		if (!healthMessage.isEmpty()) rows.add(new Row.Note(healthMessage, Theme.ACCENT));
+		rows.add(new Row.Gap());
+		float[] cols = {0.58f, 0.74f, 1.0f};
+		rows.add(new Row.Table(new String[]{"Reader", "Where", "Count", "Last seen"}, cols, true));
+		int shown = 0;
+		for (var r : all) {
+			var e = r.entry();
+			boolean bad = e.errors > 0 || e.odd > 0;
+			boolean show = switch (healthFilter) {
+				case 1 -> !e.seen();
+				case 2 -> bad;
+				case 3 -> e.seen();
+				default -> true;
+			};
+			if (!show) continue;
+			shown++;
+			String color = e.errors > 0 ? "§c" : e.seen() ? "§a" : "§7";
+			rows.add(new Row.Table(new String[]{color + r.reader().label(), "§7" + r.reader().kind().label,
+					e.seen() ? TextUtil.fmt(e.count) : "§7-", e.seen() ? healthAgo(now - e.last) : "§7never"}, cols, false));
+			rows.add(new Row.Note("    Feeds: " + r.reader().feeds() + (e.seen() ? "" : "  ·  To test: " + r.reader().howTo()), Theme.DIM));
+			if (e.errors > 0) rows.add(new Row.Note("    " + e.errors + " error" + (e.errors == 1 ? "" : "s") + ", last " + healthAgo(now - e.lastErrorAt) + ": " + e.lastError + "  ·  on: " + e.lastErrorLine, Theme.BAD));
+			if (e.odd > 0) rows.add(new Row.Note("    Couldn't read " + e.odd + "x, last " + healthAgo(now - e.lastOddAt) + ": " + e.lastOddLine, Theme.WARN));
+		}
+		if (shown == 0) rows.add(new Row.Note("Nothing here.", Theme.MUTED));
+		return rows;
+	}
+
+	static String healthAgo(long ms) {
+		if (ms < 60_000) return "just now";
+		long m = ms / 60_000;
+		if (m < 60) return m + " min ago";
+		long h = m / 60;
+		if (h < 48) return h + " h ago";
+		return (h / 24) + " days ago";
+	}
+
+	// ---- Save backups (3.27.0, idea G26) ----------------------------------------------------------
+
+	static String selectedBackup = null;
+	static boolean restoreLifetime = false;
+	static long restoreArmedAt = 0;
+	static volatile String backupMessage = "";
+
+	static List<Row> backups(long now) {
+		List<Row> rows = new ArrayList<>();
+		List<dev.tige.coaltracker.backup.BackupCore.Entry> all = dev.tige.coaltracker.backup.Backups.entries();
+		var pending = dev.tige.coaltracker.backup.Backups.pending();
+		var result = dev.tige.coaltracker.backup.Backups.result();
+		rows.add(new Row.Title("Backups"));
+		rows.add(new Row.Note("A zip of your saves is made on the first game start each day, before a new mod version runs, and before a restore or a settings import.", Theme.MUTED));
+		rows.add(new Row.Note("The last " + dev.tige.coaltracker.backup.BackupCore.KEEP_REGULAR + " daily or manual backups are kept, plus the last "
+				+ dev.tige.coaltracker.backup.BackupCore.KEEP_SPECIAL + " of each other kind. Price caches and the item list download are left out.", Theme.MUTED));
+		long total = 0;
+		for (var e : all) total += e.bytes();
+		rows.add(new Row.Cards(List.of(
+				new Row.Card("Backups", String.valueOf(all.size()), Theme.TEXT),
+				new Row.Card("Disk space", backupSize(total), Theme.TEXT),
+				new Row.Card("Newest", all.isEmpty() ? "none" : backupAgo(now - all.get(0).createdAt()), all.isEmpty() ? Theme.WARN : Theme.GOOD))));
+		if (result != null) {
+			rows.add(new Row.Note((result.ok() ? "Last restore: " : "") + result.message(), result.ok() ? Theme.GOOD : Theme.BAD));
+			rows.add(new Row.Buttons(List.of(new Row.Button("Dismiss", dev.tige.coaltracker.backup.Backups::dismissResult))));
+		}
+		if (pending != null) {
+			rows.add(new Row.Note("Restore waiting for the next game start: " + pending.file() + (pending.lifetime() ? " (including lifetime totals)" : " (lifetime totals kept)")
+					+ ". Close the game and start it again to apply it.", Theme.WARN));
+			rows.add(new Row.Buttons(List.of(new Row.Button("Cancel restore", () -> dev.tige.coaltracker.backup.Backups.cancelRestore(m -> backupMessage = m)))));
+		}
+		List<Row.Button> top = new ArrayList<>();
+		top.add(new Row.Button(dev.tige.coaltracker.backup.Backups.busy() ? "Saving..." : "Back up now", () -> {
+			if (dev.tige.coaltracker.backup.Backups.busy()) return;
+			backupMessage = "Saving a backup...";
+			dev.tige.coaltracker.backup.Backups.backupNow(m -> backupMessage = m);
+		}));
+		java.nio.file.Path folder = dev.tige.coaltracker.backup.Backups.folder();
+		if (folder != null) top.add(new Row.Button("Open folder", () -> {
+			try {
+				java.nio.file.Files.createDirectories(folder);
+				net.minecraft.util.Util.getPlatform().openUri(folder.toUri());
+			} catch (Exception e) {
+				backupMessage = "Could not open the folder: " + folder;
+			}
+		}));
+		rows.add(new Row.Buttons(top));
+		if (!backupMessage.isEmpty()) rows.add(new Row.Note(backupMessage, Theme.ACCENT));
+		rows.add(new Row.Gap());
+		settingsFileRows(rows, now);
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Backups made"));
+		if (all.isEmpty()) {
+			rows.add(new Row.Note("No backups yet.", Theme.MUTED));
+			return rows;
+		}
+		float[] cols = {0.62f, 0.82f, 1.0f};
+		rows.add(new Row.Table(new String[]{"Made", "Kind", "Sessions", "Size"}, cols, true));
+		dev.tige.coaltracker.backup.BackupCore.Entry sel = null;
+		java.time.format.DateTimeFormatter f = java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm");
+		for (var e : all) {
+			boolean on = e.name().equals(selectedBackup);
+			if (on) sel = e;
+			String when = java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(e.createdAt()), java.time.ZoneId.systemDefault()).format(f);
+			rows.add(new Row.Pick(new String[]{when, e.reason().label, String.valueOf(e.sessions()), backupSize(e.bytes())}, cols, on, () -> {
+				if (!e.name().equals(selectedBackup)) {
+					selectedBackup = e.name();
+					restoreLifetime = false;
+					restoreArmedAt = 0;
+				}
+			}));
+		}
+		rows.add(new Row.Gap());
+		if (sel == null) {
+			rows.add(new Row.Note("Click a backup to see what is in it and restore it.", Theme.MUTED));
+			return rows;
+		}
+		final var chosen = sel;
+		rows.add(new Row.Title("Restore this backup"));
+		rows.add(new Row.KeyValue("File", chosen.name().length() > 44 ? chosen.name().substring(0, 41) + "..." : chosen.name()));
+		rows.add(new Row.KeyValue("Made by", "SkyCompanion " + chosen.version()));
+		rows.add(new Row.KeyValue("Holds", chosen.files() + " files, " + chosen.sessions() + " sessions"));
+		var cur = dev.tige.coaltracker.backup.Backups.currentLifetime();
+		var old = chosen.lifetime();
+		float[] lc = {0.75f, 1.0f};
+		rows.add(new Row.Table(new String[]{"Lifetime totals", "Now", "In backup"}, lc, true));
+		rows.add(new Row.Table(new String[]{"Coal", cur == null ? "-" : TextUtil.fmt(cur.coal()), old == null ? "-" : TextUtil.fmt(old.coal())}, lc, false));
+		rows.add(new Row.Table(new String[]{"Hard Stone", cur == null ? "-" : TextUtil.fmt(cur.hardStone()), old == null ? "-" : TextUtil.fmt(old.hardStone())}, lc, false));
+		rows.add(new Row.Table(new String[]{"Coins", cur == null ? "-" : TextUtil.fmt(cur.coins()), old == null ? "-" : TextUtil.fmt(old.coins())}, lc, false));
+		rows.add(new Row.Table(new String[]{"Mining time", cur == null ? "-" : TextUtil.time(cur.activeMs()), old == null ? "-" : TextUtil.time(old.activeMs())}, lc, false));
+		rows.add(new Row.Toggle("Also restore lifetime totals (coaltracker-lifetime.json)", restoreLifetime, () -> {
+			restoreLifetime = !restoreLifetime;
+			restoreArmedAt = 0;
+		}));
+		if (restoreLifetime) rows.add(new Row.Note("Your lifetime totals will be replaced with the ones in this backup.", Theme.BAD));
+		else rows.add(new Row.Note("Lifetime totals stay as they are now. Everything else goes back to this backup.", Theme.MUTED));
+		rows.add(new Row.Note("Sessions made after this backup are kept. A backup of your saves as they are is made first, so a restore can be undone.", Theme.MUTED));
+		boolean armed = now - restoreArmedAt < 5000;
+		rows.add(new Row.Buttons(List.of(new Row.Button(armed ? "Click again to confirm" : "Restore this backup", () -> {
+			if (System.currentTimeMillis() - restoreArmedAt < 5000) {
+				restoreArmedAt = 0;
+				backupMessage = "Setting the restore...";
+				dev.tige.coaltracker.backup.Backups.stageRestore(chosen, restoreLifetime, m -> backupMessage = m);
+			} else {
+				restoreArmedAt = System.currentTimeMillis();
+			}
+		}))));
+		return rows;
+	}
+
+	// ---- Settings file (3.53.0, idea G32) ---------------------------------------------------------
+
+	static final java.util.EnumSet<dev.tige.coaltracker.settingsfile.SettingsFile.Section> settingsPicked =
+			java.util.EnumSet.allOf(dev.tige.coaltracker.settingsfile.SettingsFile.Section.class);
+	static volatile String settingsMessage = "";
+	static long settingsArmedAt = 0, settingsCheckedAt = 0;
+
+	static void settingsFileRows(List<Row> rows, long now) {
+		if (now - settingsCheckedAt > 3000) {
+			settingsCheckedAt = now;
+			dev.tige.coaltracker.settingsfile.SettingsShare.refresh();
+		}
+		boolean busy = dev.tige.coaltracker.settingsfile.SettingsShare.busy();
+		rows.add(new Row.Title("Settings file"));
+		rows.add(new Row.Note("Copy your HUD layouts, look, goals, routes and alerts to your other PC: export here, copy the file to the same folder there, and import it.", Theme.MUTED));
+		rows.add(new Row.Note("It never holds sessions, lifetime totals, collections, things read from the game, or your Discord link.", Theme.MUTED));
+		List<Row.Button> b = new ArrayList<>();
+		b.add(new Row.Button(busy ? "Working..." : "Export settings", () -> {
+			if (dev.tige.coaltracker.settingsfile.SettingsShare.busy()) return;
+			settingsMessage = "Exporting...";
+			dev.tige.coaltracker.settingsfile.SettingsShare.export(m -> settingsMessage = m);
+		}));
+		b.add(new Row.Button("Open folder", () -> {
+			java.nio.file.Path folder = dev.tige.coaltracker.settingsfile.SettingsShare.folder();
+			try {
+				java.nio.file.Files.createDirectories(folder);
+				net.minecraft.util.Util.getPlatform().openUri(folder.toUri());
+			} catch (Exception e) {
+				settingsMessage = "Could not open the folder: " + folder;
+			}
+		}));
+		rows.add(new Row.Buttons(b));
+		if (!settingsMessage.isEmpty()) rows.add(new Row.Note(settingsMessage, Theme.ACCENT));
+		var read = dev.tige.coaltracker.settingsfile.SettingsShare.lastRead();
+		if (read == null) {
+			rows.add(new Row.Note("No settings file in the folder yet.", Theme.MUTED));
+			return;
+		}
+		if (!read.ok()) {
+			rows.add(new Row.Note(read.error(), Theme.BAD));
+			return;
+		}
+		var pv = read.preview();
+		String when = pv.meta().madeAt() <= 0 ? "?" : java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(pv.meta().madeAt()),
+				java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm"));
+		rows.add(new Row.KeyValue("File made", when + (pv.meta().pc() == null ? "" : " on " + pv.meta().pc()) + ", SkyCompanion " + pv.meta().version()));
+		for (var sec : dev.tige.coaltracker.settingsfile.SettingsFile.Section.values()) {
+			Integer n = pv.counts().get(sec);
+			if (n == null) continue;
+			String extra = switch (sec) {
+				case GOALS -> pv.goals() + " goals";
+				case ROUTES -> pv.routes() + " routes, " + pv.waypoints() + " waypoints";
+				case ALERTS -> pv.priceAlerts() + " price alerts";
+				default -> n + " settings";
+			};
+			rows.add(new Row.Toggle(sec.label + " (" + extra + ")", settingsPicked.contains(sec), () -> {
+				if (!settingsPicked.remove(sec)) settingsPicked.add(sec);
+				settingsArmedAt = 0;
+			}));
+		}
+		rows.add(new Row.Note("Each ticked part replaces what this PC has. A backup of your saves is made first (\"Before import\" below), so you can go back.", Theme.MUTED));
+		if (settingsPicked.isEmpty()) return;
+		boolean armed = now - settingsArmedAt < 5000;
+		rows.add(new Row.Buttons(List.of(new Row.Button(busy ? "Working..." : armed ? "Click again to confirm" : "Import ticked parts", () -> {
+			if (dev.tige.coaltracker.settingsfile.SettingsShare.busy()) return;
+			if (System.currentTimeMillis() - settingsArmedAt < 5000) {
+				settingsArmedAt = 0;
+				settingsMessage = "Making a backup, then importing...";
+				dev.tige.coaltracker.settingsfile.SettingsShare.importPicked(java.util.EnumSet.copyOf(settingsPicked), m -> settingsMessage = m);
+			} else {
+				settingsArmedAt = System.currentTimeMillis();
+			}
+		}))));
+	}
+
+	/** Development preview only: select the newest backup and tick the lifetime box. */
+	public static void previewBackups() {
+		var all = dev.tige.coaltracker.backup.BackupCore.list(dev.tige.coaltracker.backup.Backups.folder());
+		if (!all.isEmpty()) selectedBackup = all.get(0).name();
+		restoreLifetime = true;
+	}
+
+	static String backupSize(long bytes) {
+		if (bytes < 1024) return bytes + " B";
+		if (bytes < 1024 * 1024) return String.format(java.util.Locale.ROOT, "%.0f KB", bytes / 1024.0);
+		return String.format(java.util.Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024));
+	}
+
+	static String backupAgo(long ms) {
+		return healthAgo(ms);
+	}
+
+	// ---- Price alerts (2.20.0) -------------------------------------------------------------------
+
+	static int selectedAlert = -1, draftAlertItem = 0;
+	static boolean draftAlertAbove = true, draftAlertOffer = false;
+	static double draftAlertPrice = -1;
+	static final double[] ALERT_STEPS = {-0.05, -0.01, 0.01, 0.05};
+
+	static void priceAlerts(List<Row> rows) {
+		var bazaar = Mod.PRICES.bazaar;
+		List<dev.tige.coaltracker.economy.PriceAlert> alerts = Mod.cfg.priceAlerts;
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Price alerts"));
+		if (alerts.isEmpty()) rows.add(new Row.Note("No price alerts. Add one below, press P over any item in the item list, or /skycompanion alert below 800m hyperion.", Theme.MUTED));
+		float[] cols = {0.62f, 0.82f, 1f};
+		if (!alerts.isEmpty()) rows.add(new Row.Table(new String[]{"Alert", "Now", "State"}, cols, true));
+		for (int i = 0; i < alerts.size(); i++) {
+			dev.tige.coaltracker.economy.PriceAlert a = alerts.get(i);
+			double now = dev.tige.coaltracker.economy.PriceAlerts.priceOf(a, bazaar, dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS);
+			boolean met = dev.tige.coaltracker.economy.PriceAlerts.met(a, now);
+			int index = i;
+			rows.add(new Row.Pick(new String[]{dev.tige.coaltracker.economy.PriceAlerts.describe(a),
+					now < 0 ? "§7?" : dev.tige.coaltracker.economy.PriceAlerts.coins(now), met ? "§acrossed" : "§7waiting"},
+					cols, i == selectedAlert, () -> selectedAlert = selectedAlert == index ? -1 : index));
+		}
+		if (selectedAlert >= 0 && selectedAlert < alerts.size()) {
+			int index = selectedAlert;
+			rows.add(new Row.Buttons(List.of(new Row.Button("Remove alert", saving(() -> {
+				Mod.cfg.priceAlerts.remove(index);
+				selectedAlert = -1;
+			})))));
+		}
+		List<String> ids = dev.tige.coaltracker.economy.PriceHistory.TIMING_IDS;
+		draftAlertItem = Math.floorMod(draftAlertItem, ids.size());
+		dev.tige.coaltracker.economy.PriceAlert draft = new dev.tige.coaltracker.economy.PriceAlert(ids.get(draftAlertItem), draftAlertAbove, 0, draftAlertOffer);
+		double current = dev.tige.coaltracker.economy.PriceAlerts.priceOf(draft, bazaar);
+		if (draftAlertPrice <= 0 && current > 0) draftAlertPrice = roundPrice(current);
+		List<String> itemNames = new ArrayList<>(ids.size());
+		for (String id : ids) itemNames.add(dev.tige.coaltracker.economy.PriceAlerts.name(id));
+		rows.add(new Row.Dropdown("Item", itemNames, draftAlertItem, i -> {
+			if (i != draftAlertItem) draftAlertPrice = -1;
+			draftAlertItem = i;
+		}));
+		rows.add(new Row.Dropdown("Price", List.of("Instasell", "Sell offer (= instabuy)"), draftAlertOffer ? 1 : 0, i -> {
+			if ((i == 1) != draftAlertOffer) draftAlertPrice = -1;
+			draftAlertOffer = i == 1;
+		}));
+		rows.add(new Row.Dropdown("Alert when", List.of("At or above", "At or below"), draftAlertAbove ? 0 : 1, i -> draftAlertAbove = i == 0));
+		rows.add(new Row.KeyValue("Alert price", draftAlertPrice > 0 ? dev.tige.coaltracker.economy.PriceAlerts.coins(draftAlertPrice)
+				+ (current > 0 ? String.format(" §7(%+.1f%% vs now %s)", (draftAlertPrice / current - 1) * 100, dev.tige.coaltracker.economy.PriceAlerts.coins(current)) : "")
+				: "§7waiting for Bazaar prices"));
+		List<Row.Button> buttons = new ArrayList<>();
+		for (double step : ALERT_STEPS) {
+			buttons.add(new Row.Button(String.format("%+d%%", Math.round(step * 100)), () -> {
+				if (draftAlertPrice > 0) draftAlertPrice = roundPrice(draftAlertPrice * (1 + step));
+			}));
+		}
+		buttons.add(new Row.Button("Add alert", saving(() -> {
+			if (draftAlertPrice <= 0) return;
+			Mod.cfg.priceAlerts.add(new dev.tige.coaltracker.economy.PriceAlert(ids.get(draftAlertItem), draftAlertAbove, draftAlertPrice, draftAlertOffer));
+		})));
+		rows.add(new Row.Buttons(buttons));
+		rows.add(new Row.Note("Prices are per item as the Bazaar shows them, before tax. One notice when it crosses;", Theme.MUTED));
+		rows.add(new Row.Note("it is ready again once the price goes back. Exact prices: /skycompanion alert above 2.95m silex", Theme.MUTED));
+		rows.add(new Row.Note("Any other item: press P over it in the item list (O), or /skycompanion alert below 800m hyperion.", Theme.MUTED));
+		rows.add(new Row.Note("Items not on the Bazaar are watched by their lowest BIN on the Auction House.", Theme.MUTED));
+		long ahAt = dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS.fetchedAt();
+		if (dev.tige.coaltracker.economy.PriceAlerts.anyAh(alerts)) rows.add(new Row.KeyValue("Auction House prices", ahAt == 0 ? "§7not read yet"
+				: "read " + Math.max(0, (System.currentTimeMillis() - ahAt) / 60_000) + " min ago"));
+		rows.add(new Row.Toggle("Read Auction House prices about hourly while an AH alert exists", Mod.cfg.priceAlertsAuctions,
+				saving(() -> Mod.cfg.priceAlertsAuctions = !Mod.cfg.priceAlertsAuctions)));
+	}
+
+	/** Rounds to three significant figures so stepped prices stay readable. */
+	static double roundPrice(double v) {
+		if (v <= 0) return v;
+		double mag = Math.pow(10, Math.floor(Math.log10(v)) - 2);
+		return Math.round(v / mag) * mag;
+	}
+
+	// ---- Upgrades (2.19.0) -------------------------------------------------------------------------
+
+	static List<Row> upgrades(long now) {
+		List<Row> rows = new ArrayList<>();
+		rows.add(new Row.Title("Upgrade calculator"));
+		rows.add(new Row.Note("Predicts coins/hr after a stat change from your own last 10 sessions of a method.", Theme.MUTED));
+		rows.add(new Row.Note("Try one: /skycompanion upgrade gems speed 400 item TOPAZ_DRILL  or  coal fortune 60 cost 12m", Theme.TEXT));
+		for (dev.tige.coaltracker.data.MiningMethod m : new dev.tige.coaltracker.data.MiningMethod[]{dev.tige.coaltracker.data.MiningMethod.COAL, dev.tige.coaltracker.data.MiningMethod.GEMSTONES}) {
+			upgradeMethodRows(rows, dev.tige.coaltracker.upgrade.Upgrades.baseline(m), m == dev.tige.coaltracker.data.MiningMethod.GEMSTONES);
+		}
+
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Your last checks"));
+		List<dev.tige.coaltracker.upgrade.Upgrades.Check> checks = dev.tige.coaltracker.upgrade.Upgrades.recent();
+		if (checks.isEmpty()) {
+			rows.add(new Row.Note("None yet this game. Results of /skycompanion upgrade show here.", Theme.MUTED));
+		} else {
+			float[] edges = {0.62f, 0.80f, 1f};
+			rows.add(new Row.Table(new String[]{"Change", "Coins/hr", "Pays back"}, edges, true));
+			for (dev.tige.coaltracker.upgrade.Upgrades.Check c : checks) {
+				dev.tige.coaltracker.upgrade.UpgradeMath.Result r = c.result();
+				rows.add(new Row.Table(new String[]{
+						c.baseline().method() + ": " + dev.tige.coaltracker.upgrade.Upgrades.describe(c.spec()),
+						(r.gainPerHour() >= 0 ? "§a+" : "§c-") + TextUtil.fmt(Math.abs(r.gainPerHour())) + String.format(" §7(%+.1f%%)", r.gainPercent()),
+						c.cost() <= 0 ? "§7no cost" : Double.isNaN(r.paybackHours()) ? "§cnever" : dev.tige.coaltracker.upgrade.Upgrades.hours(r.paybackHours())}, edges, false));
+			}
+		}
+
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Prices"));
+		long bz = Mod.PRICES.bazaar.fetchedAt();
+		rows.add(new Row.KeyValue("Bazaar (instant-buy price for items)", bz > 0 ? ago(now - bz) : "§7not loaded"));
+		dev.tige.coaltracker.economy.AuctionPrices ah = dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS;
+		rows.add(new Row.KeyValue("Auction House (lowest Buy It Now)", ah.running() ? "§ereading " + ah.progress()
+				: ah.fetchedAt() > 0 ? ago(now - ah.fetchedAt()) : "§7read when you price an item"));
+		rows.add(new Row.Note("The Auction House is only read when you price an item and the last read is over an hour old.", Theme.MUTED));
+
+		rows.add(new Row.Gap());
+		rows.add(new Row.Note("Estimates. Fortune, speed and pristine use the tab list Stats widget; gemstone and ore fortune", Theme.MUTED));
+		rows.add(new Row.Note("variants may not show there (use basefortune N to set yours). Block strengths: " + "Hypixel SkyBlock Wiki, CC BY-SA.", Theme.MUTED));
+		return rows;
+	}
+
+	static List<Row> settings(Actions actions) {
+		Config cfg = Mod.cfg;
+		List<Row> rows = new ArrayList<>();
+		rows.add(new Row.Title("Look"));
+		rows.add(new Row.Toggle("Smooth font", cfg.smoothFont, saving(() -> {
+			cfg.smoothFont = !cfg.smoothFont;
+			Ui.clearCache();
+			actions.lookChanged();
+		})));
+		rows.add(new Row.Note("The bundled Inter font. Off: the Minecraft font everywhere in the mod.", Theme.MUTED));
+		rows.add(new Row.Toggle("Animations", cfg.animations, saving(() -> cfg.animations = !cfg.animations)));
+		rows.add(new Row.Note("Big numbers count up, pages fade in, switches and drop-downs ease, and coins per hour flashes green or red when it changes. Off: everything appears at once, as before.", Theme.MUTED));
+		rows.add(new Row.Toggle("Icons", cfg.icons, saving(() -> {
+			cfg.icons = !cfg.icons;
+			actions.lookChanged();
+		})));
+		rows.add(new Row.Note("Small item icons beside every page, section title and HUD card, on a chip in your accent colour. Off: text only, as before.", Theme.MUTED));
+		rows.add(new Row.Dropdown("HUD style", List.of("Cards", "Classic"), cfg.hudStyle == Config.HudStyle.CARDS ? 0 : 1, saving(i -> {
+			Config.HudStyle style = i == 0 ? Config.HudStyle.CARDS : Config.HudStyle.CLASSIC;
+			if (style == cfg.hudStyle) return;
+			cfg.hudStyle = style;
+			actions.lookChanged();
+		})));
+		rows.add(new Row.Note("Cards: rounded cards with a graph. Classic: the text HUD of 2.x.", Theme.MUTED));
+		Theme.Base[] bases = Theme.Base.values();
+		List<String> baseNames = new ArrayList<>();
+		for (Theme.Base b : bases) baseNames.add(b.label);
+		rows.add(new Row.Dropdown("Theme", baseNames, Theme.base().ordinal(), saving(i -> {
+			if (i < 0 || i >= bases.length || bases[i] == cfg.themeBase) return;
+			cfg.themeBase = bases[i];
+			cfg.applyTheme();
+			actions.lookChanged();
+		})));
+		rows.add(new Row.Note("Dark: the standard look. Midnight: deeper and bluer. OLED black: pure black panels. Used by the dashboard and the HUD cards.", Theme.MUTED));
+		int preset = Theme.presetIndex(cfg.accentColor);
+		rows.add(new Row.Swatches("Accent colour", Theme.ACCENT_PRESETS, preset, saving(i -> {
+			cfg.accentColor = Theme.ACCENT_PRESETS[i];
+			cfg.applyTheme();
+			actions.lookChanged();
+		})));
+		rows.add(new Row.Note((preset >= 0 ? Theme.ACCENT_NAMES[preset] : "Custom " + Theme.hex(cfg.accentColor))
+				+ ". Highlights, toggles, titles, the logo and HUD values. Green and red for up and down stay the same.", Theme.MUTED));
+		rows.add(new Row.Buttons(List.of(
+				new Row.Button("Custom hex colour", () -> actions.editColour(cfg.accentColor, rgb -> {
+					cfg.accentColor = rgb;
+					cfg.applyTheme();
+					cfg.save();
+					actions.lookChanged();
+				})),
+				new Row.Button("Reset to Dark + Amber", () -> {
+					cfg.themeBase = Theme.Base.DARK;
+					cfg.accentColor = Theme.DEFAULT_ACCENT;
+					cfg.applyTheme();
+					cfg.save();
+					actions.lookChanged();
+				}))));
+		rows.add(slider("HUD background opacity", cfg.hudOpacity, 0, 100, 5, cfg.hudOpacity + "%", v -> cfg.hudOpacity = (int) Math.round(v)));
+		rows.add(new Row.Note("How see-through every HUD card's background is. Text always stays solid. Default 85%.", Theme.MUTED));
+		rows.add(new Row.Toggle("HUD layout per activity", cfg.hudPerActivity, saving(() -> {
+			cfg.hudPerActivity = !cfg.hudPerActivity;
+			dev.tige.coaltracker.hud.HudManager.rebuild(net.minecraft.client.Minecraft.getInstance());
+		})));
+		rows.add(new Row.Note("Mining, fishing, foraging, slayer, dungeons and Diana each keep their own HUD layout; Anywhere is used otherwise. Pick the layout to edit at the top of /skycompanion edit. Off: one layout everywhere.", Theme.MUTED));
+
+		// Toast notifications (V2, 3.44.0)
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Toast notifications"));
+		rows.add(new Row.Toggle("Show notices as toasts", cfg.toasts, saving(() -> cfg.toasts = !cfg.toasts)));
+		rows.add(new Row.Note("Ability ready, fuel, goals, cookie, wrong gear, price alerts, events and more slide in as cards instead of chat lines. Off: chat only, as before. Move or hide the \"Toasts\" card in /skycompanion edit.", Theme.MUTED));
+		if (cfg.toasts) {
+			rows.add(slider("Seconds on screen", cfg.toastSeconds, 2, 15, 1, cfg.toastSeconds + " s", v -> cfg.toastSeconds = (int) Math.round(v)));
+			rows.add(slider("Most toasts at once", cfg.toastMax, 1, 5, 1, String.valueOf(cfg.toastMax), v -> cfg.toastMax = (int) Math.round(v)));
+			rows.add(new Row.Buttons(List.of(new Row.Button("Show a test toast", () -> dev.tige.coaltracker.toasts.Toasts.test(net.minecraft.client.Minecraft.getInstance())))));
+			rows.add(new Row.Title("Also send to chat"));
+			for (dev.tige.coaltracker.toasts.ToastKind k : dev.tige.coaltracker.toasts.ToastKind.values()) {
+				rows.add(new Row.Toggle(k.label, dev.tige.coaltracker.toasts.Toasts.alsoChat(k), saving(() -> {
+					if (dev.tige.coaltracker.toasts.Toasts.alsoChat(k)) cfg.toastAlsoChat.remove(k.name());
+					else cfg.toastAlsoChat.put(k.name(), true);
+				})));
+			}
+			rows.add(new Row.Note("On: that notice shows as a toast and in chat. Recaps, command replies and help always stay in chat.", Theme.MUTED));
+		}
+
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Session"));
+		if (Mod.sessions != null) {
+			rows.add(new Row.Buttons(List.of(
+					new Row.Button(Mod.TRACKER.paused ? "Resume" : "Pause", () -> Mod.TRACKER.paused = !Mod.TRACKER.paused),
+					new Row.Button("Stop and save", () -> Mod.sessions.stop(System.currentTimeMillis())),
+					new Row.Button("Start new", () -> Mod.sessions.start(System.currentTimeMillis())))));
+		}
+		rows.add(new Row.Toggle("New session on every warp or lobby swap", cfg.resetSessionOnWarp, saving(() -> cfg.resetSessionOnWarp = !cfg.resetSessionOnWarp)));
+		rows.add(new Row.Toggle("Mining after a stop starts a new session", cfg.autoStartAfterStop, saving(() -> cfg.autoStartAfterStop = !cfg.autoStartAfterStop)));
+		rows.add(slider("End the session after idle for", cfg.sessionIdleEndMinutes, 0, 120, 5,
+				cfg.sessionIdleEndMinutes == 0 ? "never" : cfg.sessionIdleEndMinutes + " min", v -> cfg.sessionIdleEndMinutes = (int) Math.round(v)));
+
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Discord summary"));
+		boolean hook = dev.tige.coaltracker.discord.DiscordText.validWebhook(cfg.discordWebhook);
+		rows.add(new Row.Toggle("Post session recaps to Discord", cfg.discordEnabled, saving(() -> {
+			cfg.discordEnabled = !cfg.discordEnabled && dev.tige.coaltracker.discord.DiscordText.validWebhook(cfg.discordWebhook);
+			if (cfg.discordEnabled) dev.tige.coaltracker.discord.Discord.changed();
+		})));
+		rows.add(new Row.Note(hook ? "Webhook " + dev.tige.coaltracker.discord.DiscordText.masked(cfg.discordWebhook) + ". " + dev.tige.coaltracker.discord.Discord.lastResult()
+				: "No webhook yet. In Discord: channel settings, Integrations, Webhooks, New Webhook, Copy Webhook URL, then press Paste link.", hook ? Theme.MUTED : Theme.WARN));
+		rows.add(new Row.Buttons(List.of(
+				new Row.Button("Paste link", saving(() -> {
+					String u = clipboardIn == null ? "" : clipboardIn.get();
+					if (dev.tige.coaltracker.discord.DiscordText.validWebhook(u)) {
+						cfg.discordWebhook = u.trim();
+						cfg.discordEnabled = true;
+						dev.tige.coaltracker.discord.Discord.changed();
+					}
+				})),
+				new Row.Button("Send test", () -> dev.tige.coaltracker.discord.Discord.test(t -> {
+					var p = net.minecraft.client.Minecraft.getInstance().player;
+					if (p != null) p.sendSystemMessage(net.minecraft.network.chat.Component.literal("§6[SkyCompanion] §f" + t));
+				})),
+				new Row.Button("Remove link", saving(() -> { cfg.discordWebhook = ""; cfg.discordEnabled = false; })))));
+		rows.add(slider("Skip sessions shorter than", cfg.discordMinMinutes, 0, 60, 1, cfg.discordMinMinutes + " min", v -> cfg.discordMinMinutes = (int) Math.round(v)));
+		rows.add(new Row.Toggle("Weekly summary after Monday's reset", cfg.discordWeekly, saving(() -> cfg.discordWeekly = !cfg.discordWeekly)));
+		rows.add(new Row.Toggle("Charts in posts", cfg.discordCharts, saving(() -> cfg.discordCharts = !cfg.discordCharts)));
+		rows.add(new Row.Toggle("Show IGN", cfg.discordShowIgn, saving(() -> cfg.discordShowIgn = !cfg.discordShowIgn)));
+		rows.add(new Row.Toggle("Show profile", cfg.discordShowProfile, saving(() -> cfg.discordShowProfile = !cfg.discordShowProfile)));
+		rows.add(new Row.Toggle("Show PC name (" + java.util.Objects.requireNonNullElse(dev.tige.coaltracker.discord.Discord.pcName(), "unknown") + ")", cfg.discordShowPc, saving(() -> cfg.discordShowPc = !cfg.discordShowPc)));
+		rows.add(new Row.Note("Only goes to your webhook on discord.com, never to Hypixel. Posts never ping anyone. Each PC posts its own sessions and its own weekly summary.", Theme.MUTED));
+
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Prices"));
+		rows.add(new Row.Dropdown("Selling method", labels(PriceMode.values(), Mod::priceLabel), cfg.priceMode.ordinal(), saving(i ->
+				cfg.priceMode = PriceMode.values()[i])));
+		rows.add(slider("Bazaar tax", cfg.bazaarTaxPercent, 0, 5, 0.125, trim(cfg.bazaarTaxPercent) + "%", v -> cfg.bazaarTaxPercent = v));
+		rows.add(slider("Refresh Bazaar prices every", cfg.priceRefreshSeconds, 10, 300, 10, cfg.priceRefreshSeconds + " s", v -> cfg.priceRefreshSeconds = (int) Math.round(v)));
+		rows.add(new Row.Toggle("Leave Rough and Flawed gemstones out of the best pick", cfg.skipFlawedGems, saving(() -> cfg.skipFlawedGems = !cfg.skipFlawedGems)));
+		if (!cfg.sellExactByMaterial.isEmpty()) {
+			rows.add(new Row.Note("Sell method picked by hand for: " + String.join(", ", cfg.sellExactByMaterial.keySet())
+					+ " (change on the Profit page, Selling methods)", Theme.MUTED));
+		}
+		if (!cfg.priceModeByMaterial.isEmpty()) {
+			rows.add(new Row.Note("Own selling method set for: " + String.join(", ", cfg.priceModeByMaterial.keySet())
+					+ " (change with /skycompanion price)", Theme.MUTED));
+		}
+
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("HUD"));
+		rows.add(new Row.Toggle("Show the HUD", cfg.enabled, saving(() -> cfg.enabled = !cfg.enabled)));
+		rows.add(new Row.Dropdown("Numbers shown", List.of("Session", cfg.showLifetime ? viewName() : "Lifetime"), cfg.showLifetime ? 1 : 0,
+				saving(i -> cfg.showLifetime = i == 1)));
+		rows.add(new Row.Dropdown("Lifetime totals", List.of("All profiles on this PC", "Current profile"), cfg.lifetimeScope == Config.LifetimeScope.ALL ? 0 : 1, saving(i ->
+				cfg.lifetimeScope = i == 0 ? Config.LifetimeScope.ALL : Config.LifetimeScope.PROFILE)));
+		rows.add(new Row.Note("Profile: " + Mod.PROFILE.label(Mod.PROFILE.current()) + (Mod.cfg.knownProfiles.size() > 1 ? " (" + Mod.cfg.knownProfiles.size() + " seen on this PC)" : ""), Theme.MUTED));
+		for (Group g : Group.values()) {
+			if (g != Group.GENERAL && skillFilter() != null && skillFilter() != g) continue;
+			boolean first = true;
+			for (HudElement e : HudManager.ELEMENTS) {
+				if (hudSkill(e.id) != g) continue;
+				if (first) rows.add(new Row.Note(g.title + " HUD elements", Theme.ACCENT));
+				first = false;
+				HudPlacement p = HudManager.placement(e);
+				rows.add(new Row.Toggle("Element: " + e.title, p.visible, saving(() -> p.visible = !p.visible)));
+			}
+		}
+		rows.add(new Row.Buttons(List.of(
+				new Row.Button("Arrange HUD", actions::openHudEditor),
+				new Row.Button("Reset layout", saving(() -> {
+					for (HudElement e : HudManager.ELEMENTS) HudManager.reset(e);
+				})))));
+		return rows;
+	}
+
+	static List<Row> spotify(Actions actions) {
+		Config cfg = Mod.cfg;
+		List<Row> rows = new ArrayList<>();
+		var np = dev.tige.coaltracker.spotify.Spotify.current();
+		boolean connected = dev.tige.coaltracker.spotify.Spotify.connected();
+		String account = dev.tige.coaltracker.spotify.Spotify.accountName();
+		rows.add(new Row.Cards(List.of(
+				new Row.Card("Spotify", connected ? (account.isEmpty() ? "Connected" : account) : "Not connected", connected ? Theme.GOOD : Theme.MUTED),
+				new Row.Card("Playing", np == null ? "–" : np.title(), Theme.TEXT))));
+		rows.add(new Row.KeyValue("Status", dev.tige.coaltracker.spotify.Spotify.status()));
+		String id = dev.tige.coaltracker.spotify.Spotify.clientId();
+		rows.add(new Row.KeyValue("Client ID", id.isEmpty() ? "not set" : id.substring(0, 6) + "…" + id.substring(id.length() - 4)));
+		List<Row.Button> buttons = new ArrayList<>();
+		buttons.add(new Row.Button("Paste Client ID", () -> {
+			String clip = clipboardIn.get();
+			if (clip == null || !dev.tige.coaltracker.spotify.Spotify.setClientId(clip)) spotifyPasteFailed = true;
+			else spotifyPasteFailed = false;
+		}));
+		if (!id.isEmpty() && !dev.tige.coaltracker.spotify.Spotify.loggingIn()) buttons.add(new Row.Button(connected ? "Log in again" : "Log in", InventoryPages::spotifyLogin));
+		if (connected) buttons.add(new Row.Button("Log out", dev.tige.coaltracker.spotify.Spotify::logout));
+		rows.add(new Row.Buttons(buttons));
+		if (spotifyPasteFailed) rows.add(new Row.Note("The clipboard does not hold a Client ID (32 letters and digits). Copy it from your Spotify app's Settings.", Theme.BAD));
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Setting up (once)"));
+		rows.add(new Row.Note("1. Open developer.spotify.com/dashboard, log in and click Create app.", Theme.MUTED));
+		rows.add(new Row.Note("2. Redirect URI: " + dev.tige.coaltracker.spotify.Pkce.REDIRECT_URI + " (click Add). Tick Web API. Save.", Theme.MUTED));
+		rows.add(new Row.Note("3. In the app's Settings copy the Client ID (never the secret), click Paste Client ID here, then Log in.", Theme.MUTED));
+		rows.add(new Row.Note("Only reads what is playing. Your login stays in config/coaltracker/spotify.json on this PC. Nothing is sent to Hypixel. Play, pause and skip stay with Spotify's own keys.", Theme.MUTED));
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Where the card shows"));
+		rows.add(new Row.Toggle("Show the Now playing card", HudManager.placement(HudManager.SPOTIFY).visible, saving(() -> {
+			var p = HudManager.placement(HudManager.SPOTIFY);
+			p.visible = !p.visible;
+		})));
+		rows.add(new Row.Dropdown("Show on", List.of("Every island", "Only islands I pick"), cfg.spotifyOnlyPickedIslands ? 1 : 0,
+				saving(i -> cfg.spotifyOnlyPickedIslands = i == 1)));
+		if (cfg.spotifyOnlyPickedIslands) {
+			List<String> names = new ArrayList<>(dev.tige.coaltracker.spotify.SpotifyIslands.KNOWN);
+			for (String own : cfg.spotifyIslands) if (names.stream().noneMatch(n -> n.equalsIgnoreCase(own))) names.add(names.size() - 1, own);
+			for (String name : names) {
+				boolean on = cfg.spotifyIslands.stream().anyMatch(n -> n.equalsIgnoreCase(name));
+				rows.add(new Row.Toggle(name, on, saving(() -> {
+					if (on) cfg.spotifyIslands.removeIf(n -> n.equalsIgnoreCase(name));
+					else cfg.spotifyIslands.add(name);
+				})));
+			}
+			String here = Mod.LOCATION.onSkyblock() ? Mod.LOCATION.area() : null;
+			if (here != null && names.stream().noneMatch(n -> n.equalsIgnoreCase(here))) {
+				rows.add(new Row.Buttons(List.of(new Row.Button("Add the island you are on (" + here + ")", saving(() -> cfg.spotifyIslands.add(here))))));
+			}
+		}
+		rows.add(new Row.Note("Move or resize the card in the HUD editor. It follows the HUD background opacity in Settings, and hides when nothing is playing.", Theme.MUTED));
+		return rows;
+	}
+
+
+	static boolean spotifyPasteFailed = false;
+}

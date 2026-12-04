@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+
+/* Dark theme tokens. Chart series colours are the validated dark-mode categorical palette, in fixed order. */
+@theme {
+	--color-bg: #0f1012;
+	--color-panel: #17181b;
+	--color-panel-2: #1e2024;
+	--color-line: #2a2c31;
+	--color-ink: #f0efec;
+	--color-ink-2: #c3c2b7;
+	--color-ink-3: #8b8a83;
+	--color-accent: #3987e5;
+	--color-good: #0ca30c;
+	--color-warn: #c98500;
+	--color-bad: #e66767;
+	--font-sans: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+	--font-mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+}
+
+:root {
+	color-scheme: dark;
+}
+
+body {
+	background: var(--color-bg);
+	color: var(--color-ink);
+	font-family: var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+	font-variant-numeric: tabular-nums;
+}
+
+/* Recharts tweaks for the dark surface */
+.recharts-cartesian-grid line {
+	stroke: var(--color-line);
+}
+.recharts-text {
+	fill: var(--color-ink-3);
+	font-size: 12px;
+}
+.recharts-tooltip-cursor {
+	fill: rgba(255, 255, 255, 0.04);
+}
+
+::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+::-webkit-scrollbar-thumb {
+	background: #2f3137;
+	border-radius: 5px;
+}
