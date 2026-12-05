@@ -9,9 +9,15 @@ interface Entry {
 	id: string; name: string; tier: string | null; how: string; rift: boolean; soulbound: string | null;
 	price: number | null; kind: Kind; mpGain: number; coinsPerMp: number | null; upgradeFrom: string | null; recomb: boolean; toTier: string | null;
 }
-interface PlanStep { id: string; name: string; tier: string | null; toTier: string | null; recomb: boolean; price: number; mpGain: number; mpAfter: number; coinsAfter: number; upgradeFrom: string | null }
-interface Plan { startMp: number; target: number; steps: PlanStep[]; reached: boolean; endMp: number; cost: number; notCountedMp: number; notCountedCount: number }
-interface MpInfo { bagMp: number; typedMp: number; target: number; savedTarget: number; savedTypedMp: number; plan: Plan | null }
+interface PlanStep { id: string; name: string; tier: string | null; toTier: string | null; recomb: boolean; price: number; mpGain: number; mpAfter: number; coinsAfter: number; upgradeFrom: string | null; itemPrice: number; resale: number; slotCoins: number }
+interface Plan { startMp: number; target: number; steps: PlanStep[]; reached: boolean; endMp: number; cost: number; notCountedMp: number; notCountedCount: number; slotsBought: number; slotCoins: number; resale: number; freeSlotsLeft: number; dropped: number }
+interface MpInfo {
+	bagMp: number; typedMp: number; target: number; savedTarget: number; savedTypedMp: number; plan: Plan | null;
+	bagSlots: number; slotPrice: number; savedBagSlots: number; savedSlotPrice: number; statNow: number; statEnd: number; tuningGain: number;
+}
+
+/** Accessory Power stat multiplier, same formula as the backend and the mod (29.97 x ln(0.0019 x AP + 1)^1.2). */
+const statMultiplier = (ap: number) => (ap <= 0 ? 0 : 29.97 * Math.pow(Math.log(0.0019 * ap + 1), 1.2));
 interface Report {
 	mp?: MpInfo;
 	catalog: { size: number; fetchedAt: number } | null;
@@ -38,12 +44,13 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
 	);
 }
 
-/** "1500", "1,500", "1.5k" -> 1500; blank -> 0; anything else -> null (same as the mod's number form). */
+/** "1500", "1,500", "1.5k", "10m" -> number; blank -> 0; anything else -> null (same as the mod's number form). */
 export function parseMp(v: string): number | null {
 	let t = v.trim().replace(/[,_]/g, '').toLowerCase();
 	if (!t) return 0;
 	let mult = 1;
 	if (t.endsWith('k')) { mult = 1000; t = t.slice(0, -1); }
+	else if (t.endsWith('m')) { mult = 1_000_000; t = t.slice(0, -1); }
 	const n = Number(t) * mult;
 	return Number.isFinite(n) && n >= 0 && n <= 1e9 ? Math.round(n) : null;
 }
@@ -72,7 +79,14 @@ function NumberBox({ label, value, placeholder, onCommit }: { label: string; val
 	);
 }
 
-function TargetCard({ mp, onTarget, onTyped, targetText, typedText }: { mp: MpInfo; onTarget: (v: string) => void; onTyped: (v: string) => void; targetText: string; typedText: string }) {
+interface PlanSwitches {
+	topTierOnly: boolean; setTopTierOnly: (v: boolean) => void;
+	sellOldTier: boolean; setSellOldTier: (v: boolean) => void;
+	slotsText: string; onSlots: (v: string) => void;
+	slotPriceText: string; onSlotPrice: (v: string) => void;
+}
+
+function TargetCard({ mp, onTarget, onTyped, targetText, typedText, sw }: { mp: MpInfo; onTarget: (v: string) => void; onTyped: (v: string) => void; targetText: string; typedText: string; sw: PlanSwitches }) {
 	const [all, setAll] = useState(false);
 	const p = mp.plan;
 	const start = mp.typedMp > 0 ? mp.typedMp : mp.bagMp;
@@ -86,6 +100,16 @@ function TargetCard({ mp, onTarget, onTyped, targetText, typedText }: { mp: MpIn
 					{mp.typedMp > 0 ? `Typed (bag adds up to ${mp.bagMp}).` : 'Added up from your bag. Abicase contacts are not in it: type your real AP if it differs.'}
 				</span>
 			</div>
+			<div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+				<NumberBox label="Bag slots" value={sw.slotsText} placeholder={mp.savedBagSlots ? String(mp.savedBagSlots) : 'e.g. 121'} onCommit={sw.onSlots} />
+				<NumberBox label="Jacobus +2 slots" value={sw.slotPriceText} placeholder={mp.savedSlotPrice ? short(mp.savedSlotPrice) : '10m'} onCommit={sw.onSlotPrice} />
+				<Toggle label="Highest tier only" value={sw.topTierOnly} onChange={sw.setTopTierOnly} />
+				<Toggle label="Sell the old tier" value={sw.sellOldTier} onChange={sw.setSellOldTier} />
+			</div>
+			<p className="mb-3 text-xs text-ink-3">
+				Bag slots: your total (121 in 119/121). When the bag is full, a new accessory also pays for +2 slots at Jacobus (10m at most); a higher tier uses its old slot.
+				Highest tier only buys each accessory's top tier straight away. Sell the old tier takes off what the replaced tier sells for (lowest BIN after AH fees).
+			</p>
 			{!p ? (
 				<p className="text-sm text-ink-2">Set a target, like 1500, to see the cheapest way to reach it. A target set on the mod's Accessories page shows here too.</p>
 			) : (
@@ -96,6 +120,16 @@ function TargetCard({ mp, onTarget, onTyped, targetText, typedText }: { mp: MpIn
 						<Stat label="Still needed" value={start >= p.target ? 0 : `+${p.target - start}`} />
 						<Stat label={p.reached ? 'Cost to reach' : "Cost (can't reach)"} value={p.steps.length ? short(p.cost) : p.reached ? '0' : '–'} sub={p.steps.length ? `${p.steps.length} ${p.steps.length === 1 ? 'buy' : 'buys'}, ends at ${p.endMp} AP` : undefined} />
 					</Grid>
+					<Grid cols={4}>
+						<Stat label="Stat multiplier" value={`${mp.statNow.toFixed(1)} → ${mp.statEnd.toFixed(1)}`} />
+						<Stat label="Stats from AP" value={mp.statNow > 0 ? `+${((mp.statEnd / mp.statNow - 1) * 100).toFixed(1)}%` : '–'} sub="AP gives less the more you have" />
+						<Stat label="Tuning Points" value={`+${mp.tuningGain}`} />
+						<Stat label="Bag slots" value={mp.bagSlots <= 0 ? 'not set' : p.slotsBought > 0 ? `buy ${p.slotsBought} × +2` : `${p.freeSlotsLeft} free after`}
+							sub={p.slotCoins > 0 ? `${short(p.slotCoins)} of the cost` : p.resale > 0 ? `${short(p.resale)} back from old tiers` : undefined} />
+					</Grid>
+					{p.dropped > 0 && start < p.target && (
+						<p className="mt-2 text-xs text-ink-3">Skipped {p.dropped} {p.dropped === 1 ? 'buy' : 'buys'} of a tier the plan would replace later: it buys the higher tier straight away.</p>
+					)}
 					{start >= p.target ? (
 						<Note>You already have {start} AP, at or above the target.</Note>
 					) : !p.reached ? (
@@ -106,19 +140,21 @@ function TargetCard({ mp, onTarget, onTyped, targetText, typedText }: { mp: MpIn
 					)}
 					{p.steps.length > 0 && (
 						<div className="mt-3">
-							<Table head={['#', 'Step', 'AP', 'Price', 'Coins so far', 'AP after']}>
+							<Table head={['#', 'Step', 'AP', 'Price', 'Coins so far', 'AP after', 'Stats']}>
 								{shown.map((st, i) => (
 									<tr key={i}>
 										<Td>{i + 1}</Td>
 										<Td right={false}>
 											{st.recomb && <Badge tone="accent">Recombobulate</Badge>}{st.recomb && ' '}
 											<span style={{ color: TIER[st.toTier ?? ''] ?? undefined }} className="font-medium">{st.name}</span>
-											{st.upgradeFrom && <span className="text-xs text-ink-3"> (upgrades your {st.upgradeFrom})</span>}
+											{st.upgradeFrom && <span className="text-xs text-ink-3"> (upgrades your {st.upgradeFrom}{st.resale > 0 ? `, sell it for ${short(st.resale)}` : ''})</span>}
+											{st.slotCoins > 0 && <span className="text-xs text-warn"> + {short(st.slotCoins)} for +2 bag slots</span>}
 										</Td>
 										<Td>+{st.mpGain}</Td>
 										<Td>{st.price === 0 ? <span className="text-good">free</span> : short(st.price)}</Td>
 										<Td>{short(st.coinsAfter)}</Td>
 										<Td>{st.mpAfter}</Td>
+										<Td>{mp.statNow > 0 ? `+${((statMultiplier(st.mpAfter) / mp.statNow - 1) * 100).toFixed(1)}%` : '–'}</Td>
 									</tr>
 								))}
 							</Table>
@@ -151,10 +187,14 @@ export default function Accessories() {
 	const [open, setOpen] = useState<Set<string>>(new Set());
 	const [targetText, setTargetText] = useState(() => store.get('accessories.mpTarget'));
 	const [typedText, setTypedText] = useState(() => store.get('accessories.typedMp'));
+	const [slotsText, setSlotsText] = useState(() => store.get('accessories.bagSlots'));
+	const [slotPriceText, setSlotPriceText] = useState(() => store.get('accessories.slotPrice'));
+	const [topTierOnly, setTopTierOnly] = useState(() => store.get('accessories.topTierOnly') === '1');
+	const [sellOldTier, setSellOldTier] = useState(() => store.get('accessories.sellOldTier') === '1');
 	const b = (v: boolean) => (v ? 1 : 0);
 	const num = (t: string) => { const v = parseMp(t); return t.trim() === '' || v === null ? undefined : v; };
 	const { data, error, reload } = useApi<Report>(
-		`/api/accessories${qs({ profile, sort, maxTierOnly: b(tiers === 'max'), soulboundFree: b(soulboundFree), hideSoulbound: b(hideSoulbound), hideRift: b(hideRift), showDiscontinued: b(showDiscontinued), showRecombs: b(showRecombs), target: num(targetText), typedMp: num(typedText) })}`,
+		`/api/accessories${qs({ profile, sort, maxTierOnly: b(tiers === 'max'), soulboundFree: b(soulboundFree), hideSoulbound: b(hideSoulbound), hideRift: b(hideRift), showDiscontinued: b(showDiscontinued), showRecombs: b(showRecombs), target: num(targetText), typedMp: num(typedText), topTierOnly: b(topTierOnly), sellOldTier: b(sellOldTier), bagSlots: num(slotsText), slotPrice: num(slotPriceText) })}`,
 		dataVersion,
 	);
 	if (error && !data) return <ErrorBox message={error} onRetry={reload} />;
@@ -191,6 +231,12 @@ export default function Accessories() {
 					typedText={typedText}
 					onTarget={(v) => { setTargetText(v); store.set('accessories.mpTarget', v); }}
 					onTyped={(v) => { setTypedText(v); store.set('accessories.typedMp', v); }}
+					sw={{
+						topTierOnly, setTopTierOnly: (v) => { setTopTierOnly(v); store.set('accessories.topTierOnly', v ? '1' : ''); },
+						sellOldTier, setSellOldTier: (v) => { setSellOldTier(v); store.set('accessories.sellOldTier', v ? '1' : ''); },
+						slotsText, onSlots: (v) => { setSlotsText(v); store.set('accessories.bagSlots', v); },
+						slotPriceText, onSlotPrice: (v) => { setSlotPriceText(v); store.set('accessories.slotPrice', v); },
+					}}
 				/>
 			)}
 			<Card

@@ -49,7 +49,12 @@ class MpPlanTest {
 					o.get("soulboundFree").getAsBoolean(), o.get("hideSoulbound").getAsBoolean(), o.get("hideRift").getAsBoolean(), o.get("showDiscontinued").getAsBoolean(), o.get("showRecombs").getAsBoolean());
 			Set<String> recombed = set(c.get("recombed"));
 			int start = c.get("startMp").isJsonNull() ? MpPlan.currentMp(cat, owned, recombed) : c.get("startMp").getAsInt();
-			MpPlan.Plan p = MpPlan.plan(cat, owned, recombed, bin::get, g.get("recombPrice").getAsDouble(), opt, start, c.get("target").getAsInt());
+			MpPlan.Extras ex = MpPlan.Extras.NONE;
+			if (c.has("extras")) {
+				JsonObject e = c.getAsJsonObject("extras");
+				ex = new MpPlan.Extras(e.get("topTierOnly").getAsBoolean(), e.get("sellOldTier").getAsBoolean(), e.get("bagSlots").getAsInt(), e.get("slotPrice").getAsDouble());
+			}
+			MpPlan.Plan p = MpPlan.plan(cat, owned, recombed, bin::get, g.get("recombPrice").getAsDouble(), opt, start, c.get("target").getAsInt(), ex);
 			List<JsonElement> exp = c.getAsJsonArray("expect").asList();
 			assertEquals(exp.size(), p.steps().size(), name + ": " + p.steps().stream().map(s -> s.acc().id() + (s.recomb() ? "(R)" : "")).toList());
 			for (int i = 0; i < exp.size(); i++) {
@@ -70,7 +75,37 @@ class MpPlanTest {
 			assertEquals(c.get("cost").getAsDouble(), p.cost(), 1e-6, name);
 			assertEquals(c.get("notCountedMp").getAsInt(), p.notCountedMp(), name);
 			assertEquals(c.get("notCountedCount").getAsInt(), p.notCountedCount(), name);
+			if (c.has("slotsBought")) assertEquals(c.get("slotsBought").getAsInt(), p.slotsBought(), name);
+			if (c.has("freeSlotsLeft")) assertEquals(c.get("freeSlotsLeft").getAsInt(), p.freeSlotsLeft(), name);
+			if (c.has("dropped")) assertEquals(c.get("dropped").getAsInt(), p.dropped(), name);
 		}
+	}
+
+	@Test
+	void statMultiplierTuningAndResale() {
+		assertEquals(0, MpPlan.statMultiplier(0), 1e-9);
+		assertEquals(34.65, MpPlan.statMultiplier(1101), 0.05);
+		assertEquals(42.89, MpPlan.statMultiplier(1500), 0.05);
+		assertEquals(110, MpPlan.tuningPoints(1109));
+		assertEquals(396, MpPlan.resale(400), 1e-6);
+		assertEquals(4_900_000, MpPlan.resale(5_000_000), 1e-6);
+		assertEquals(48_500_000, MpPlan.resale(50_000_000), 1e-6);
+		assertEquals(193_000_000, MpPlan.resale(200_000_000), 1e-6);
+		assertEquals(0, MpPlan.resale(-1), 1e-9);
+	}
+
+	@Test
+	void slotSettingsAreSavedPerProfile() {
+		AccessoryStore s = new AccessoryStore();
+		s.bagOrNew("p1").bagSlots = 121;
+		s.bagOrNew("p1").slotPrice = 8_000_000;
+		AccessoryStore t = new AccessoryStore();
+		t.load(s.toJson());
+		assertEquals(121, t.bag("p1").bagSlots);
+		assertEquals(8_000_000, t.bag("p1").slotPrice, 1e-6);
+		AccessoryStore u = new AccessoryStore();
+		u.load(new AccessoryStore().toJson());
+		assertNull(u.bag("p1"));
 	}
 
 	@Test

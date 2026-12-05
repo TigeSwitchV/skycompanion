@@ -306,7 +306,8 @@ export async function buildApp(cfg: AppConfig, opts: { log?: Log; onShutdown?: (
 		const q = req.query as Record<string, string>;
 		// app 1.29.0: target / typedMp from the page's MP target box; left out = what the mod saved for the profile
 		const n = (v: unknown) => (typeof v === 'string' && /^\d{1,9}$/.test(v) ? Number(v) : null);
-		return accessories.report(priceDirs(), typeof q.profile === 'string' ? q.profile : '', accessories.optionsFrom(q), n(q.target), n(q.typedMp));
+		return accessories.report(priceDirs(), typeof q.profile === 'string' ? q.profile : '', accessories.optionsFrom(q), n(q.target), n(q.typedMp),
+			accessories.planQueryFrom(q));
 	});
 	// Forge profit ledger (app 1.26.0): the mod's own forge-ledger.json, priced by the mod when each forge started and was collected.
 	server.get('/api/forge', async (req: Q) => {

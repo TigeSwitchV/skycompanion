@@ -256,11 +256,15 @@ export interface PlanStep {
 	/** Rarity after the step (the new tier's, or the recombobulated one). */
 	toTier: string | null;
 	recomb: boolean;
+	/** Coins spent at this step: itemPrice - resale (not below 0) + slotCoins (app 1.37.0). */
 	price: number;
 	mpGain: number;
 	mpAfter: number;
 	coinsAfter: number;
 	upgradeFrom: string | null;
+	itemPrice: number;
+	resale: number;
+	slotCoins: number;
 }
 
 export interface Plan {
@@ -272,6 +276,47 @@ export interface Plan {
 	cost: number;
 	notCountedMp: number;
 	notCountedCount: number;
+	/** +2 slot purchases at Jacobus in the plan, their coins, and coins back from selling replaced tiers (app 1.37.0). */
+	slotsBought: number;
+	slotCoins: number;
+	resale: number;
+	/** -1 when bag slots are not counted. */
+	freeSlotsLeft: number;
+	/** Steps removed as double buys. */
+	dropped: number;
+}
+
+/** The most Jacobus charges per +2 bag slots (wiki, 2026-12-05). Same as the mod's MpPlan.DEFAULT_SLOT_PRICE. */
+export const DEFAULT_SLOT_PRICE = 10_000_000;
+
+/** Plan settings beyond the list's filters (mod 3.72.0 / app 1.37.0, same as the mod's MpPlan.Extras). */
+export interface Extras {
+	topTierOnly: boolean;
+	sellOldTier: boolean;
+	/** The bag's total slots; 0 = unknown, slots ignored. */
+	bagSlots: number;
+	/** Coins for +2 slots at Jacobus. */
+	slotPrice: number;
+}
+
+export const NO_EXTRAS: Extras = { topTierOnly: false, sellOldTier: false, bagSlots: 0, slotPrice: DEFAULT_SLOT_PRICE };
+
+const slotsOn = (ex: Extras) => ex.bagSlots > 0 && ex.slotPrice > 0;
+
+/** Stat multiplier from Accessory Power: 29.97 x ln(0.0019 x AP + 1)^1.2 (wiki, 2026-12-05). */
+export function statMultiplier(ap: number): number {
+	return ap <= 0 ? 0 : 29.97 * Math.pow(Math.log(0.0019 * ap + 1), 1.2);
+}
+
+/** Tuning Points: one per 10 AP. */
+export const tuningPoints = (ap: number) => Math.floor(Math.max(0, ap) / 10);
+
+/** What a lowest BIN brings in after the BIN listing fee (1% / 2% from 10M / 2.5% from 100M) and the 1% collection fee above 1M. */
+export function resale(bin: number): number {
+	if (!(bin > 0)) return 0;
+	let fee = bin * (bin < 10_000_000 ? 0.01 : bin < 100_000_000 ? 0.02 : 0.025);
+	if (bin > 1_000_000) fee += bin * 0.01;
+	return bin - fee;
 }
 
 /** Magical Power the bag gives now: the best owned tier of each family, at its raised rarity when recombobulated. */
@@ -288,8 +333,8 @@ export function currentMp(cat: Catalog, owned: Set<string>, recombed: Set<string
 	return sum;
 }
 
-interface Fam { tiers: Accessory[]; have: Accessory | null; haveRecombed: boolean }
-interface Move { fam: Fam; acc: Accessory; recomb: boolean; tier: string | null; price: number | null; gain: number }
+interface Fam { tiers: Accessory[]; have: Accessory | null; haveRecombed: boolean; startHave: Accessory | null; startRecombed: boolean }
+interface Move { fam: Fam; acc: Accessory; recomb: boolean; tier: string | null; price: number | null; gain: number; rank: number }
 
 const famMp = (f: Fam) => {
 	if (!f.have) return 0;
@@ -299,7 +344,7 @@ const famMp = (f: Fam) => {
 
 /** Lower coins per MP first; then more MP, then name, new before recomb, then id (same as the mod). */
 function better(a: Move, b: Move): boolean {
-	const ra = a.price! / a.gain, rb = b.price! / b.gain;
+	const ra = a.rank / a.gain, rb = b.rank / b.gain;
 	if (ra !== rb) return ra < rb;
 	if (a.gain !== b.gain) return a.gain > b.gain;
 	const c = cmp(a.acc.name, b.acc.name);
@@ -308,15 +353,20 @@ function better(a: Move, b: Move): boolean {
 	return cmp(a.acc.id, b.acc.id) < 0;
 }
 
-function bestMove(cat: Catalog, f: Fam, bin: (id: string) => number, rp: number | null, opt: Options, priced: boolean): Move | null {
+const resaleOf = (a: Accessory, bin: (id: string) => number) => (a.soulbound ? 0 : resale(bin(a.id)));
+
+function bestMove(cat: Catalog, f: Fam, bin: (id: string) => number, rp: number | null, opt: Options, ex: Extras, free: number, priced: boolean): Move | null {
 	const have = famMp(f);
 	const mine = new Set<string>(f.have ? [f.have.id] : []);
+	const back = f.have && ex.sellOldTier ? resaleOf(f.have, bin) : 0;
+	const slotRank = !f.have && slotsOn(ex) && free <= 0 ? ex.slotPrice / 2 : 0;
 	let out: Move | null = null;
 	for (const a of f.tiers) {
 		if (f.have && (a === f.have || covered(cat, a.id, mine))) continue;
 		if (!opt.showDiscontinued && cat.ignored.has(a.id)) continue;
 		if (opt.hideRift && a.rift) continue;
 		if (opt.hideSoulbound && a.soulbound) continue;
+		if (ex.topTierOnly && higherOf(cat, a.id).size > 0) continue;
 		const gain = a.mp - have;
 		if (gain <= 0) continue;
 		let price: number | null;
@@ -326,14 +376,15 @@ function bestMove(cat: Catalog, f: Fam, bin: (id: string) => number, rp: number 
 			price = b > 0 ? b : null;
 		}
 		if (priced !== (price !== null)) continue;
-		const m: Move = { fam: f, acc: a, recomb: false, tier: a.tier, price, gain };
+		const rank = price === null ? 0 : Math.max(0, price - back) + slotRank;
+		const m: Move = { fam: f, acc: a, recomb: false, tier: a.tier, price, gain, rank };
 		if (!out || (priced ? better(m, out) : gain > out.gain || (gain === out.gain && cmp(a.id, out.acc.id) < 0))) out = m;
 	}
 	if (priced && opt.showRecombs && rp !== null && f.have && !f.haveRecombed && recombTier(f.have) && !(opt.hideRift && f.have.rift)) {
 		const to = recombTier(f.have)!;
 		const gain = magicalPower(f.have.id, to) - have;
 		if (gain > 0) {
-			const m: Move = { fam: f, acc: f.have, recomb: true, tier: to, price: rp, gain };
+			const m: Move = { fam: f, acc: f.have, recomb: true, tier: to, price: rp, gain, rank: rp };
 			if (!out || better(m, out)) out = m;
 		}
 	}
@@ -344,54 +395,113 @@ function bestMove(cat: Catalog, f: Fam, bin: (id: string) => number, rp: number 
  * Cheapest coins to reach {@code target} MP from {@code startMp}: greedy by coins per MP over every family's moves (any higher
  * tier, or recombobulating the owned one when recombs are on). Soulbound ones are free only with soulboundFree; unpriced ones
  * are reported as not counted. Same rules and tie-breaks as the mod's MpPlan (accessories-golden.json "plans").
+ * App 1.37.0 (mod 3.72.0): double buys of one family are dropped (every step before its last new tier), and the extras
+ * top tier only, sell the old tier and bag slots with Jacobus +2 slot purchases.
  */
 export function planToTarget(cat: Catalog, owned: Set<string>, recombed: Set<string>, lowestBin: (id: string) => number | undefined,
-	recombPrice: number | null, opt: Options, startMp: number, target: number): Plan {
+	recombPrice: number | null, opt: Options, startMp: number, target: number, ex: Extras = NO_EXTRAS): Plan {
 	const rp = recombPrice !== null && recombPrice > 0 ? recombPrice : null;
 	const fams = new Map<string, Fam>();
 	for (const a of cat.items.values()) {
 		const k = cat.family.get(a.id) ?? a.id;
-		if (!fams.has(k)) fams.set(k, { tiers: [], have: null, haveRecombed: false });
+		if (!fams.has(k)) fams.set(k, { tiers: [], have: null, haveRecombed: false, startHave: null, startRecombed: false });
 		fams.get(k)!.tiers.push(a);
 	}
 	for (const f of fams.values()) {
 		for (const a of f.tiers) if (owned.has(a.id) && (!f.have || ownedMp(a, recombed) > ownedMp(f.have, recombed))) f.have = a;
 		f.haveRecombed = !!f.have && recombed.has(f.have.id);
+		f.startHave = f.have;
+		f.startRecombed = f.haveRecombed;
 	}
 	const bin = (id: string) => {
 		const v = lowestBin(id);
 		return typeof v === 'number' && v > 0 ? v : -1;
 	};
-	const steps: PlanStep[] = [];
-	let mp = startMp, coins = 0;
+	let used = 0;
+	for (const id of owned) if (cat.items.has(id)) used++;
+	const freeStart = slotsOn(ex) ? Math.max(0, ex.bagSlots - used) : -1;
+
+	// 1. greedy picks
+	const picks: { fam: Fam; acc: Accessory; recomb: boolean; tier: string | null }[] = [];
+	let mp = startMp, free = freeStart;
 	const best = new Map<Fam, Move | null>();
-	for (const f of fams.values()) best.set(f, bestMove(cat, f, bin, rp, opt, true));
+	for (const f of fams.values()) best.set(f, bestMove(cat, f, bin, rp, opt, ex, free, true));
 	while (mp < target) {
 		let pick: Move | null = null;
 		for (const m of best.values()) if (m && (!pick || better(m, pick))) pick = m;
 		if (!pick) break;
 		const f = pick.fam;
-		let from: string | null = null;
+		const newFamily = !pick.recomb && !f.have;
 		if (pick.recomb) f.haveRecombed = true;
 		else {
-			from = f.have ? f.have.name : null;
 			f.have = pick.acc;
 			f.haveRecombed = false;
 		}
 		mp += pick.gain;
-		coins += pick.price!;
-		steps.push({ id: pick.acc.id, name: pick.acc.name, tier: pick.acc.tier, toTier: pick.tier, recomb: pick.recomb, price: pick.price!, mpGain: pick.gain, mpAfter: mp, coinsAfter: coins, upgradeFrom: from });
-		best.set(f, bestMove(cat, f, bin, rp, opt, true));
+		picks.push({ fam: f, acc: pick.acc, recomb: pick.recomb, tier: pick.tier });
+		const freeBefore = free > 0;
+		if (newFamily && slotsOn(ex)) free = free > 0 ? free - 1 : free + 1;
+		if (slotsOn(ex) && freeBefore !== free > 0) for (const g of fams.values()) best.set(g, bestMove(cat, g, bin, rp, opt, ex, free, true));
+		else best.set(f, bestMove(cat, f, bin, rp, opt, ex, free, true));
+	}
+
+	// 2. drop double buys
+	const lastNew = new Map<Fam, number>();
+	picks.forEach((p, i) => { if (!p.recomb) lastNew.set(p.fam, i); });
+	const kept = picks.filter((p, i) => { const last = lastNew.get(p.fam); return last === undefined || i >= last; });
+
+	// 3. prices, slots and MP in the kept order
+	for (const f of fams.values()) {
+		f.have = f.startHave;
+		f.haveRecombed = f.startRecombed;
+	}
+	const steps: PlanStep[] = [];
+	mp = startMp;
+	free = freeStart;
+	let coins = 0, slotTotal = 0, resaleTotal = 0, slotsBought = 0;
+	for (const p of kept) {
+		const f = p.fam;
+		const before = famMp(f);
+		let from: string | null = null, item: number, back = 0, slot = 0;
+		if (p.recomb) {
+			item = rp ?? 0;
+			f.haveRecombed = true;
+		} else {
+			item = p.acc.soulbound ? 0 : Math.max(0, bin(p.acc.id));
+			if (f.have) {
+				from = f.have.name;
+				if (ex.sellOldTier) back = resaleOf(f.have, bin);
+			} else if (slotsOn(ex)) {
+				if (free > 0) free--;
+				else {
+					slot = ex.slotPrice;
+					slotsBought++;
+					free++;
+				}
+			}
+			f.have = p.acc;
+			f.haveRecombed = false;
+		}
+		const gain = famMp(f) - before;
+		back = Math.min(back, item);
+		const price = item - back + slot;
+		mp += gain;
+		coins += price;
+		slotTotal += slot;
+		resaleTotal += back;
+		steps.push({ id: p.acc.id, name: p.acc.name, tier: p.acc.tier, toTier: p.tier, recomb: p.recomb, price, mpGain: gain, mpAfter: mp, coinsAfter: coins, upgradeFrom: from,
+			itemPrice: item, resale: back, slotCoins: slot });
 	}
 	let ncMp = 0, ncCount = 0;
 	for (const f of fams.values()) {
-		const m = bestMove(cat, f, bin, rp, opt, false);
+		const m = bestMove(cat, f, bin, rp, opt, ex, 1, false);
 		if (m) {
 			ncMp += m.gain;
 			ncCount++;
 		}
 	}
-	return { startMp, target, steps, reached: mp >= target, endMp: mp, cost: coins, notCountedMp: ncMp, notCountedCount: ncCount };
+	return { startMp, target, steps, reached: mp >= target, endMp: mp, cost: coins, notCountedMp: ncMp, notCountedCount: ncCount,
+		slotsBought, slotCoins: slotTotal, resale: resaleTotal, freeSlotsLeft: slotsOn(ex) ? free : -1, dropped: picks.length - kept.length };
 }
 
 // ---- the mod's files -----------------------------------------------------------------------------
@@ -416,6 +526,9 @@ export interface Bag {
 	/** Magical Power target / typed MP set on the mod's Accessories page (mod 3.30.0); 0 = none. */
 	mpTarget: number;
 	mpOverride: number;
+	/** Bag slots and Jacobus +2 price typed on the mod's Accessories page (mod 3.72.0); 0 = not set. */
+	bagSlots: number;
+	slotPrice: number;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -436,7 +549,8 @@ function bagOf(profile: string, b: any, folder: string): Bag {
 		for (const id of page?.recombed ?? []) recombed.add(String(id));
 	}
 	const num = (v: unknown) => (typeof v === 'number' && v > 0 ? Math.round(v) : 0);
-	return { profile, totalPages: total, pagesRead: read, oldestRead: oldest === Infinity ? 0 : oldest, newestRead: newest, owned, recombed, folder, mpTarget: num(b?.mpTarget), mpOverride: num(b?.mpOverride) };
+	return { profile, totalPages: total, pagesRead: read, oldestRead: oldest === Infinity ? 0 : oldest, newestRead: newest, owned, recombed, folder, mpTarget: num(b?.mpTarget), mpOverride: num(b?.mpOverride),
+		bagSlots: num(b?.bagSlots), slotPrice: num(b?.slotPrice) };
 }
 
 /** Every profile's bag found in the mod folders, newest read first (a profile seen on two PCs keeps the newer read). */
@@ -502,7 +616,16 @@ export function recombPrice(dirs: string[]): number | null {
 
 /** Everything the Accessories page shows. {@code profile}: the app's profile filter ('' = the newest bag read).
  * {@code target}/{@code typedMp}: from the page; null = use what the mod saved for that profile (0 = none). */
-export function report(dirs: string[], profile: string, opt: Options, target: number | null = null, typedMp: number | null = null) {
+export interface PlanQuery { topTierOnly: boolean; sellOldTier: boolean; bagSlots: number | null; slotPrice: number | null }
+
+export function planQueryFrom(q: Record<string, unknown>): PlanQuery {
+	const n = (v: unknown) => (typeof v === 'string' && /^\d{1,10}$/.test(v) ? Number(v) : null);
+	return { topTierOnly: bool(q.topTierOnly), sellOldTier: bool(q.sellOldTier), bagSlots: n(q.bagSlots), slotPrice: n(q.slotPrice) };
+}
+
+/** {@code pq}: app 1.37.0 plan switches; bagSlots/slotPrice null = what the mod saved for the profile. */
+export function report(dirs: string[], profile: string, opt: Options, target: number | null = null, typedMp: number | null = null,
+	pq: PlanQuery = { topTierOnly: false, sellOldTier: false, bagSlots: null, slotPrice: null }) {
 	const catalog = loadCatalog(dirs);
 	const bags = loadBags(dirs);
 	const ah = loadLowestBin(dirs);
@@ -515,8 +638,14 @@ export function report(dirs: string[], profile: string, opt: Options, target: nu
 	const tgt = target ?? bag?.mpTarget ?? 0;
 	const typed = typedMp ?? bag?.mpOverride ?? 0;
 	const start = typed > 0 ? typed : bagMp;
+	const bagSlots = pq.bagSlots ?? bag?.bagSlots ?? 0;
+	const slotPrice = (pq.slotPrice ?? bag?.slotPrice ?? 0) || DEFAULT_SLOT_PRICE;
+	const ex: Extras = { topTierOnly: pq.topTierOnly, sellOldTier: pq.sellOldTier, bagSlots, slotPrice };
+	const plan = tgt > 0 ? planToTarget(catalog, owned, recombed, (id) => ah.prices[id], rp, opt, start, tgt, ex) : null;
+	const endAp = Math.max(start, plan?.endMp ?? start);
 	const mp = { bagMp, typedMp: typed, target: tgt, savedTarget: bag?.mpTarget ?? 0, savedTypedMp: bag?.mpOverride ?? 0,
-		plan: tgt > 0 ? planToTarget(catalog, owned, recombed, (id) => ah.prices[id], rp, opt, start, tgt) : null };
+		bagSlots, slotPrice, savedBagSlots: bag?.bagSlots ?? 0, savedSlotPrice: bag?.slotPrice ?? 0,
+		statNow: statMultiplier(start), statEnd: statMultiplier(endAp), tuningGain: tuningPoints(endAp) - tuningPoints(start), plan };
 	return {
 		mp,
 		catalog: { size: catalog.items.size, fetchedAt: catalog.fetchedAt },

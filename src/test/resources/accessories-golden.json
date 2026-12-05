@@ -1,5 +1,5 @@
 {
- "comment": "Shared by the mod (MissingListTest) and the website (accessories.test.ts). Expected values worked out by hand. Counts are families.",
+ "comment": "Shared by the mod (MissingListTest) and the website (accessories.test.ts). Expected values worked out by hand. Counts are families. Plans since 3.72.0 (no double buys, extras: top tier only, sell the old tier, bag slots) were produced by MpPlan, checked by hand and confirmed by the website's own planToTarget.",
  "catalog": {
   "formatVersion": 1,
   "hypixelLastUpdated": 1,
@@ -95,7 +95,8 @@
   "WOLF_TALISMAN": 200,
   "WOLF_RING": 3000,
   "HEGEMONY_ARTIFACT": 320000000,
-  "OLD_BOOT": 5
+  "OLD_BOOT": 5,
+  "FEATHER_TALISMAN": 400
  },
  "how": {
   "WOLF_TALISMAN": "Dropped rarely from Old Wolves in the Hub.",
@@ -524,44 +525,25 @@
     "showRecombs": true
    },
    "recombed": [],
-   "startMp": null,
    "target": 20,
    "expect": [
     {
-     "id": "WOLF_TALISMAN",
-     "recomb": false,
-     "mpGain": 3,
-     "price": 200,
-     "mpAfter": 6,
-     "coinsAfter": 200,
-     "upgradeFrom": null
-    },
-    {
-     "id": "FEATHER_RING",
-     "recomb": false,
-     "mpGain": 2,
-     "price": 1000,
-     "mpAfter": 8,
-     "coinsAfter": 1200,
-     "upgradeFrom": "Feather Talisman"
-    },
-    {
      "id": "WOLF_RING",
      "recomb": false,
-     "mpGain": 5,
+     "mpGain": 8,
      "price": 3000,
-     "mpAfter": 13,
-     "coinsAfter": 4200,
-     "upgradeFrom": "Wolf Talisman"
+     "mpAfter": 11,
+     "coinsAfter": 3000,
+     "upgradeFrom": null
     },
     {
      "id": "FEATHER_ARTIFACT",
      "recomb": false,
-     "mpGain": 3,
+     "mpGain": 5,
      "price": 50000,
      "mpAfter": 16,
-     "coinsAfter": 54200,
-     "upgradeFrom": "Feather Ring"
+     "coinsAfter": 53000,
+     "upgradeFrom": "Feather Talisman"
     },
     {
      "id": "FEATHER_ARTIFACT",
@@ -569,15 +551,19 @@
      "mpGain": 4,
      "price": 5000000,
      "mpAfter": 20,
-     "coinsAfter": 5054200,
+     "coinsAfter": 5053000,
      "upgradeFrom": null
     }
    ],
    "reached": true,
    "endMp": 20,
-   "cost": 5054200,
+   "cost": 5053000,
    "notCountedMp": 15,
-   "notCountedCount": 2
+   "notCountedCount": 2,
+   "slotsBought": 0,
+   "freeSlotsLeft": -1,
+   "dropped": 2,
+   "startMp": null
   },
   {
    "name": "soulbound free, no rift, no recombs, cannot reach 100",
@@ -591,7 +577,6 @@
     "showRecombs": false
    },
    "recombed": [],
-   "startMp": null,
    "target": 100,
    "expect": [
     {
@@ -604,40 +589,22 @@
      "upgradeFrom": null
     },
     {
-     "id": "WOLF_TALISMAN",
-     "recomb": false,
-     "mpGain": 3,
-     "price": 200,
-     "mpAfter": 9,
-     "coinsAfter": 200,
-     "upgradeFrom": null
-    },
-    {
-     "id": "FEATHER_RING",
-     "recomb": false,
-     "mpGain": 2,
-     "price": 1000,
-     "mpAfter": 11,
-     "coinsAfter": 1200,
-     "upgradeFrom": "Feather Talisman"
-    },
-    {
      "id": "WOLF_RING",
      "recomb": false,
-     "mpGain": 5,
+     "mpGain": 8,
      "price": 3000,
-     "mpAfter": 16,
-     "coinsAfter": 4200,
-     "upgradeFrom": "Wolf Talisman"
+     "mpAfter": 14,
+     "coinsAfter": 3000,
+     "upgradeFrom": null
     },
     {
      "id": "FEATHER_ARTIFACT",
      "recomb": false,
-     "mpGain": 3,
+     "mpGain": 5,
      "price": 50000,
      "mpAfter": 19,
-     "coinsAfter": 54200,
-     "upgradeFrom": "Feather Ring"
+     "coinsAfter": 53000,
+     "upgradeFrom": "Feather Talisman"
     },
     {
      "id": "HEGEMONY_ARTIFACT",
@@ -645,15 +612,19 @@
      "mpGain": 32,
      "price": 320000000,
      "mpAfter": 51,
-     "coinsAfter": 320054200,
+     "coinsAfter": 320053000,
      "upgradeFrom": null
     }
    ],
    "reached": false,
    "endMp": 51,
-   "cost": 320054200,
+   "cost": 320053000,
    "notCountedMp": 0,
-   "notCountedCount": 0
+   "notCountedCount": 0,
+   "slotsBought": 0,
+   "freeSlotsLeft": -1,
+   "dropped": 2,
+   "startMp": null
   },
   {
    "name": "typed MP already above target",
@@ -674,7 +645,10 @@
    "endMp": 50,
    "cost": 0,
    "notCountedMp": 15,
-   "notCountedCount": 2
+   "notCountedCount": 2,
+   "slotsBought": 0,
+   "freeSlotsLeft": -1,
+   "dropped": 0
   },
   {
    "name": "owned talisman recombobulated",
@@ -690,33 +664,259 @@
    "recombed": [
     "FEATHER_TALISMAN"
    ],
-   "startMp": null,
    "target": 10,
    "expect": [
     {
-     "id": "WOLF_TALISMAN",
-     "recomb": false,
-     "mpGain": 3,
-     "price": 200,
-     "mpAfter": 8,
-     "coinsAfter": 200,
-     "upgradeFrom": null
-    },
-    {
      "id": "WOLF_RING",
      "recomb": false,
-     "mpGain": 5,
+     "mpGain": 8,
      "price": 3000,
      "mpAfter": 13,
-     "coinsAfter": 3200,
-     "upgradeFrom": "Wolf Talisman"
+     "coinsAfter": 3000,
+     "upgradeFrom": null
     }
    ],
    "reached": true,
    "endMp": 13,
-   "cost": 3200,
+   "cost": 3000,
    "notCountedMp": 15,
-   "notCountedCount": 2
+   "notCountedCount": 2,
+   "slotsBought": 0,
+   "freeSlotsLeft": -1,
+   "dropped": 1,
+   "startMp": null
+  },
+  {
+   "name": "top tier only to 20",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": false,
+    "hideSoulbound": false,
+    "hideRift": false,
+    "showDiscontinued": false,
+    "showRecombs": true
+   },
+   "recombed": [],
+   "target": 20,
+   "extras": {
+    "topTierOnly": true,
+    "sellOldTier": false,
+    "bagSlots": 0,
+    "slotPrice": 10000000
+   },
+   "expect": [
+    {
+     "id": "WOLF_RING",
+     "recomb": false,
+     "mpGain": 8,
+     "price": 3000,
+     "mpAfter": 11,
+     "coinsAfter": 3000,
+     "upgradeFrom": null
+    },
+    {
+     "id": "FEATHER_ARTIFACT",
+     "recomb": false,
+     "mpGain": 5,
+     "price": 50000,
+     "mpAfter": 16,
+     "coinsAfter": 53000,
+     "upgradeFrom": "Feather Talisman"
+    },
+    {
+     "id": "FEATHER_ARTIFACT",
+     "recomb": true,
+     "mpGain": 4,
+     "price": 5000000,
+     "mpAfter": 20,
+     "coinsAfter": 5053000,
+     "upgradeFrom": null
+    }
+   ],
+   "reached": true,
+   "endMp": 20,
+   "cost": 5053000,
+   "notCountedMp": 15,
+   "notCountedCount": 2,
+   "slotsBought": 0,
+   "freeSlotsLeft": -1,
+   "dropped": 0,
+   "startMp": null
+  },
+  {
+   "name": "sell the old tier to 20",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": false,
+    "hideSoulbound": false,
+    "hideRift": false,
+    "showDiscontinued": false,
+    "showRecombs": true
+   },
+   "recombed": [],
+   "target": 20,
+   "extras": {
+    "topTierOnly": false,
+    "sellOldTier": true,
+    "bagSlots": 0,
+    "slotPrice": 10000000
+   },
+   "expect": [
+    {
+     "id": "WOLF_RING",
+     "recomb": false,
+     "mpGain": 8,
+     "price": 3000,
+     "mpAfter": 11,
+     "coinsAfter": 3000,
+     "upgradeFrom": null
+    },
+    {
+     "id": "FEATHER_ARTIFACT",
+     "recomb": false,
+     "mpGain": 5,
+     "price": 49604,
+     "mpAfter": 16,
+     "coinsAfter": 52604,
+     "upgradeFrom": "Feather Talisman"
+    },
+    {
+     "id": "FEATHER_ARTIFACT",
+     "recomb": true,
+     "mpGain": 4,
+     "price": 5000000,
+     "mpAfter": 20,
+     "coinsAfter": 5052604,
+     "upgradeFrom": null
+    }
+   ],
+   "reached": true,
+   "endMp": 20,
+   "cost": 5052604,
+   "notCountedMp": 15,
+   "notCountedCount": 2,
+   "slotsBought": 0,
+   "freeSlotsLeft": -1,
+   "dropped": 2,
+   "startMp": null
+  },
+  {
+   "name": "1 bag slot (full), 10k per +2, to 20",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": false,
+    "hideSoulbound": false,
+    "hideRift": false,
+    "showDiscontinued": false,
+    "showRecombs": true
+   },
+   "recombed": [],
+   "target": 20,
+   "extras": {
+    "topTierOnly": false,
+    "sellOldTier": false,
+    "bagSlots": 1,
+    "slotPrice": 10000
+   },
+   "expect": [
+    {
+     "id": "WOLF_RING",
+     "recomb": false,
+     "mpGain": 8,
+     "price": 13000,
+     "mpAfter": 11,
+     "coinsAfter": 13000,
+     "upgradeFrom": null
+    },
+    {
+     "id": "FEATHER_ARTIFACT",
+     "recomb": false,
+     "mpGain": 5,
+     "price": 50000,
+     "mpAfter": 16,
+     "coinsAfter": 63000,
+     "upgradeFrom": "Feather Talisman"
+    },
+    {
+     "id": "FEATHER_ARTIFACT",
+     "recomb": true,
+     "mpGain": 4,
+     "price": 5000000,
+     "mpAfter": 20,
+     "coinsAfter": 5063000,
+     "upgradeFrom": null
+    }
+   ],
+   "reached": true,
+   "endMp": 20,
+   "cost": 5063000,
+   "notCountedMp": 15,
+   "notCountedCount": 2,
+   "slotsBought": 1,
+   "freeSlotsLeft": 1,
+   "dropped": 1,
+   "startMp": null
+  },
+  {
+   "name": "all extras, no recombs, to 400",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": false,
+    "hideSoulbound": false,
+    "hideRift": false,
+    "showDiscontinued": false,
+    "showRecombs": false
+   },
+   "recombed": [],
+   "target": 400,
+   "extras": {
+    "topTierOnly": true,
+    "sellOldTier": true,
+    "bagSlots": 1,
+    "slotPrice": 1000000
+   },
+   "expect": [
+    {
+     "id": "FEATHER_ARTIFACT",
+     "recomb": false,
+     "mpGain": 5,
+     "price": 49604,
+     "mpAfter": 8,
+     "coinsAfter": 49604,
+     "upgradeFrom": "Feather Talisman"
+    },
+    {
+     "id": "WOLF_RING",
+     "recomb": false,
+     "mpGain": 8,
+     "price": 1003000,
+     "mpAfter": 16,
+     "coinsAfter": 1052604,
+     "upgradeFrom": null
+    },
+    {
+     "id": "HEGEMONY_ARTIFACT",
+     "recomb": false,
+     "mpGain": 32,
+     "price": 320000000,
+     "mpAfter": 48,
+     "coinsAfter": 321052604,
+     "upgradeFrom": null
+    }
+   ],
+   "reached": false,
+   "endMp": 48,
+   "cost": 321052604,
+   "notCountedMp": 15,
+   "notCountedCount": 2,
+   "slotsBought": 1,
+   "freeSlotsLeft": 0,
+   "dropped": 0,
+   "startMp": null
   }
  ]
 }
