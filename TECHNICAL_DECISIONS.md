@@ -1075,3 +1075,13 @@ Tige's pick of idea E20 from `docs/FEATURE_IDEAS_6.md`; answers of 2026-12-05: b
 - AP5. Bag slots: the player types the total (`bagSlots`, add-only in accessories.json per profile; 0 = slots not counted). Used = owned ids the catalog knows. A new accessory needs a free slot; a higher tier or recomb does not. With none free, the step also buys +2 slots at `slotPrice` (add-only, default 10M = the wiki's stated maximum per +2) and the second slot is free for the next one. Ranking counts half the +2 price for a new accessory with no free slot.
 - AP6. Stat multiplier 29.97 x ln(0.0019 x AP + 1)^1.2 and Tuning Points (AP / 10) are shown now, at the end and per step ("Stats" = % more than now). Display only.
 - AP7. The capture tool now also dumps menus titled "Accessory Bag Upgrades" / "Jacobus" so the slot price can be read in a later version. `NumberEditScreen.parse` and the website's `parseMp` accept "10m".
+
+## "A reader broke" alert (G33, mod 3.74.0, 2026-12-05)
+
+Built on the recommended answers while Tige's answers are pending (thread "Add reader broke alert").
+- BR1. Feature Health now keeps, per reader, the last 14 local days it matched (`days`) and saw unreadable text (`oddDays`), plus the days each activity ran 10 minutes or more (`activeDays`, keys skyblock/mining/fishing/foraging/slayer/dungeons/diana). All add-only fields in `feature-health.json`; older jars drop them on save, which only delays an alert.
+- BR2. Went quiet: a watched reader (`BrokeRule.WATCHED`, readers that fire by themselves whenever their activity runs) that matched on at least 3 of the 5 active days before, then on none of the last 2 finished active days. Today never counts; a match after the last finished active day clears it.
+- BR3. Can't read: unreadable text on 2 different days after the last matching day. Any reader except web downloads (being offline is not a broken reader). This is the only alert for menus, because the player decides when to open them.
+- BR4. Menus, held items, web downloads, rare lines (drops, level-ups, deaths) and readers tied to a place, buff or tool you can stop using (God Potion, Filet, faction quests, Jacob, fuel, Compact, chests, pet XP) are never watched for going quiet. Tab widget readers are watched; the toast says "or that tab widget is off".
+- BR5. One toast per reader per break (toast kind READER, added at the end), a minute after joining SkyBlock, at most once a day per run; three or more at once become one summary toast. `alertedFor` stores the last-match time it was reported for, so it re-arms only after the reader matches again. `Config.readerAlerts` switches the toast off; the Feature Health page and the report always list "Look broken".
+- BR6. Mod only, no website.

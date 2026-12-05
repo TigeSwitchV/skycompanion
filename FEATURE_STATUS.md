@@ -906,3 +906,8 @@ Status: built, compiles, unit tests pass (mod and website share the golden `plan
 - Bag reader re-checked with Tige's capture of 2026-12-05 (capture-20261205-170037): 119 ids over 6 pages, matching the game's 119/121.
 - Jacobus prices per step are not on the wiki; the player types the price (default 10M, the stated maximum). The capture tool now dumps the "Accessory Bag Upgrades" menu so a later version can read it.
 - Run on Tige's real files (1101 AP to 1500): about 1.36B without slots, 1.42B with 121 slots (6 × +2 slots at 10M), 1.61B with highest tier only.
+
+
+## "A reader broke" alert (G33), mod 3.74.0 (2026-12-05)
+Status: built, compiles, unit tests pass (`BrokeRuleTest`). Not yet checked in game; needs about a week of play before it can fire. Decisions BR1 to BR6.
+- Feature Health keeps the days each reader matched and the days each activity ran 10+ minutes; a regular reader that goes quiet for 2 active days, or any reader that cannot read its text on 2 days, shows under "Look broken" on the Feature Health page and in the report, with one toast per break.

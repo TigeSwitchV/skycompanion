@@ -92,9 +92,67 @@ public final class Health {
 		}
 	}
 
-	/** Called on the game tick: saves at most once a minute when something changed. */
-	public static void tick() {
+	// ---- "A reader broke" alert (3.74.0, idea G33) ------------------------------------------------
+
+	private static final java.util.Map<BrokeRule.Watch, Integer> secondsToday = new java.util.EnumMap<>(BrokeRule.Watch.class);
+	private static String secondsDay = "";
+	private static long lastSecond;
+	private static long onSkyblockSince;
+	private static String checkedDay = "";
+	private static final long CHECK_AFTER_JOIN_MS = 60_000;
+
+	/**
+	 * Once a second: counts how long SkyBlock and the current activity ran today (a day counts after
+	 * {@link BrokeRule#ACTIVE_SECONDS}), and once a day, a minute after joining SkyBlock, reports newly broken readers.
+	 */
+	private static void tickBroke(long now, boolean onSkyblock, dev.tige.coaltracker.data.Activity activity,
+			java.util.function.Consumer<String> notify) {
+		if (now - lastSecond < 1000) return;
+		lastSecond = now;
+		if (!onSkyblock) {
+			onSkyblockSince = 0;
+			return;
+		}
+		String day = BOOK.day(now);
+		if (!day.equals(secondsDay)) {
+			secondsDay = day;
+			secondsToday.clear();
+		}
+		count(BrokeRule.Watch.SKYBLOCK, day);
+		BrokeRule.Watch w = BrokeRule.Watch.of(activity);
+		if (w != null) count(w, day);
+		if (onSkyblockSince == 0) onSkyblockSince = now;
+		if (now - onSkyblockSince >= CHECK_AFTER_JOIN_MS && !day.equals(checkedDay)) {
+			checkedDay = day;
+			List<BrokeRule.Broken> fresh = BrokeRule.fresh(BOOK, BrokeRule.find(BOOK, day));
+			if (fresh.isEmpty()) return;
+			for (BrokeRule.Broken b : fresh) BOOK.alerted(b.id(), b.lastMatch());
+			DebugCapture.log("health", "readers look broken: " + fresh);
+			if (dev.tige.coaltracker.core.Mod.cfg != null && dev.tige.coaltracker.core.Mod.cfg.readerAlerts)
+				for (String t : BrokeRule.toasts(fresh, Health::shortDate)) notify.accept(t);
+		}
+	}
+
+	private static void count(BrokeRule.Watch w, String day) {
+		int s = secondsToday.merge(w, 1, Integer::sum);
+		if (s == BrokeRule.ACTIVE_SECONDS) BOOK.markActive(w.key, day);
+	}
+
+	/** Readers that look broken now (for the page and the report). */
+	public static List<BrokeRule.Broken> broken() {
+		return BrokeRule.find(BOOK, BOOK.day(System.currentTimeMillis()));
+	}
+
+	private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("MMM d", java.util.Locale.ENGLISH).withZone(ZoneId.systemDefault());
+
+	public static String shortDate(long ms) {
+		return ms <= 0 ? "never" : SHORT.format(Instant.ofEpochMilli(ms));
+	}
+
+	/** Called on the game tick: broken-reader check once a second, saves at most once a minute when something changed. */
+	public static void tick(boolean onSkyblock, dev.tige.coaltracker.data.Activity activity, java.util.function.Consumer<String> notify) {
 		long now = System.currentTimeMillis();
+		tickBroke(now, onSkyblock, activity, notify);
 		if (now - lastSaveCheck < SAVE_EVERY_MS) return;
 		lastSaveCheck = now;
 		save();
@@ -165,6 +223,12 @@ public final class Health {
 		long cleared = BOOK.clearedAt();
 		sb.append(cleared > 0 ? ", cleared " + when(cleared) : "").append('\n');
 		sb.append(c[0]).append(" seen, ").append(c[1]).append(" never seen, ").append(c[2]).append(" with errors\n\n");
+		List<BrokeRule.Broken> broken = BrokeRule.find(BOOK, BOOK.day(now));
+		if (!broken.isEmpty()) {
+			sb.append("== LOOK BROKEN ==\n");
+			for (BrokeRule.Broken b : broken) sb.append(b.id()).append(" | ").append(BrokeRule.line(b, Health::shortDate).replaceAll("§.", "")).append('\n');
+			sb.append('\n');
+		}
 		for (State s : new State[]{State.ERRORS, State.NEVER, State.SEEN}) {
 			boolean head = false;
 			for (Row r : rows) {

@@ -55,6 +55,7 @@ public final class Toasts {
 			case FISHING -> Items.FISHING_ROD;
 			case PROFILE -> Items.NAME_TAG;
 			case DROP -> Items.DIAMOND;
+			case READER -> Items.SPYGLASS;
 		}));
 	}
 

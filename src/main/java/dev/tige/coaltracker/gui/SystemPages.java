@@ -70,6 +70,19 @@ public final class SystemPages {
 				new Row.Card("Never seen", String.valueOf(c[1]), c[1] > 0 ? Theme.TEXT : Theme.MUTED),
 				new Row.Card("Errors", String.valueOf(c[2]), c[2] > 0 ? Theme.BAD : Theme.MUTED),
 				new Row.Card("Couldn't read", String.valueOf(unread), unread > 0 ? Theme.WARN : Theme.MUTED))));
+		// "A reader broke" alert (3.74.0, idea G33)
+		List<dev.tige.coaltracker.health.BrokeRule.Broken> broken = dev.tige.coaltracker.health.Health.broken();
+		if (!broken.isEmpty()) {
+			rows.add(new Row.Title("Look broken (" + broken.size() + ")"));
+			for (var b : broken) {
+				rows.add(new Row.Note(dev.tige.coaltracker.health.BrokeRule.line(b, dev.tige.coaltracker.health.Health::shortDate), Theme.BAD));
+				var r = dev.tige.coaltracker.health.Readers.get(b.id());
+				if (r != null) rows.add(new Row.Note("    Feeds: " + r.feeds() + "  ·  To test: " + r.howTo(), Theme.DIM));
+			}
+			rows.add(new Row.Note("Usually a Hypixel update changed the text. It clears by itself once the reader matches again.", Theme.MUTED));
+		}
+		rows.add(new Row.Toggle("Toast when a reader looks broken", Mod.cfg.readerAlerts, Pages.saving(() -> Mod.cfg.readerAlerts = !Mod.cfg.readerAlerts)));
+		rows.add(new Row.Note("A reader that matched on most days you did its activity, then not on the last 2, or that could not read its text on 2 days. Once per break, a minute after you join SkyBlock.", Theme.MUTED));
 		rows.add(new Row.Dropdown("Show", HEALTH_FILTERS, healthFilter, i -> healthFilter = i));
 		long now = System.currentTimeMillis();
 		boolean armed = now - healthClearArmedAt < 5000;
