@@ -1065,3 +1065,10 @@ Tige's pick of the H pack from `docs/FEATURE_IDEAS_6.md` (round 6), after SkyBlo
 - HR3. Magic Find: since 0.27.3 Hypixel writes the MF star as a font icon (U+E01A). Every reader accepts any symbol before "Magic Find" (`[^\w\s()]* ?Magic Find`). `DropText.cleanName` strips the MF bracket and bonus from item names; `DropLog` cleans names saved by older versions on load and fills `magicFind` from them.
 - HR4. Compactors compacting inside sacks (0.27.3) need no change: sack messages are netted since 2.14.0.
 - HR5. Waiting: the Accessory Bag tab widget and the Jacobus slot cost need a capture; Mining Remastered (0.28: fractional ticks, 9-tier collections, Copper Ingot) and Pet Growth are on the Alpha only and wait for release.
+
+## Sparklines on every card, V28 (mod 3.71.0, 2026-12-05)
+Tige's pick of V28 from `docs/FEATURE_IDEAS_6.md`. Built on suggested answers; Tige's answers pending.
+- SPK1. The Tracker card already shows a coins/hr line in every activity, so the activity cards show their own main count per hour instead (Fishing sea creatures, Foraging logs, Slayer bosses, Diana burrows) rather than repeating coins/hr. Dungeons is left out (card only in the Dungeon Hub).
+- SPK2. `hud/CountSeries` (pure, tested) keeps (active ms, count) points in memory only, one every 15 s of active time like the session samples, halving past 480 points; a count or time going backwards starts it over (new session). Nothing is saved; the session format is unchanged.
+- SPK3. Fed from each card's text builder (`HudText.fishing()` etc., a few times a second, not per frame). The line array only changes when a point is added, so `Paint.sparkline` reuses its cached texture.
+- SPK4. `Config.cardSparklines` (Settings > Look, default on, travels in the settings file's Look part) hides every card line, the Tracker card's included. Lifetime view shows no activity lines.

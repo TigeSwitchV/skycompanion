@@ -35,6 +35,11 @@ public final class HudCards {
 
 	/** V7 (3.47.0): {@code icon} is the item id drawn on a chip before the title, or null for none. */
 	public static CardModel.Simple simple(List<String> lines, String icon) {
+		return simple(lines, icon, null);
+	}
+
+	/** V28 (3.71.0): {@code spark} (per-hour values, at least two) adds a line under the text; null or shorter: none. */
+	public static CardModel.Simple simple(List<String> lines, String icon, double[] spark) {
 		// Audit U5: every card title in the same colour, like the tracker card; " · extra" parts are drawn muted.
 		String title = TextUtil.strip(lines.get(0)).trim();
 		List<CardModel.Line> body = new java.util.ArrayList<>();
@@ -45,8 +50,16 @@ public final class HudCards {
 		if (icon != null) w = Math.max(w, titleWidth(title) + ICON_SPACE);
 		w += 2 * PAD;
 		int h = simpleHeight(body.size());
-		return new CardModel.Simple(title, body, w, h, icon);
+		boolean line = spark != null && spark.length >= 2;
+		if (line) {
+			w = Math.max(w, 2 * PAD + 80);
+			h += SPARK_H;
+		}
+		return new CardModel.Simple(title, body, w, h, icon, line ? spark : null);
 	}
+
+	/** V28: height a simple card's sparkline adds (20 px line + gap), like the Tracker card's graph. */
+	static final int SPARK_H = 24;
 
 	static int simpleHeight(int lines) {
 		return PAD + 9 + (lines > 0 ? 4 + lines * 10 : 0) + PAD - 2;
@@ -130,6 +143,7 @@ public final class HudCards {
 			}
 			y += 10;
 		}
+		if (c.spark() != null) Paint.sparkline(g, PAD, y + 2, w - PAD, y + 2 + SPARK_H - 4, c.spark(), Theme.ACCENT, false);
 	}
 
 	// ---- the Spotify card (3.22.0) -------------------------------------------------------------

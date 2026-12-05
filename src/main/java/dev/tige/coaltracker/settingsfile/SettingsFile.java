@@ -67,7 +67,7 @@ public final class SettingsFile {
 	private static final Set<String> HUD_KEYS = Set.of("hud", "hudLayouts", "hudPerActivity", "hudStyle", "hudOpacity", "hudX", "hudY",
 			"showLifetime", "effHudLines", "cooldownHotbar", "cooldownEverywhere", "dailiesEverywhere", "mayorEverywhere",
 			"spotifyOnlyPickedIslands", "spotifyIslands");
-	private static final Set<String> LOOK_KEYS = Set.of("themeBase", "accentColor", "smoothFont", "animations", "icons", "homeCards",
+	private static final Set<String> LOOK_KEYS = Set.of("themeBase", "accentColor", "smoothFont", "animations", "icons", "cardSparklines", "homeCards",
 			"chartStyle", "showMiscItems", "menuSkill", "toasts", "toastSeconds", "toastMax", "toastAlsoChat");
 	private static final Set<String> GOAL_KEYS = Set.of("goalsSoonestFirst", "affordList", "affordTooltip");
 	private static final Set<String> ALERT_KEYS = Set.of("priceAlerts", "priceAlertsAuctions", "eventLeads", "luckChat", "luckCreatures",

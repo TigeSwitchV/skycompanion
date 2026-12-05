@@ -899,3 +899,9 @@ Status: built, compiles, unit tests pass (mod and website, shared goldens recomp
 - H3 Mining Remastered and H5 Pet Growth: Alpha only, waiting for release.
 - H4 compactors in sacks: already handled since 2.14.0.
 - H6 Magic Find: the new MF icon is read by the rare drop, slayer, Diana and fishing readers; older rare-drop entries with names like "Foul Flesh) (+109 Magic Find" are cleaned on load and their MF filled in.
+
+## Sparklines on every card, V28 (mod 3.71.0, 2026-12-05)
+Built on the suggested answers while Tige's answers are pending; compiles, 637 unit tests pass (`CountSeriesTest` new). Not confirmed in game.
+- Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
+- Settings > Look > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
+- Checked in the cloud client with `-Dcoaltracker.preview=HUD` (example Fishing card).

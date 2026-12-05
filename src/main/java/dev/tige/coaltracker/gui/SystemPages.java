@@ -465,6 +465,8 @@ public final class SystemPages {
 			actions.lookChanged();
 		})));
 		rows.add(new Row.Note("Small item icons beside every page, section title and HUD card, on a chip in your accent colour. Off: text only, as before.", Theme.MUTED));
+		rows.add(new Row.Toggle("Card sparklines", cfg.cardSparklines, saving(() -> cfg.cardSparklines = !cfg.cardSparklines)));
+		rows.add(new Row.Note("A small per-hour line on HUD cards: coins on the Tracker card, sea creatures on Fishing, logs on Foraging, bosses on Slayer, burrows on Diana. Off: no lines.", Theme.MUTED));
 		rows.add(new Row.Dropdown("HUD style", List.of("Cards", "Classic"), cfg.hudStyle == Config.HudStyle.CARDS ? 0 : 1, saving(i -> {
 			Config.HudStyle style = i == 0 ? Config.HudStyle.CARDS : Config.HudStyle.CLASSIC;
 			if (style == cfg.hudStyle) return;
