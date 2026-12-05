@@ -10,12 +10,12 @@ Tige's request of 2026-12-05: one jar in the mods folder that keeps SkyCompanion
 ## How it works
 See decisions UL1 to UL8 in `TECHNICAL_DECISIONS.md`.
 
-## Open questions for Tige (defaults in use)
-- Every merge to main goes out (default) or only builds marked ready.
-- Private repo + read-only token per PC (default) or a public repo with the jars only.
-- 5 s longest wait at start (default).
+## Tige's answers (2026-12-05)
+- Every merge to main goes out automatically.
+- Private repo + token or public: Tige made the main repo public (2026-12-05) so friends need no token.
+- 5 s longest wait at start.
 
-## One-time setup per PC
-1. Make a fine-grained token at https://github.com/settings/personal-access-tokens/new: only repository TigeSwitchV/skycompanion, permission Contents: Read-only.
-2. Put `skycompanion-loader-1.0.0+26.2.jar` in the Prism mods folder (the old SkyCompanion jar may stay; it is cleaned up when the game closes).
-3. Start the game, copy the token, run `/skycompanion update token`, restart once. From then on every start checks for a new build.
+## Install (you or a friend)
+1. Install Fabric Loader 0.20.1+ for Minecraft 26.2 and Fabric API.
+2. Download `skycompanion-loader-X+26.2.jar` from the newest release on https://github.com/TigeSwitchV/skycompanion/releases and put it in the mods folder. Remove any older `coaltracker-*.jar` / `skycompanion-*.jar` (not the loader).
+3. Start the game. The loader downloads the newest SkyCompanion and loads it in the same launch; every later start checks for a new build (at most 5 s).
