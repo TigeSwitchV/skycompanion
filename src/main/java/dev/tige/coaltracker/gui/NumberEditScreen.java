@@ -51,6 +51,9 @@ public final class NumberEditScreen extends Screen {
 		if (t.endsWith("k")) {
 			mult = 1000;
 			t = t.substring(0, t.length() - 1);
+		} else if (t.endsWith("m")) { // 3.72.0: Jacobus slot prices like 10m
+			mult = 1_000_000;
+			t = t.substring(0, t.length() - 1);
 		}
 		try {
 			double v = Double.parseDouble(t) * mult;

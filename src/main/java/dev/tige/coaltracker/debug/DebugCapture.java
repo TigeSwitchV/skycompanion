@@ -87,7 +87,8 @@ public final class DebugCapture {
 	private static final Pattern TAB_PLAYER = Pattern.compile("^\\[\\d+\\] ");
 	private static final String[] MENU_KEYWORDS = {
 			"sack", "stash", "collection", "commission", "heart of the mountain", "skill", "mining", "forge",
-			"experiment", "superpairs", "chronomatron", "ultrasequencer", "quest", "trophy", "effects", "minion"};
+			"experiment", "superpairs", "chronomatron", "ultrasequencer", "quest", "trophy", "effects", "minion",
+			"accessory bag upgrades", "jacobus"};
 
 	public static boolean isOn() { return on; }
 

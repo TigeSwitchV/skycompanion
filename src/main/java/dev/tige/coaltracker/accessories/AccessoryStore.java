@@ -33,6 +33,10 @@ public final class AccessoryStore {
 		public int mpTarget;
 		/** Magical Power the player typed in place of the bag sum (3.30.0, "mpOverride"); 0 = use the bag. */
 		public int mpOverride;
+		/** The bag's total slots as the player typed them (3.72.0, add-only "bagSlots"); 0 = not set, slots not counted. */
+		public int bagSlots;
+		/** Coins Jacobus asks for +2 slots, typed by the player (3.72.0, add-only "slotPrice"); 0 = the default. */
+		public double slotPrice;
 
 		public Set<String> owned() {
 			Set<String> s = new HashSet<>();
@@ -114,6 +118,8 @@ public final class AccessoryStore {
 			b.addProperty("totalPages", e.getValue().totalPages);
 			if (e.getValue().mpTarget > 0) b.addProperty("mpTarget", e.getValue().mpTarget);
 			if (e.getValue().mpOverride > 0) b.addProperty("mpOverride", e.getValue().mpOverride);
+			if (e.getValue().bagSlots > 0) b.addProperty("bagSlots", e.getValue().bagSlots);
+			if (e.getValue().slotPrice > 0) b.addProperty("slotPrice", e.getValue().slotPrice);
 			JsonObject pages = new JsonObject();
 			for (Map.Entry<Integer, Page> p : e.getValue().pages.entrySet()) {
 				JsonObject po = new JsonObject();
@@ -143,6 +149,8 @@ public final class AccessoryStore {
 			bag.totalPages = b.has("totalPages") ? b.get("totalPages").getAsInt() : 0;
 			bag.mpTarget = b.has("mpTarget") ? b.get("mpTarget").getAsInt() : 0;
 			bag.mpOverride = b.has("mpOverride") ? b.get("mpOverride").getAsInt() : 0;
+			bag.bagSlots = b.has("bagSlots") ? b.get("bagSlots").getAsInt() : 0;
+			bag.slotPrice = b.has("slotPrice") ? b.get("slotPrice").getAsDouble() : 0;
 			if (b.has("pages")) for (Map.Entry<String, JsonElement> p : b.getAsJsonObject("pages").entrySet()) {
 				JsonObject po = p.getValue().getAsJsonObject();
 				List<String> ids = new ArrayList<>();

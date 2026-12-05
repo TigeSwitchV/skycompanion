@@ -900,7 +900,14 @@ Status: built, compiles, unit tests pass (mod and website, shared goldens recomp
 - H4 compactors in sacks: already handled since 2.14.0.
 - H6 Magic Find: the new MF icon is read by the rare drop, slayer, Diana and fishing readers; older rare-drop entries with names like "Foul Flesh) (+109 Magic Find" are cleaned on load and their MF filled in.
 
-## Sparklines on every card, V28 (mod 3.71.0, 2026-12-05)
+## Accessory Power per coin, honest version (mod 3.72.0 + app 1.37.0, 2026-12-05)
+Status: built, compiles, unit tests pass (mod and website share the golden `plans`; the website's own planner matched the plans the mod produced). Not yet checked in game. Decisions AP1 to AP7.
+- Upgrade of the Accessory Power target planner (idea E20, Tige's answers of 2026-12-05): no double buys (a lower tier later replaced is skipped), "Plan: highest tier only", "Plan: sell the old tier" (off by default), bag slots with Jacobus +2 slot price, stat multiplier and Tuning Points per step and in total. Same on the website Accessories page.
+- Bag reader re-checked with Tige's capture of 2026-12-05 (capture-20261205-170037): 119 ids over 6 pages, matching the game's 119/121.
+- Jacobus prices per step are not on the wiki; the player types the price (default 10M, the stated maximum). The capture tool now dumps the "Accessory Bag Upgrades" menu so a later version can read it.
+- Run on Tige's real files (1101 AP to 1500): about 1.36B without slots, 1.42B with 121 slots (6 × +2 slots at 10M), 1.61B with highest tier only.
+
+## Sparklines on every card, V28 (mod 3.73.0, 2026-12-05)
 Built on the suggested answers while Tige's answers are pending; compiles, 637 unit tests pass (`CountSeriesTest` new). Not confirmed in game.
 - Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
 - Settings > Look > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.

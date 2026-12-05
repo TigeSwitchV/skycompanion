@@ -361,42 +361,76 @@ public final class YouPages {
 			rows.add(new Row.Gap());
 			return;
 		}
-		var plan = dev.tige.coaltracker.accessories.MpPlan.plan(cat, owned, recombed, ah::lowestBin, recombPrice, opt, start, target);
+		Config c = Mod.cfg;
+		int slots = bag == null ? 0 : bag.bagSlots;
+		double slotPrice = bag == null || bag.slotPrice <= 0 ? dev.tige.coaltracker.accessories.MpPlan.DEFAULT_SLOT_PRICE : bag.slotPrice;
+		var ex = new dev.tige.coaltracker.accessories.MpPlan.Extras(c.accessoryPlanTopTierOnly, c.accessoryPlanSellOldTier, slots, slotPrice);
+		var plan = dev.tige.coaltracker.accessories.MpPlan.plan(cat, owned, recombed, ah::lowestBin, recombPrice, opt, start, target, ex);
 		rows.add(new Row.Cards(List.of(
 				new Row.Card(typed > 0 ? "Your AP (typed)" : "Your AP", bag == null && typed <= 0 ? "–" : String.valueOf(start), Theme.TEXT),
 				new Row.Card("Target", String.valueOf(target), Theme.ACCENT),
 				new Row.Card("Still needed", start >= target ? "0" : "+" + (target - start), Theme.ACCENT),
 				new Row.Card(plan.reached() ? "Cost to reach" : "Cost (can't reach)", plan.steps().isEmpty() ? (plan.reached() ? "0" : "–") : TextUtil.fmt(plan.cost()),
 						plan.reached() ? Theme.GOOD : Theme.BAD))));
+		double multNow = dev.tige.coaltracker.accessories.MpPlan.statMultiplier(start);
+		int endAp = Math.max(start, plan.endMp());
+		double multEnd = dev.tige.coaltracker.accessories.MpPlan.statMultiplier(endAp);
+		String slotsText = slots <= 0 ? "not set" : plan.slotsBought() > 0 ? "buy " + plan.slotsBought() + " × +2" : plan.freeSlotsLeft() + " free after";
+		rows.add(new Row.Cards(List.of(
+				new Row.Card("Stat multiplier", String.format(java.util.Locale.ROOT, "%.1f → %.1f", multNow, multEnd), Theme.TEXT),
+				new Row.Card("Stats from AP", multNow > 0 ? String.format(java.util.Locale.ROOT, "+%.1f%%", (multEnd / multNow - 1) * 100) : "–", Theme.ACCENT),
+				new Row.Card("Tuning Points", "+" + (dev.tige.coaltracker.accessories.MpPlan.tuningPoints(endAp) - dev.tige.coaltracker.accessories.MpPlan.tuningPoints(start)), Theme.ACCENT),
+				new Row.Card("Bag slots", slotsText, slots <= 0 ? Theme.MUTED : plan.slotsBought() > 0 ? Theme.BAD : Theme.TEXT))));
+		rows.add(new Row.Buttons(List.of(
+				new Row.Button(slots > 0 ? "Bag slots: " + slots : "Type my bag slots", () -> actions.editNumber("Accessory Bag slots", "Total slots (the 121 in 119/121; 0 = don't count slots)", slots, v -> {
+					store.bagOrNew(profile).bagSlots = v;
+					dev.tige.coaltracker.accessories.Accessories.saveSoon();
+				})),
+				new Row.Button("Jacobus +2 slots: " + TextUtil.fmt(slotPrice), () -> actions.editNumber("Jacobus price for +2 slots", "Coins (like 10m; 0 = the 10m maximum)", (int) slotPrice, v -> {
+					store.bagOrNew(profile).slotPrice = v;
+					dev.tige.coaltracker.accessories.Accessories.saveSoon();
+				})))));
+		rows.add(new Row.Toggle("Plan: highest tier only", c.accessoryPlanTopTierOnly, saving(() -> c.accessoryPlanTopTierOnly = !c.accessoryPlanTopTierOnly)));
+		rows.add(new Row.Toggle("Plan: sell the old tier", c.accessoryPlanSellOldTier, saving(() -> c.accessoryPlanSellOldTier = !c.accessoryPlanSellOldTier)));
+		rows.add(new Row.Note("Highest tier only: buy each accessory's top tier straight away instead of a lower one you would upgrade later. "
+				+ "Sell the old tier: a new tier costs its price minus what the tier it replaces sells for on the AH (lowest BIN after AH fees).", Theme.MUTED));
 		if (typed <= 0) rows.add(new Row.Note("Your AP is added up from your bag (best tier of each accessory, recombs counted). Abicase contacts aren't in it: use Type my AP if it differs from the game.", Theme.MUTED));
 		if (start >= target) {
 			rows.add(new Row.Note("You already have " + start + " AP, at or above the target.", Theme.GOOD));
 		} else {
 			if (plan.reached())
-				rows.add(new Row.Note(plan.steps().size() + (plan.steps().size() == 1 ? " buy" : " buys") + " reach " + plan.endMp() + " AP for about " + TextUtil.fmt(plan.cost()) + " coins.", Theme.GOOD));
+				rows.add(new Row.Note(plan.steps().size() + (plan.steps().size() == 1 ? " buy" : " buys") + " reach " + plan.endMp() + " AP for about " + TextUtil.fmt(plan.cost()) + " coins"
+						+ (plan.slotCoins() > 0 ? ", " + TextUtil.fmt(plan.slotCoins()) + " of it for bag slots" : "")
+						+ (plan.resale() > 0 ? ", after " + TextUtil.fmt(plan.resale()) + " back from selling old tiers" : "") + ".", Theme.GOOD));
 			else
 				rows.add(new Row.Note("Everything with a price only gets you to " + plan.endMp() + " AP (" + plan.stillNeeded() + " short)"
 						+ (plan.steps().isEmpty() ? "." : ", for about " + TextUtil.fmt(plan.cost()) + " coins."), Theme.BAD));
+			if (plan.dropped() > 0)
+				rows.add(new Row.Note("Skipped " + plan.dropped() + (plan.dropped() == 1 ? " buy" : " buys") + " of a tier the plan would replace later: it buys the higher tier straight away.", Theme.MUTED));
+			if (slots <= 0)
+				rows.add(new Row.Note("Bag slots aren't counted yet. Type your total slots (the second number in the bag, like 121 in 119/121) so new accessories add Jacobus's slot price when the bag is full.", Theme.MUTED));
 			if (plan.notCountedCount() > 0)
 				rows.add(new Row.Note("Not counted: +" + plan.notCountedMp() + " AP from " + plan.notCountedCount() + (plan.notCountedCount() == 1 ? " accessory" : " accessories")
 						+ " with no price (" + (opt.soulboundFree() ? "" : "soulbound or ") + "no Auction House listing). They are in the list below.", Theme.MUTED));
 			if (!plan.steps().isEmpty()) {
-				float[] edges = {0.58f, 0.72f, 0.87f, 1f};
-				rows.add(new Row.Table(new String[]{"Step", "+AP", "Price", "Spent", "Total"}, edges, true));
+				float[] edges = {0.56f, 0.66f, 0.79f, 0.9f, 1f};
+				rows.add(new Row.Table(new String[]{"Step", "+AP", "Price", "Spent", "Total", "Stats"}, edges, true));
 				int n = mpPlanAll ? plan.steps().size() : Math.min(MP_PLAN_ROWS, plan.steps().size());
 				for (int i = 0; i < n; i++) {
 					var st = plan.steps().get(i);
 					var a = st.acc();
-					String nm = a.name().length() > 24 ? a.name().substring(0, 23) + "…" : a.name();
+					String nm = a.name().length() > 22 ? a.name().substring(0, 21) + "…" : a.name();
 					String name = st.recomb()
 							? "§6R §r" + dev.tige.coaltracker.accessories.AccessoryCatalog.tierColor(st.tier()) + nm
-							: dev.tige.coaltracker.accessories.AccessoryCatalog.tierColor(a.tier()) + nm + (st.upgradeFrom() != null ? " §7*" : "");
+							: dev.tige.coaltracker.accessories.AccessoryCatalog.tierColor(a.tier()) + nm + (st.upgradeFrom() != null ? " §7*" : "") + (st.slotCoins() > 0 ? " §e+2" : "");
+					double gainPct = multNow > 0 ? (dev.tige.coaltracker.accessories.MpPlan.statMultiplier(st.mpAfter()) / multNow - 1) * 100 : 0;
 					rows.add(new Row.Table(new String[]{"§7" + (i + 1) + ". §r" + name, "+" + st.mpGain(), st.price() == 0 ? "§afree" : TextUtil.fmt(st.price()),
-							TextUtil.fmt(st.coinsAfter()), "§7" + st.mpAfter()}, edges, false));
+							TextUtil.fmt(st.coinsAfter()), "§7" + st.mpAfter(), String.format(java.util.Locale.ROOT, "§7+%.1f%%", gainPct)}, edges, false));
 				}
 				if (plan.steps().size() > MP_PLAN_ROWS)
 					rows.add(new Row.Buttons(List.of(new Row.Button(mpPlanAll ? "Show first " + MP_PLAN_ROWS : "Show all " + plan.steps().size() + " steps", () -> mpPlanAll = !mpPlanAll))));
-				rows.add(new Row.Note("§6R§r = apply a Recombobulator 3000 to it. * = a higher tier of one you own (the old one stops counting). Spent = coins so far, Total = your AP after that step. "
+				rows.add(new Row.Note("§6R§r = apply a Recombobulator 3000 to it. * = a higher tier of one you own (the old one stops counting). §e+2§r = the bag is full, so the price includes +2 slots from Jacobus. "
+						+ "Spent = coins so far, Total = your AP after that step, Stats = how much more the AP stat multiplier gives than now (AP gives less the more you have). "
 						+ "Prices move: it's an estimate from lowest BINs and the Recombobulator's Bazaar price. Follows the filters below (soulbound free, Rift, recombs, discontinued).", Theme.MUTED));
 			}
 		}

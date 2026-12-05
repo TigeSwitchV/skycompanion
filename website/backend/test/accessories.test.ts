@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { compute, covered, currentMp, loadBags, optionsFrom, parseCatalog, planToTarget, report, type Options } from '../src/services/accessories.js';
+import { compute, covered, currentMp, loadBags, NO_EXTRAS, optionsFrom, parseCatalog, planToTarget, report, resale, statMultiplier, tuningPoints, type Options } from '../src/services/accessories.js';
 
 const golden = JSON.parse(fs.readFileSync(new URL('./fixtures/accessories-golden.json', import.meta.url), 'utf8'));
 
@@ -37,7 +37,7 @@ describe('missing accessories (must match the mod MissingList)', () => {
 		for (const c of golden.plans) {
 			const rec = new Set<string>(c.recombed);
 			const start = c.startMp ?? currentMp(cat, owned, rec);
-			const p = planToTarget(cat, owned, rec, bin, golden.recombPrice, c.options as Options, start, c.target);
+			const p = planToTarget(cat, owned, rec, bin, golden.recombPrice, c.options as Options, start, c.target, c.extras ?? NO_EXTRAS);
 			expect(p.steps.map((s) => s.id + (s.recomb ? '(R)' : '')), c.name).toEqual(c.expect.map((x: { id: string; recomb: boolean }) => x.id + (x.recomb ? '(R)' : '')));
 			c.expect.forEach((x: { mpGain: number; price: number; mpAfter: number; coinsAfter: number; upgradeFrom: string | null }, i: number) => {
 				const s = p.steps[i];
@@ -52,7 +52,21 @@ describe('missing accessories (must match the mod MissingList)', () => {
 			expect(p.cost).toBeCloseTo(c.cost, 6);
 			expect(p.notCountedMp, c.name).toBe(c.notCountedMp);
 			expect(p.notCountedCount, c.name).toBe(c.notCountedCount);
+			if (c.slotsBought !== undefined) expect(p.slotsBought, c.name).toBe(c.slotsBought);
+			if (c.freeSlotsLeft !== undefined) expect(p.freeSlotsLeft, c.name).toBe(c.freeSlotsLeft);
+			if (c.dropped !== undefined) expect(p.dropped, c.name).toBe(c.dropped);
 		}
+	});
+
+	it('stat multiplier, tuning points and resale (same numbers as the mod)', () => {
+		expect(statMultiplier(0)).toBe(0);
+		expect(statMultiplier(1101)).toBeCloseTo(34.65, 1);
+		expect(statMultiplier(1500)).toBeCloseTo(42.89, 1);
+		expect(tuningPoints(1109)).toBe(110);
+		expect(resale(400)).toBeCloseTo(396, 6);
+		expect(resale(5_000_000)).toBeCloseTo(4_900_000, 6);
+		expect(resale(50_000_000)).toBeCloseTo(48_500_000, 6);
+		expect(resale(200_000_000)).toBeCloseTo(193_000_000, 6);
 	});
 
 	it('uses the target and typed MP the mod saved, unless the page sends its own', () => {
@@ -64,7 +78,7 @@ describe('missing accessories (must match the mod MissingList)', () => {
 		const r = report([d], 'p1', optionsFrom({}));
 		expect(r.mp!.bagMp).toBe(3);
 		expect(r.mp!.plan!.target).toBe(20);
-		expect(r.mp!.plan!.cost).toBeCloseTo(5054200, 6);
+		expect(r.mp!.plan!.cost).toBeCloseTo(5053000, 6);
 		const r2 = report([d], 'p1', optionsFrom({}), 10, 50);
 		expect(r2.mp!.plan!.steps).toEqual([]);
 		expect(r2.mp!.plan!.startMp).toBe(50);
