@@ -31,7 +31,7 @@ describe('upgrade maths (must match the mod UpgradeMath)', () => {
 		expect(nextBreakpoint(3800, false, 30000)).toBe(114000);
 		expect(nextBreakpoint(30, true, 8400)).toBe(-1);
 		const lines = blockLines({ yellow_stained_glass: 70, yellow_stained_glass_pane: 20, stone: 10 }, 9000);
-		expect(lines[0]).toMatchObject({ name: 'Topaz', count: 90, ticks: 13, nextSpeed: 9121 });
+		expect(lines[0]).toMatchObject({ name: 'Topaz', count: 90, ticks: 12, nextSpeed: 9131 });
 		expect(lines[1]).toMatchObject({ name: 'Hard Stone', ticks: 1, nextSpeed: null });
 	});
 });

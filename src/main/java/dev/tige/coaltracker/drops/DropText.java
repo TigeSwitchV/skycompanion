@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
  *   <li>"CRAZY RARE DROP! (Overflux Capacitor) (+303% ✯ Magic Find)" (slayer wording)</li>
  *   <li>"RARE DROP! You dug out a Griffin Feather!" (Diana)</li>
  *   <li>"PET DROP! Baby Yeti (+150 ✯ Magic Find)"</li>
+ *   <li>Since 0.27.3 Hypixel draws the Magic Find star as a font icon (U+E01A), so any symbol is accepted there (3.69.0).</li>
  * </ul>
  * Lines must start with the drop word, so players typing it in chat ("[MVP+] Name: RARE DROP! ...") never count.
  */
@@ -25,7 +26,7 @@ public final class DropText {
 	}
 
 	private static final Pattern HEAD = Pattern.compile("^(PET DROP|(?:RARE|VERY RARE|CRAZY RARE|INSANE|PRAY TO RNGESUS|RNGESUS INCARNATE)(?: DROP)?)! (.+)$");
-	private static final Pattern MAGIC_FIND = Pattern.compile("\\(\\+([\\d.,]+)%? ?✯? ?Magic Find\\)", Pattern.CASE_INSENSITIVE);
+	private static final Pattern MAGIC_FIND = Pattern.compile("\\(\\+([\\d.,]+)%? ?[^\\w\\s()]* ?Magic Find\\)", Pattern.CASE_INSENSITIVE);
 	/** Any other bonus in brackets at the end, e.g. "(+20 ♣ Pet Luck)". */
 	private static final Pattern TRAILING_BONUS = Pattern.compile("\\s*\\(\\+[^()]*\\)\\s*!?$");
 	private static final Pattern DUG = Pattern.compile("^You dug out (?:an? )?(.+?)!?$");
@@ -76,6 +77,37 @@ public final class DropText {
 		if (rest.startsWith("(") && rest.endsWith(")")) rest = rest.substring(1, rest.length() - 1).trim();
 		if (rest.isEmpty()) return null;
 		return new Drop(rarity, rest, Math.max(1, count), mf);
+	}
+
+	/**
+	 * Tidies an item name saved by an older version (3.69.0): before Hypixel's Magic Find icon was understood,
+	 * names like "Foul Flesh) (+109 Magic Find" were stored. Removes the Magic Find bracket, other "(+...)"
+	 * bonuses and parentheses left without a partner at either end.
+	 */
+	public static String cleanName(String name) {
+		if (name == null) return "?";
+		String s = MAGIC_FIND.matcher(name).replaceAll("");
+		s = s.replaceAll("\\s*\\(\\+[^()]*(?:\\)|$)", "").trim();
+		boolean changed = true;
+		while (changed && !s.isEmpty()) {
+			changed = false;
+			if (s.startsWith("(") && s.indexOf(')') < 0) { s = s.substring(1).trim(); changed = true; }
+			else if (s.endsWith(")") && s.indexOf('(') < 0) { s = s.substring(0, s.length() - 1).trim(); changed = true; }
+			else if (s.startsWith("(") && s.endsWith(")") && s.indexOf(')') == s.length() - 1) { s = s.substring(1, s.length() - 1).trim(); changed = true; }
+		}
+		return s.isEmpty() ? name.trim() : s;
+	}
+
+	/** The Magic Find number in a text such as "(+109 Magic Find)", or -1. */
+	public static double magicFindIn(String text) {
+		if (text == null) return -1;
+		Matcher f = MAGIC_FIND.matcher(text);
+		if (!f.find()) return -1;
+		try {
+			return Double.parseDouble(f.group(1).replace(",", ""));
+		} catch (NumberFormatException e) {
+			return -1;
+		}
 	}
 
 	/** Item name used to price a pet drop: "Baby Yeti" is not an item id, so pets stay unpriced unless named plainly. */

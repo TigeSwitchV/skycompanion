@@ -66,7 +66,7 @@ class UpgradeTest {
 
 	@Test
 	void breakpoints() {
-		// Topaz 3800 at 9000 speed: 13 ticks; 12 ticks needs 30*3800/12.5 = 9120 -> first speed above is 9121.
+		// A 3800-strength block (Topaz before 0.27.3) at 9000 speed: 13 ticks; 12 ticks needs 30*3800/12.5 = 9120 -> first speed above is 9121.
 		assertEquals(9121, UpgradeMath.nextBreakpoint(3800, false, 9000));
 		assertEquals(12, UpgradeMath.ticks(3800, false, 9121));
 		assertEquals(13, UpgradeMath.ticks(3800, false, 9120));
@@ -81,7 +81,7 @@ class UpgradeTest {
 	void blockStrengthTable() {
 		assertEquals(30, BlockStrength.of("coal_ore").strength());
 		assertTrue(BlockStrength.of("minecraft:coal_ore").ore());
-		assertEquals(3800, BlockStrength.of("yellow_stained_glass_pane").strength());
+		assertEquals(3500, BlockStrength.of("yellow_stained_glass_pane").strength());
 		assertNull(BlockStrength.of("player_wall_head"));
 		assertEquals("yellow_stained_glass", BlockStrength.blockOfGem("TOPAZ"));
 	}

@@ -71,7 +71,7 @@ public final class SlayerText {
 	private static final Pattern LEVEL = Pattern.compile("(Zombie|Spider|Wolf|Enderman|Blaze|Vampire) Slayer LVL (\\d+) - (?:Next LVL in ([\\d,]+) XP!?|LVL MAXED OUT!?)", Pattern.CASE_INSENSITIVE);
 	private static final Pattern RNG = Pattern.compile("RNG Meter - ([\\d,]+) Stored XP", Pattern.CASE_INSENSITIVE);
 	private static final Pattern DROP = Pattern.compile("^(RARE|VERY RARE|CRAZY RARE|INSANE|PRAY TO RNGESUS|RNGESUS INCARNATE)(?: DROP)?! (.+)$");
-	private static final Pattern MAGIC_FIND = Pattern.compile("\\s*\\(\\+[\\d.,]+%? ?✯? ?Magic Find\\)\\s*$");
+	private static final Pattern MAGIC_FIND = Pattern.compile("\\s*\\(\\+[\\d.,]+%? ?[^\\w\\s()]* ?Magic Find\\)\\s*$");
 	private static final Pattern COUNT_PREFIX = Pattern.compile("^(\\d+)x (.+)$");
 	private static final Pattern COUNT_SUFFIX = Pattern.compile("^(.+?) x(\\d+)$");
 	private static final Pattern QUEST = Pattern.compile("(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend) (I|II|III|IV|V)\\b");

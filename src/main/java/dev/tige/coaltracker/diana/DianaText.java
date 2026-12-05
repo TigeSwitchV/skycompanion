@@ -72,7 +72,7 @@ public final class DianaText {
 	private static final Pattern COINS = Pattern.compile("^(?:[A-Za-z ]+! )?You dug out ([\\d,]+) [Cc]oins!?$");
 	/** "RARE DROP! You dug out a Griffin Feather!", "Wow! You dug out 2x Mythos Fragment!", "Uh oh! You dug out a Minos Hunter!". */
 	private static final Pattern DUG = Pattern.compile("^(?:([A-Za-z ]+)! )?You dug out (?:a |an |the )?(.+?)!?$");
-	private static final Pattern MAGIC_FIND = Pattern.compile("\\s*\\(\\+[\\d.,]+%? ?✯? ?Magic Find\\)\\s*!?$");
+	private static final Pattern MAGIC_FIND = Pattern.compile("\\s*\\(\\+[\\d.,]+%? ?[^\\w\\s()]* ?Magic Find\\)\\s*!?$");
 	private static final Pattern COUNT_PREFIX = Pattern.compile("^(\\d+)x (.+)$");
 	private static final Pattern COUNT_SUFFIX = Pattern.compile("^(.+?) x(\\d+)$");
 

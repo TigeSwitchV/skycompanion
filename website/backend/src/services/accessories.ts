@@ -74,17 +74,17 @@ export interface Result {
 	pricedCount: number;
 }
 
-/** Magical Power of one accessory of this rarity; same table as the mod. */
+/** Accessory Power (Magical Power before SkyBlock 0.27.3) of one accessory of this rarity; same table as the mod. */
 export function magicalPower(id: string, tier: string | null | undefined): number {
 	if (id === 'HEGEMONY_ARTIFACT') return 2 * magicalPower('', tier);
-	if (id === 'RIFT_PRISM') return 11;
 	switch (tier) {
 		case 'COMMON': case 'SPECIAL': return 3;
 		case 'UNCOMMON': case 'VERY_SPECIAL': return 5;
 		case 'RARE': return 8;
 		case 'EPIC': return 12;
 		case 'LEGENDARY': return 16;
-		case 'MYTHIC': case 'DIVINE': case 'SUPREME': return 22;
+		case 'MYTHIC': case 'SUPREME': return 22;
+		case 'DIVINE': return 28;
 		default: return 0;
 	}
 }

@@ -108,4 +108,29 @@ class RareDropLogTest {
 
 		assertEquals("Moogma Leggings", back.byItem("a", null).get(0).item());
 	}
+	@Test
+	void readsMagicFindIconSince0273() {
+		// Hypixel draws the Magic Find star as a font icon (U+E01A); seen in Tige's rare-drops.json of 2026-12-05.
+		DropText.Drop d = DropText.parse("RARE DROP! You dug out a Hilt of Revelations! (+172\uE01A Magic Find)");
+		assertNotNull(d);
+		assertEquals("Hilt of Revelations", d.item());
+		assertEquals(172, d.magicFind(), 1e-9);
+
+		DropText.Drop s = DropText.parse("RARE DROP! (Foul Flesh) (+109\uE01A Magic Find)");
+		assertEquals("Foul Flesh", s.item());
+		assertEquals(109, s.magicFind(), 1e-9);
+
+		dev.tige.coaltracker.slayer.SlayerText.Drop sl = dev.tige.coaltracker.slayer.SlayerText.drop("RARE DROP! (Foul Flesh) (+109\uE01A Magic Find)");
+		assertEquals("Foul Flesh", sl.item());
+	}
+
+	@Test
+	void cleansNamesSavedByOlderVersions() {
+		assertEquals("Foul Flesh", DropText.cleanName("Foul Flesh) (+109\uE01A Magic Find"));
+		assertEquals("Washed-up Souvenir", DropText.cleanName("Washed-up Souvenir (+140\uE01A Magic Find)"));
+		assertEquals("Enchanted Book (Chimera 1)", DropText.cleanName("Enchanted Book (Chimera 1)"));
+		assertEquals("Griffin Feather", DropText.cleanName("Griffin Feather"));
+		assertEquals(140, DropText.magicFindIn("Washed-up Souvenir (+140\uE01A Magic Find)"), 1e-9);
+		assertEquals(-1, DropText.magicFindIn("Griffin Feather"), 1e-9);
+	}
 }

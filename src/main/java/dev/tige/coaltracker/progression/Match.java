@@ -287,7 +287,7 @@ public final class Match {
 				yield new StepView(s, lvl >= s.min(), lvl > 0 ? "Level " + lvl : "Not unlocked", false, key);
 			}
 			case "mp" -> cx.mp() < 0 ? new StepView(s, null, "Open your Accessory Bag once", false, key)
-					: new StepView(s, cx.mp() >= s.min(), cx.mp() + " MP", false, key);
+					: new StepView(s, cx.mp() >= s.min(), cx.mp() + " AP", false, key);
 			case "item" -> {
 				boolean have = false;
 				String id = s.key().toUpperCase(Locale.ROOT);

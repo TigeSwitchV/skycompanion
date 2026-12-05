@@ -29,18 +29,18 @@ public final class BlockStrength {
 			Map.entry("emerald_ore", new Info("Emerald Ore", 30, true, true)),
 			Map.entry("stone", new Info("Hard Stone", 50, false, true)),
 			Map.entry("cobblestone", new Info("Cobblestone", 20, false, true)),
-			Map.entry("red_stained_glass", new Info("Ruby", 2300, true, false)),
+			Map.entry("red_stained_glass", new Info("Ruby", 2500, true, false)),
 			Map.entry("orange_stained_glass", new Info("Amber", 3000, true, false)),
 			Map.entry("light_blue_stained_glass", new Info("Sapphire", 3000, true, false)),
 			Map.entry("lime_stained_glass", new Info("Jade", 3000, true, false)),
 			Map.entry("purple_stained_glass", new Info("Amethyst", 3000, true, false)),
 			Map.entry("white_stained_glass", new Info("Opal", 3000, true, false)),
-			Map.entry("yellow_stained_glass", new Info("Topaz", 3800, true, false)),
-			Map.entry("magenta_stained_glass", new Info("Jasper", 4800, true, false)),
-			Map.entry("black_stained_glass", new Info("Onyx", 5200, true, false)),
-			Map.entry("blue_stained_glass", new Info("Aquamarine", 5200, true, false)),
-			Map.entry("brown_stained_glass", new Info("Citrine", 5200, true, false)),
-			Map.entry("green_stained_glass", new Info("Peridot", 5200, true, false)));
+			Map.entry("yellow_stained_glass", new Info("Topaz", 3500, true, false)),
+			Map.entry("magenta_stained_glass", new Info("Jasper", 4000, true, false)),
+			Map.entry("black_stained_glass", new Info("Onyx", 4000, true, false)),
+			Map.entry("blue_stained_glass", new Info("Aquamarine", 4000, true, false)),
+			Map.entry("brown_stained_glass", new Info("Citrine", 4000, true, false)),
+			Map.entry("green_stained_glass", new Info("Peridot", 4000, true, false)));
 
 	/** The block's strength, or null when it is not in the table. Panes count as their glass block. */
 	public static Info of(String blockId) {

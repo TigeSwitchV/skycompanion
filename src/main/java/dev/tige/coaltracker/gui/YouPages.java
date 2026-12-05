@@ -82,7 +82,7 @@ public final class YouPages {
 		rows.add(new Row.Cards(List.of(
 				new Row.Card("Owned", bag == null ? "–" : res.ownedCount() + " / " + res.activeCount(), Theme.TEXT),
 				new Row.Card("Missing", String.valueOf(res.missingCount()), Theme.ACCENT),
-				new Row.Card("MP to gain", "+" + res.mpToGain(), Theme.ACCENT),
+				new Row.Card("AP to gain", "+" + res.mpToGain(), Theme.ACCENT),
 				new Row.Card("Cost to buy", res.pricedCount() == 0 ? "–" : TextUtil.fmt(res.pricedCost()), Theme.TEXT))));
 		if (bag == null || bag.pagesRead() == 0) {
 			rows.add(new Row.Note("Open your Accessory Bag (SkyBlock Menu, Your Bags) and flip through every page. Until then everything shows as missing.", Theme.BAD));
@@ -100,7 +100,7 @@ public final class YouPages {
 		rows.add(new Row.Title("Show"));
 		var sorts = dev.tige.coaltracker.accessories.MissingList.Sort.values();
 		rows.add(new Row.Dropdown("Sort", labels(sorts, so -> so.label), c.accessorySort.ordinal(), saving(i -> c.accessorySort = sorts[i])));
-		rows.add(new Row.Note("Coins per Magical Power puts the most MP for your coins first.", Theme.MUTED));
+		rows.add(new Row.Note("Coins per Accessory Power puts the most AP for your coins first.", Theme.MUTED));
 		rows.add(new Row.Dropdown("Tiers", List.of("Next tier", "Max tier only"), c.accessoryMaxTierOnly ? 1 : 0, saving(i -> c.accessoryMaxTierOnly = i == 1)));
 		rows.add(new Row.Note("Next tier: the tier above the one you own. Max tier only: each family's best tier.", Theme.MUTED));
 		rows.add(new Row.Toggle("Soulbound counts as free", c.accessorySoulboundFree, saving(() -> c.accessorySoulboundFree = !c.accessorySoulboundFree)));
@@ -118,7 +118,7 @@ public final class YouPages {
 			rows.add(new Row.Note(bag == null ? "Nothing to show yet." : "Nothing missing with these filters.", Theme.GOOD));
 		} else {
 			float[] edges = {0.64f, 0.82f, 1f};
-			rows.add(new Row.Table(new String[]{"Accessory (click for details)", "MP", "Price", "Coins/MP"}, edges, true));
+			rows.add(new Row.Table(new String[]{"Accessory (click for details)", "AP", "Price", "Coins/AP"}, edges, true));
 			for (dev.tige.coaltracker.accessories.MissingList.Entry e : res.entries()) {
 				dev.tige.coaltracker.accessories.AccessoryCatalog.Accessory a = e.acc();
 				String id = a.id();
@@ -162,7 +162,7 @@ public final class YouPages {
 		String err = dev.tige.coaltracker.accessories.Accessories.lastError();
 		if (!err.isEmpty()) rows.add(new Row.Note("Last update failed: " + err + ". Using the copy you have.", Theme.BAD));
 		rows.add(new Row.Note("Prices are re-read when you open this page and they are over an hour old; the list at most once a day.", Theme.MUTED));
-		rows.add(new Row.Note("Magical Power assumes base rarity (no Recombobulator). Sources: Hypixel's public item list, upgrade families from the NotEnoughUpdates repo (MIT).", Theme.MUTED));
+		rows.add(new Row.Note("Accessory Power assumes base rarity (no Recombobulator). Sources: Hypixel's public item list, upgrade families from the NotEnoughUpdates repo (MIT).", Theme.MUTED));
 		return rows;
 	}
 
@@ -327,15 +327,15 @@ public final class YouPages {
 		o.powder.forEach((k, v) -> pw.append(pw.isEmpty() ? "" : ", ").append(dev.tige.coaltracker.progression.Match.compact(v)).append(' ').append(dev.tige.coaltracker.progression.Guide.pretty(k)));
 		rows.add(new Row.KeyValue("Powder", pw.isEmpty() ? "turn on the Powders tab widget" : pw.toString()));
 		rows.add(new Row.KeyValue("Attributes", o.attributesAt == 0 ? "open the attributes menu once" : o.attributes.size() + " read · " + ago(o.attributesAt, now)));
-		rows.add(new Row.KeyValue("Magical Power", cx.mp() < 0 ? "open your Accessory Bag once" : cx.mp() + " MP"));
+		rows.add(new Row.KeyValue("Accessory Power", cx.mp() < 0 ? "open your Accessory Bag once" : cx.mp() + " AP"));
 		rows.add(new Row.Note("The mod only reads what you open. It never opens a menu, clicks or sends anything for you.", Theme.MUTED));
 	}
 
-	/** Steps of the Magical Power plan shown before "show all" (3.30.0). */
+	/** Steps of the Accessory Power plan shown before "show all" (3.30.0). */
 	static final int MP_PLAN_ROWS = 40;
 	static boolean mpPlanAll = false;
 
-	/** The Magical Power target section (3.30.0, Tige's request of 2026-11-28): cheapest coins to reach a typed MP. */
+	/** The Accessory Power target section (3.30.0, Tige's request of 2026-11-28): cheapest coins to reach a typed MP. */
 	static void accessoryTarget(List<Row> rows, dev.tige.coaltracker.accessories.AccessoryCatalog cat, String profile,
 										dev.tige.coaltracker.accessories.AccessoryStore.Bag bag, java.util.Set<String> owned, java.util.Set<String> recombed,
 										dev.tige.coaltracker.economy.AuctionPrices ah, Double recombPrice,
@@ -345,44 +345,44 @@ public final class YouPages {
 		int typed = bag == null ? 0 : bag.mpOverride;
 		int target = bag == null ? 0 : bag.mpTarget;
 		int start = typed > 0 ? typed : bagMp;
-		rows.add(new Row.Title("Magical Power target"));
+		rows.add(new Row.Title("Accessory Power target"));
 		rows.add(new Row.Buttons(List.of(
-				new Row.Button(target > 0 ? "Change target" : "Set a target", () -> actions.editNumber("Magical Power target", "Target MP", target, v -> {
+				new Row.Button(target > 0 ? "Change target" : "Set a target", () -> actions.editNumber("Accessory Power target", "Target AP", target, v -> {
 					store.bagOrNew(profile).mpTarget = v;
 					dev.tige.coaltracker.accessories.Accessories.saveSoon();
 				})),
-				new Row.Button(typed > 0 ? "Change my MP" : "Type my MP", () -> actions.editNumber("Your Magical Power now", "Your MP (from the Accessory Bag menu)", typed, v -> {
+				new Row.Button(typed > 0 ? "Change my AP" : "Type my AP", () -> actions.editNumber("Your Accessory Power now", "Your AP (from the Accessory Bag menu)", typed, v -> {
 					store.bagOrNew(profile).mpOverride = v;
 					dev.tige.coaltracker.accessories.Accessories.saveSoon();
 				})))));
 		if (target <= 0) {
-			rows.add(new Row.KeyValue("Your Magical Power", (bag == null ? "§7–" : String.valueOf(start)) + (typed > 0 ? " (typed)" : " (added up from your bag)")));
-			rows.add(new Row.Note("Set a target, like 1500, to see the cheapest coins to reach it: each step is the lowest coins per MP, counting recombs and tier upgrades.", Theme.MUTED));
+			rows.add(new Row.KeyValue("Your Accessory Power", (bag == null ? "§7–" : String.valueOf(start)) + (typed > 0 ? " (typed)" : " (added up from your bag)")));
+			rows.add(new Row.Note("Set a target, like 1500, to see the cheapest coins to reach it: each step is the lowest coins per AP, counting recombs and tier upgrades.", Theme.MUTED));
 			rows.add(new Row.Gap());
 			return;
 		}
 		var plan = dev.tige.coaltracker.accessories.MpPlan.plan(cat, owned, recombed, ah::lowestBin, recombPrice, opt, start, target);
 		rows.add(new Row.Cards(List.of(
-				new Row.Card(typed > 0 ? "Your MP (typed)" : "Your MP", bag == null && typed <= 0 ? "–" : String.valueOf(start), Theme.TEXT),
+				new Row.Card(typed > 0 ? "Your AP (typed)" : "Your AP", bag == null && typed <= 0 ? "–" : String.valueOf(start), Theme.TEXT),
 				new Row.Card("Target", String.valueOf(target), Theme.ACCENT),
 				new Row.Card("Still needed", start >= target ? "0" : "+" + (target - start), Theme.ACCENT),
 				new Row.Card(plan.reached() ? "Cost to reach" : "Cost (can't reach)", plan.steps().isEmpty() ? (plan.reached() ? "0" : "–") : TextUtil.fmt(plan.cost()),
 						plan.reached() ? Theme.GOOD : Theme.BAD))));
-		if (typed <= 0) rows.add(new Row.Note("Your MP is added up from your bag (best tier of each accessory, recombs counted). Abicase contacts and the Rift Prism aren't in it: use Type my MP if it differs from the game.", Theme.MUTED));
+		if (typed <= 0) rows.add(new Row.Note("Your AP is added up from your bag (best tier of each accessory, recombs counted). Abicase contacts aren't in it: use Type my AP if it differs from the game.", Theme.MUTED));
 		if (start >= target) {
-			rows.add(new Row.Note("You already have " + start + " MP, at or above the target.", Theme.GOOD));
+			rows.add(new Row.Note("You already have " + start + " AP, at or above the target.", Theme.GOOD));
 		} else {
 			if (plan.reached())
-				rows.add(new Row.Note(plan.steps().size() + (plan.steps().size() == 1 ? " buy" : " buys") + " reach " + plan.endMp() + " MP for about " + TextUtil.fmt(plan.cost()) + " coins.", Theme.GOOD));
+				rows.add(new Row.Note(plan.steps().size() + (plan.steps().size() == 1 ? " buy" : " buys") + " reach " + plan.endMp() + " AP for about " + TextUtil.fmt(plan.cost()) + " coins.", Theme.GOOD));
 			else
-				rows.add(new Row.Note("Everything with a price only gets you to " + plan.endMp() + " MP (" + plan.stillNeeded() + " short)"
+				rows.add(new Row.Note("Everything with a price only gets you to " + plan.endMp() + " AP (" + plan.stillNeeded() + " short)"
 						+ (plan.steps().isEmpty() ? "." : ", for about " + TextUtil.fmt(plan.cost()) + " coins."), Theme.BAD));
 			if (plan.notCountedCount() > 0)
-				rows.add(new Row.Note("Not counted: +" + plan.notCountedMp() + " MP from " + plan.notCountedCount() + (plan.notCountedCount() == 1 ? " accessory" : " accessories")
+				rows.add(new Row.Note("Not counted: +" + plan.notCountedMp() + " AP from " + plan.notCountedCount() + (plan.notCountedCount() == 1 ? " accessory" : " accessories")
 						+ " with no price (" + (opt.soulboundFree() ? "" : "soulbound or ") + "no Auction House listing). They are in the list below.", Theme.MUTED));
 			if (!plan.steps().isEmpty()) {
 				float[] edges = {0.58f, 0.72f, 0.87f, 1f};
-				rows.add(new Row.Table(new String[]{"Step", "+MP", "Price", "Spent", "Total"}, edges, true));
+				rows.add(new Row.Table(new String[]{"Step", "+AP", "Price", "Spent", "Total"}, edges, true));
 				int n = mpPlanAll ? plan.steps().size() : Math.min(MP_PLAN_ROWS, plan.steps().size());
 				for (int i = 0; i < n; i++) {
 					var st = plan.steps().get(i);
@@ -396,7 +396,7 @@ public final class YouPages {
 				}
 				if (plan.steps().size() > MP_PLAN_ROWS)
 					rows.add(new Row.Buttons(List.of(new Row.Button(mpPlanAll ? "Show first " + MP_PLAN_ROWS : "Show all " + plan.steps().size() + " steps", () -> mpPlanAll = !mpPlanAll))));
-				rows.add(new Row.Note("§6R§r = apply a Recombobulator 3000 to it. * = a higher tier of one you own (the old one stops counting). Spent = coins so far, Total = your MP after that step. "
+				rows.add(new Row.Note("§6R§r = apply a Recombobulator 3000 to it. * = a higher tier of one you own (the old one stops counting). Spent = coins so far, Total = your AP after that step. "
 						+ "Prices move: it's an estimate from lowest BINs and the Recombobulator's Bazaar price. Follows the filters below (soulbound free, Rift, recombs, discontinued).", Theme.MUTED));
 			}
 		}

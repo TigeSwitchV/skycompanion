@@ -890,3 +890,11 @@ Status: built, compiles, unit tests pass (loader `LoaderLogicTest`, mod `Updater
 - `/skycompanion update` shows the running build and last check; `on`, `off`, `pin <version>`, `unpin`, `rollback`, `token` (from clipboard).
 - Releases published by GitHub Actions on every push to main with a new version.
 - 3.68.0 + loader 1.1.0 (2026-12-05): repo public, no token needed; `/skycompanion update` only mentions a token if one is saved. Loader 1.0.0 still needs a token, so install loader 1.1.0 by hand once.
+
+## Hypixel update readiness, H pack part 1 (mod 3.69.0 + app 1.35.0, 2026-12-05)
+Status: built, compiles, unit tests pass (mod and website, shared goldens recomputed). Not yet checked in game. Decisions HR1 to HR5.
+- H1 Accessory Bag revamp: the reader still matched on 2026-12-04 (24 and 21 ids per page), so no reader change. UI renamed to Accessory Power (AP); Divine rarity 28; Rift Prism case removed. Still open: tab widget reader and Jacobus slot cost (need a capture).
+- H2 Break Ticks + upgrade calculator use the 0.27.3 gemstone strengths. Fractional ticks (0.28) wait for release.
+- H3 Mining Remastered and H5 Pet Growth: Alpha only, waiting for release.
+- H4 compactors in sacks: already handled since 2.14.0.
+- H6 Magic Find: the new MF icon is read by the rare drop, slayer, Diana and fishing readers; older rare-drop entries with names like "Foul Flesh) (+109 Magic Find" are cleaned on load and their MF filled in.

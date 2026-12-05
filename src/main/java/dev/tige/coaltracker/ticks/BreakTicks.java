@@ -21,7 +21,7 @@ public final class BreakTicks {
 	private BreakTicks() {}
 
 	public static final int VERSION = 1;
-	public static final String SOURCE = "Block strengths: SkyHanni-REPO constants/Mining.json (matches the Hypixel SkyBlock Wiki), read 2026-11-22";
+	public static final String SOURCE = "Block strengths: SkyHanni-REPO constants/Mining.json (matches the Hypixel SkyBlock Wiki and SkyBlock 0.27.3), read 2026-12-05";
 
 	/** Flow State: +1 Mining Speed per level for each block of the streak, up to 200 blocks; the streak ends 10 s after the last block. */
 	public static final int FLOW_MAX_STREAK = 200;
@@ -44,18 +44,18 @@ public final class BreakTicks {
 	}
 
 	public static final List<Block> BLOCKS = List.of(
-			new Block("RUBY", "Ruby", "Gemstones", 2300, Category.GEM),
+			new Block("RUBY", "Ruby", "Gemstones", 2500, Category.GEM),
 			new Block("AMBER", "Amber", "Gemstones", 3000, Category.GEM),
 			new Block("AMETHYST", "Amethyst", "Gemstones", 3000, Category.GEM),
 			new Block("JADE", "Jade", "Gemstones", 3000, Category.GEM),
 			new Block("SAPPHIRE", "Sapphire", "Gemstones", 3000, Category.GEM),
 			new Block("OPAL", "Opal", "Gemstones", 3000, Category.GEM),
-			new Block("TOPAZ", "Topaz", "Gemstones", 3800, Category.GEM),
-			new Block("JASPER", "Jasper", "Gemstones", 4800, Category.GEM),
-			new Block("AQUAMARINE", "Aquamarine", "Gemstones", 5200, Category.GEM),
-			new Block("CITRINE", "Citrine", "Gemstones", 5200, Category.GEM),
-			new Block("ONYX", "Onyx", "Gemstones", 5200, Category.GEM),
-			new Block("PERIDOT", "Peridot", "Gemstones", 5200, Category.GEM),
+			new Block("TOPAZ", "Topaz", "Gemstones", 3500, Category.GEM),
+			new Block("JASPER", "Jasper", "Gemstones", 4000, Category.GEM),
+			new Block("AQUAMARINE", "Aquamarine", "Gemstones", 4000, Category.GEM),
+			new Block("CITRINE", "Citrine", "Gemstones", 4000, Category.GEM),
+			new Block("ONYX", "Onyx", "Gemstones", 4000, Category.GEM),
+			new Block("PERIDOT", "Peridot", "Gemstones", 4000, Category.GEM),
 
 			new Block("MITHRIL_LOW", "Mithril (gray)", "Dwarven Metals", 500, Category.METAL),
 			new Block("MITHRIL_MID", "Mithril (prismarine)", "Dwarven Metals", 800, Category.METAL),
