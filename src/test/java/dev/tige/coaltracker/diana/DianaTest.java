@@ -82,7 +82,9 @@ class DianaTest {
 		t.onChat("Wow! You dug out 10,000 coins!", now + 80_000);
 		t.onChat("RARE DROP! You dug out 2x Mythos Fragment!", now + 85_000);
 		t.onChat("You finished the Griffin burrow chain! (4/4)", now + 90_000);
-		assertEquals(7, t.burrows());
+		// 1 start burrow + 1 chain finished line; the treasure and creature lines are the first dig of
+		// burrows whose second dig was not in this test, so they add no burrow (3.66.0 double-count fix).
+		assertEquals(2, t.burrows());
 		assertEquals(1, t.chains());
 		assertEquals(3, t.treasures());
 		assertEquals(2, t.mobCount());
@@ -126,5 +128,24 @@ class DianaTest {
 		u.load(saved);
 		assertEquals(2, u.sinceLast(DianaText.Mob.MINOS_INQUISITOR));
 		assertEquals(-1, new DianaTracker().sinceLast(DianaText.Mob.KING_MINOS));
+	}
+
+	@Test
+	void eachBurrowCountsOnceAlthoughDugTwice() {
+		DianaTracker t = tracker();
+		t.startSession(0);
+		// A full 4-burrow chain: start, a mob burrow (dug twice), a treasure burrow (dug twice), the last treasure.
+		t.onChat("You dug out a Griffin Burrow! (1/4)", 1_000);
+		t.onChat("Uh oh! You dug out a Minos Hunter!", 2_000);
+		t.onChat("You dug out a Griffin Burrow! (2/4)", 3_000);
+		t.onChat("Wow! You dug out 5,000 coins!", 4_000);
+		t.onChat("You dug out a Griffin Burrow! (3/4)", 5_000);
+		t.onChat("RARE DROP! You dug out a Griffin Feather!", 6_000);
+		t.onChat("You finished the Griffin burrow chain! (4/4)", 6_001);
+		assertEquals(4, t.burrows());
+		assertEquals(1, t.chains());
+		assertEquals(2, t.treasures());
+		assertEquals(1, t.mobCount());
+		assertEquals(5_000, t.coinsDug());
 	}
 }

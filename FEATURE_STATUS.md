@@ -793,6 +793,7 @@ Status: built, compiles, all mod unit tests pass (new `DianaTest`, 7 tests). **N
 - Website 1.33.0: Activity switch shows Diana once a session exists; session page Diana card (burrows, coins dug, creatures, drops); Compare Skills Burrows/hr.
 - Not built on purpose: burrow guessing, waypoints, arrow solving, Inquisitor alerts or party share (gameplay help, not tracking).
 - Needs: a capture of a few chains with `/skycompanion debug` on, and Tige's in-game check.
+- 3.66.0 (2026-12-05): Tige reported every burrow counted twice. A burrow that gives a creature or treasure is dug twice, so burrows now count only from the "You dug out a Griffin Burrow!" and "chain finished" lines (DI7). Sessions saved before 3.66.0 keep their inflated burrow counts. Awaiting Tige's in-game check.
 
 ## Dashboard Home page (V9), mod 3.49.0 (2026-12-01)
 - Done: new first page "Home" (top of General). The dashboard opens on Home the first time after the game starts, then remembers the last page as before.

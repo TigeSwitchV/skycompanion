@@ -118,19 +118,18 @@ public final class DianaTracker {
 				burrows++;
 				chains++;
 			}
+			// 3.66.0: a burrow that gives treasure or a creature is dug twice (the second dig prints the
+			// "You dug out a Griffin Burrow!" or "chain finished" line), so only those lines count a burrow.
 			case COINS -> {
-				burrows++;
 				treasures++;
 				coinsDug += d.coins();
 				onCoins.accept(d.coins());
 			}
 			case TREASURE -> {
-				burrows++;
 				treasures++;
 				addItem(d.item(), d.count(), false);
 			}
 			case MOB -> {
-				burrows++;
 				mobs.merge(d.mob(), 1L, Long::sum);
 				countSince(d.mob());
 			}
@@ -167,7 +166,6 @@ public final class DianaTracker {
 			DianaText.Line d = (DianaText.Line) p[0];
 			// "mobs since" was already counted when the line came in.
 			if (d != null && d.kind() == DianaText.Kind.MOB) {
-				burrows++;
 				mobs.merge(d.mob(), 1L, Long::sum);
 			} else apply(d, (dev.tige.coaltracker.slayer.SlayerText.Drop) p[1], now);
 		}
