@@ -49,8 +49,7 @@ public final class UpdaterInfo {
 		out.add("Updates " + (on ? "on" : "off") + (pin.isEmpty() ? ", newest build." : ", pinned to " + pin + ".")
 				+ (str(st, "previous").isEmpty() ? "" : " Previous build: " + str(st, "previous") + "."));
 		String token = str(s, "token").trim();
-		out.add(token.isEmpty() ? "No GitHub token: use /skycompanion update token with the token copied."
-				: "GitHub token set (ends ..." + token.substring(Math.max(0, token.length() - 4)) + ").");
+		if (!token.isEmpty()) out.add("GitHub token set (ends ..." + token.substring(Math.max(0, token.length() - 4)) + "); not needed since the repo is public.");
 		if (!str(st, "injectBrokenFor").isEmpty())
 			out.add("Fallback mode: this Fabric Loader needs one restart per update.");
 		return out;

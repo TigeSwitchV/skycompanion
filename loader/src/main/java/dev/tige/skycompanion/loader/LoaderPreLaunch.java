@@ -97,8 +97,7 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 		if (jar == null) {
 			state.addProperty("loadedFrom", "none");
 			saveState(dir, state);
-			Messages.add("SkyCompanion not loaded", UpdaterFiles.str(settings, "token").isBlank()
-					? "No build yet. Add a GitHub token: see config/coaltracker/updater." : result);
+			Messages.add("SkyCompanion not loaded", "No build downloaded yet: " + result);
 			return;
 		}
 		if (broken) {
@@ -133,8 +132,8 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 		if (!UpdaterFiles.bool(settings, "enabled", true)) return "Updates are off.";
 		if (!pin.isEmpty() && pin.equals(cache.currentVersion()) && cache.current() != null) return "Pinned to " + pin + ".";
 		if (!pin.isEmpty() && pin.equals(cache.previousVersion()) && cache.swap()) return "Went back to " + pin + ".";
+		// The repo is public since 2026-12-05, so no token is needed; one only raises GitHub's limit of 60 checks an hour.
 		String token = UpdaterFiles.str(settings, "token").trim();
-		if (token.isEmpty()) return "No GitHub token yet.";
 		String repo = UpdaterFiles.str(settings, "repo");
 		int wait = Math.max(1, Math.min(60, UpdaterFiles.integer(settings, "maxWaitSeconds", 5)));
 		String[] out = new String[1];

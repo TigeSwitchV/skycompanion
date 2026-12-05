@@ -889,3 +889,4 @@ Status: built, compiles, unit tests pass (loader `LoaderLogicTest`, mod `Updater
 - Loader jar `skycompanion-loader-1.0.0+26.2.jar`, settings `config/coaltracker/updater/updater.json`, state `state.json`, builds cached there (current + previous; left out of backups).
 - `/skycompanion update` shows the running build and last check; `on`, `off`, `pin <version>`, `unpin`, `rollback`, `token` (from clipboard).
 - Releases published by GitHub Actions on every push to main with a new version.
+- 3.68.0 + loader 1.1.0 (2026-12-05): repo public, no token needed; `/skycompanion update` only mentions a token if one is saved. Loader 1.0.0 still needs a token, so install loader 1.1.0 by hand once.
