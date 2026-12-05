@@ -33,6 +33,8 @@ public final class DianaTracker {
 	public Predicate<String> countedElsewhere = name -> false;
 	/** Called with the coins of a valued line (coins dug and valued drops), so the session's coins include it. */
 	public java.util.function.DoubleConsumer onCoins = v -> {};
+	/** Coins one shard is worth now, by its name ("Minotaur"), 0 when unknown (3.70.0). */
+	public ToDoubleFunction<String> shardPriceOf = name -> 0;
 
 	private long lastAt = 0;
 	private long firstPendingAt = 0;
@@ -49,6 +51,11 @@ public final class DianaTracker {
 	private final Map<String, Long> drops = new LinkedHashMap<>();
 	private final Map<String, Double> dropValue = new LinkedHashMap<>();
 	private final List<String> rareDrops = new ArrayList<>();
+	// Shards charmed, captured, loot-shared or caught while digging (3.70.0). They go to the Hunting Box, so
+	// only their chat lines see them.
+	private final Map<String, Long> shards = new LinkedHashMap<>();
+	private final Map<String, Double> shardValue = new LinkedHashMap<>();
+	private double shardCoins = 0;
 	// Lines seen in the minute before the session started (the line that starts it arrives first).
 	private final List<Object[]> pending = new ArrayList<>();
 
@@ -88,6 +95,14 @@ public final class DianaTracker {
 			return true;
 		}
 		if (!isDigging(now)) return false;
+		DianaText.Shard shard = DianaText.shard(line);
+		if (shard != null) {
+			dev.tige.coaltracker.health.Health.hit("chat.diana.shard");
+			lastAt = now;
+			if (!inSession(now)) remember(new Object[]{null, null, shard}, now);
+			else addShard(shard);
+			return true;
+		}
 		dev.tige.coaltracker.slayer.SlayerText.Drop drop = dev.tige.coaltracker.slayer.SlayerText.drop(line);
 		if (drop == null) return false;
 		dev.tige.coaltracker.health.Health.hit("chat.diana.drop");
@@ -98,12 +113,7 @@ public final class DianaTracker {
 
 	private void apply(DianaText.Line d, dev.tige.coaltracker.slayer.SlayerText.Drop drop, long now) {
 		if (!inSession(now)) {
-			if (pending.isEmpty()) firstPendingAt = now;
-			if (now - firstPendingAt > CARRY_MS) {
-				pending.clear();
-				firstPendingAt = now;
-			}
-			pending.add(new Object[]{d, drop});
+			remember(new Object[]{d, drop, null}, now);
 			// "mobs since" counts every mob, inside a session or not.
 			if (d != null && d.kind() == DianaText.Kind.MOB) countSince(d.mob());
 			return;
@@ -136,6 +146,24 @@ public final class DianaTracker {
 		}
 	}
 
+	private void remember(Object[] line, long now) {
+		if (pending.isEmpty()) firstPendingAt = now;
+		if (now - firstPendingAt > CARRY_MS) {
+			pending.clear();
+			firstPendingAt = now;
+		}
+		pending.add(line);
+	}
+
+	private void addShard(DianaText.Shard sh) {
+		shards.merge(sh.name(), (long) sh.count(), Long::sum);
+		double v = Math.max(0, shardPriceOf.applyAsDouble(sh.name())) * sh.count();
+		if (v <= 0) return;
+		shardValue.merge(sh.name(), v, Double::sum);
+		shardCoins += v;
+		onCoins.accept(v);
+	}
+
 	private void countSince(DianaText.Mob mob) {
 		for (DianaText.Mob r : DianaText.Mob.values()) {
 			if (!r.rare) continue;
@@ -163,6 +191,10 @@ public final class DianaTracker {
 		pending.clear();
 		if (now - firstPendingAt > CARRY_MS) return;
 		for (Object[] p : carry) {
+			if (p[2] != null) {
+				addShard((DianaText.Shard) p[2]);
+				continue;
+			}
 			DianaText.Line d = (DianaText.Line) p[0];
 			// "mobs since" was already counted when the line came in.
 			if (d != null && d.kind() == DianaText.Kind.MOB) {
@@ -183,6 +215,9 @@ public final class DianaTracker {
 		drops.clear();
 		dropValue.clear();
 		rareDrops.clear();
+		shards.clear();
+		shardValue.clear();
+		shardCoins = 0;
 	}
 
 	// ---- reading
@@ -197,6 +232,15 @@ public final class DianaTracker {
 	public Map<String, Double> dropValue() { return dropValue; }
 	public List<String> rareDrops() { return rareDrops; }
 	public Map<DianaText.Mob, Long> since() { return since; }
+	public Map<String, Long> shards() { return shards; }
+	public Map<String, Double> shardValue() { return shardValue; }
+	public double shardCoins() { return shardCoins; }
+
+	public long shardCount() {
+		long n = 0;
+		for (long v : shards.values()) n += v;
+		return n;
+	}
 
 	public long mobCount() {
 		long n = 0;
@@ -241,6 +285,14 @@ public final class DianaTracker {
 		JsonObject sn = new JsonObject();
 		for (var e : since.entrySet()) sn.addProperty(e.getKey().key, e.getValue());
 		o.add("mobsSince", sn);
+		o.addProperty("shardsTotal", shardCount());
+		o.addProperty("shardCoins", Math.round(shardCoins));
+		JsonObject sh = new JsonObject();
+		for (var e : shards.entrySet()) sh.addProperty(e.getKey(), e.getValue());
+		o.add("shards", sh);
+		JsonObject sv = new JsonObject();
+		for (var e : shardValue.entrySet()) sv.addProperty(e.getKey(), Math.round(e.getValue()));
+		o.add("shardValue", sv);
 		return o;
 	}
 

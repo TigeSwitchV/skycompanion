@@ -148,4 +148,46 @@ class DianaTest {
 		assertEquals(1, t.mobCount());
 		assertEquals(5_000, t.coinsDug());
 	}
+
+	@Test
+	void shardLinesParse() {
+		assertEquals(new DianaText.Shard("Thunder", 1), DianaText.shard("CHARM! You charmed the Thunder and received 1 Thunder Shard!"));
+		assertEquals(new DianaText.Shard("Minotaur", 2), DianaText.shard("CHARM! You charmed the Minotaur and received 2 Minotaur Shards!"));
+		assertEquals(new DianaText.Shard("King Minos", 1), DianaText.shard("CHARM You charmed a King Minos and captured its Shard."));
+		assertEquals(new DianaText.Shard("Sphinx", 3), DianaText.shard("CHARM You charmed a Sphinx and captured 3 Shards from it."));
+		assertEquals(new DianaText.Shard("Minos Hunter", 2), DianaText.shard("LOOT SHARE You received 2 Minos Hunter Shards for assisting Steve!"));
+		assertEquals(new DianaText.Shard("Honeybuzz", 1), DianaText.shard("You caught a Honeybuzz Shard!"));
+		assertEquals(new DianaText.Shard("Harpy", 1), DianaText.shard("\u00a7b\u00a7lCHARM! \u00a77You charmed the \u00a7c\u00a72Harpy \u00a77and received \u00a7a1 \u00a79Harpy Shard\u00a77!"));
+		// Tige's game log, 2026-12-05.
+		assertEquals(new DianaText.Shard("Sphinx", 2), DianaText.shard("\u00a7b\u00a7lCHARM! \u00a77You charmed the \u00a7c\u00a72Empyrean Sphinx \u00a77and received \u00a7a2 \u00a75Sphinx Shards\u00a77!"));
+		assertNull(DianaText.shard("You sent a Minotaur Shard to your Hunting Box."));
+		assertNull(DianaText.shard("You sent 4 Minotaur Shards to your Hunting Box."));
+		assertNull(DianaText.shard("You dug out a Griffin Burrow! (1/4)"));
+		assertEquals("SHARD_KING_MINOS", DianaText.shardId("King Minos"));
+		assertEquals("SHARD_MINOS_HUNTER", DianaText.shardId("Minos Hunter"));
+	}
+
+	@Test
+	void shardsCountWhileDiggingAndAddToProfit() {
+		DianaTracker t = tracker();
+		double[] coins = {0};
+		t.onCoins = v -> coins[0] += v;
+		t.shardPriceOf = name -> name.equals("Minotaur") ? 40_000 : 0;
+		// Not digging yet: ignored.
+		assertFalse(t.onChat("CHARM! You charmed the Minotaur and received 1 Minotaur Shard!", 1));
+		t.onChat("You dug out a Griffin Burrow! (1/4)", 1_000);
+		// Before the session starts the shard waits and is carried in.
+		assertTrue(t.onChat("CHARM! You charmed the Minotaur and received 1 Minotaur Shard!", 2_000));
+		t.startSession(3_000);
+		assertTrue(t.onChat("LOOT SHARE You received 2 Minotaur Shards for assisting Alex!", 4_000));
+		assertTrue(t.onChat("CHARM You charmed a Sphinx and captured its Shard.", 5_000));
+		assertEquals(3L, t.shards().get("Minotaur"));
+		assertEquals(1L, t.shards().get("Sphinx"));
+		assertEquals(4, t.shardCount());
+		assertEquals(120_000, t.shardCoins(), 0.01);
+		assertEquals(120_000, coins[0], 0.01);
+		assertEquals(4, t.toJson().get("shardsTotal").getAsLong());
+		assertEquals(120_000, t.toJson().getAsJsonObject("shardValue").get("Minotaur").getAsLong());
+		assertFalse(t.toJson().getAsJsonObject("shardValue").has("Sphinx"));
+	}
 }

@@ -112,6 +112,55 @@ public final class DianaText {
 		return new Line(Kind.TREASURE, 0, 0, 0, what, Math.max(1, count), null);
 	}
 
+	/** A shard gained (3.70.0): its name as Hypixel writes it ("Minotaur", "King Minos") and how many. */
+	public record Shard(String name, int count) {}
+
+	// Charm (Hunting) and loot share lines. Confirmed: "CHARM! You charmed the Thunder and received 1 Thunder Shard!"
+	// (capture-20261122-110651) and "You caught a Honeybuzz Shard!" (capture-20261126-140024). The "captured its
+	// Shard" and "LOOT SHARE" forms come from SkyblockAPI and SBO's public patterns (no capture of Tige's yet).
+	private static final Pattern SHARD_RECEIVED = Pattern.compile("^(?:[A-Z]+!? )?You charmed (?:the |an? )?.+? and received (\\d+) (.+?) Shards?[.!]?$");
+	private static final Pattern SHARD_CAPTURED = Pattern.compile("^(?:[A-Z]+!? )?You charmed (?:the |an? )?(.+?) and captured (?:its Shard|(\\d+) Shards from it)[.!]?$");
+	private static final Pattern SHARD_LOOT_SHARE = Pattern.compile("^(?:LOOT SHARE:? )?You received (\\d+) (.+?) Shards? for assisting .+$");
+	private static final Pattern SHARD_CAUGHT = Pattern.compile("^You caught (an?|\\d+) (.+?) Shards?[.!]?$");
+	private static final Pattern TRAILING_BONUS = Pattern.compile("\\s*\\([^()]*\\)\\s*[.!]?$");
+	private static final Pattern LEVEL_TAG = Pattern.compile("^\\[[^\\]]*\\]\\s*");
+
+	/**
+	 * A shard the player got (charmed, captured, loot share or caught), or null for anything else. "You sent
+	 * ... to your Hunting Box" is not a gain and gives null.
+	 */
+	public static Shard shard(String raw) {
+		String t = clean(raw).replaceAll("\u00a7.", "");
+		if (!t.contains("Shard")) return null;
+		t = TRAILING_BONUS.matcher(t).replaceAll("").trim();
+		Matcher m;
+		String name;
+		int count;
+		if ((m = SHARD_RECEIVED.matcher(t)).matches()) {
+			count = Integer.parseInt(m.group(1));
+			name = m.group(2);
+		} else if ((m = SHARD_CAPTURED.matcher(t)).matches()) {
+			count = m.group(2) == null ? 1 : Integer.parseInt(m.group(2));
+			name = m.group(1);
+		} else if ((m = SHARD_LOOT_SHARE.matcher(t)).matches()) {
+			count = Integer.parseInt(m.group(1));
+			name = m.group(2);
+		} else if ((m = SHARD_CAUGHT.matcher(t)).matches()) {
+			count = m.group(1).startsWith("a") ? 1 : Integer.parseInt(m.group(1));
+			name = m.group(2);
+		} else return null;
+		name = LEVEL_TAG.matcher(name.trim()).replaceAll("").trim();
+		if (name.isEmpty() || name.length() > 40 || count <= 0) return null;
+		return new Shard(name, count);
+	}
+
+	/** The Bazaar id of a shard by its name: "King Minos" is SHARD_KING_MINOS. */
+	public static String shardId(String name) {
+		if (name == null) return "";
+		String n = name.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_").replaceAll("^_+|_+$", "");
+		return n.isEmpty() ? "" : "SHARD_" + n;
+	}
+
 	private static int num(String s) {
 		return s == null ? 0 : Integer.parseInt(s);
 	}

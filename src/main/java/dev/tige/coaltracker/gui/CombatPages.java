@@ -282,6 +282,7 @@ public final class CombatPages {
 		rows.add(new Row.KeyValue("Coins dug", "§6" + TextUtil.fmt(s.diana("coinsDug"))));
 		dianaMobTable(rows, part, s.hours());
 		dianaDropTable(rows, part);
+		dianaShardTable(rows, part, s.hours());
 		float[] mc = {0.55f, 0.78f, 1f};
 		rows.add(new Row.Table(new String[]{"Item", "Collected", "Per hour", "Coins"}, mc, true));
 		for (Material m : MaterialRegistry.ALL) {
@@ -319,6 +320,18 @@ public final class CombatPages {
 				value.containsKey(e.getKey()) ? "§6" + TextUtil.fmt(value.get(e.getKey())) : "§8counted below"}, new float[]{0.65f, 0.82f}, false));
 	}
 
+	/** Shards charmed, loot-shared or caught while digging (3.70.0), with their coins. */
+	static void dianaShardTable(List<Row> rows, com.google.gson.JsonObject part, double hours) {
+		java.util.Map<String, Long> shards = jsonCounts(part, "shards");
+		if (shards.isEmpty()) return;
+		java.util.Map<String, Long> value = jsonCounts(part, "shardValue");
+		float[] sc = {0.5f, 0.66f, 0.82f};
+		rows.add(new Row.Table(new String[]{"Shard", "Got", "Per hour", "Coins"}, sc, true));
+		shards.entrySet().stream().sorted((a, b) -> Long.compare(value.getOrDefault(b.getKey(), 0L), value.getOrDefault(a.getKey(), 0L)))
+				.forEach(e -> rows.add(new Row.Table(new String[]{"§b" + e.getKey(), TextUtil.fmt(e.getValue()), TextUtil.fmt(hours > 0 ? e.getValue() / hours : 0),
+						value.containsKey(e.getKey()) ? "§6" + TextUtil.fmt(value.get(e.getKey())) : "§8no price"}, sc, false)));
+	}
+
 	static List<Row> dianaAnalytics() {
 		List<Row> rows = new ArrayList<>();
 		boolean diggingNow = Mod.sessions != null && Mod.sessions.activity() == DIANA;
@@ -338,6 +351,7 @@ public final class CombatPages {
 			com.google.gson.JsonObject live = t.toJson();
 			dianaMobTable(rows, live, st.hours());
 			dianaDropTable(rows, live);
+			dianaShardTable(rows, live, st.hours());
 		} else {
 			rows.add(new Row.Note("You are not doing Diana right now. Live numbers show here once you dig a Griffin burrow.", Theme.MUTED));
 		}
