@@ -33,7 +33,7 @@ public final class MissingList {
 	public static final String RECOMBOBULATOR = "RECOMBOBULATOR_3000";
 
 	public enum Sort {
-		CHEAPEST("Cheapest first"), EXPENSIVE("Most expensive first"), COINS_PER_MP("Coins per Magical Power");
+		CHEAPEST("Cheapest first"), EXPENSIVE("Most expensive first"), COINS_PER_MP("Coins per Accessory Power");
 
 		public final String label;
 

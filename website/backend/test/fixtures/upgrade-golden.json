@@ -180,10 +180,10 @@
    },
    "expected": {
     "fortuneFactor": 1,
-    "speedFactor": 1.0909090909090908,
+    "speedFactor": 1.090909090909091,
     "pristineFactor": 1,
-    "coinsPerHourNew": 6545454.545454545,
-    "gainPerHour": 545454.545454545,
+    "coinsPerHourNew": 6545454.545454546,
+    "gainPerHour": 545454.5454545459,
     "paybackHours": null
    }
   },
@@ -246,11 +246,11 @@
    },
    "expected": {
     "fortuneFactor": 1.0384615384615385,
-    "speedFactor": 1.1428571428571428,
+    "speedFactor": 1.090909090909091,
     "pristineFactor": 1.3191919191919192,
-    "coinsPerHourNew": 9166513.486513486,
-    "gainPerHour": 3166513.486513486,
-    "paybackHours": 31.580475000630983
+    "coinsPerHourNew": 8749853.782581056,
+    "gainPerHour": 2749853.7825810555,
+    "paybackHours": 36.36556991991714
    }
   }
  ]

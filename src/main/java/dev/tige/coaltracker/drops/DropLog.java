@@ -64,10 +64,11 @@ public final class DropLog {
 		static Entry of(JsonObject o) {
 			Entry e = new Entry();
 			e.at = o.has("at") ? o.get("at").getAsLong() : 0;
-			e.item = o.has("item") ? o.get("item").getAsString() : "?";
+			String raw = o.has("item") ? o.get("item").getAsString() : "?";
+			e.item = DropText.cleanName(raw);
 			e.count = o.has("n") ? o.get("n").getAsInt() : 1;
 			e.rarity = o.has("rarity") ? o.get("rarity").getAsString() : "RARE";
-			e.magicFind = o.has("mf") ? o.get("mf").getAsDouble() : -1;
+			e.magicFind = o.has("mf") ? o.get("mf").getAsDouble() : DropText.magicFindIn(raw);
 			e.activity = o.has("act") ? o.get("act").getAsString() : OTHER;
 			e.value = o.has("value") ? o.get("value").getAsDouble() : -1;
 			e.since = o.has("since") ? o.get("since").getAsLong() : -1;
@@ -160,7 +161,8 @@ public final class DropLog {
 	public void addOld(long at, String item, int count, String rarity, String activity, double value, String profile) {
 		Entry e = new Entry();
 		e.at = at;
-		e.item = item;
+		e.item = DropText.cleanName(item);
+		e.magicFind = DropText.magicFindIn(item);
 		e.count = Math.max(1, count);
 		e.rarity = rarity == null ? "RARE" : rarity;
 		e.activity = activity == null || unit(activity) == null ? OTHER : activity;

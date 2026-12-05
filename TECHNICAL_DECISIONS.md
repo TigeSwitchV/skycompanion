@@ -1056,3 +1056,11 @@ Tige's request of 2026-12-05 ("like Polar Client": one jar that updates every la
 - UL7. Rollback: current + previous build kept. `/skycompanion update pin <v> | unpin | rollback | on | off`. Old `coaltracker-*`/`skycompanion-*` jars in mods are seeded into the cache and deleted after the game closes (hidden PowerShell waits for the game process on Windows).
 - UL8. Network only to api.github.com and the redirect host for the download; token sent only to api.github.com. Nothing touches Hypixel; it all runs before any server join.
 - UL9. (2026-12-05, mod 3.68.0 + loader 1.1.0) Tige made the repo public so friends can use the mod without a token. The loader no longer needs a token: without one it calls the GitHub API anonymously (60 requests an hour per IP, one per launch). A saved token is still sent if present. This replaces the token part of UL4.
+
+## Hypixel update readiness, H pack part 1 (mod 3.69.0, app 1.35.0, 2026-12-05)
+Tige's pick of the H pack from `docs/FEATURE_IDEAS_6.md` (round 6), after SkyBlock 0.27.3 (2026-11-17).
+- HR1. Gemstone block strengths follow 0.27.3: Ruby 2500, Topaz 3500, Jasper/Onyx/Aquamarine/Citrine/Peridot 4000 (checked against SkyHanni-REPO constants/Mining.json). Changed in `BreakTicks`, `upgrade/BlockStrength` and the website's `breakTicks.ts` / `upgrade.ts`; the shared goldens were recomputed with the independent Python formulas. Old sessions are not revalued.
+- HR2. "Magical Power" is shown as "Accessory Power" (AP) everywhere in the UI. Code names, save keys (`mpTarget`, `mpOverride`) and the golden `plans` keep the old names so saves stay readable. Rarity table: Divine 28; the Rift Prism special case (+11) is gone because the Rift now has its own bag.
+- HR3. Magic Find: since 0.27.3 Hypixel writes the MF star as a font icon (U+E01A). Every reader accepts any symbol before "Magic Find" (`[^\w\s()]* ?Magic Find`). `DropText.cleanName` strips the MF bracket and bonus from item names; `DropLog` cleans names saved by older versions on load and fills `magicFind` from them.
+- HR4. Compactors compacting inside sacks (0.27.3) need no change: sack messages are netted since 2.14.0.
+- HR5. Waiting: the Accessory Bag tab widget and the Jacobus slot cost need a capture; Mining Remastered (0.28: fractional ticks, 9-tier collections, Copper Ingot) and Pet Growth are on the Alpha only and wait for release.

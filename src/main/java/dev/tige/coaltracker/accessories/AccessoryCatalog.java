@@ -71,10 +71,9 @@ public final class AccessoryCatalog {
 
 	// ---- Magical Power -----------------------------------------------------------------------------
 
-	/** Magical Power of one accessory of this rarity (Hypixel's Accessory Bag table). */
+	/** Accessory Power (called Magical Power before SkyBlock 0.27.3) of one accessory of this rarity. Since 0.27.3 the Rift Prism sits in the bag like any other accessory (3.69.0). */
 	public static int magicalPower(String id, String tier) {
 		if ("HEGEMONY_ARTIFACT".equals(id)) return 2 * magicalPower("", tier); // counts its rarity twice
-		if ("RIFT_PRISM".equals(id)) return 11;
 		if (tier == null) return 0;
 		return switch (tier) {
 			case "COMMON", "SPECIAL" -> 3;
@@ -82,7 +81,8 @@ public final class AccessoryCatalog {
 			case "RARE" -> 8;
 			case "EPIC" -> 12;
 			case "LEGENDARY" -> 16;
-			case "MYTHIC", "DIVINE", "SUPREME" -> 22;
+			case "MYTHIC", "SUPREME" -> 22;
+			case "DIVINE" -> 28;
 			default -> 0;
 		};
 	}

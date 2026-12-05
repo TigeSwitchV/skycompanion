@@ -78,12 +78,12 @@ function TargetCard({ mp, onTarget, onTyped, targetText, typedText }: { mp: MpIn
 	const start = mp.typedMp > 0 ? mp.typedMp : mp.bagMp;
 	const shown = p ? (all ? p.steps : p.steps.slice(0, 40)) : [];
 	return (
-		<Card title="Magical Power target" subtitle="Cheapest coins to reach a Magical Power: each step is the lowest coins per MP, counting recombs and tier upgrades.">
+		<Card title="Accessory Power target" subtitle="Cheapest coins to reach an Accessory Power target: each step is the lowest coins per AP, counting recombs and tier upgrades.">
 			<div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-				<NumberBox label="Target MP" value={targetText} placeholder={mp.savedTarget ? String(mp.savedTarget) : 'e.g. 1500'} onCommit={onTarget} />
-				<NumberBox label="Your MP" value={typedText} placeholder={String(mp.savedTypedMp || mp.bagMp)} onCommit={onTyped} />
+				<NumberBox label="Target AP" value={targetText} placeholder={mp.savedTarget ? String(mp.savedTarget) : 'e.g. 1500'} onCommit={onTarget} />
+				<NumberBox label="Your AP" value={typedText} placeholder={String(mp.savedTypedMp || mp.bagMp)} onCommit={onTyped} />
 				<span className="text-xs text-ink-3">
-					{mp.typedMp > 0 ? `Typed (bag adds up to ${mp.bagMp}).` : 'Added up from your bag. Abicase contacts and the Rift Prism are not in it: type your real MP if it differs.'}
+					{mp.typedMp > 0 ? `Typed (bag adds up to ${mp.bagMp}).` : 'Added up from your bag. Abicase contacts are not in it: type your real AP if it differs.'}
 				</span>
 			</div>
 			{!p ? (
@@ -91,22 +91,22 @@ function TargetCard({ mp, onTarget, onTyped, targetText, typedText }: { mp: MpIn
 			) : (
 				<>
 					<Grid cols={4}>
-						<Stat label={mp.typedMp > 0 ? 'Your MP (typed)' : 'Your MP'} value={start} />
+						<Stat label={mp.typedMp > 0 ? 'Your AP (typed)' : 'Your AP'} value={start} />
 						<Stat label="Target" value={p.target} />
 						<Stat label="Still needed" value={start >= p.target ? 0 : `+${p.target - start}`} />
-						<Stat label={p.reached ? 'Cost to reach' : "Cost (can't reach)"} value={p.steps.length ? short(p.cost) : p.reached ? '0' : '–'} sub={p.steps.length ? `${p.steps.length} ${p.steps.length === 1 ? 'buy' : 'buys'}, ends at ${p.endMp} MP` : undefined} />
+						<Stat label={p.reached ? 'Cost to reach' : "Cost (can't reach)"} value={p.steps.length ? short(p.cost) : p.reached ? '0' : '–'} sub={p.steps.length ? `${p.steps.length} ${p.steps.length === 1 ? 'buy' : 'buys'}, ends at ${p.endMp} AP` : undefined} />
 					</Grid>
 					{start >= p.target ? (
-						<Note>You already have {start} MP, at or above the target.</Note>
+						<Note>You already have {start} AP, at or above the target.</Note>
 					) : !p.reached ? (
-						<Note tone="warn">Everything with a price only gets you to {p.endMp} MP ({p.target - p.endMp} short).</Note>
+						<Note tone="warn">Everything with a price only gets you to {p.endMp} AP ({p.target - p.endMp} short).</Note>
 					) : null}
 					{p.notCountedCount > 0 && start < p.target && (
-						<p className="mt-2 text-xs text-ink-3">Not counted: +{p.notCountedMp} MP from {p.notCountedCount} {p.notCountedCount === 1 ? 'accessory' : 'accessories'} with no price (soulbound or no Auction House listing). They are in the list below.</p>
+						<p className="mt-2 text-xs text-ink-3">Not counted: +{p.notCountedMp} AP from {p.notCountedCount} {p.notCountedCount === 1 ? 'accessory' : 'accessories'} with no price (soulbound or no Auction House listing). They are in the list below.</p>
 					)}
 					{p.steps.length > 0 && (
 						<div className="mt-3">
-							<Table head={['#', 'Step', 'MP', 'Price', 'Coins so far', 'MP after']}>
+							<Table head={['#', 'Step', 'AP', 'Price', 'Coins so far', 'AP after']}>
 								{shown.map((st, i) => (
 									<tr key={i}>
 										<Td>{i + 1}</Td>
@@ -181,7 +181,7 @@ export default function Accessories() {
 			<Grid cols={4}>
 				<Stat label="Owned" value={data.bag ? `${r.ownedCount} / ${r.activeCount}` : '–'} sub={data.bag ? `tiers count once, bag read ${ago(data.bag.oldestRead)}` : 'tiers count once'} />
 				<Stat label="Missing" value={r.missingCount} sub={r.recombCount ? `+ ${r.recombCount} to recombobulate` : undefined} />
-				<Stat label="Magical Power to gain" value={`+${r.mpToGain}`} />
+				<Stat label="Accessory Power to gain" value={`+${r.mpToGain}`} />
 				<Stat label="Cost of priced ones" value={r.pricedCount ? short(r.pricedCost) : '–'} sub={`${r.pricedCount} with an AH price`} />
 			</Grid>
 			{data.mp && (
@@ -199,7 +199,7 @@ export default function Accessories() {
 				action={<Segmented size="xs" value={tiers} onChange={setTiers} options={[{ value: 'next', label: 'Next tier' }, { value: 'max', label: 'Max tier only' }]} />}
 			>
 				<div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-					<Segmented value={sort} onChange={setSort} options={[{ value: 'CHEAPEST', label: 'Cheapest' }, { value: 'EXPENSIVE', label: 'Most expensive' }, { value: 'COINS_PER_MP', label: 'Coins per MP' }]} />
+					<Segmented value={sort} onChange={setSort} options={[{ value: 'CHEAPEST', label: 'Cheapest' }, { value: 'EXPENSIVE', label: 'Most expensive' }, { value: 'COINS_PER_MP', label: 'Coins per AP' }]} />
 					<Toggle label="Soulbound counts as free" value={soulboundFree} onChange={setSoulboundFree} />
 					<Toggle label="Hide soulbound" value={hideSoulbound} onChange={setHideSoulbound} />
 					<Toggle label="Hide Rift" value={hideRift} onChange={setHideRift} />
@@ -209,7 +209,7 @@ export default function Accessories() {
 				{r.entries.length === 0 ? (
 					<p className="text-sm text-ink-2">Nothing missing with these filters.</p>
 				) : (
-					<Table head={['Accessory', 'MP', 'Price', 'Coins / MP']}>
+					<Table head={['Accessory', 'AP', 'Price', 'Coins / AP']}>
 						{r.entries.map((e) => {
 							const key = (e.recomb ? 'R:' : '') + e.id;
 							const expanded = (e.price === null) !== open.has(key);
@@ -243,7 +243,7 @@ export default function Accessories() {
 			</Card>
 			<p className="text-xs text-ink-3">
 				Prices: lowest Auction House BIN, and the Recombobulator 3000's Bazaar instant-buy price, from the mod's price files{data.ahAt ? `, read ${ago(data.ahAt)}` : ' (not read yet: open the Accessories page in game)'}. Accessory list: {data.catalog.size} items
-				{data.catalog.fetchedAt ? `, updated ${ago(data.catalog.fetchedAt)}` : ' (built-in copy)'}. Magical Power assumes base rarity. Sources: Hypixel's public item list, upgrade families from the NotEnoughUpdates repo (MIT).
+				{data.catalog.fetchedAt ? `, updated ${ago(data.catalog.fetchedAt)}` : ' (built-in copy)'}. Accessory Power assumes base rarity. Sources: Hypixel's public item list, upgrade families from the NotEnoughUpdates repo (MIT).
 			</p>
 		</div>
 	);

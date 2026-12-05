@@ -63,7 +63,7 @@ public final class FishingText {
 
 	private static final Pattern TROPHY = Pattern.compile("^TROPHY FISH! You caught (?:an? )?(.+?) (BRONZE|SILVER|GOLD|DIAMOND)[!.]?$");
 	private static final Pattern TREASURE = Pattern.compile("^(GOOD|GREAT|OUTSTANDING) CATCH! You (?:caught|found) (?:an? )?(.+?)(?: x([\\d,]+))?!?$");
-	private static final Pattern RARE = Pattern.compile("^(?:RARE|VERY RARE|CRAZY RARE|INSANE|PRAY TO RNGESUS) DROP! (.+?)(?: \\(\\+\\d+(?:\\.\\d+)? ?✯? ?Magic Find\\))?$");
+	private static final Pattern RARE = Pattern.compile("^(?:RARE|VERY RARE|CRAZY RARE|INSANE|PRAY TO RNGESUS) DROP! (.+?)(?: \\(\\+\\d+(?:\\.\\d+)? ?[^\\w\\s()]* ?Magic Find\\))?$");
 	private static final String DOUBLE = "DOUBLE HOOK! ";
 
 	/** The fishing event this (colour-stripped, trimmed) chat line describes, or null. */

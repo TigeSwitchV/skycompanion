@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const VERSION = 1;
-export const SOURCE = 'Block strengths: SkyHanni-REPO constants/Mining.json (matches the Hypixel SkyBlock Wiki), read 2026-11-22';
+export const SOURCE = 'Block strengths: SkyHanni-REPO constants/Mining.json (matches the Hypixel SkyBlock Wiki and SkyBlock 0.27.3), read 2026-12-05';
 export const FLOW_MAX_STREAK = 200;
 
 export type Category = 'BLOCK' | 'ORE' | 'METAL' | 'GEM';
@@ -19,18 +19,18 @@ export interface Block { key: string; name: string; group: string; strength: num
 const G = 'Gemstones', M = 'Dwarven Metals', O = 'Ores', P = 'Pure ores', S = 'Stone and others';
 /** Same list and order as the mod's BreakTicks.BLOCKS. */
 export const BLOCKS: Block[] = [
-	{ key: 'RUBY', name: 'Ruby', group: G, strength: 2300, category: 'GEM' },
+	{ key: 'RUBY', name: 'Ruby', group: G, strength: 2500, category: 'GEM' },
 	{ key: 'AMBER', name: 'Amber', group: G, strength: 3000, category: 'GEM' },
 	{ key: 'AMETHYST', name: 'Amethyst', group: G, strength: 3000, category: 'GEM' },
 	{ key: 'JADE', name: 'Jade', group: G, strength: 3000, category: 'GEM' },
 	{ key: 'SAPPHIRE', name: 'Sapphire', group: G, strength: 3000, category: 'GEM' },
 	{ key: 'OPAL', name: 'Opal', group: G, strength: 3000, category: 'GEM' },
-	{ key: 'TOPAZ', name: 'Topaz', group: G, strength: 3800, category: 'GEM' },
-	{ key: 'JASPER', name: 'Jasper', group: G, strength: 4800, category: 'GEM' },
-	{ key: 'AQUAMARINE', name: 'Aquamarine', group: G, strength: 5200, category: 'GEM' },
-	{ key: 'CITRINE', name: 'Citrine', group: G, strength: 5200, category: 'GEM' },
-	{ key: 'ONYX', name: 'Onyx', group: G, strength: 5200, category: 'GEM' },
-	{ key: 'PERIDOT', name: 'Peridot', group: G, strength: 5200, category: 'GEM' },
+	{ key: 'TOPAZ', name: 'Topaz', group: G, strength: 3500, category: 'GEM' },
+	{ key: 'JASPER', name: 'Jasper', group: G, strength: 4000, category: 'GEM' },
+	{ key: 'AQUAMARINE', name: 'Aquamarine', group: G, strength: 4000, category: 'GEM' },
+	{ key: 'CITRINE', name: 'Citrine', group: G, strength: 4000, category: 'GEM' },
+	{ key: 'ONYX', name: 'Onyx', group: G, strength: 4000, category: 'GEM' },
+	{ key: 'PERIDOT', name: 'Peridot', group: G, strength: 4000, category: 'GEM' },
 	{ key: 'MITHRIL_LOW', name: 'Mithril (gray)', group: M, strength: 500, category: 'METAL' },
 	{ key: 'MITHRIL_MID', name: 'Mithril (prismarine)', group: M, strength: 800, category: 'METAL' },
 	{ key: 'MITHRIL_HIGH', name: 'Mithril (light blue)', group: M, strength: 1500, category: 'METAL' },
