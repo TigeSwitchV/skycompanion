@@ -968,6 +968,7 @@ Tige's pick of G23 on 2026-12-02. Plan questions sent with recommended answers; 
 - DI4. Griffin Feather and Ancient Claw are materials (activity diana) so pickups and sacks count them; their chat lines are not valued again (same rule as slayer drops).
 - DI5. Profit has no cost side (Tige can ask for spade/pet costs later). "Mobs since last" rare creature counts every creature dug, in or out of a session, saved in `Config.dianaSince`.
 - DI6. Not built: burrow guessing, waypoints, Inquisitor alerts or party share. They help play, not track (project rule).
+- DI7 (3.66.0, Tige's bug report of 2026-12-05). A burrow that gives a creature or treasure has to be dug twice, and the second dig prints the burrow / chain line, so only "You dug out a Griffin Burrow!" and "You finished the Griffin burrow chain!" add to `burrows`. Treasure and creature lines add only to treasures, coins and mobs. Old session files are not rewritten.
 
 ### Dashboard Home page (V9), mod 3.49.0 (2026-12-01)
 - HP1 Tige picked V9 on 2026-12-01. Questions sent with suggested answers (Home at the top, opens first after game start; starting six cards; drag/click/× plus Add and Reset; one card size). Built on those while waiting.
