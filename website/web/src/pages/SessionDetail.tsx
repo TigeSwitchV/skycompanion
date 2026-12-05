@@ -224,6 +224,8 @@ function DianaCard({ d, activeMs, profit }: { d: any; activeMs: number; profit: 
 	const mobTotal = Object.values(mobs).reduce((a, b) => a + (Number(b) || 0), 0);
 	const drops = Object.entries((d.drops ?? {}) as Record<string, number>).sort((a, b) => b[1] - a[1]);
 	const value = (d.dropValue ?? {}) as Record<string, number>;
+	const shardValue = (d.shardValue ?? {}) as Record<string, number>;
+	const shards = Object.entries((d.shards ?? {}) as Record<string, number>).sort((a, b) => (shardValue[b[0]] ?? 0) - (shardValue[a[0]] ?? 0));
 	return (
 		<Card title="Diana" subtitle="Read from the Griffin burrow, treasure and creature messages">
 			<Grid cols={4}>
@@ -252,6 +254,18 @@ function DianaCard({ d, activeMs, profit }: { d: any; activeMs: number; profit: 
 								<Td right={false}>{name}</Td>
 								<Td>{count(n)}</Td>
 								<Td>{value[name] ? coins(value[name]) : <span className="text-ink-3">in the drops table</span>}</Td>
+							</tr>
+						))}
+					</Table>
+				)}
+				{shards.length > 0 && (
+					<Table head={['Shard', 'Got', 'Per hour', 'Value']}>
+						{shards.map(([name, n]) => (
+							<tr key={name}>
+								<Td right={false}>{name}</Td>
+								<Td>{count(n)}</Td>
+								<Td>{hours > 0.01 ? count(n / hours) : '–'}</Td>
+								<Td>{shardValue[name] ? coins(shardValue[name]) : <span className="text-ink-3">no price</span>}</Td>
 							</tr>
 						))}
 					</Table>

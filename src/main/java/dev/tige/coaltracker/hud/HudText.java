@@ -321,6 +321,7 @@ public final class HudText {
 		long since = t.sinceLast(dev.tige.coaltracker.diana.DianaText.Mob.MINOS_INQUISITOR);
 		if (since >= 0) lines.add("§7Since Inquisitor: §f" + TextUtil.fmt(since) + " mobs");
 		if (t.coinsDug() > 0) lines.add("§7Coins dug: §6" + TextUtil.fmt(t.coinsDug()));
+		if (t.shardCount() > 0) lines.add("§7Shards: §b" + TextUtil.fmt(t.shardCount()) + " §8(§6" + TextUtil.fmt(t.shardCoins()) + "§8)");
 		return lines;
 	}
 

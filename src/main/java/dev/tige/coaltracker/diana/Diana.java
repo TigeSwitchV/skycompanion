@@ -22,10 +22,17 @@ public final class Diana {
 		t.endMinutes = () -> Mod.cfg.dianaEndMinutes;
 		t.priceOf = name -> dev.tige.coaltracker.slayer.Slayer.price(name);
 		t.countedElsewhere = Diana::isTrackedItem;
+		t.shardPriceOf = Diana::shardPrice;
 		t.onCoins = v -> {
 			if (Mod.sessions != null && Mod.sessions.activity() == Activity.DIANA) Mod.TRACKER.addOtherCoins(v);
 		};
 		t.load(Mod.cfg.dianaSince);
+	}
+
+	/** A shard by name: its Bazaar id (SHARD_X) first, then the item repo's name lookup (3.70.0). */
+	static double shardPrice(String name) {
+		double v = dev.tige.coaltracker.economy.ItemPricer.each(DianaText.shardId(name));
+		return v > 0 ? v : dev.tige.coaltracker.slayer.Slayer.price(name + " Shard");
 	}
 
 	/** A Diana line was used: log it and remember the "mobs since" counters across restarts. */

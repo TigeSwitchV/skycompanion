@@ -113,6 +113,7 @@ public final class Readers {
 		r("chat.diana.burrow", Kind.CHAT, "Griffin Burrow dug line", "Diana tracker (burrows, chains)", "Dig a Griffin burrow");
 		r("chat.diana.treasure", Kind.CHAT, "Burrow treasure line", "Diana coins and treasure", "Dig a treasure burrow");
 		r("chat.diana.mob", Kind.CHAT, "Creature dug out line", "Diana mobs and mobs since Inquisitor", "Dig out a mythological creature");
+		r("chat.diana.shard", Kind.CHAT, "Shard charmed / loot share line", "Diana shards and profit", "Charm a shard from a mythological creature");
 		r("chat.diana.drop", Kind.CHAT, "Diana drop line", "Diana rare drops and profit", "Get a rare drop from a mythological creature");
 
 		// ---- slayer (3.36.0)
