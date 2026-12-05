@@ -116,6 +116,22 @@ public final class Commands {
 									openDashboardRequested = true;
 									return say(c.getSource(), "Pick what to import on the Backups page, under Settings file.");
 								})))
+						.then(literal("update")
+								.executes(c -> updater(c.getSource(), d -> String.join("\n", dev.tige.coaltracker.updater.UpdaterInfo.status(d, modVersion(), System.currentTimeMillis()))))
+								.then(literal("on").executes(c -> updater(c.getSource(), d -> dev.tige.coaltracker.updater.UpdaterInfo.setEnabled(d, true))))
+								.then(literal("off").executes(c -> updater(c.getSource(), d -> dev.tige.coaltracker.updater.UpdaterInfo.setEnabled(d, false))))
+								.then(literal("unpin").executes(c -> updater(c.getSource(), d -> dev.tige.coaltracker.updater.UpdaterInfo.pin(d, ""))))
+								.then(literal("rollback").executes(c -> updater(c.getSource(), dev.tige.coaltracker.updater.UpdaterInfo::rollback)))
+								.then(literal("pin").then(argument("version", StringArgumentType.word())
+										.executes(c -> {
+											String v = StringArgumentType.getString(c, "version");
+											return updater(c.getSource(), d -> dev.tige.coaltracker.updater.UpdaterInfo.pin(d, v));
+										})))
+								.then(literal("token").executes(c -> {
+									// Read from the clipboard so the token is never typed into chat or the command history.
+									String clip = Minecraft.getInstance().keyboardHandler.getClipboard();
+									return updater(c.getSource(), d -> dev.tige.coaltracker.updater.UpdaterInfo.token(d, clip));
+								})))
 						.then(literal("spotify")
 								.executes(c -> say(c.getSource(), "Spotify: " + dev.tige.coaltracker.spotify.Spotify.status()
 										+ ". Set up on the Spotify page of /skycompanion gui, or /skycompanion spotify clientid <id> then /skycompanion spotify login."))
@@ -1234,6 +1250,35 @@ public final class Commands {
 		Mod.cfg.save();
 		dev.tige.coaltracker.discord.Discord.changed();
 		return say(src, "Webhook saved and Discord summaries switched on. Try /skycompanion discord test");
+	}
+
+	private interface UpdaterJob {
+		String run(java.nio.file.Path dir) throws Exception;
+	}
+
+	/** Loader file work runs off the client thread (rule 4); the answer comes back to chat on it. */
+	private static int updater(FabricClientCommandSource src, UpdaterJob job) {
+		java.nio.file.Path dir = dev.tige.coaltracker.updater.UpdaterInfo.dir(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir());
+		Thread t = new Thread(() -> {
+			String msg;
+			try {
+				msg = job.run(dir);
+			} catch (Exception e) {
+				msg = "Could not change the loader settings: " + e.getMessage();
+			}
+			String out = msg;
+			Minecraft.getInstance().execute(() -> {
+				for (String line : out.split("\n")) say(src, line);
+			});
+		}, "SkyCompanion update command");
+		t.setDaemon(true);
+		t.start();
+		return 1;
+	}
+
+	private static String modVersion() {
+		return net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("coaltracker")
+				.map(c -> dev.tige.coaltracker.updater.UpdaterInfo.clean(c.getMetadata().getVersion().getFriendlyString())).orElse("?");
 	}
 
 	private static int say(FabricClientCommandSource src, String msg) {

@@ -1,0 +1,54 @@
+# Builds SkyCompanion on every push to main and publishes it as a GitHub Release, which the
+# SkyCompanion Loader on Tige's PCs downloads at the next game start (decisions UL1 to UL8).
+# A version that already has a release is skipped, so docs-only merges publish nothing.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        id: v
+        run: echo "version=$(grep '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+      - name: Already released?
+        id: chk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" > /dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.chk.outputs.skip == 'false'
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.chk.outputs.skip == 'false'
+      - name: Build and test
+        if: steps.chk.outputs.skip == 'false'
+        run: ./gradlew build --no-daemon
+      - name: Publish release
+        if: steps.chk.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          git log -1 --pretty=%B > notes.txt
+          gh release create "v$V" "build/libs/skycompanion-$V+26.2.jar" loader/build/libs/skycompanion-loader-*.jar \
+            --title "SkyCompanion $V" --notes-file notes.txt --target "$GITHUB_SHA"

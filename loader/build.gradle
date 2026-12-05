@@ -1,0 +1,42 @@
+// SkyCompanion loader: the one jar in the mods folder that downloads and loads the real mod on every launch.
+// Its own version (updater_version) only changes when the loader itself changes, which should be rare.
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+base { archivesName = "skycompanion-loader" }
+version = "${rootProject.updater_version}+26.2"
+
+dependencies {
+	minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+	testImplementation platform("org.junit:junit-bom:5.13.4")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") { expand "version": version }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+test {
+	useJUnitPlatform()
+	testLogging { events "failed" }
+}
+
+// Cloud check only: ./gradlew :loader:runClient -Dskycompanion.loader.testDir=<folder with a cached build>
+tasks.matching { it.name == "runClient" }.configureEach { t ->
+	["skycompanion.loader.testDir", "coaltracker.preview"].each { k ->
+		def v = System.getProperty(k)
+		if (v) t.jvmArgs("-D${k}=${v}")
+	}
+}

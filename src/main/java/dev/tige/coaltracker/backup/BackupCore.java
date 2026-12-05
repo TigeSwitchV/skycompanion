@@ -50,8 +50,8 @@ public final class BackupCore {
 
 	/** Re-downloadable files left out of backups (Tige: prices are easy to get again). */
 	public static final Set<String> SKIP_FILES = Set.of("prices.json", "ah-prices.json", "item-index.json", "accessory-catalog.json");
-	/** Folders left out: the NEU item repo download (23 MB) and exports the player wrote out themselves. */
-	public static final Set<String> SKIP_DIRS = Set.of("item-repo", "exports");
+	/** Folders left out: the NEU item repo download (23 MB), exports the player wrote out themselves, and the loader's downloaded builds + GitHub token (updater). */
+	public static final Set<String> SKIP_DIRS = Set.of("item-repo", "exports", "updater");
 
 	/** Regular (daily, first, manual) backups kept. */
 	public static final int KEEP_REGULAR = 7;
