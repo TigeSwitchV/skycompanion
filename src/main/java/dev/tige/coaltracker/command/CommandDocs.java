@@ -130,6 +130,7 @@ public final class CommandDocs {
 			new Cmd("Tools", "/skycompanion spotify", "Spotify widget status."),
 			new Cmd("Tools", "/skycompanion spotify clientid <id> | login | logout", "Set up or remove the Spotify connection."),
 			new Cmd("Tools", "/skycompanion settings [export | import]", "Settings file for your other PC: export writes it, import opens the picker (Backups page)."),
+			new Cmd("Tools", "/skycompanion update [on | off | pin <version> | unpin | rollback | token]", "SkyCompanion Loader: show which build runs and the last update check, switch updates, pin or go back a build, or save the GitHub token from the clipboard."),
 			new Cmd("Tools", "/skycompanion health [export]", "Feature health: which readers work; export writes a report file."),
 			new Cmd("Tools", "/skycompanion debug [snapshot]", "Record game text to a local file for troubleshooting."),
 			// Setup

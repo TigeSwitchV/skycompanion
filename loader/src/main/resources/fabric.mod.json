@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "skycompanion_loader",
+	"version": "${version}",
+	"name": "SkyCompanion Loader",
+	"description": "Keeps SkyCompanion up to date: on every launch it fetches the newest SkyCompanion build from Tige's private GitHub repo and loads it. Talks only to GitHub, before you join any server.",
+	"authors": ["Tige"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"preLaunch": ["dev.tige.skycompanion.loader.LoaderPreLaunch"],
+		"client": ["dev.tige.skycompanion.loader.LoaderClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

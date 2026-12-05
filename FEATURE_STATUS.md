@@ -883,3 +883,9 @@ Status: built, compiles, all unit tests pass (new `DiscordChartTest`, updated `D
 - Chart picture drawn by the mod: coins/hr over the session with your average dashed, and a donut of drops by coins (top 2 + Misc). Uploaded with the post (no chart service).
 - Weekly post: Total coins (vs last week), Time played, Sessions, one field per activity, Best session; chart of coins per day by activity and coins/hr per day vs last week.
 - `/skycompanion discord test` now posts your last session with the real look (titled "Test"). Settings > Discord summary: "Charts in posts" switch.
+
+## SkyCompanion Loader: auto-update on launch (mod 3.67.0 + loader 1.0.0, 2026-12-05)
+Status: built, compiles, unit tests pass (loader `LoaderLogicTest`, mod `UpdaterInfoTest`). Checked in the cloud in a real 26.2 client: the loader loads 3.67.0 from its cache in the same launch (client entrypoint, mixin applied to ClientLevel, font + assets, version shown), and the fallback copies the jar to mods and shows the restart toast. Not yet checked: a real download from a GitHub release on Tige's PCs, the Windows exit swap, and the first switch from the old mods-folder jar.
+- Loader jar `skycompanion-loader-1.0.0+26.2.jar`, settings `config/coaltracker/updater/updater.json`, state `state.json`, builds cached there (current + previous; left out of backups).
+- `/skycompanion update` shows the running build and last check; `on`, `off`, `pin <version>`, `unpin`, `rollback`, `token` (from clipboard).
+- Releases published by GitHub Actions on every push to main with a new version.
