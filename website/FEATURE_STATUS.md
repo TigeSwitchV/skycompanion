@@ -616,3 +616,6 @@ Status: built, all tests pass (new slayer.test.ts). Activity switch shows Slayer
 
 ## Dungeon sessions (app 1.31.0, mod 3.37.0, 2026-11-29)
 Status: built, all tests pass (new dungeons.test.ts). Activity switch shows Dungeons once a dungeons session is imported; session page Dungeons card (runs, profit per run, average run, costs, per floor table, run list with chests and Croesus claims); Compare Skills main rate Runs/hr.
+
+## Accessory Power per coin, honest version (app 1.37.0, mod 3.72.0, 2026-12-05)
+Status: built, all tests pass (shared golden `plans` with extras). Accessories page target card: bag slots and Jacobus +2 price boxes (default to what the mod saved), highest tier only and sell the old tier switches (kept in the browser), stat multiplier / Tuning Points / slot cards, a Stats column, skipped double buys. Decisions AP1 to AP7 in the root TECHNICAL_DECISIONS.md. Not yet checked by Tige.

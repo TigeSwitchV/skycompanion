@@ -289,6 +289,10 @@ public class Config {
 	public boolean accessoryShowDiscontinued = false;
 	/** List Recombobulator 3000 upgrades of owned accessories (3.1.1). */
 	public boolean accessoryShowRecombs = true;
+	/** Accessory Power plan: buy only each accessory's top tier (3.72.0, Tige's choice of 2026-12-05). */
+	public boolean accessoryPlanTopTierOnly = false;
+	/** Accessory Power plan: a new tier's price minus what the replaced tier sells for on the AH (3.72.0, off by default). */
+	public boolean accessoryPlanSellOldTier = false;
 	/** Sack value panel beside an open sack menu (3.3.0). */
 	public boolean sackPanel = true;
 	/** Panel beside an open minion menu (3.28.1). */
