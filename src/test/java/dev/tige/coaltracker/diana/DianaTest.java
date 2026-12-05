@@ -158,6 +158,8 @@ class DianaTest {
 		assertEquals(new DianaText.Shard("Minos Hunter", 2), DianaText.shard("LOOT SHARE You received 2 Minos Hunter Shards for assisting Steve!"));
 		assertEquals(new DianaText.Shard("Honeybuzz", 1), DianaText.shard("You caught a Honeybuzz Shard!"));
 		assertEquals(new DianaText.Shard("Harpy", 1), DianaText.shard("\u00a7b\u00a7lCHARM! \u00a77You charmed the \u00a7c\u00a72Harpy \u00a77and received \u00a7a1 \u00a79Harpy Shard\u00a77!"));
+		// Tige's game log, 2026-12-05.
+		assertEquals(new DianaText.Shard("Sphinx", 2), DianaText.shard("\u00a7b\u00a7lCHARM! \u00a77You charmed the \u00a7c\u00a72Empyrean Sphinx \u00a77and received \u00a7a2 \u00a75Sphinx Shards\u00a77!"));
 		assertNull(DianaText.shard("You sent a Minotaur Shard to your Hunting Box."));
 		assertNull(DianaText.shard("You sent 4 Minotaur Shards to your Hunting Box."));
 		assertNull(DianaText.shard("You dug out a Griffin Burrow! (1/4)"));
