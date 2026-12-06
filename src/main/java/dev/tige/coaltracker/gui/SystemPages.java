@@ -70,7 +70,7 @@ public final class SystemPages {
 				new Row.Card("Never seen", String.valueOf(c[1]), c[1] > 0 ? Theme.TEXT : Theme.MUTED),
 				new Row.Card("Errors", String.valueOf(c[2]), c[2] > 0 ? Theme.BAD : Theme.MUTED),
 				new Row.Card("Couldn't read", String.valueOf(unread), unread > 0 ? Theme.WARN : Theme.MUTED))));
-		// "A reader broke" alert (3.82.0, idea G33)
+		// "A reader broke" alert (3.85.0, idea G33)
 		List<dev.tige.coaltracker.health.BrokeRule.Broken> broken = dev.tige.coaltracker.health.Health.broken();
 		if (!broken.isEmpty()) {
 			rows.add(new Row.Title("Look broken (" + broken.size() + ")"));
@@ -597,6 +597,8 @@ public final class SystemPages {
 			dev.tige.coaltracker.hud.HudManager.rebuild(net.minecraft.client.Minecraft.getInstance());
 		})));
 		rows.add(new Row.Note("Mining, fishing, foraging, slayer, dungeons and Diana each keep their own HUD layout; Anywhere is used otherwise. Pick the layout to edit at the top of /skycompanion edit. Off: one layout everywhere.", Theme.MUTED));
+		rows.add(new Row.Toggle("Show my loadout on the tracker card", cfg.loadoutChip, saving(() -> cfg.loadoutChip = !cfg.loadoutChip)));
+		rows.add(new Row.Note("The loadout you wear (Hypixel's /loadout name, or the saved Wrong Gear set it matches) after the area in the tracker card's subtitle.", Theme.MUTED));
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Where cards show"));

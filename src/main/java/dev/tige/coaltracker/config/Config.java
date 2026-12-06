@@ -120,6 +120,8 @@ public class Config {
 	public java.util.Map<String, java.util.Map<String, dev.tige.coaltracker.hud.HudPlacement>> hudLayouts = new java.util.LinkedHashMap<>();
 	/** Switch the HUD layout with the activity (3.34.0). Off: every activity uses the Anywhere layout. */
 	public boolean hudPerActivity = true;
+	/** Loadout awareness (3.84.0, idea V26): the loadout worn now in the tracker card's subtitle. */
+	public boolean loadoutChip = true;
 	/** Show saved waypoints and the followed route as markers over the world. */
 	public boolean showWaypoints = true;
 	// Route waypoints in the Skyblocker style (3.4.0, Tige's request of 2026-11-22). Old config files load these defaults.

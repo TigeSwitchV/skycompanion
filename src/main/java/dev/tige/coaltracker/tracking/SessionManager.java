@@ -159,6 +159,22 @@ public final class SessionManager {
 		return id;
 	}
 
+	/** Loadout awareness (idea G35, 3.84.0): the Hypixel loadout known when a session begins, or null. */
+	public static volatile java.util.function.Supplier<String> LOADOUT_AT_START = () -> null;
+	private dev.tige.coaltracker.loadout.LoadoutTally loadouts = new dev.tige.coaltracker.loadout.LoadoutTally();
+
+	/** The player now wears this loadout (null or "" = not known). Event-driven: only changes split the session. */
+	public void wearLoadout(String name) {
+		if (id == null) return;
+		Stats s = tracker.session;
+		loadouts.wear(name, s.activeMs, s.coins);
+	}
+
+	/** The loadout the running session is in now ("" when not known). */
+	public String loadoutNow() {
+		return id == null ? "" : loadouts.current();
+	}
+
 	/** The running session's activity (or the next session's, when none is running). */
 	public dev.tige.coaltracker.data.Activity activity() {
 		return activity;
@@ -265,6 +281,12 @@ public final class SessionManager {
 		methodOverride = null;
 		areaLastActiveMs = 0;
 		profile = currentProfile.get();
+		loadouts = new dev.tige.coaltracker.loadout.LoadoutTally();
+		try {
+			loadouts.wear(LOADOUT_AT_START.get(), 0, 0);
+		} catch (RuntimeException ignored) {
+			// unknown loadout: the first reading names it
+		}
 		onBegin.accept(now);
 	}
 
@@ -343,6 +365,9 @@ public final class SessionManager {
 		o.addProperty("activity", activity.key);
 		boolean mining = isMining();
 		if (profile != null) o.add("profile", profile.deepCopy());
+		// Loadout awareness (3.84.0): time and coins per loadout worn. Add-only; absent when none was known.
+		JsonObject lo = loadouts.toJson(s.activeMs, s.coins);
+		if (lo != null) o.add("loadouts", lo);
 		o.addProperty("startedAt", Instant.ofEpochMilli(startedAt).toString());
 		o.addProperty("endedAt", Instant.ofEpochMilli(now).toString());
 		o.addProperty("inProgress", inProgress);

@@ -1099,7 +1099,17 @@ Tige's request of 2026-12-06 (switching skills barely changed anything; Profit T
 - MR15. Notifications: one Off / Toast / Toast + chat row per `ToastKind` (Off / Chat with toasts off). New add-only `Config.noticesOff` (kind names) is checked in `Toasts.notify`; the five kinds with an older switch (ability, fuel, forge, dailies, fishing) keep it in step through `Toasts.on` / `setOn`. Forge profit line, sound, cookie/God Potion/Filet details and rare-drop thresholds stay as their own rows.
 - MR16. One "sells as" row per item on the Profit Tracker: Automatic (Prices tab method), "Best item, <method>" (= `priceModeByMaterial`, also set by `/skycompanion price <method> <item>`), or a hand pick (`sellExactByMaterial`). Choosing one clears the other, and the commands clear the hand pick, so only one applies. `sellFromByMaterial` (Hard Stone as Concentrated Stone) is unchanged.
 - MR17. Removed controls whose job is done elsewhere: Rough/Flawed gem switch on the Profit page (stays in Prices), Bazaar refresh slider (20 s kept; `/skycompanion refresh` still sets it). Efficiency timings sit in a not-saved "Show advanced" fold; settings search still finds them. Mayor/Dailies/cooldown "shows on" are drop-downs; accessories soulbound is Listed normally / as free / Hidden; Craft Profit locked recipes is Show / Hide / Hide and unknown. Classic HUD style kept (Tige).
-## "A reader broke" alert (G33, mod 3.82.0, 2026-12-05)
+
+## Loadout awareness, idea G35 (mod 3.84.0, 2026-12-06)
+
+- LO1: Tige chose "both, loadout name first": Hypixel's /loadout name when known, else the Wrong Gear saved set matching what is worn exactly (tool ignored, armor required), else unknown. Nothing guessed (rule 3).
+- LO2: No capture of /loadout exists. `LoadoutText` patterns are narrow guesses (menu title "Loadout(s)", one item with a "Currently Equipped/Selected/Active" lore line; chat "equipped/switched to ... loadout" starting the line, so player chat never matches). DebugCapture now logs menus with "loadout" in the title. Fix the patterns from the capture.
+- LO3: The Hypixel name is remembered per profile with the armor worn 1.5 s after it was read; it stays valid only while that armor is worn, so a hand swap does not keep a stale name.
+- LO4: Sessions are split event-driven: `SessionManager.wearLoadout` is called once a second with Wrong Gear's worn reading, and `LoadoutTally` only closes a part when the name changes. Session part `"loadouts":{name:{activeMs,coins}}` is add-only; "" = before a loadout was known. Coins are the session's own saved values, never revalued.
+- LO5: History per skill: coins/hr per loadout over saved sessions, best first, loadouts under 1 min left out, Untagged last and never spread.
+- LO6: Wrong Gear checks the name instead of the pieces only when at least one loadout is marked right for that skill and Hypixel's name is known; otherwise the old piece check runs.
+- LO7: Defaults taken for the open questions (Tige did not object): all three parts (tagging + History, Wrong Gear by name, V26 loadout on the tracker card + recap), mod only, no website. The "pill" is the tracker card subtitle, not a new drawn pill.
+## "A reader broke" alert (G33, mod 3.85.0, 2026-12-05)
 
 Built on the recommended answers while Tige's answers are pending (thread "Add reader broke alert").
 - BR1. Feature Health now keeps, per reader, the last 14 local days it matched (`days`) and saw unreadable text (`oddDays`), plus the days each activity ran 10 minutes or more (`activeDays`, keys skyblock/mining/fishing/foraging/slayer/dungeons/diana). All add-only fields in `feature-health.json`; older jars drop them on save, which only delays an alert.
