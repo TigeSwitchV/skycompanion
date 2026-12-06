@@ -32,6 +32,8 @@ SkyCompanion Loader, auto-update on launch (Tige's request of 2026-12-05, revers
 
 Loadout awareness (Tige's pick of idea G35 on 2026-12-06; mod 3.84.0 package `loadout` (`LoadoutText`, `LoadoutName`, `LoadoutStore`, `LoadoutTally`, `LoadoutStats` pure and tested; `Loadouts` glue), file `loadouts.json`, session part `loadouts`, History "By loadout", `Config.loadoutChip`) is decisions LO1 to LO7. Hypixel's /loadout name first, else the matching Wrong Gear set; the /loadout texts are unconfirmed until a capture.
 
+Hypixel's skill colours (Tige's pick of idea V25 on 2026-12-06; mod 3.87.0 `gui/SkillColors` pure and tested, `Config.skillColors`) is decisions SKC1 to SKC3. Colour anything that stands for a skill through `ProfitPages.skillColor(activity)`, never a literal; add a new skill's colour to `SkillColors.hypixel` and `classic`. The accent colour is not replaced.
+
 Server card (Tige's request of 2026-12-02, mod 3.60.0 package `server`, HUD element `server`, `CardModel.Pills`) is decisions SV1 to SV3; TPS comes from a second read-only inject (`setTimeFromServer`) in `ClientLevelMixin`.
 
 Mayor perks card and Mayor predictions (Tige's pick of idea G29 on 2026-11-30, plan `MAYOR_PLAN.md`; mod 3.42.0 package `mayor` (`PerkBook`, `ElectionData` pure and tested; `Mayors` runtime), Calendar page Mayor perks block, HUD element `mayor` (private island only unless `Config.mayorEverywhere`), `Config.mayorOnline`, files `election.json` + `election-history.json`, `/skycompanion mayor`; app 1.32.0 `services/mayors.ts`, `mayorArchive.json`, `/api/mayors`, page `Mayors.tsx`) is decisions MP1 to MP10. The election resource is public and keyless; never call Hypixel's player API. Keep `PerkBook` and the website's PERKS list in step.

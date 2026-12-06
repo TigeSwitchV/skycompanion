@@ -259,6 +259,8 @@ public class Config {
 	public boolean animations = true;
 	/** Item icons beside sidebar pages, section titles and HUD card titles (V7, 3.47.0). Off: the 3.46.0 look. */
 	public boolean icons = true;
+	/** Hypixel's skill colours for skill chips, the All-skills split, the skill drop-down and coins/hr lines (V25, 3.87.0). Off: the 3.86.0 colours. */
+	public boolean skillColors = true;
 	/** Cards on the dashboard Home page, in order (V9, 3.49.0). Null = the starting six ({@code HomeLayout.DEFAULT}). Names of {@code gui.HomeCard}. */
 	public java.util.List<String> homeCards = null;
 	public enum HudStyle { CARDS, CLASSIC }

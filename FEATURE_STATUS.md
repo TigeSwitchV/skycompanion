@@ -926,6 +926,11 @@ Status: built, compiles, unit tests pass. Not yet checked in game. Decisions MR1
 - Notifications: one Off / Toast / Toast + chat row per notice kind.
 - One "sells as" row per item; mayor/dailies/cooldown "shows on", soulbound and locked-recipe choices are drop-downs.
 
+## Hypixel's skill colours, idea V25 (mod 3.87.0, 2026-12-06)
+Status: built, compiles, unit tests pass. Not yet checked in game. Decisions SKC1 to SKC3.
+- Each skill in Hypixel's colour (Mining gold, Fishing aqua, Foraging dark green, Slayer red, Dungeons dark red, Diana yellow) on the heading chip, the All-skills split, the skill drop-down and the live coins/hr line. Accent colour unchanged elsewhere.
+- Settings > General > Look "Hypixel skill colours" switch; off = old colours.
+
 ## Loadout awareness, idea G35 (mod 3.84.0, 2026-12-06)
 Status: built, compiles, unit tests pass. Not yet checked in game. **The /loadout menu and swap chat text are guesses until Tige's capture** (readers `menu.loadout`, `chat.loadout` on Feature Health). Decisions LO1 to LO7.
 - Loadout worn now: Hypixel's loadout name first (swap chat line or the /loadout menu, remembered per profile in `loadouts.json` with the armor worn then; changing armor by hand makes it stale), else the Wrong Gear set it matches exactly ("Mining gear 1"), else unknown.

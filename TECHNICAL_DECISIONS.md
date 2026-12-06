@@ -1109,3 +1109,9 @@ Tige's request of 2026-12-06 (switching skills barely changed anything; Profit T
 - LO5: History per skill: coins/hr per loadout over saved sessions, best first, loadouts under 1 min left out, Untagged last and never spread.
 - LO6: Wrong Gear checks the name instead of the pieces only when at least one loadout is marked right for that skill and Hypixel's name is known; otherwise the old piece check runs.
 - LO7: Defaults taken for the open questions (Tige did not object): all three parts (tagging + History, Wrong Gear by name, V26 loadout on the tracker card + recap), mod only, no website. The "pill" is the tracker card subtitle, not a new drawn pill.
+
+## Hypixel's skill colours, idea V25 (mod 3.87.0, 2026-12-06)
+
+- SKC1: Skill colours sit beside the accent colour, never replace it (recommended option, built while Tige decides). They colour skill chips in page headings, the per-skill split under All skills, the skill drop-down names and each skill's live coins/hr line. Buttons, toggles, highlights and the logo keep the accent.
+- SKC2: Colours are Minecraft chat codes so they match Hypixel: Mining §6 gold, Fishing §b aqua, Foraging §2 dark green, Slayer §c red (Combat), Dungeons §4 dark red (Dungeoneering), Diana §e yellow (not a skill; yellow is free while Hunting is not tracked). Exact codes kept even where dark green/dark red read less well on dark panels. One table: `gui/SkillColors` (pure, tested); `ProfitPages.skillColor` reads it.
+- SKC3: `Config.skillColors` (Settings > General > Look, on by default); off gives the 3.86.0 colours (`SkillColors.classic`). "Coins earned" graphs stay green (money), status colours never change. Mod only: the website has no per-skill colours yet.
