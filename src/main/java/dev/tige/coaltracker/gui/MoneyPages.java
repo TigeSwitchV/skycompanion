@@ -511,8 +511,12 @@ public final class MoneyPages {
 		})));
 		if (!stock) rows.add(new Row.Toggle("Craft ingredients when that is cheaper than buying them", cfg.craftSubCraft, saving(() -> cfg.craftSubCraft = !cfg.craftSubCraft)));
 		rows.add(new Row.Toggle("Include Auction House items (lowest BIN, often misleading)", !cfg.craftBazaarOnly, saving(() -> cfg.craftBazaarOnly = !cfg.craftBazaarOnly)));
-		rows.add(new Row.Toggle("Hide recipes your collection tier has not unlocked", cfg.craftHideLocked, saving(() -> cfg.craftHideLocked = !cfg.craftHideLocked)));
-		rows.add(new Row.Toggle("Also hide recipes whose collection was never read", cfg.craftHideUnknown, saving(() -> cfg.craftHideUnknown = !cfg.craftHideUnknown)));
+		rows.add(new Row.Dropdown("Locked recipes", List.of("Show", "Hide", "Hide, and unknown ones too"),
+				!cfg.craftHideLocked ? 0 : cfg.craftHideUnknown ? 2 : 1, saving(i -> {
+					cfg.craftHideLocked = i > 0;
+					cfg.craftHideUnknown = i == 2;
+				})));
+		rows.add(new Row.Note("Unknown: recipes whose collection the mod has never read from the Collections menu.", Theme.MUTED));
 		rows.add(new Row.Toggle("Craft cost and profit in item list tooltips", cfg.craftTooltip, saving(() -> cfg.craftTooltip = !cfg.craftTooltip)));
 	}
 

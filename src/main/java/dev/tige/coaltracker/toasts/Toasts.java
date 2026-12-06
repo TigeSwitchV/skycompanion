@@ -72,6 +72,37 @@ public final class Toasts {
 	// ---- routing --------------------------------------------------------------------------------
 
 	/** Whether a kind's notice also goes to chat while toasts are on. Default off (toast only). */
+	/**
+	 * Whether a kind of notice is on (3.81.0). Five kinds also have an older switch that their
+	 * feature checks itself; both must be on.
+	 */
+	public static boolean on(ToastKind kind) {
+		if (Mod.cfg == null) return true;
+		if (Mod.cfg.noticesOff.contains(kind.name())) return false;
+		return switch (kind) {
+			case ABILITY -> Mod.cfg.notifyAbility;
+			case FUEL -> Mod.cfg.notifyFuel;
+			case FORGE -> Mod.cfg.notifyForge;
+			case DAILIES -> Mod.cfg.dailiesReminder;
+			case FISHING -> Mod.cfg.luckChat;
+			default -> true;
+		};
+	}
+
+	/** Turns a kind on or off, keeping the older switch of the five kinds that have one in step. */
+	public static void setOn(ToastKind kind, boolean on) {
+		if (on) Mod.cfg.noticesOff.remove(kind.name());
+		else Mod.cfg.noticesOff.add(kind.name());
+		switch (kind) {
+			case ABILITY -> Mod.cfg.notifyAbility = on;
+			case FUEL -> Mod.cfg.notifyFuel = on;
+			case FORGE -> Mod.cfg.notifyForge = on;
+			case DAILIES -> Mod.cfg.dailiesReminder = on;
+			case FISHING -> Mod.cfg.luckChat = on;
+			default -> { }
+		}
+	}
+
 	public static boolean alsoChat(ToastKind kind) {
 		return Mod.cfg != null && Boolean.TRUE.equals(Mod.cfg.toastAlsoChat.get(kind.name()));
 	}
@@ -82,6 +113,7 @@ public final class Toasts {
 	 */
 	public static void notify(Minecraft mc, ToastKind kind, String text) {
 		if (text == null || text.isBlank()) return;
+		if (Mod.cfg != null && Mod.cfg.noticesOff.contains(kind.name())) return;
 		boolean toasts = (Mod.cfg == null || Mod.cfg.toasts) && dev.tige.coaltracker.hud.HudManager.placement(dev.tige.coaltracker.hud.HudManager.TOASTS).visible;
 		if (toasts) {
 			long ms = Math.max(2, Math.min(30, Mod.cfg == null ? 5 : Mod.cfg.toastSeconds)) * 1000L;

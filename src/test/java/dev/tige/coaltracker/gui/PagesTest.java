@@ -128,10 +128,18 @@ class PagesTest {
 	void settingsRowsChangeTheSharedSettings() {
 		List<Row> rows = new java.util.ArrayList<>(Pages.miningSettings());
 		rows.addAll(SystemPages.settingsAll(() -> { }));
-		Row.Toggle hollows = of(rows, Row.Toggle.class).stream().filter(t -> t.label().startsWith("Only in mining areas")).findFirst().orElseThrow();
-		assertTrue(hollows.on());
-		hollows.flip().run();
+		// 3.81.0: one "Track mining in" choice replaces three toggles.
+		Row.Dropdown area = of(rows, Row.Dropdown.class).stream().filter(d -> d.label().equals("Track mining in")).findFirst().orElseThrow();
+		assertEquals("All mining islands", area.value());
+		area.choose().accept(0);
+		assertTrue(Mod.cfg.hollowsOnly);
+		assertFalse(Mod.cfg.miningIslands);
+		area.choose().accept(2);
 		assertFalse(Mod.cfg.hollowsOnly);
+		assertTrue(Mod.cfg.skyblockOnly);
+		area.choose().accept(3);
+		assertFalse(Mod.cfg.skyblockOnly);
+		assertEquals(3, Pages.miningAreaChoice(Mod.cfg));
 
 		Row.Dropdown method = of(rows, Row.Dropdown.class).stream().filter(c -> c.label().equals("Selling method")).findFirst().orElseThrow();
 		assertEquals("NPC", method.value());
@@ -409,5 +417,29 @@ class PagesTest {
 		seen.forEach((label, n) -> assertEquals(1, n, label + " shows in more than one tab"));
 		// The slayer page no longer holds the end timer; it links to the Tracking tab.
 		assertTrue(of(Pages.build(Pages.Page.SLAYER_ANALYTICS, () -> { }), Row.Dropdown.class).stream().noneMatch(d -> d.label().startsWith("End the session")));
+	}
+
+	@Test
+	void mergedSettingsFoldAndShareOneChoice() {
+		// 3.81.0: efficiency timings sit behind an Advanced fold but search still finds them.
+		Pages.advancedOpen = false;
+		assertTrue(of(Pages.miningSettings(), Row.Slider.class).stream().noneMatch(sl -> sl.label().startsWith("Pause efficiency")));
+		assertTrue(of(SystemPages.settingsAll(() -> { }), Row.Slider.class).stream().anyMatch(sl -> sl.label().startsWith("Pause efficiency")));
+		assertFalse(Pages.advancedOpen);
+		// No "Numbers shown" or "Lifetime totals" rows any more: the top switch has Session / Profile / Lifetime.
+		assertTrue(of(SystemPages.settingsAll(() -> { }), Row.Dropdown.class).stream().noneMatch(d -> d.label().equals("Numbers shown") || d.label().equals("Lifetime totals")));
+		// One "sells as" row per item: the per-item method and the hand pick never both apply.
+		dev.tige.coaltracker.data.Material coal = dev.tige.coaltracker.data.MaterialRegistry.ALL[0];
+		Mod.cfg.priceMode = Config.PriceMode.INSTASELL;
+		Mod.cfg.sellExactByMaterial.put(coal.key, "NPC");
+		Row.Dropdown sells = (Row.Dropdown) MiningPages.sellAsDropdown(coal);
+		int bestOffer = sells.options().indexOf(sells.options().stream().filter(o -> o.startsWith("Best item, sell offer")).findFirst().orElseThrow());
+		sells.choose().accept(bestOffer);
+		assertFalse(Mod.cfg.sellExactByMaterial.containsKey(coal.key));
+		assertEquals(Config.PriceMode.SELL_OFFER, Mod.cfg.priceModeByMaterial.get(coal.key));
+		sells = (Row.Dropdown) MiningPages.sellAsDropdown(coal);
+		assertEquals(bestOffer, sells.selected());
+		sells.choose().accept(0);
+		assertFalse(Mod.cfg.priceModeByMaterial.containsKey(coal.key));
 	}
 }

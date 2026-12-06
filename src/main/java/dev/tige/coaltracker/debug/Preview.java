@@ -155,6 +155,8 @@ public final class Preview {
 		} catch (IllegalArgumentException e) {
 			page = Pages.Page.SETTINGS;
 		}
+		// 3.81.0: -Dcoaltracker.previewTab=<0-5> opens that Settings tab.
+		dev.tige.coaltracker.gui.SystemPages.settingsTab = Math.max(0, Math.min(5, Integer.getInteger("coaltracker.previewTab", 0)));
 		if (PAGE.equals("GRAPHS")) { // interactive graphs (V3, 3.45.0): an example graph and pie (made up)
 			page = Pages.Page.PROFIT;
 			long now = System.currentTimeMillis();

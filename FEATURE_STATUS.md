@@ -913,15 +913,21 @@ Status: built, compiles, unit tests pass. Not yet checked in game. Decisions MR1
 - Profit Tracker: All skills = today since local midnight (or all time), with profit by skill; one skill = its running or last session (or all time), item by item. Overview folded in.
 - Collection, Goals and Rare Drops follow the sidebar skill; the heading shows a chip in the skill's colour.
 - Picking a skill moves its section to the top and shows its own History and Analytics there.
-- Still to come: part 2 (Settings tabs: General, HUD, Notifications, Tracking and sessions, Prices, Connections; Spotify page folded in) and part 3 (the 16 setting merges).
 
 ## Menu reorganization, part 2 (mod 3.78.0, 2026-12-06)
 Status: built, compiles, unit tests pass. Not yet checked in game. Decisions MR9 to MR12.
 - Settings has six tabs: General, HUD, Notifications, Tracking, Prices, Connections. Feature pages link to the tab holding their settings.
 - Mining Settings and Spotify pages folded into the Tracking and Connections tabs. Fishing's session end timer can now be changed.
 
+## Menu reorganization, part 3 (mod 3.81.0, 2026-12-06)
+Status: built, compiles, unit tests pass. Not yet checked in game. Decisions MR13 to MR17.
+- Top switch Session / Profile / Lifetime; "Numbers shown" and "Lifetime totals" settings removed.
+- One "Track mining in" choice; efficiency timings folded under "Show advanced"; Bazaar refresh slider removed.
+- Notifications: one Off / Toast / Toast + chat row per notice kind.
+- One "sells as" row per item; mayor/dailies/cooldown "shows on", soulbound and locked-recipe choices are drop-downs.
 
-## Sparklines on every card, V28 (mod 3.79.0, 2026-12-05)
+
+## Sparklines on every card, V28 (mod 3.83.0, 2026-12-05)
 Built on the suggested answers while Tige's answers are pending; compiles, 637 unit tests pass (`CountSeriesTest` new). Not confirmed in game.
 - Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
 - Settings > HUD > Look of the HUD > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.

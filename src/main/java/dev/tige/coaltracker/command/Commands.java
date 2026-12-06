@@ -647,6 +647,7 @@ public final class Commands {
 					Material m = findMaterial(StringArgumentType.getString(c, "material"));
 					if (m == null) return say(c.getSource(), "I don't track a material by that name.");
 					Mod.cfg.priceModeByMaterial.put(m.key, mode);
+					Mod.cfg.sellExactByMaterial.remove(m.key); // 3.81.0: one "sells as" choice per item
 					Mod.cfg.save();
 					return say(c.getSource(), m.label + " is now valued by " + label(mode) + ".");
 				}));
@@ -754,6 +755,7 @@ public final class Commands {
 			for (dev.tige.coaltracker.data.ItemForm f : m.priceForms) {
 				if (!f.name().equalsIgnoreCase(n) && !f.id().equalsIgnoreCase(n.replace(' ', '_'))) continue;
 				Mod.cfg.sellFromByMaterial.put(m.key, f.id());
+				Mod.cfg.sellExactByMaterial.remove(m.key); // 3.81.0: a hand pick would hide it
 				Mod.cfg.save();
 				return say(src, m.label + " is now valued as " + f.name() + " or bigger on the Bazaar, never NPC. This applies to gains from now on.");
 			}

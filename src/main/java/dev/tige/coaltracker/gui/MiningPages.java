@@ -158,12 +158,6 @@ public final class MiningPages {
 					String.format("%.2f", Mod.PRICES.value(m, PriceMode.NPC).perUnit()),
 					(best.mode() == Mod.PRICES.modeFor(m) ? "§a" : "§e") + modeName(best.mode())}, cols, false));
 		}
-		boolean gems = false;
-		for (Material m : priced) for (dev.tige.coaltracker.data.ItemForm f : m.priceForms) if (PriceManager.isFlawedGem(f.id())) gems = true;
-		if (gems) {
-			rows.add(new Row.Toggle("Leave Rough and Flawed gemstones out of the best pick (slow to sell)", Mod.cfg.skipFlawedGems,
-					saving(() -> Mod.cfg.skipFlawedGems = !Mod.cfg.skipFlawedGems)));
-		}
 		for (Material m : priced) rows.add(sellAsDropdown(m));
 		for (Material m : priced) {
 			dev.tige.coaltracker.data.ItemForm from = Mod.PRICES.sellFrom(m);
@@ -182,12 +176,23 @@ public final class MiningPages {
 	 * "Ruby sells as" drop-down (3.56.0): Automatic, or one Bazaar item with instasell or sell
 	 * offer, or NPC. Each choice shows its coins per item now so the pick is easy to compare.
 	 */
+	private static final String AUTO = "AUTO:";
+
 	static Row sellAsDropdown(Material m) {
 		List<String> names = new ArrayList<>();
 		List<String> keys = new ArrayList<>();
-		PriceManager.Valuation auto = Mod.PRICES.automatic(m);
-		names.add("Automatic (" + modeName(auto.mode()) + ", " + auto.source() + ")");
+		// 3.81.0: one row per item. "Automatic" follows the Prices tab; "Best item, <method>" is the
+		// per-item method (also set by /skycompanion price <method> <item>); the rest are hand picks.
+		PriceMode general = Mod.cfg.priceMode;
+		PriceManager.Valuation gen = Mod.PRICES.value(m, general);
+		names.add("Automatic (" + modeName(general) + ", " + gen.source() + ")");
 		keys.add(null);
+		for (PriceMode mode : PriceMode.values()) {
+			if (mode == general) continue;
+			PriceManager.Valuation v = Mod.PRICES.value(m, mode);
+			names.add("Best item, " + modeName(mode).toLowerCase(java.util.Locale.ROOT) + " (" + v.source() + ")");
+			keys.add(AUTO + mode.name());
+		}
 		double keep = 1 - Math.max(0, Math.min(100, Mod.cfg.bazaarTaxPercent)) / 100.0;
 		for (dev.tige.coaltracker.data.ItemForm f : m.priceForms) {
 			dev.tige.coaltracker.economy.BazaarPrices.Quote q = Mod.PRICES.bazaar.quote(f.id());
@@ -202,6 +207,10 @@ public final class MiningPages {
 			keys.add("NPC");
 		}
 		String cur = Mod.PRICES.fixedChoice(m);
+		if (cur == null || cur.isBlank()) {
+			PriceMode own = Mod.cfg.priceModeByMaterial.get(m.key);
+			cur = own == null || own == general ? null : AUTO + own.name();
+		}
 		int sel = 0;
 		if (cur != null) {
 			sel = keys.indexOf(cur);
@@ -213,7 +222,9 @@ public final class MiningPages {
 		}
 		return new Row.Dropdown(m.color + m.label + "§f sells as", names, sel, saving(i -> {
 			String k = keys.get(i);
-			if (k == null) Mod.cfg.sellExactByMaterial.remove(m.key);
+			Mod.cfg.sellExactByMaterial.remove(m.key);
+			if (k == null) Mod.cfg.priceModeByMaterial.remove(m.key);
+			else if (k.startsWith(AUTO)) Mod.cfg.priceModeByMaterial.put(m.key, PriceMode.valueOf(k.substring(AUTO.length())));
 			else Mod.cfg.sellExactByMaterial.put(m.key, k);
 		}));
 	}
