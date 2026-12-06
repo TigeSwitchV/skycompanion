@@ -156,7 +156,7 @@ public final class Preview {
 			page = Pages.Page.SETTINGS;
 		}
 		if (PAGE.equals("GRAPHS")) { // interactive graphs (V3, 3.45.0): an example graph and pie (made up)
-			page = Pages.Page.OVERVIEW;
+			page = Pages.Page.PROFIT;
 			long now = System.currentTimeMillis();
 			int n = 40;
 			double[] rate = new double[n], coins = new double[n];

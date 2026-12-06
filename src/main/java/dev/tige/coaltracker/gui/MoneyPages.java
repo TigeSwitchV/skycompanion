@@ -174,8 +174,14 @@ public final class MoneyPages {
 		List<Integer> order = new ArrayList<>();
 		if (Mod.cfg.goalsSoonestFirst) order.addAll(Goals.soonestFirst(goals, progress));
 		else for (int i = 0; i < goals.size(); i++) order.add(i);
+		dev.tige.coaltracker.data.Activity goalSkill = ProfitPages.activityOf(skillFilter());
+		int hiddenGoals = 0;
 		for (int i : order) {
 			Goal g = goals.get(i);
+			if (!ProfitPages.goalShown(g, goalSkill)) {
+				hiddenGoals++;
+				continue;
+			}
 			Goals.Progress p = progress.get(i);
 			int index = i;
 			String date = Goals.date(p, now);
@@ -203,6 +209,7 @@ public final class MoneyPages {
 				if (p.approx()) rows.add(new Row.Note("§e~ The total is " + Goals.APPROX_HINT + ".", Theme.MUTED));
 			}
 		}
+		if (hiddenGoals > 0) rows.add(new Row.Note(hiddenGoals + (hiddenGoals == 1 ? " goal belongs" : " goals belong") + " to another skill. Pick All skills at the top of the sidebar to see every goal.", Theme.MUTED));
 		if (selectedGoal >= 0 && selectedGoal < goals.size()) {
 			int index = selectedGoal;
 			Goal sel = goals.get(index);

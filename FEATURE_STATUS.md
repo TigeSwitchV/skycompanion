@@ -908,8 +908,15 @@ Status: built, compiles, unit tests pass (mod and website share the golden `plan
 - Run on Tige's real files (1101 AP to 1500): about 1.36B without slots, 1.42B with 121 slots (6 × +2 slots at 10M), 1.61B with highest tier only.
 - 3.75.0 + app 1.38.0 (2026-12-06): Tige found "AP to gain" (583) far below what was left. It only added the next tier of each missing accessory plus recombs of owned ones. The card is now "AP to max": every accessory at its best tier, recombobulated when recombs are on (982 on Tige's bag), with the list's own total in a note. The planner can now buy a tier and recombobulate it in one move when the plain tier gives no more AP than the owned recombobulated one (Candy, Speed, Tarantula, Soulflow, Blood God families on Tige's bag). Known: the catalog's upgrade data puts Powder of the People below Few/Many, so the planner stops at Many (to fix separately).
 
+## Menu reorganization, part 1 (mod 3.77.0, 2026-12-06)
+Status: built, compiles, unit tests pass. Not yet checked in game. Decisions MR1 to MR8.
+- Profit Tracker: All skills = today since local midnight (or all time), with profit by skill; one skill = its running or last session (or all time), item by item. Overview folded in.
+- Collection, Goals and Rare Drops follow the sidebar skill; the heading shows a chip in the skill's colour.
+- Picking a skill moves its section to the top and shows its own History and Analytics there.
+- Still to come: part 2 (Settings tabs: General, HUD, Notifications, Tracking and sessions, Prices, Connections; Spotify page folded in) and part 3 (the 16 setting merges).
 
-## Sparklines on every card, V28 (mod 3.76.0, 2026-12-05)
+
+## Sparklines on every card, V28 (mod 3.79.0, 2026-12-05)
 Built on the suggested answers while Tige's answers are pending; compiles, 637 unit tests pass (`CountSeriesTest` new). Not confirmed in game.
 - Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
 - Settings > Look > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
