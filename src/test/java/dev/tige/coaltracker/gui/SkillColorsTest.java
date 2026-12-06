@@ -35,4 +35,12 @@ class SkillColorsTest {
 		assertEquals(Theme.BLUE, SkillColors.of(Activity.FISHING, false, 0));
 		assertEquals(0xFF123456, SkillColors.of(null, true, 0xFF123456));
 	}
+
+	@Test
+	void dashboardAccentFollowsTheSidebarSkillOnlyWhenOn() {
+		assertEquals(0xFFAA00, SkillColors.dashboardAccent(true, Activity.MINING, 0x5B9DFF));
+		assertEquals(0x55FFFF, SkillColors.dashboardAccent(true, Activity.FISHING, 0x5B9DFF));
+		assertEquals(0x5B9DFF, SkillColors.dashboardAccent(true, null, 0xFF5B9DFF));
+		assertEquals(0x5B9DFF, SkillColors.dashboardAccent(false, Activity.FISHING, 0x5B9DFF));
+	}
 }

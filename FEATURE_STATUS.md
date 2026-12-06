@@ -928,7 +928,7 @@ Status: built, compiles, unit tests pass. Not yet checked in game. Decisions MR1
 
 ## Hypixel's skill colours, idea V25 (mod 3.87.0, 2026-12-06)
 Status: built, compiles, unit tests pass. Not yet checked in game. Decisions SKC1 to SKC3.
-- Each skill in Hypixel's colour (Mining gold, Fishing aqua, Foraging dark green, Slayer red, Dungeons dark red, Diana yellow) on the heading chip, the All-skills split, the skill drop-down and the live coins/hr line. Accent colour unchanged elsewhere.
+- Each skill in Hypixel's colour (Mining gold, Fishing aqua, Foraging dark green, Slayer red, Dungeons dark red, Diana yellow) on the heading chip, the All-skills split, the skill drop-down and the live coins/hr line. With a skill picked in the sidebar the whole dashboard accent becomes its colour; All skills and the HUD keep the player's accent.
 - Settings > General > Look "Hypixel skill colours" switch; off = old colours.
 
 ## Loadout awareness, idea G35 (mod 3.84.0, 2026-12-06)

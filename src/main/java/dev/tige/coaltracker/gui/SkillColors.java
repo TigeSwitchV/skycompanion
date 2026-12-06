@@ -7,8 +7,9 @@ import dev.tige.coaltracker.data.Activity;
  * All-skills split, its name in the skill drop-down and its coins-per-hour line use the colour Hypixel gives
  * the matching skill, as a Minecraft chat colour code, so the mod matches the game. Slayer, Dungeons and
  * Diana are not Hypixel skills: Slayer takes Combat, Dungeons takes Dungeoneering, Diana takes the free
- * yellow. Off ({@code Config.skillColors}), the 3.77.0 colours come back. The accent colour is never
- * changed by this (decision SKC1).
+ * yellow. With a skill picked in the sidebar the whole dashboard accent becomes that skill's colour
+ * (Tige's choice, SKC1); under All skills and on the HUD the player's own accent stays. Off
+ * ({@code Config.skillColors}), the 3.86.0 colours and accent come back.
  */
 public final class SkillColors {
 	private SkillColors() {}
@@ -39,6 +40,12 @@ public final class SkillColors {
 			case DUNGEONS -> 0xFFB98CFF;
 			case DIANA -> Theme.WARN;
 		};
+	}
+
+	/** The dashboard accent as RGB: the sidebar skill's colour when on and a skill is picked, else the player's accent. */
+	public static int dashboardAccent(boolean hypixel, Activity sidebarSkill, int ownAccentRgb) {
+		if (!hypixel || sidebarSkill == null) return ownAccentRgb & 0xFFFFFF;
+		return hypixel(sidebarSkill) & 0xFFFFFF;
 	}
 
 	/** The colour of an activity; null (All skills or not a skill) is the accent. */

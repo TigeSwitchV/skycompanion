@@ -512,7 +512,7 @@ public final class SystemPages {
 			cfg.skillColors = !cfg.skillColors;
 			actions.lookChanged();
 		})));
-		rows.add(new Row.Note("Each skill in the colour Hypixel gives it: Mining gold, Fishing aqua, Foraging dark green, Slayer red (Combat), Dungeons dark red, Diana yellow. Used for skill chips, the All-skills split, the skill list and coins per hour lines. Your accent colour stays for everything else. Off: the old colours.", Theme.MUTED));
+		rows.add(new Row.Note("Each skill in the colour Hypixel gives it: Mining gold, Fishing aqua, Foraging dark green, Slayer red (Combat), Dungeons dark red, Diana yellow. With a skill picked in the sidebar the whole dashboard takes its colour; under All skills and on the HUD your own accent colour stays. Off: the old colours, your accent everywhere.", Theme.MUTED));
 		Theme.Base[] bases = Theme.Base.values();
 		List<String> baseNames = new ArrayList<>();
 		for (Theme.Base b : bases) baseNames.add(b.label);

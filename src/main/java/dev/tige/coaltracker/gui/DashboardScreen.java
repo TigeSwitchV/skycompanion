@@ -287,6 +287,19 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	}
 
 	@Override
+	public void removed() {
+		// V25: the HUD and other screens keep the player's own accent.
+		Theme.useAccent(Mod.cfg.accentColor);
+		super.removed();
+	}
+
+	/** V25: the dashboard accent is the sidebar skill's colour (one int compare a frame, no allocation). */
+	private static void syncSkillAccent() {
+		int want = 0xFF000000 | SkillColors.dashboardAccent(Mod.cfg.skillColors, ProfitPages.activityOf(Pages.skillFilter()), Mod.cfg.accentColor);
+		if (Theme.ACCENT != want) Theme.useAccent(want);
+	}
+
+	@Override
 	public void onClose() {
 		lastPage = page;
 		Mod.cfg.save();
@@ -726,7 +739,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 
 	/** The colour of a skill drop-down entry (V25): the skill's colour, the accent for All skills. */
 	private static int skillLabelColor(int k) {
-		if (k <= 0 || k >= SKILL_VALUES.length) return Theme.ACCENT;
+		if (k <= 0 || k >= SKILL_VALUES.length) return 0xFF000000 | Mod.cfg.accentColor;
 		return ProfitPages.skillColor(ProfitPages.activityOf(Pages.Group.valueOf(SKILL_VALUES[k])));
 	}
 
@@ -761,6 +774,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
 		super.extractRenderState(g, mx, my, partialTick);
+		syncSkillAccent();
 		mouseX = mx;
 		mouseY = my;
 		float r = 8f;
