@@ -16,6 +16,7 @@ import dev.tige.coaltracker.routes.Waypoint;
 import dev.tige.coaltracker.hud.HudManager;
 import dev.tige.coaltracker.hud.HudPlacement;
 import dev.tige.coaltracker.analytics.Analytics;
+import dev.tige.coaltracker.analytics.ProfitScope;
 import dev.tige.coaltracker.analytics.SessionSummary;
 import dev.tige.coaltracker.core.IoThread;
 import dev.tige.coaltracker.economy.PriceHistory;
@@ -77,18 +78,38 @@ public final class MiningPages {
 	}
 
 	static List<Row> profit() {
-		Stats st = stats();
+		ProfitScope.Result scope = ProfitPages.scope();
+		Stats st = scope.stats();
+		Group skill = skillFilter();
 		List<Row> rows = new ArrayList<>();
+		rows.add(new Row.Note(ProfitPages.scopeText(scope, System.currentTimeMillis()), Theme.MUTED));
+		if (scope.kind() == ProfitScope.Kind.NONE) return rows;
+		String sign = st.profit() < 0 ? "-" : "";
+		int pc = st.profit() < 0 ? Theme.BAD : Theme.GOOD;
 		rows.add(new Row.Cards(List.of(
 				new Row.Card("Coins earned", TextUtil.fmt(st.coins), Theme.ACCENT),
 				new Row.Card("Expenses", TextUtil.fmt(st.expenses), st.expenses > 0 ? Theme.BAD : Theme.MUTED),
-				new Row.Card("Profit", (st.profit() < 0 ? "-" : "") + TextUtil.fmt(Math.abs(st.profit())), st.profit() < 0 ? Theme.BAD : Theme.GOOD),
-				new Row.Card("Profit per hour", (st.profit() < 0 ? "-" : "") + TextUtil.fmt(st.perHour(Math.abs(st.profit()))), st.profit() < 0 ? Theme.BAD : Theme.GOOD))));
+				new Row.Card("Profit", sign + TextUtil.fmt(Math.abs(st.profit())), pc),
+				new Row.Card("Profit per hour", sign + TextUtil.fmt(st.perHour(Math.abs(st.profit()))), pc))));
+		long items = 0;
+		for (long u : st.units) items += u;
+		rows.add(new Row.Cards(List.of(
+				new Row.Card("Coins per hour", TextUtil.fmt(st.perHour(st.coins)), Theme.ACCENT),
+				new Row.Card("Items per hour", TextUtil.fmt(st.perHour(items)), Theme.TEXT),
+				new Row.Card("Active time", TextUtil.time(st.activeMs), Theme.TEXT))));
+		boolean running = scope.kind() == ProfitScope.Kind.RUNNING;
+		if (skill == null) {
+			ProfitPages.bySkill(rows, scope);
+			rows.add(new Row.Gap());
+			rows.add(new Row.Note(priceNote(), priceNoteColor()));
+			ProfitPages.expenseRows(rows);
+			return rows;
+		}
 		dev.tige.coaltracker.chests.ChestValue.Result chestLoot = dev.tige.coaltracker.chests.ChestLoot.valued();
-		if (st == Mod.TRACKER.session && chestLoot.extra() > 0)
+		if (running && skill == Group.MINING && chestLoot.extra() > 0)
 			rows.add(new Row.KeyValue("Chest loot (Treasure Chests page)", TextUtil.fmt(chestLoot.extra()) + "  §7(" + TextUtil.fmt(st.perHour(chestLoot.extra())) + "/hr)"));
 		rows.add(new Row.Gap());
-		rows.add(new Row.Title("Profit by material"));
+		rows.add(new Row.Title("Profit by item"));
 		rows.add(chartSwitch());
 		List<Material> top = top(st), misc = misc(st);
 		boolean pie = Mod.cfg.chartStyle == Config.ChartStyle.PIE;
@@ -122,6 +143,7 @@ public final class MiningPages {
 				rows.add(new Row.Table(new String[]{"  " + m.color + m.label, TextUtil.fmt(st.units[m.index]), coinShare(st, st.coinsByMaterial[m.index])}, mc, false));
 			}
 		}
+		ProfitPages.skillExtras(rows, skill, running);
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Selling methods, coins per item"));
 		float[] cols = {0.42f, 0.6f, 0.76f, 1f};
@@ -152,13 +174,7 @@ public final class MiningPages {
 		rows.add(new Row.Note(priceNote(), priceNoteColor()));
 		rows.add(new Row.Note("Coins are valued when collected. Yellow in the Best column means another method pays more than yours.", Theme.MUTED));
 		rows.add(new Row.Gap());
-		rows.add(new Row.Title("Expenses this session"));
-		rows.add(new Row.Buttons(List.of(
-				new Row.Button("+10k", () -> Mod.TRACKER.addExpense(10_000)),
-				new Row.Button("+100k", () -> Mod.TRACKER.addExpense(100_000)),
-				new Row.Button("+1m", () -> Mod.TRACKER.addExpense(1_000_000)),
-				new Row.Button("Clear", () -> Mod.TRACKER.addExpense(-Mod.TRACKER.session.expenses)))));
-		rows.add(new Row.Note("For an exact amount use /skycompanion expense <amount>, for example 250k.", Theme.MUTED));
+		ProfitPages.expenseRows(rows);
 		return rows;
 	}
 
@@ -234,12 +250,16 @@ public final class MiningPages {
 	}
 
 	static List<Row> collection() {
-		Stats st = stats();
+		ProfitScope.Result scope = ProfitPages.scope();
+		Stats st = scope.stats();
 		List<Row> rows = new ArrayList<>();
+		rows.add(new Row.Note(ProfitPages.scopeText(scope, System.currentTimeMillis()), Theme.MUTED));
+		if (scope.kind() == ProfitScope.Kind.NONE) return rows;
+		if (!scope.sources()) return collectionTotals(rows, st);
 		List<Material> everything = new ArrayList<>(List.of(MaterialRegistry.ALL));
 		long[] totals = bySource(st, everything);
 		long all = units(st, everything);
-		long unresolved = Mod.cfg.showLifetime ? 0 : Mod.TRACKER.unresolvedStashItems();
+		long unresolved = scope.kind() == ProfitScope.Kind.RUNNING || scope.kind() == ProfitScope.Kind.TODAY ? Mod.TRACKER.unresolvedStashItems() : 0;
 		rows.add(new Row.Cards(List.of(
 				new Row.Card("Inventory", TextUtil.fmt(totals[Events.Source.INVENTORY.ordinal()]), INVENTORY_COLOR),
 				new Row.Card("Sacks", TextUtil.fmt(totals[Events.Source.SACKS.ordinal()]), SACKS_COLOR),
@@ -291,10 +311,36 @@ public final class MiningPages {
 		if (unresolved > 0) {
 			rows.add(new Row.Gap());
 			rows.add(new Row.Note(TextUtil.fmt(unresolved) + " stash items are unresolved: the mod knows they arrived but not which material. Open /viewstash material to resolve them.", Theme.ACCENT));
-		} else if (!Mod.cfg.showLifetime && !Mod.TRACKER.hasStashBaseline()) {
+		} else if (scope.kind() == ProfitScope.Kind.RUNNING && !Mod.TRACKER.hasStashBaseline()) {
 			rows.add(new Row.Gap());
 			rows.add(new Row.Note("Stash not read yet this session. Open /viewstash material once so overflow can be counted.", Theme.MUTED));
 		}
+		return rows;
+	}
+
+	/**
+	 * Collection from saved sessions (3.77.0): their files keep totals but not where each item went
+	 * (inventory, sacks, stash), so only amounts and rates show.
+	 */
+	static List<Row> collectionTotals(List<Row> rows, Stats st) {
+		List<Material> top = top(st), misc = misc(st);
+		long all = units(st, new ArrayList<>(List.of(MaterialRegistry.ALL)));
+		rows.add(new Row.Cards(List.of(
+				new Row.Card("Items", TextUtil.fmt(all), Theme.ACCENT),
+				new Row.Card("Items per hour", TextUtil.fmt(st.perHour(all)), Theme.TEXT),
+				new Row.Card("Active time", TextUtil.time(st.activeMs), Theme.TEXT))));
+		rows.add(new Row.Note("Saved sessions keep totals only, so the inventory / sacks / stash split shows for the running session and lifetime.", Theme.MUTED));
+		rows.add(new Row.Gap());
+		float[] cols = {0.55f, 0.78f, 1f};
+		rows.add(new Row.Table(new String[]{"Material", "Collected", "Per hour", "Coins"}, cols, true));
+		for (Material m : top) rows.add(materialLine(st, m, "", cols));
+		if (!misc.isEmpty()) {
+			long n = units(st, misc);
+			rows.add(new Row.Table(new String[]{"§7Misc (" + misc.size() + " drops)", TextUtil.fmt(n), TextUtil.fmt(st.perHour(n)),
+					"§6" + TextUtil.fmt(coins(st, misc))}, cols, false));
+			if (Mod.cfg.showMiscItems) for (Material m : misc) rows.add(materialLine(st, m, "  ", cols));
+		}
+		rows.add(miscSwitch());
 		return rows;
 	}
 

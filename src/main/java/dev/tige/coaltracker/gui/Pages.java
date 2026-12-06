@@ -39,6 +39,7 @@ import static dev.tige.coaltracker.gui.LivePages.*;
 import static dev.tige.coaltracker.gui.MiningHistoryPages.*;
 import static dev.tige.coaltracker.gui.MiningPages.*;
 import static dev.tige.coaltracker.gui.MoneyPages.*;
+import static dev.tige.coaltracker.gui.ProfitPages.*;
 import static dev.tige.coaltracker.gui.RoutePages.*;
 import static dev.tige.coaltracker.gui.SkillPages.*;
 import static dev.tige.coaltracker.gui.SystemPages.*;
@@ -77,9 +78,9 @@ public final class Pages {
 	public enum Page {
 		HOME("Home", Group.LIVE, "Your cards at a glance. Drag to move, click to open, × to remove."),
 		OVERVIEW("Overview", Group.LIVE, "Live numbers for this session or your lifetime."),
-		PROFIT("Profit Tracker", Group.LIVE, "Coins earned, what they came from and what you spent."),
-		COLLECTION("Collection", Group.LIVE, "Everything collected, by item."),
-		GOALS("Goals", Group.LIVE, "Targets and when you will reach them."),
+		PROFIT("Profit Tracker", Group.LIVE, "Coins and profit of the skill picked in the sidebar; every skill under All."),
+		COLLECTION("Collection", Group.LIVE, "What the skill picked in the sidebar collected, by item."),
+		GOALS("Goals", Group.LIVE, "Targets and when you will reach them, for the skill picked."),
 		HISTORY("History", Group.HISTORY, "Saved sessions of the skill picked at the top of the sidebar; every skill side by side under All."),
 		ANALYTICS("Analytics", Group.HISTORY, "Rates and comparisons for the skill picked at the top of the sidebar; which skill pays best under All."),
 		RARE_DROPS("Rare Drops", Group.HISTORY, "Every rare drop from every skill: value, Magic Find and how long since the last one."),
@@ -175,7 +176,8 @@ public final class Pages {
 
 	/** The sidebar page a merged page lives under (for highlighting and links). */
 	public static Page sidebarPage(Page p) {
-		if (!MERGED.contains(p)) return p;
+		if (p == Page.OVERVIEW) return Page.PROFIT;
+		if (!MERGED.contains(p) || visible(p)) return p;
 		return p == Page.COMPARE || p.name().endsWith("_ANALYTICS") ? Page.ANALYTICS : Page.HISTORY;
 	}
 
@@ -190,15 +192,44 @@ public final class Pages {
 	/** General pages always show; a skill's pages show under All or that skill. */
 	public static boolean visible(Page p) {
 		Group f = skillFilter();
-		if (MERGED.contains(p)) return false;
+		// Overview was folded into the Profit Tracker (3.77.0, Tige's pick of 2026-12-06).
+		if (p == Page.OVERVIEW) return false;
+		// With one skill picked, its own History and Analytics sit in its section (3.77.0), so every skill
+		// shows pages of its own; the shared History / Analytics entries then step aside.
+		if (MERGED.contains(p)) return f != null && p.group == f;
+		if ((p == Page.HISTORY || p == Page.ANALYTICS) && f != null) return false;
 		if (p.group == Group.FORGE) return f == null || f == Group.MINING;
 		return !p.group.skill || f == null || p.group == f;
 	}
 
+	/**
+	 * Sidebar order. With one skill picked its section comes straight after Live (and the Forge after Mining),
+	 * History and Analytics first, so the switch visibly changes the top of the list (3.77.0).
+	 */
 	public static List<Page> visiblePages() {
+		Group f = skillFilter();
 		List<Page> out = new ArrayList<>();
-		for (Page p : Page.values()) if (visible(p)) out.add(p);
+		if (f == null) {
+			for (Page p : Page.values()) if (visible(p)) out.add(p);
+			return out;
+		}
+		for (Page p : Page.values()) if (p.group == Group.LIVE && visible(p)) out.add(p);
+		for (Page p : Page.values()) if (p.group == f && MERGED.contains(p) && visible(p)) out.add(p);
+		for (Page p : Page.values()) if (p.group == f && !MERGED.contains(p) && visible(p)) out.add(p);
+		for (Page p : Page.values()) if (p.group == Group.FORGE && visible(p)) out.add(p);
+		for (Page p : Page.values()) if (p.group != Group.LIVE && p.group != f && p.group != Group.FORGE && visible(p)) out.add(p);
 		return out;
+	}
+
+	/** The page to stay on after the skill switch changes: History and Analytics follow the skill; a hidden page goes to the Profit Tracker. */
+	public static Page afterSkillChange(Page p) {
+		boolean hist = p == Page.HISTORY || p == Page.ACCOUNT_HISTORY || p.name().endsWith("_HISTORY");
+		boolean ana = p == Page.ANALYTICS || p == Page.COMPARE || p.name().endsWith("_ANALYTICS");
+		if (hist || ana) {
+			Page r = resolved(hist ? Page.HISTORY : Page.ANALYTICS);
+			return visible(r) ? r : sidebarPage(r);
+		}
+		return visible(p) ? p : Page.PROFIT;
 	}
 
 	/** Which skill a HUD element belongs to, for grouping its switches in Settings. */
@@ -323,7 +354,7 @@ public final class Pages {
 			dev.tige.coaltracker.accessories.Accessories.refreshIfStale(now);
 			if (!dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS.fresh(now)) dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS.refresh(ok -> {});
 		}
-		if ((page == Page.ANALYTICS || page == Page.HISTORY || page == Page.MINING_ANALYTICS || page == Page.MINING_HISTORY || page == Page.ACCOUNT_HISTORY || page == Page.FISHING_HISTORY || page == Page.FISHING_ANALYTICS || page == Page.FORAGING_HISTORY || page == Page.FORAGING_ANALYTICS || page == Page.SLAYER_HISTORY || page == Page.SLAYER_ANALYTICS || page == Page.DUNGEON_HISTORY || page == Page.DUNGEON_ANALYTICS || page == Page.DIANA_HISTORY || page == Page.DIANA_ANALYTICS || page == Page.GOALS || page == Page.UPGRADES || page == Page.MINE_NOW || page == Page.HOME) && Mod.sessionSink instanceof SessionStorage st) Mod.HISTORY.reload(st, false);
+		if ((page == Page.ANALYTICS || page == Page.HISTORY || page == Page.MINING_ANALYTICS || page == Page.MINING_HISTORY || page == Page.ACCOUNT_HISTORY || page == Page.FISHING_HISTORY || page == Page.FISHING_ANALYTICS || page == Page.FORAGING_HISTORY || page == Page.FORAGING_ANALYTICS || page == Page.SLAYER_HISTORY || page == Page.SLAYER_ANALYTICS || page == Page.DUNGEON_HISTORY || page == Page.DUNGEON_ANALYTICS || page == Page.DIANA_HISTORY || page == Page.DIANA_ANALYTICS || page == Page.GOALS || page == Page.PROFIT || page == Page.COLLECTION || page == Page.UPGRADES || page == Page.MINE_NOW || page == Page.HOME) && Mod.sessionSink instanceof SessionStorage st) Mod.HISTORY.reload(st, false);
 		if ((page == Page.COMPARE || page == Page.HOME || page == Page.ANALYTICS) && Mod.sessionSink instanceof SessionStorage st) Mod.COMPARE.reload(st.dir(), false);
 	}
 
