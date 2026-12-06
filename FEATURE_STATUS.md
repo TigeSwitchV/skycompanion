@@ -915,6 +915,10 @@ Status: built, compiles, unit tests pass. Not yet checked in game. Decisions MR1
 - Picking a skill moves its section to the top and shows its own History and Analytics there.
 - Still to come: part 2 (Settings tabs: General, HUD, Notifications, Tracking and sessions, Prices, Connections; Spotify page folded in) and part 3 (the 16 setting merges).
 
-## "A reader broke" alert (G33), mod 3.78.0 (2026-12-05)
+## Menu reorganization, part 2 (mod 3.78.0, 2026-12-06)
+Status: built, compiles, unit tests pass. Not yet checked in game. Decisions MR9 to MR12.
+- Settings has six tabs: General, HUD, Notifications, Tracking, Prices, Connections. Feature pages link to the tab holding their settings.
+- Mining Settings and Spotify pages folded into the Tracking and Connections tabs. Fishing's session end timer can now be changed.
+## "A reader broke" alert (G33), mod 3.80.0 (2026-12-05)
 Status: built, compiles, unit tests pass (`BrokeRuleTest`). Not yet checked in game; needs about a week of play before it can fire. Decisions BR1 to BR6.
 - Feature Health keeps the days each reader matched and the days each activity ran 10+ minutes; a regular reader that goes quiet for 2 active days, or any reader that cannot read its text on 2 days, shows under "Look broken" on the Feature Health page and in the report, with one toast per break.

@@ -1088,7 +1088,13 @@ Tige's request of 2026-12-06 (switching skills barely changed anything; Profit T
 - MR6. Rare Drops follows the sidebar skill; its own Skill drop-down (and its "Other" filter) is gone. Under All every drop shows.
 - MR7. The page heading shows a chip in the skill's colour (`ProfitPages.skillColor`; Mining accent, Fishing blue, Foraging green, Slayer red, Dungeons purple, Diana gold). Worked out when the page is rebuilt, not per frame.
 - MR8. With one skill picked its section comes right after Live (Forge after Mining), with its own History and Analytics pages first; the shared History / Analytics entries step aside. So Foraging, Slayer and Diana now show a section too. `Pages.afterSkillChange` keeps History / Analytics on the matching skill and sends a now-hidden page to the Profit Tracker.
-## "A reader broke" alert (G33, mod 3.78.0, 2026-12-05)
+
+## Menu reorganization, part 2: Settings in tabs (mod 3.78.0, 2026-12-06)
+- MR9. Settings is one sidebar page with six tabs (`Row.Tabs`, `SystemPages.SETTINGS_TABS`): General (theme, accent, font, animations, icons), HUD (show, numbers, cards, style, opacity, layout per activity, where cards show, cooldown shading), Notifications (toasts and every notice switch), Tracking (session buttons and rules, every skill's end timer, mining areas, pause and efficiency), Prices, Connections (Discord, election data, Spotify). The picked tab is kept while the game runs.
+- MR10. Rule: settings decide what the mod does and live in a Settings tab; a feature page keeps only controls for what it shows (sort, filter, period, chart style) and a "Settings: ..." button (`Pages.settingsLink`) that opens the right tab. Moved off pages: Mining Tools notices and cooldown, Buffs & Alerts cookie/God Potion/Filet warnings, Rare Drops toast and screenshot, Calendar election data and Mayor card, Dailies reminder and card, Fishing Luck chat line, Forge collect chat line, the Foraging/Slayer/Diana/Dungeon end timers.
+- MR11. Fishing's end timer (`fishingEndMinutes`, 3 min) gets a control for the first time, next to the other skills'.
+- MR12. The Mining Settings and Spotify pages leave the sidebar (contents in Tracking and Connections). Their enum values and builders stay; opening them goes to the right tab. The search box looks through every tab (`SystemPages.settingsAll`) plus the feature pages.
+## "A reader broke" alert (G33, mod 3.80.0, 2026-12-05)
 
 Built on the recommended answers while Tige's answers are pending (thread "Add reader broke alert").
 - BR1. Feature Health now keeps, per reader, the last 14 local days it matched (`days`) and saw unreadable text (`oddDays`), plus the days each activity ran 10 minutes or more (`activeDays`, keys skyblock/mining/fishing/foraging/slayer/dungeons/diana). All add-only fields in `feature-health.json`; older jars drop them on save, which only delays an alert.

@@ -189,7 +189,7 @@ public final class ForgePages {
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Settings"));
 		rows.add(new Row.Toggle("Forge ledger", cfg.forgeLedger, saving(() -> cfg.forgeLedger = !cfg.forgeLedger)));
-		rows.add(new Row.Toggle("Chat line with the profit when you collect", cfg.forgeChat, saving(() -> cfg.forgeChat = !cfg.forgeChat)));
+		rows.add(settingsLink(SystemPages.TAB_NOTICES, "The profit notice when you collect"));
 		forgeSettings(rows);
 		rows.add(new Row.KeyValue("Quick Forge", trim(cfg.forgeQuickPct) + "% faster (updates when you open /hotm)"));
 		rows.add(new Row.Note("Read only: the tab list and menus you open. Nothing is clicked or sent.", Theme.MUTED));

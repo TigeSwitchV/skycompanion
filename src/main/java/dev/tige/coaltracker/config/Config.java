@@ -275,7 +275,7 @@ public class Config {
 	public int toastMax = 3;
 	/** Per notice kind (ToastKind name): true = the chat line is sent too while toasts are on. Missing = toast only. */
 	public java.util.Map<String, Boolean> toastAlsoChat = new java.util.LinkedHashMap<>();
-	/** "A reader broke" alert (G33, 3.78.0): a toast when a reader of Hypixel text looks broken. The page always shows them. */
+	/** "A reader broke" alert (G33, 3.80.0): a toast when a reader of Hypixel text looks broken. The page always shows them. */
 	public boolean readerAlerts = true;
 	/** What the Account page last read for each SkyBlock profile (by profile id; "" before one is known). */
 	public java.util.Map<String, dev.tige.coaltracker.profile.AccountSnapshot> account = new java.util.LinkedHashMap<>();

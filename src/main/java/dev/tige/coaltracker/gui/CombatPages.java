@@ -219,11 +219,7 @@ public final class CombatPages {
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Slayer settings"));
-		List<String> mins = List.of("2 minutes", "3 minutes", "5 minutes", "10 minutes", "15 minutes");
-		int[] minVals = {2, 3, 5, 10, 15};
-		int sel = 2;
-		for (int i = 0; i < minVals.length; i++) if (minVals[i] == Mod.cfg.slayerEndMinutes) sel = i;
-		rows.add(new Row.Dropdown("End the session after the last boss by", mins, sel, saving(i -> Mod.cfg.slayerEndMinutes = minVals[i])));
+		rows.add(settingsLink(SystemPages.TAB_TRACKING, "When the session ends"));
 		rows.add(new Row.Note("Quest cost is Maddox's price for the tier (half while Aatrox is mayor). Vampire quests cost Motes, which are not counted. Rare drops are valued from their drop line at the Bazaar or lowest BIN when dropped.", Theme.MUTED));
 		return rows;
 	}
@@ -428,11 +424,7 @@ public final class CombatPages {
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Diana settings"));
-		List<String> mins = List.of("2 minutes", "3 minutes", "5 minutes", "10 minutes", "15 minutes");
-		int[] minVals = {2, 3, 5, 10, 15};
-		int sel = 2;
-		for (int i = 0; i < minVals.length; i++) if (minVals[i] == Mod.cfg.dianaEndMinutes) sel = i;
-		rows.add(new Row.Dropdown("End the session after the last burrow by", mins, sel, saving(i -> Mod.cfg.dianaEndMinutes = minVals[i])));
+		rows.add(settingsLink(SystemPages.TAB_TRACKING, "When the session ends"));
 		rows.add(new Row.Note("Profit = coins dug + treasure and drops (Bazaar, or lowest BIN for Auction House items, at the price when found). Griffin Feathers and Ancient Claws count from your inventory and sacks like other materials. No costs are taken off. Read only: the mod never points at burrows.", Theme.MUTED));
 		return rows;
 	}
@@ -635,11 +627,7 @@ public final class CombatPages {
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Dungeon settings"));
-		List<String> mins = List.of("2 minutes", "3 minutes", "5 minutes", "10 minutes", "15 minutes");
-		int[] minVals = {2, 3, 5, 10, 15};
-		int sel = 2;
-		for (int i = 0; i < minVals.length; i++) if (minVals[i] == Mod.cfg.dungeonEndMinutes) sel = i;
-		rows.add(new Row.Dropdown("End the session after the last run by", mins, sel, saving(i -> Mod.cfg.dungeonEndMinutes = minVals[i])));
+		rows.add(settingsLink(SystemPages.TAB_TRACKING, "When the session ends"));
 		rows.add(new Row.Note("Only results are read: the score summary after a run, and the chests you open. Time in the Dungeon Hub between runs counts as dungeon time. The HUD card shows only in the Dungeon Hub, never inside a dungeon.", Theme.MUTED));
 		return rows;
 	}
