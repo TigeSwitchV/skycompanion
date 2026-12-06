@@ -448,7 +448,44 @@ public final class SystemPages {
 		return rows;
 	}
 
+	// ---- Settings, in tabs (3.78.0, Tige's pick of 2026-12-06) ------------------------------------
+
+	/** The Settings tabs. Settings decide what the mod does; feature pages only keep controls for what they show. */
+	static final List<String> SETTINGS_TABS = List.of("General", "HUD", "Notifications", "Tracking", "Prices", "Connections");
+	static final int TAB_GENERAL = 0, TAB_HUD = 1, TAB_NOTICES = 2, TAB_TRACKING = 3, TAB_PRICES = 4, TAB_CONNECTIONS = 5;
+	/** The tab shown; kept while the game runs. */
+	static int settingsTab = TAB_GENERAL;
+
 	static List<Row> settings(Actions actions) {
+		List<Row> rows = new ArrayList<>();
+		rows.add(new Row.Tabs(SETTINGS_TABS, settingsTab, i -> settingsTab = i));
+		rows.addAll(settingsTab(settingsTab, actions));
+		return rows;
+	}
+
+	/** Every tab, one after the other, with "Tab · Section" titles: what the search box looks through. */
+	static List<Row> settingsAll(Actions actions) {
+		List<Row> out = new ArrayList<>();
+		for (int t = 0; t < SETTINGS_TABS.size(); t++) {
+			String tab = SETTINGS_TABS.get(t);
+			out.add(new Row.Title(tab));
+			for (Row r : settingsTab(t, actions)) out.add(r instanceof Row.Title ti ? new Row.Title("Settings · " + tab + " · " + ti.text()) : r);
+		}
+		return out;
+	}
+
+	static List<Row> settingsTab(int tab, Actions actions) {
+		return switch (tab) {
+			case TAB_HUD -> settingsHud(actions);
+			case TAB_NOTICES -> settingsNotices();
+			case TAB_TRACKING -> settingsTracking();
+			case TAB_PRICES -> settingsPrices();
+			case TAB_CONNECTIONS -> settingsConnections(actions);
+			default -> settingsGeneral(actions);
+		};
+	}
+
+	static List<Row> settingsGeneral(Actions actions) {
 		Config cfg = Mod.cfg;
 		List<Row> rows = new ArrayList<>();
 		rows.add(new Row.Title("Look"));
@@ -465,15 +502,6 @@ public final class SystemPages {
 			actions.lookChanged();
 		})));
 		rows.add(new Row.Note("Small item icons beside every page, section title and HUD card, on a chip in your accent colour. Off: text only, as before.", Theme.MUTED));
-		rows.add(new Row.Toggle("Card sparklines", cfg.cardSparklines, saving(() -> cfg.cardSparklines = !cfg.cardSparklines)));
-		rows.add(new Row.Note("A small per-hour line on HUD cards: coins on the Tracker card, sea creatures on Fishing, logs on Foraging, bosses on Slayer, burrows on Diana. Off: no lines.", Theme.MUTED));
-		rows.add(new Row.Dropdown("HUD style", List.of("Cards", "Classic"), cfg.hudStyle == Config.HudStyle.CARDS ? 0 : 1, saving(i -> {
-			Config.HudStyle style = i == 0 ? Config.HudStyle.CARDS : Config.HudStyle.CLASSIC;
-			if (style == cfg.hudStyle) return;
-			cfg.hudStyle = style;
-			actions.lookChanged();
-		})));
-		rows.add(new Row.Note("Cards: rounded cards with a graph. Classic: the text HUD of 2.x.", Theme.MUTED));
 		Theme.Base[] bases = Theme.Base.values();
 		List<String> baseNames = new ArrayList<>();
 		for (Theme.Base b : bases) baseNames.add(b.label);
@@ -506,6 +534,46 @@ public final class SystemPages {
 					cfg.save();
 					actions.lookChanged();
 				}))));
+		return rows;
+	}
+
+	static List<Row> settingsHud(Actions actions) {
+		Config cfg = Mod.cfg;
+		List<Row> rows = new ArrayList<>();
+		rows.add(new Row.Title("HUD"));
+		rows.add(new Row.Toggle("Show the HUD", cfg.enabled, saving(() -> cfg.enabled = !cfg.enabled)));
+		rows.add(new Row.Dropdown("Numbers shown", List.of("Session", cfg.showLifetime ? viewName() : "Lifetime"), cfg.showLifetime ? 1 : 0,
+				saving(i -> cfg.showLifetime = i == 1)));
+		rows.add(new Row.Dropdown("Lifetime totals", List.of("All profiles on this PC", "Current profile"), cfg.lifetimeScope == Config.LifetimeScope.ALL ? 0 : 1, saving(i ->
+				cfg.lifetimeScope = i == 0 ? Config.LifetimeScope.ALL : Config.LifetimeScope.PROFILE)));
+		rows.add(new Row.Note("Profile: " + Mod.PROFILE.label(Mod.PROFILE.current()) + (Mod.cfg.knownProfiles.size() > 1 ? " (" + Mod.cfg.knownProfiles.size() + " seen on this PC)" : ""), Theme.MUTED));
+		for (Group g : Group.values()) {
+			if (g != Group.GENERAL && skillFilter() != null && skillFilter() != g) continue;
+			boolean first = true;
+			for (HudElement e : HudManager.ELEMENTS) {
+				if (hudSkill(e.id) != g) continue;
+				if (first) rows.add(new Row.Note(g.title + " HUD elements", Theme.ACCENT));
+				first = false;
+				HudPlacement p = HudManager.placement(e);
+				rows.add(new Row.Toggle("Element: " + e.title, p.visible, saving(() -> p.visible = !p.visible)));
+			}
+		}
+		rows.add(new Row.Buttons(List.of(
+				new Row.Button("Arrange HUD", actions::openHudEditor),
+				new Row.Button("Reset layout", saving(() -> {
+					for (HudElement e : HudManager.ELEMENTS) HudManager.reset(e);
+				})))));
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Look of the HUD"));
+		rows.add(new Row.Dropdown("HUD style", List.of("Cards", "Classic"), cfg.hudStyle == Config.HudStyle.CARDS ? 0 : 1, saving(i -> {
+			Config.HudStyle style = i == 0 ? Config.HudStyle.CARDS : Config.HudStyle.CLASSIC;
+			if (style == cfg.hudStyle) return;
+			cfg.hudStyle = style;
+			actions.lookChanged();
+		})));
+		rows.add(new Row.Note("Cards: rounded cards with a graph. Classic: the text HUD of 2.x.", Theme.MUTED));
+		rows.add(new Row.Toggle("Card sparklines", cfg.cardSparklines, saving(() -> cfg.cardSparklines = !cfg.cardSparklines)));
+		rows.add(new Row.Note("A small per-hour line on HUD cards: coins on the Tracker card, sea creatures on Fishing, logs on Foraging, bosses on Slayer, burrows on Diana. Off: no lines.", Theme.MUTED));
 		rows.add(slider("HUD background opacity", cfg.hudOpacity, 0, 100, 5, cfg.hudOpacity + "%", v -> cfg.hudOpacity = (int) Math.round(v)));
 		rows.add(new Row.Note("How see-through every HUD card's background is. Text always stays solid. Default 85%.", Theme.MUTED));
 		rows.add(new Row.Toggle("HUD layout per activity", cfg.hudPerActivity, saving(() -> {
@@ -514,8 +582,22 @@ public final class SystemPages {
 		})));
 		rows.add(new Row.Note("Mining, fishing, foraging, slayer, dungeons and Diana each keep their own HUD layout; Anywhere is used otherwise. Pick the layout to edit at the top of /skycompanion edit. Off: one layout everywhere.", Theme.MUTED));
 
-		// Toast notifications (V2, 3.44.0)
 		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Where cards show"));
+		rows.add(new Row.Toggle("Show the Mayor HUD card everywhere on SkyBlock (off: private island only)", cfg.mayorEverywhere, saving(() -> cfg.mayorEverywhere = !cfg.mayorEverywhere)));
+		rows.add(new Row.Toggle("Show the Dailies HUD card everywhere on SkyBlock (off: private island only)", cfg.dailiesEverywhere, saving(() -> cfg.dailiesEverywhere = !cfg.dailiesEverywhere)));
+		rows.add(new Row.Toggle("Show the ability cooldown everywhere on SkyBlock (off: private island only)", cfg.cooldownEverywhere, saving(() -> cfg.cooldownEverywhere = !cfg.cooldownEverywhere)));
+		rows.add(new Row.Note("The Spotify card's islands are set under Connections.", Theme.MUTED));
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Pickaxe ability cooldown"));
+		rows.add(new Row.Toggle("Shade the drill's hotbar slot while on cooldown", cfg.cooldownHotbar, saving(() -> cfg.cooldownHotbar = !cfg.cooldownHotbar)));
+		rows.add(new Row.Note("The \"Ability Cooldown\" HUD element is moved or hidden in the HUD editor. The drill's slot is found the first time you use or right-click it.", Theme.MUTED));
+		return rows;
+	}
+
+	public static List<Row> settingsNotices() {
+		Config cfg = Mod.cfg;
+		List<Row> rows = new ArrayList<>();
 		rows.add(new Row.Title("Toast notifications"));
 		rows.add(new Row.Toggle("Show notices as toasts", cfg.toasts, saving(() -> cfg.toasts = !cfg.toasts)));
 		rows.add(new Row.Note("Ability ready, fuel, goals, cookie, wrong gear, price alerts, events and more slide in as cards instead of chat lines. Off: chat only, as before. Move or hide the \"Toasts\" card in /skycompanion edit.", Theme.MUTED));
@@ -534,6 +616,52 @@ public final class SystemPages {
 		}
 
 		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Mining notices"));
+		rows.add(new Row.Toggle("Pickaxe ability is ready", cfg.notifyAbility, saving(() -> cfg.notifyAbility = !cfg.notifyAbility)));
+		rows.add(new Row.Toggle("Drill fuel below 10%", cfg.notifyFuel, saving(() -> cfg.notifyFuel = !cfg.notifyFuel)));
+		rows.add(new Row.Toggle("Forge item ready to collect", cfg.notifyForge, saving(() -> cfg.notifyForge = !cfg.notifyForge)));
+		rows.add(new Row.Toggle("Chat line with the profit when you collect a forge", cfg.forgeChat, saving(() -> cfg.forgeChat = !cfg.forgeChat)));
+		rows.add(new Row.Toggle("Play a sound with a notification", cfg.notifySound, saving(() -> cfg.notifySound = !cfg.notifySound)));
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Booster Cookie and buffs"));
+		rows.add(new Row.Toggle("Big on-screen warning when no Booster Cookie is active or under 1 hour is left", cfg.cookiePopup, saving(() -> cfg.cookiePopup = !cfg.cookiePopup)));
+		rows.add(new Row.Toggle("Hourly chat reminder while the Booster Cookie is running low", cfg.cookieChat, saving(() -> cfg.cookieChat = !cfg.cookieChat)));
+		rows.add(slider("Start the cookie reminders with this much left", cfg.cookieChatLeadHours, 1, 72, 1, cfg.cookieChatLeadHours + " h", v -> cfg.cookieChatLeadHours = (int) Math.round(v)));
+		rows.add(new Row.Toggle("Chat notice before the God Potion runs out", cfg.godPotionChat, saving(() -> cfg.godPotionChat = !cfg.godPotionChat)));
+		rows.add(slider("God Potion notice with this much left", cfg.godPotionLeadMinutes, 5, 240, 5, cfg.godPotionLeadMinutes + " min", v -> cfg.godPotionLeadMinutes = (int) Math.round(v)));
+		rows.add(new Row.Toggle("Chat warning while mining without a Filet O' Fortune (every 10 min)", cfg.filetChat, saving(() -> cfg.filetChat = !cfg.filetChat)));
+		rows.add(new Row.Toggle("On-screen countdown for the Filet O' Fortune's last 5 seconds", cfg.filetCountdown, saving(() -> cfg.filetCountdown = !cfg.filetCountdown)));
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Rare drops"));
+		rows.add(new Row.Dropdown("Toast for drops worth", List.of("Every drop", "100k or more", "1M or more", "10M or more", "Never"),
+				indexOf(DROP_TOAST, cfg.rareDropToastMin, 2), saving(i -> cfg.rareDropToastMin = DROP_TOAST[i])));
+		rows.add(new Row.Toggle("Screenshot on big drops (saved on this PC only)", cfg.rareDropScreenshot,
+				saving(() -> cfg.rareDropScreenshot = !cfg.rareDropScreenshot)));
+		if (cfg.rareDropScreenshot)
+			rows.add(new Row.Dropdown("Screenshot for drops worth", List.of("1M or more", "10M or more", "50M or more", "100M or more"),
+					indexOf(DROP_SHOT, cfg.rareDropScreenshotMin, 1), saving(i -> cfg.rareDropScreenshotMin = DROP_SHOT[i])));
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Other notices"));
+		rows.add(new Row.Toggle("Dailies: chat reminder when you join SkyBlock and at the daily reset", cfg.dailiesReminder, saving(() -> cfg.dailiesReminder = !cfg.dailiesReminder)));
+		rows.add(new Row.Toggle("Fishing: chat line when a followed creature is caught or a trophy tier is new", cfg.luckChat, saving(() -> cfg.luckChat = !cfg.luckChat)));
+		rows.add(new Row.Note("Which creatures you follow is picked on the Fishing Luck page; event reminders on the Calendar page; price alerts on Buffs & Alerts.", Theme.MUTED));
+		return rows;
+	}
+
+	/** One "end the session after" drop-down for a skill (3.78.0: all in one place). */
+	static Row endAfter(String label, int current, int[] vals, java.util.function.IntConsumer set) {
+		List<String> names = new ArrayList<>();
+		int sel = 0;
+		for (int i = 0; i < vals.length; i++) {
+			names.add(vals[i] + (vals[i] == 1 ? " minute" : " minutes"));
+			if (vals[i] == current) sel = i;
+		}
+		return new Row.Dropdown(label, names, sel, saving(i -> set.accept(vals[i])));
+	}
+
+	static List<Row> settingsTracking() {
+		Config cfg = Mod.cfg;
+		List<Row> rows = new ArrayList<>();
 		rows.add(new Row.Title("Session"));
 		if (Mod.sessions != null) {
 			rows.add(new Row.Buttons(List.of(
@@ -547,6 +675,42 @@ public final class SystemPages {
 				cfg.sessionIdleEndMinutes == 0 ? "never" : cfg.sessionIdleEndMinutes + " min", v -> cfg.sessionIdleEndMinutes = (int) Math.round(v)));
 
 		rows.add(new Row.Gap());
+		rows.add(new Row.Title("When a session ends"));
+		rows.add(new Row.Note("Mining uses the idle setting above. Every other skill ends its session this long after you stop, or when you disconnect or quit.", Theme.MUTED));
+		rows.add(endAfter("Fishing: after no casts for", cfg.fishingEndMinutes, new int[]{1, 2, 3, 5, 10}, v -> cfg.fishingEndMinutes = v));
+		rows.add(endAfter("Foraging: after no logs for", cfg.foragingEndMinutes, new int[]{1, 2, 3, 5, 10}, v -> cfg.foragingEndMinutes = v));
+		rows.add(endAfter("Slayer: after the last boss by", cfg.slayerEndMinutes, new int[]{2, 3, 5, 10, 15}, v -> cfg.slayerEndMinutes = v));
+		rows.add(endAfter("Dungeons: after the last run by", cfg.dungeonEndMinutes, new int[]{2, 3, 5, 10, 15}, v -> cfg.dungeonEndMinutes = v));
+		rows.add(endAfter("Diana: after the last burrow by", cfg.dianaEndMinutes, new int[]{2, 3, 5, 10, 15}, v -> cfg.dianaEndMinutes = v));
+		rows.add(new Row.Gap());
+		for (Row r : miningSettings()) rows.add(r instanceof Row.Title t ? new Row.Title("Mining · " + t.text()) : r);
+		return rows;
+	}
+
+	static List<Row> settingsPrices() {
+		Config cfg = Mod.cfg;
+		List<Row> rows = new ArrayList<>();
+		rows.add(new Row.Title("Prices"));
+		rows.add(new Row.Dropdown("Selling method", labels(PriceMode.values(), Mod::priceLabel), cfg.priceMode.ordinal(), saving(i ->
+				cfg.priceMode = PriceMode.values()[i])));
+		rows.add(slider("Bazaar tax", cfg.bazaarTaxPercent, 0, 5, 0.125, trim(cfg.bazaarTaxPercent) + "%", v -> cfg.bazaarTaxPercent = v));
+		rows.add(slider("Refresh Bazaar prices every", cfg.priceRefreshSeconds, 10, 300, 10, cfg.priceRefreshSeconds + " s", v -> cfg.priceRefreshSeconds = (int) Math.round(v)));
+		rows.add(new Row.Toggle("Leave Rough and Flawed gemstones out of the best pick", cfg.skipFlawedGems, saving(() -> cfg.skipFlawedGems = !cfg.skipFlawedGems)));
+		if (!cfg.sellExactByMaterial.isEmpty()) {
+			rows.add(new Row.Note("Sell method picked by hand for: " + String.join(", ", cfg.sellExactByMaterial.keySet())
+					+ " (change on the Profit page, Selling methods)", Theme.MUTED));
+		}
+		if (!cfg.priceModeByMaterial.isEmpty()) {
+			rows.add(new Row.Note("Own selling method set for: " + String.join(", ", cfg.priceModeByMaterial.keySet())
+					+ " (change with /skycompanion price)", Theme.MUTED));
+		}
+
+		return rows;
+	}
+
+	static List<Row> settingsConnections(Actions actions) {
+		Config cfg = Mod.cfg;
+		List<Row> rows = new ArrayList<>();
 		rows.add(new Row.Title("Discord summary"));
 		boolean hook = dev.tige.coaltracker.discord.DiscordText.validWebhook(cfg.discordWebhook);
 		rows.add(new Row.Toggle("Post session recaps to Discord", cfg.discordEnabled, saving(() -> {
@@ -578,45 +742,11 @@ public final class SystemPages {
 		rows.add(new Row.Note("Only goes to your webhook on discord.com, never to Hypixel. Posts never ping anyone. Each PC posts its own sessions and its own weekly summary.", Theme.MUTED));
 
 		rows.add(new Row.Gap());
-		rows.add(new Row.Title("Prices"));
-		rows.add(new Row.Dropdown("Selling method", labels(PriceMode.values(), Mod::priceLabel), cfg.priceMode.ordinal(), saving(i ->
-				cfg.priceMode = PriceMode.values()[i])));
-		rows.add(slider("Bazaar tax", cfg.bazaarTaxPercent, 0, 5, 0.125, trim(cfg.bazaarTaxPercent) + "%", v -> cfg.bazaarTaxPercent = v));
-		rows.add(slider("Refresh Bazaar prices every", cfg.priceRefreshSeconds, 10, 300, 10, cfg.priceRefreshSeconds + " s", v -> cfg.priceRefreshSeconds = (int) Math.round(v)));
-		rows.add(new Row.Toggle("Leave Rough and Flawed gemstones out of the best pick", cfg.skipFlawedGems, saving(() -> cfg.skipFlawedGems = !cfg.skipFlawedGems)));
-		if (!cfg.sellExactByMaterial.isEmpty()) {
-			rows.add(new Row.Note("Sell method picked by hand for: " + String.join(", ", cfg.sellExactByMaterial.keySet())
-					+ " (change on the Profit page, Selling methods)", Theme.MUTED));
-		}
-		if (!cfg.priceModeByMaterial.isEmpty()) {
-			rows.add(new Row.Note("Own selling method set for: " + String.join(", ", cfg.priceModeByMaterial.keySet())
-					+ " (change with /skycompanion price)", Theme.MUTED));
-		}
-
+		rows.add(new Row.Title("Mayor and election"));
+		rows.add(new Row.Toggle("Read Hypixel's public election data (hourly, no API key, nothing about you)", cfg.mayorOnline, saving(() -> cfg.mayorOnline = !cfg.mayorOnline)));
 		rows.add(new Row.Gap());
-		rows.add(new Row.Title("HUD"));
-		rows.add(new Row.Toggle("Show the HUD", cfg.enabled, saving(() -> cfg.enabled = !cfg.enabled)));
-		rows.add(new Row.Dropdown("Numbers shown", List.of("Session", cfg.showLifetime ? viewName() : "Lifetime"), cfg.showLifetime ? 1 : 0,
-				saving(i -> cfg.showLifetime = i == 1)));
-		rows.add(new Row.Dropdown("Lifetime totals", List.of("All profiles on this PC", "Current profile"), cfg.lifetimeScope == Config.LifetimeScope.ALL ? 0 : 1, saving(i ->
-				cfg.lifetimeScope = i == 0 ? Config.LifetimeScope.ALL : Config.LifetimeScope.PROFILE)));
-		rows.add(new Row.Note("Profile: " + Mod.PROFILE.label(Mod.PROFILE.current()) + (Mod.cfg.knownProfiles.size() > 1 ? " (" + Mod.cfg.knownProfiles.size() + " seen on this PC)" : ""), Theme.MUTED));
-		for (Group g : Group.values()) {
-			if (g != Group.GENERAL && skillFilter() != null && skillFilter() != g) continue;
-			boolean first = true;
-			for (HudElement e : HudManager.ELEMENTS) {
-				if (hudSkill(e.id) != g) continue;
-				if (first) rows.add(new Row.Note(g.title + " HUD elements", Theme.ACCENT));
-				first = false;
-				HudPlacement p = HudManager.placement(e);
-				rows.add(new Row.Toggle("Element: " + e.title, p.visible, saving(() -> p.visible = !p.visible)));
-			}
-		}
-		rows.add(new Row.Buttons(List.of(
-				new Row.Button("Arrange HUD", actions::openHudEditor),
-				new Row.Button("Reset layout", saving(() -> {
-					for (HudElement e : HudManager.ELEMENTS) HudManager.reset(e);
-				})))));
+		rows.add(new Row.Title("Spotify"));
+		for (Row r : spotify(actions)) rows.add(r instanceof Row.Title t ? new Row.Title("Spotify · " + t.text()) : r);
 		return rows;
 	}
 

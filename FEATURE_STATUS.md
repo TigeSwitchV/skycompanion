@@ -915,9 +915,14 @@ Status: built, compiles, unit tests pass. Not yet checked in game. Decisions MR1
 - Picking a skill moves its section to the top and shows its own History and Analytics there.
 - Still to come: part 2 (Settings tabs: General, HUD, Notifications, Tracking and sessions, Prices, Connections; Spotify page folded in) and part 3 (the 16 setting merges).
 
+## Menu reorganization, part 2 (mod 3.78.0, 2026-12-06)
+Status: built, compiles, unit tests pass. Not yet checked in game. Decisions MR9 to MR12.
+- Settings has six tabs: General, HUD, Notifications, Tracking, Prices, Connections. Feature pages link to the tab holding their settings.
+- Mining Settings and Spotify pages folded into the Tracking and Connections tabs. Fishing's session end timer can now be changed.
+
 
 ## Sparklines on every card, V28 (mod 3.79.0, 2026-12-05)
 Built on the suggested answers while Tige's answers are pending; compiles, 637 unit tests pass (`CountSeriesTest` new). Not confirmed in game.
 - Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
-- Settings > Look > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
+- Settings > HUD > Look of the HUD > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
 - Checked in the cloud client with `-Dcoaltracker.preview=HUD` (example Fishing card).

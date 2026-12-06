@@ -83,7 +83,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	private int dropW = 0;
 	private List<String> dropText = List.of();
 
-	private enum Kind { TITLE, CONTROL, TILES, LIST, GRAPH, PIE, BUTTONS, GRID, HOME, LOADOUT, STEPPER }
+	private enum Kind { TITLE, CONTROL, TILES, LIST, GRAPH, PIE, BUTTONS, GRID, HOME, LOADOUT, STEPPER, TABS }
 
 	/** Width of a storage chest card (3.20.0): nine 18 px slots and padding. */
 	private static final int GRID_W = 9 * 18 + 16;
@@ -146,6 +146,11 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	 */
 	static Pages.Page normalize(Pages.Page p) {
 		if (p == Pages.Page.OVERVIEW) return Pages.Page.PROFIT; // folded into the Profit Tracker (3.77.0)
+		// Moved into the Settings tabs (3.78.0).
+		if (p == Pages.Page.SPOTIFY || p == Pages.Page.MINING_SETTINGS) {
+			SystemPages.settingsTab = p == Pages.Page.SPOTIFY ? SystemPages.TAB_CONNECTIONS : SystemPages.TAB_TRACKING;
+			return Pages.Page.SETTINGS;
+		}
 		if (p == null || !Pages.MERGED.contains(p)) return p;
 		Mod.cfg.menuSkill = p.group.skill ? p.group.name() : null;
 		return Pages.sidebarPage(p);
@@ -305,8 +310,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 			out.add(new Row.Title("Pages"));
 			out.add(new Row.Buttons(pageButtons));
 		}
-		List<Row> all = new ArrayList<>(Pages.build(Pages.Page.SETTINGS, this));
-		if (Pages.visible(Pages.Page.MINING_SETTINGS)) all.addAll(Pages.build(Pages.Page.MINING_SETTINGS, this));
+		List<Row> all = new ArrayList<>(SystemPages.settingsAll(this));
 		// Audit U3 (3.62.0): settings that live on feature pages (Routes, Goals, Buffs, Storage...) are found too,
 		// under "<page> · <section>" titles.
 		for (Pages.Page p : pagesWithControls()) {
@@ -354,7 +358,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		if (controlPages == null) {
 			List<Pages.Page> out = new ArrayList<>();
 			for (Pages.Page p : Pages.Page.values()) {
-				if (p == Pages.Page.SETTINGS || p == Pages.Page.MINING_SETTINGS || p == Pages.Page.STORAGE || p == Pages.Page.AFFORD) continue;
+				if (p == Pages.Page.SETTINGS || p == Pages.Page.MINING_SETTINGS || p == Pages.Page.SPOTIFY || p == Pages.Page.STORAGE || p == Pages.Page.AFFORD) continue;
 				try {
 					for (Row r : Pages.build(p, this)) if (controlLabel(r) != null) { out.add(p); break; }
 				} catch (RuntimeException e) {
@@ -376,7 +380,8 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		};
 	}
 
-	private void openPage(Pages.Page p) {
+	@Override
+	public void openPage(Pages.Page p) {
 		p = normalize(p);
 		if (p != page || searching()) pageShown();
 		page = p;
@@ -574,6 +579,10 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 				case Row.Stepper st -> {
 					items.add(new Item(r, Kind.STEPPER, 0, y, width, 34, List.of(), List.of()));
 					y += 34 + GAP;
+				}
+				case Row.Tabs tb -> {
+					items.add(new Item(r, Kind.TABS, 0, y, width, 24, List.of(), List.of()));
+					y += 24 + GAP;
 				}
 				case Row.Grid gr -> {
 					if (gcol == 0) {
@@ -1057,6 +1066,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 			case HOME -> drawHome(g, (Row.Home) it.row(), ax, y, mx, my);
 			case LOADOUT -> drawLoadout(g, (Row.Loadout) it.row(), ax, y, bx, it.h(), mx, my);
 			case STEPPER -> drawStepper(g, (Row.Stepper) it.row(), ax, y, bx, mx, my);
+			case TABS -> drawTabs(g, (Row.Tabs) it.row(), ax, y, bx, mx, my);
 		}
 	}
 
@@ -1347,6 +1357,29 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		if (hover) tipStack = st;
 		String key = s.key();
 		hits.add(new Hit(x, y, x + LO_SLOT, y + LO_SLOT, () -> lo.pick().accept(key)));
+	}
+
+	/** Tabs across the page (3.78.0): one rounded strip, the picked tab filled with the soft accent. */
+	private void drawTabs(GuiGraphicsExtractor g, Row.Tabs tb, int ax, int y, int bx, int mx, int my) {
+		int n = Math.max(1, tb.names().size());
+		Paint.panel(g, ax, y, bx, y + 24, 5f, Theme.PANEL, Theme.BORDER);
+		// Each tab as wide as its name plus an equal share of the room left, so long names never touch.
+		float[] tw = new float[n];
+		float sum = 0;
+		for (int k = 0; k < tb.names().size(); k++) sum += tw[k] = Ui.width(tb.names().get(k), Weight.SEMIBOLD);
+		float extra = Math.max(0, (bx - ax - 4 - sum) / n);
+		boolean inContent = in(mx, my, contentX0(), contentY0(), contentX1(), contentY1());
+		float left = ax + 2;
+		for (int k = 0; k < tb.names().size(); k++) {
+			int x0 = Math.round(left), x1 = Math.round(left + tw[k] + extra);
+			left += tw[k] + extra;
+			boolean sel = k == tb.selected(), hover = inContent && in(mx, my, x0, y, x1, y + 24);
+			if (sel || hover) Paint.box(g, x0, y + 2, x1, y + 22, 4f, sel ? Theme.ACCENT_SOFT : Theme.PANEL_HOVER);
+			String name = tb.names().get(k);
+			Ui.centered(g, name, (x0 + x1) / 2f, y + 7, sel ? Theme.ACCENT : hover ? Theme.TEXT : Theme.MUTED, sel ? Weight.SEMIBOLD : Weight.REGULAR);
+			int idx = k;
+			hits.add(new Hit(x0, y, x1, y + 24, () -> tb.pick().accept(idx)));
+		}
 	}
 
 	private void drawStepper(GuiGraphicsExtractor g, Row.Stepper sp, int ax, int y, int bx, int mx, int my) {
