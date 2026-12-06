@@ -676,14 +676,34 @@ public final class Pages {
 		return Math.max(min, Math.min(max, min + Math.round((raw - min) / step) * step));
 	}
 
-	/** Mining-only settings (3.12.0: split off the general Settings page). */
+	/** Open state of the Advanced efficiency fold (3.81.0); not saved, closed on every start. */
+	static boolean advancedOpen;
+
+	/** "Track mining in" choices (3.81.0: replaces three toggles). */
+	static final List<String> MINING_AREAS = List.of("Crystal Hollows only", "All mining islands", "Anywhere on SkyBlock", "Anywhere");
+
+	static int miningAreaChoice(Config cfg) {
+		if (cfg.hollowsOnly) return cfg.miningIslands ? 1 : 0;
+		return cfg.skyblockOnly ? 2 : 3;
+	}
+
+	static void setMiningArea(Config cfg, int i) {
+		cfg.hollowsOnly = i <= 1;
+		if (i <= 1) cfg.miningIslands = i == 1;
+		if (i >= 2) cfg.skyblockOnly = i == 2;
+	}
+
 	static List<Row> miningSettings() {
+		return miningSettings(advancedOpen);
+	}
+
+	/** Mining-only settings (3.12.0: split off the general Settings page). */
+	static List<Row> miningSettings(boolean advanced) {
 		Config cfg = Mod.cfg;
 		List<Row> rows = new ArrayList<>();
 		rows.add(new Row.Title("Tracking"));
-		rows.add(new Row.Toggle("Only in mining areas (Crystal Hollows and extra areas)", cfg.hollowsOnly, saving(() -> cfg.hollowsOnly = !cfg.hollowsOnly)));
-		rows.add(new Row.Toggle("Also the other mining islands (Dwarven Mines, Glacite, Mineshafts, Gold Mine, Deep Caverns, End, Crimson Isle)", cfg.miningIslands, saving(() -> cfg.miningIslands = !cfg.miningIslands)));
-		rows.add(new Row.Toggle("Only on SkyBlock (when the option above is off)", cfg.skyblockOnly, saving(() -> cfg.skyblockOnly = !cfg.skyblockOnly)));
+		rows.add(new Row.Dropdown("Track mining in", MINING_AREAS, miningAreaChoice(cfg), saving(i -> setMiningArea(cfg, i))));
+		rows.add(new Row.Note("Mining islands: Dwarven Mines, Glacite, Mineshafts, Gold Mine, Deep Caverns, End, Crimson Isle. Extra areas below are always tracked.", Theme.MUTED));
 		String area = Mod.LOCATION.area();
 		if (area != null && !area.isEmpty() && !area.equalsIgnoreCase("Crystal Hollows") && !(cfg.miningIslands && Mod.isMiningIsland(area))) {
 			boolean tracked = Mod.isExtraArea(area);
@@ -697,19 +717,22 @@ public final class Pages {
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Efficiency analyzer"));
-		rows.add(slider("Pause efficiency after no mining for", cfg.effPauseMinutes, 1, 60, 1, cfg.effPauseMinutes + " min", v -> cfg.effPauseMinutes = (int) Math.round(v)));
-		rows.add(new Row.Note("Longer breaks stop the tracker; idle time just before the pause is not counted.", Theme.MUTED));
-		rows.add(slider("Idle after standing still for", cfg.effIdleSeconds, 5, 300, 5, cfg.effIdleSeconds + " s", v -> cfg.effIdleSeconds = (int) Math.round(v)));
-		rows.add(new Row.Note("Shorter still moments between blocks count as Unknown, not Idle.", Theme.MUTED));
-		rows.add(slider("Traveling when moving at least", cfg.effMoveBlocks, 1, 20, 0.5, trim(cfg.effMoveBlocks) + " blocks in 5 s", v -> cfg.effMoveBlocks = v));
-		rows.add(new Row.Note("Movement while you are breaking blocks always stays Active mining.", Theme.MUTED));
-		rows.add(slider("A mining burst ends after a gap of", cfg.effBurstTimeoutSeconds, 1, 30, 1, cfg.effBurstTimeoutSeconds + " s", v -> cfg.effBurstTimeoutSeconds = (int) Math.round(v)));
-		rows.add(new Row.Note("Also how long after your last block the time stops counting as Active mining.", Theme.MUTED));
-		rows.add(slider("Ignore activity changes shorter than", cfg.effTransitionSeconds, 0, 10, 1, cfg.effTransitionSeconds + " s", v -> cfg.effTransitionSeconds = (int) Math.round(v)));
-		rows.add(new Row.Note("Only for estimated activities (traveling, idle); menus and blocks switch at once.", Theme.MUTED));
-		rows.add(new Row.Toggle("Loading screens count as Waiting", cfg.effWaitingOnLoading, saving(() -> cfg.effWaitingOnLoading = !cfg.effWaitingOnLoading)));
-		rows.add(new Row.Toggle("Save the full activity timeline in session files", cfg.effStoreTimeline, saving(() -> cfg.effStoreTimeline = !cfg.effStoreTimeline)));
-		rows.add(new Row.Note("Off: only totals are saved, and the website cannot show a timeline for new sessions.", Theme.MUTED));
+		rows.add(new Row.Toggle("Show advanced efficiency timings", advanced, () -> advancedOpen = !advancedOpen));
+		if (advanced) {
+			rows.add(slider("Pause efficiency after no mining for", cfg.effPauseMinutes, 1, 60, 1, cfg.effPauseMinutes + " min", v -> cfg.effPauseMinutes = (int) Math.round(v)));
+			rows.add(new Row.Note("Longer breaks stop the tracker; idle time just before the pause is not counted.", Theme.MUTED));
+			rows.add(slider("Idle after standing still for", cfg.effIdleSeconds, 5, 300, 5, cfg.effIdleSeconds + " s", v -> cfg.effIdleSeconds = (int) Math.round(v)));
+			rows.add(new Row.Note("Shorter still moments between blocks count as Unknown, not Idle.", Theme.MUTED));
+			rows.add(slider("Traveling when moving at least", cfg.effMoveBlocks, 1, 20, 0.5, trim(cfg.effMoveBlocks) + " blocks in 5 s", v -> cfg.effMoveBlocks = v));
+			rows.add(new Row.Note("Movement while you are breaking blocks always stays Active mining.", Theme.MUTED));
+			rows.add(slider("A mining burst ends after a gap of", cfg.effBurstTimeoutSeconds, 1, 30, 1, cfg.effBurstTimeoutSeconds + " s", v -> cfg.effBurstTimeoutSeconds = (int) Math.round(v)));
+			rows.add(new Row.Note("Also how long after your last block the time stops counting as Active mining.", Theme.MUTED));
+			rows.add(slider("Ignore activity changes shorter than", cfg.effTransitionSeconds, 0, 10, 1, cfg.effTransitionSeconds + " s", v -> cfg.effTransitionSeconds = (int) Math.round(v)));
+			rows.add(new Row.Note("Only for estimated activities (traveling, idle); menus and blocks switch at once.", Theme.MUTED));
+			rows.add(new Row.Toggle("Loading screens count as Waiting", cfg.effWaitingOnLoading, saving(() -> cfg.effWaitingOnLoading = !cfg.effWaitingOnLoading)));
+			rows.add(new Row.Toggle("Save the full activity timeline in session files", cfg.effStoreTimeline, saving(() -> cfg.effStoreTimeline = !cfg.effStoreTimeline)));
+			rows.add(new Row.Note("Off: only totals are saved, and the website cannot show a timeline for new sessions.", Theme.MUTED));
+		}
 		for (var line : dev.tige.coaltracker.efficiency.EfficiencyText.HudLine.values()) {
 			boolean on = cfg.effHudLines.contains(line.name());
 			rows.add(new Row.Toggle("Efficiency HUD: " + line.label, on, saving(() -> {

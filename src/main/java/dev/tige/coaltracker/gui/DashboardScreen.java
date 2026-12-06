@@ -649,7 +649,10 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 
 	private int[] searchBox() {
 		int sx = x0 + Theme.NAV_WIDTH + Theme.PAD;
-		return new int[]{sx, y0 + 6, sx + Math.min(170, (x1 - sx) / 3), y0 + 22};
+		int ex = sx + Math.min(170, (x1 - sx) / 3);
+		// 3.81.0: the three-way view switch is wider; the search box gives way to it on small windows.
+		if (viewSwitchShown()) ex = Math.max(sx + 22, Math.min(ex, viewSwitch()[0] - 6));
+		return new int[]{sx, y0 + 6, ex, y0 + 22};
 	}
 
 	private int[] closeButton() {
@@ -668,11 +671,21 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		return !searching() && (page == Pages.Page.HOME || page == Pages.Page.PROFIT || page == Pages.Page.COLLECTION);
 	}
 
+	/**
+	 * Session / Profile / Lifetime (3.81.0: the "Lifetime totals" setting became the middle choice):
+	 * {x0, y0, x1, y1, end of Session, end of Profile}.
+	 */
 	private int[] viewSwitch() {
 		int[] h = hudButton();
-		int a = Ui.width("Session", Weight.SEMIBOLD) + 14, b = Ui.width("Lifetime", Weight.SEMIBOLD) + 14;
-		int right = h[0] - 6;
-		return new int[]{right - a - b - 4, y0 + 6, right, y0 + 22, right - b - 2};
+		int a = Ui.width("Session", Weight.SEMIBOLD) + 14, p = Ui.width("Profile", Weight.SEMIBOLD) + 14, b = Ui.width("Lifetime", Weight.SEMIBOLD) + 14;
+		int right = h[0] - 6, left = right - a - p - b - 4;
+		return new int[]{left, y0 + 6, right, y0 + 22, left + 2 + a, left + 2 + a + p};
+	}
+
+	/** 0 Session, 1 Profile (this profile's lifetime), 2 Lifetime (every profile on this PC). */
+	private static int viewChoice() {
+		if (!Mod.cfg.showLifetime) return 0;
+		return Mod.cfg.lifetimeScope == dev.tige.coaltracker.config.Config.LifetimeScope.PROFILE ? 1 : 2;
 	}
 
 	/** Sidebar page list height and scroll (3.12.0: the All view can be taller than small windows). */
@@ -978,11 +991,12 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		if (viewSwitchShown()) {
 			int[] v = viewSwitch();
 			Paint.panel(g, v[0], v[1], v[2], v[3], 4f, Theme.PANEL, Theme.BORDER);
-			boolean life = Mod.cfg.showLifetime;
-			if (!life) Paint.box(g, v[0] + 2, v[1] + 2, v[4], v[3] - 2, 3f, Theme.PANEL_2);
-			else Paint.box(g, v[4] + 2, v[1] + 2, v[2] - 2, v[3] - 2, 3f, Theme.PANEL_2);
-			Ui.centered(g, "Session", (v[0] + v[4]) / 2f + 1, v[1] + 4, !life ? Theme.GOOD : Theme.MUTED, Weight.SEMIBOLD);
-			Ui.centered(g, "Lifetime", (v[4] + v[2]) / 2f, v[1] + 4, life ? Theme.BLUE : Theme.MUTED, Weight.SEMIBOLD);
+			int c = viewChoice();
+			int[] xs = {v[0] + 2, v[4], v[5], v[2] - 2};
+			Paint.box(g, xs[c], v[1] + 2, xs[c + 1], v[3] - 2, 3f, Theme.PANEL_2);
+			Ui.centered(g, "Session", (xs[0] + xs[1]) / 2f + 1, v[1] + 4, c == 0 ? Theme.GOOD : Theme.MUTED, Weight.SEMIBOLD);
+			Ui.centered(g, "Profile", (xs[1] + xs[2]) / 2f, v[1] + 4, c == 1 ? Theme.BLUE : Theme.MUTED, Weight.SEMIBOLD);
+			Ui.centered(g, "Lifetime", (xs[2] + xs[3]) / 2f, v[1] + 4, c == 2 ? Theme.BLUE : Theme.MUTED, Weight.SEMIBOLD);
 		}
 
 		int[] h = hudButton();
@@ -1831,9 +1845,10 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		}
 		int[] v = viewSwitch();
 		if (viewSwitchShown() && in(mx, my, v[0], v[1], v[2], v[3])) {
-			boolean life = mx >= v[4];
-			if (life != Mod.cfg.showLifetime) {
-				Mod.cfg.showLifetime = life;
+			int choice = mx < v[4] ? 0 : mx < v[5] ? 1 : 2;
+			if (choice != viewChoice()) {
+				Mod.cfg.showLifetime = choice > 0;
+				if (choice > 0) Mod.cfg.lifetimeScope = choice == 1 ? dev.tige.coaltracker.config.Config.LifetimeScope.PROFILE : dev.tige.coaltracker.config.Config.LifetimeScope.ALL;
 				Mod.cfg.save();
 				if (minecraft.player != null) HudManager.rebuild(minecraft);
 				refresh();

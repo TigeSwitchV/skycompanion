@@ -105,10 +105,16 @@ class MiningUtilsTest {
 		assertTrue(rows.stream().anyMatch(r -> r instanceof Row.Title t && t.text().equals("Pickaxe ability")));
 		// 3.78.0: the notices moved to Settings > Notifications; the page links there.
 		assertTrue(rows.stream().anyMatch(r -> r instanceof Row.Buttons b && b.buttons().get(0).label().startsWith("Settings: ")));
-		Row.Toggle first = (Row.Toggle) dev.tige.coaltracker.gui.SystemPages.settingsNotices().stream()
-				.filter(r -> r instanceof Row.Toggle t && t.label().equals("Pickaxe ability is ready")).findFirst().orElseThrow();
-		first.flip().run();
+		// 3.81.0: one Off / Toast / Toast + chat row per kind, kept in step with the old switch.
+		Row.Dropdown first = (Row.Dropdown) dev.tige.coaltracker.gui.SystemPages.settingsNotices().stream()
+				.filter(r -> r instanceof Row.Dropdown d && d.label().equals("Pickaxe ability ready")).findFirst().orElseThrow();
+		assertEquals("Toast", first.value());
+		first.choose().accept(0);
 		assertEquals(false, Mod.cfg.notifyAbility);
+		assertTrue(Mod.cfg.noticesOff.contains("ABILITY"));
+		first.choose().accept(2);
+		assertEquals(true, Mod.cfg.notifyAbility);
+		assertEquals(true, dev.tige.coaltracker.toasts.Toasts.alsoChat(dev.tige.coaltracker.toasts.ToastKind.ABILITY));
 		Mod.cfg = new Config();
 	}
 }

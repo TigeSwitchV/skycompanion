@@ -454,7 +454,7 @@ public final class SystemPages {
 	static final List<String> SETTINGS_TABS = List.of("General", "HUD", "Notifications", "Tracking", "Prices", "Connections");
 	static final int TAB_GENERAL = 0, TAB_HUD = 1, TAB_NOTICES = 2, TAB_TRACKING = 3, TAB_PRICES = 4, TAB_CONNECTIONS = 5;
 	/** The tab shown; kept while the game runs. */
-	static int settingsTab = TAB_GENERAL;
+	public static int settingsTab = TAB_GENERAL;
 
 	static List<Row> settings(Actions actions) {
 		List<Row> rows = new ArrayList<>();
@@ -466,10 +466,16 @@ public final class SystemPages {
 	/** Every tab, one after the other, with "Tab · Section" titles: what the search box looks through. */
 	static List<Row> settingsAll(Actions actions) {
 		List<Row> out = new ArrayList<>();
+		boolean was = advancedOpen;
+		advancedOpen = true; // search also finds the folded advanced rows
+		try {
 		for (int t = 0; t < SETTINGS_TABS.size(); t++) {
 			String tab = SETTINGS_TABS.get(t);
 			out.add(new Row.Title(tab));
 			for (Row r : settingsTab(t, actions)) out.add(r instanceof Row.Title ti ? new Row.Title("Settings · " + tab + " · " + ti.text()) : r);
+		}
+		} finally {
+			advancedOpen = was;
 		}
 		return out;
 	}
@@ -537,15 +543,14 @@ public final class SystemPages {
 		return rows;
 	}
 
+	static final List<String> SHOWS_ON = List.of("Private island only", "Everywhere on SkyBlock");
+
 	static List<Row> settingsHud(Actions actions) {
 		Config cfg = Mod.cfg;
 		List<Row> rows = new ArrayList<>();
 		rows.add(new Row.Title("HUD"));
 		rows.add(new Row.Toggle("Show the HUD", cfg.enabled, saving(() -> cfg.enabled = !cfg.enabled)));
-		rows.add(new Row.Dropdown("Numbers shown", List.of("Session", cfg.showLifetime ? viewName() : "Lifetime"), cfg.showLifetime ? 1 : 0,
-				saving(i -> cfg.showLifetime = i == 1)));
-		rows.add(new Row.Dropdown("Lifetime totals", List.of("All profiles on this PC", "Current profile"), cfg.lifetimeScope == Config.LifetimeScope.ALL ? 0 : 1, saving(i ->
-				cfg.lifetimeScope = i == 0 ? Config.LifetimeScope.ALL : Config.LifetimeScope.PROFILE)));
+		rows.add(new Row.Note("Session, Profile or Lifetime numbers: pick them with the switch at the top of the dashboard. The HUD shows the same.", Theme.MUTED));
 		rows.add(new Row.Note("Profile: " + Mod.PROFILE.label(Mod.PROFILE.current()) + (Mod.cfg.knownProfiles.size() > 1 ? " (" + Mod.cfg.knownProfiles.size() + " seen on this PC)" : ""), Theme.MUTED));
 		for (Group g : Group.values()) {
 			if (g != Group.GENERAL && skillFilter() != null && skillFilter() != g) continue;
@@ -582,9 +587,9 @@ public final class SystemPages {
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Where cards show"));
-		rows.add(new Row.Toggle("Show the Mayor HUD card everywhere on SkyBlock (off: private island only)", cfg.mayorEverywhere, saving(() -> cfg.mayorEverywhere = !cfg.mayorEverywhere)));
-		rows.add(new Row.Toggle("Show the Dailies HUD card everywhere on SkyBlock (off: private island only)", cfg.dailiesEverywhere, saving(() -> cfg.dailiesEverywhere = !cfg.dailiesEverywhere)));
-		rows.add(new Row.Toggle("Show the ability cooldown everywhere on SkyBlock (off: private island only)", cfg.cooldownEverywhere, saving(() -> cfg.cooldownEverywhere = !cfg.cooldownEverywhere)));
+		rows.add(new Row.Dropdown("Mayor card shows on", SHOWS_ON, cfg.mayorEverywhere ? 1 : 0, saving(i -> cfg.mayorEverywhere = i == 1)));
+		rows.add(new Row.Dropdown("Dailies card shows on", SHOWS_ON, cfg.dailiesEverywhere ? 1 : 0, saving(i -> cfg.dailiesEverywhere = i == 1)));
+		rows.add(new Row.Dropdown("Ability cooldown shows on", List.of("Mining areas only", "Everywhere on SkyBlock"), cfg.cooldownEverywhere ? 1 : 0, saving(i -> cfg.cooldownEverywhere = i == 1)));
 		rows.add(new Row.Note("The Spotify card's islands are set under Connections.", Theme.MUTED));
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Pickaxe ability cooldown"));
@@ -603,22 +608,20 @@ public final class SystemPages {
 			rows.add(slider("Seconds on screen", cfg.toastSeconds, 2, 15, 1, cfg.toastSeconds + " s", v -> cfg.toastSeconds = (int) Math.round(v)));
 			rows.add(slider("Most toasts at once", cfg.toastMax, 1, 5, 1, String.valueOf(cfg.toastMax), v -> cfg.toastMax = (int) Math.round(v)));
 			rows.add(new Row.Buttons(List.of(new Row.Button("Show a test toast", () -> dev.tige.coaltracker.toasts.Toasts.test(net.minecraft.client.Minecraft.getInstance())))));
-			rows.add(new Row.Title("Also send to chat"));
-			for (dev.tige.coaltracker.toasts.ToastKind k : dev.tige.coaltracker.toasts.ToastKind.values()) {
-				rows.add(new Row.Toggle(k.label, dev.tige.coaltracker.toasts.Toasts.alsoChat(k), saving(() -> {
-					if (dev.tige.coaltracker.toasts.Toasts.alsoChat(k)) cfg.toastAlsoChat.remove(k.name());
-					else cfg.toastAlsoChat.put(k.name(), true);
-				})));
-			}
-			rows.add(new Row.Note("On: that notice shows as a toast and in chat. Recaps, command replies and help always stay in chat.", Theme.MUTED));
 		}
-
 		rows.add(new Row.Gap());
-		rows.add(new Row.Title("Mining notices"));
-		rows.add(new Row.Toggle("Pickaxe ability is ready", cfg.notifyAbility, saving(() -> cfg.notifyAbility = !cfg.notifyAbility)));
-		rows.add(new Row.Toggle("Drill fuel below 10%", cfg.notifyFuel, saving(() -> cfg.notifyFuel = !cfg.notifyFuel)));
-		rows.add(new Row.Toggle("Forge item ready to collect", cfg.notifyForge, saving(() -> cfg.notifyForge = !cfg.notifyForge)));
-		rows.add(new Row.Toggle("Chat line with the profit when you collect a forge", cfg.forgeChat, saving(() -> cfg.forgeChat = !cfg.forgeChat)));
+		rows.add(new Row.Title("Which notices"));
+		List<String> ways = cfg.toasts ? List.of("Off", "Toast", "Toast + chat") : List.of("Off", "Chat");
+		for (dev.tige.coaltracker.toasts.ToastKind k : dev.tige.coaltracker.toasts.ToastKind.values()) {
+			int sel = !dev.tige.coaltracker.toasts.Toasts.on(k) ? 0 : cfg.toasts && dev.tige.coaltracker.toasts.Toasts.alsoChat(k) ? 2 : 1;
+			rows.add(new Row.Dropdown(k.label, ways, sel, saving(i -> {
+				dev.tige.coaltracker.toasts.Toasts.setOn(k, i > 0);
+				if (i == 2) cfg.toastAlsoChat.put(k.name(), true);
+				else if (i == 1) cfg.toastAlsoChat.remove(k.name());
+			})));
+		}
+		rows.add(new Row.Note("Recaps, command replies and help always stay in chat.", Theme.MUTED));
+		rows.add(new Row.Toggle("Forge: chat line with the profit when you collect", cfg.forgeChat, saving(() -> cfg.forgeChat = !cfg.forgeChat)));
 		rows.add(new Row.Toggle("Play a sound with a notification", cfg.notifySound, saving(() -> cfg.notifySound = !cfg.notifySound)));
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Booster Cookie and buffs"));
@@ -638,11 +641,7 @@ public final class SystemPages {
 		if (cfg.rareDropScreenshot)
 			rows.add(new Row.Dropdown("Screenshot for drops worth", List.of("1M or more", "10M or more", "50M or more", "100M or more"),
 					indexOf(DROP_SHOT, cfg.rareDropScreenshotMin, 1), saving(i -> cfg.rareDropScreenshotMin = DROP_SHOT[i])));
-		rows.add(new Row.Gap());
-		rows.add(new Row.Title("Other notices"));
-		rows.add(new Row.Toggle("Dailies: chat reminder when you join SkyBlock and at the daily reset", cfg.dailiesReminder, saving(() -> cfg.dailiesReminder = !cfg.dailiesReminder)));
-		rows.add(new Row.Toggle("Fishing: chat line when a followed creature is caught or a trophy tier is new", cfg.luckChat, saving(() -> cfg.luckChat = !cfg.luckChat)));
-		rows.add(new Row.Note("Which creatures you follow is picked on the Fishing Luck page; event reminders on the Calendar page; price alerts on Buffs & Alerts.", Theme.MUTED));
+		rows.add(new Row.Note("Which sea creatures count is picked on the Fishing Luck page; event reminders on the Calendar page; price alerts on Buffs & Alerts.", Theme.MUTED));
 		return rows;
 	}
 
@@ -692,16 +691,13 @@ public final class SystemPages {
 		rows.add(new Row.Dropdown("Selling method", labels(PriceMode.values(), Mod::priceLabel), cfg.priceMode.ordinal(), saving(i ->
 				cfg.priceMode = PriceMode.values()[i])));
 		rows.add(slider("Bazaar tax", cfg.bazaarTaxPercent, 0, 5, 0.125, trim(cfg.bazaarTaxPercent) + "%", v -> cfg.bazaarTaxPercent = v));
-		rows.add(slider("Refresh Bazaar prices every", cfg.priceRefreshSeconds, 10, 300, 10, cfg.priceRefreshSeconds + " s", v -> cfg.priceRefreshSeconds = (int) Math.round(v)));
 		rows.add(new Row.Toggle("Leave Rough and Flawed gemstones out of the best pick", cfg.skipFlawedGems, saving(() -> cfg.skipFlawedGems = !cfg.skipFlawedGems)));
-		if (!cfg.sellExactByMaterial.isEmpty()) {
-			rows.add(new Row.Note("Sell method picked by hand for: " + String.join(", ", cfg.sellExactByMaterial.keySet())
-					+ " (change on the Profit page, Selling methods)", Theme.MUTED));
+		java.util.Set<String> own = new java.util.TreeSet<>(cfg.sellExactByMaterial.keySet());
+		own.addAll(cfg.priceModeByMaterial.keySet());
+		if (!own.isEmpty()) {
+			rows.add(new Row.Note("Own way to sell set for: " + String.join(", ", own) + ". Change it per item on the Profit Tracker (Mining), \"sells as\".", Theme.MUTED));
 		}
-		if (!cfg.priceModeByMaterial.isEmpty()) {
-			rows.add(new Row.Note("Own selling method set for: " + String.join(", ", cfg.priceModeByMaterial.keySet())
-					+ " (change with /skycompanion price)", Theme.MUTED));
-		}
+		rows.add(new Row.Note("Bazaar prices refresh every 20 seconds.", Theme.MUTED));
 
 		return rows;
 	}
