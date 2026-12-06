@@ -99,6 +99,12 @@ public final class Theme {
 		ACCENT_SOFT = alpha(ACCENT, 0x30);
 	}
 
+	/** Changes only the accent (V25: the dashboard takes the sidebar skill's colour). Alpha ignored. */
+	public static void useAccent(int rgb) {
+		ACCENT = 0xFF000000 | (rgb & 0xFFFFFF);
+		ACCENT_SOFT = alpha(ACCENT, 0x30);
+	}
+
 	/** Index of {@code rgb} in ACCENT_PRESETS, or -1 for a custom colour. */
 	public static int presetIndex(int rgb) {
 		for (int i = 0; i < ACCENT_PRESETS.length; i++) if (ACCENT_PRESETS[i] == (rgb & 0xFFFFFF)) return i;

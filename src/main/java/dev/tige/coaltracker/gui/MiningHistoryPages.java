@@ -107,7 +107,7 @@ public final class MiningHistoryPages {
 		rows.add(new Row.Gap());
 		double top = 0;
 		for (double d : rate) top = Math.max(top, d);
-		rows.add(new Row.Graph("Coins per hour over this session (two-minute average)", "peak " + TextUtil.fmt(top), rate, Theme.ACCENT).at(walls(samples, 1), tail(t, 1)));
+		rows.add(new Row.Graph("Coins per hour over this session (two-minute average)", "peak " + TextUtil.fmt(top), rate, ProfitPages.skillColor(dev.tige.coaltracker.data.Activity.MINING)).at(walls(samples, 1), tail(t, 1)));
 		rows.add(new Row.Graph("Coins earned over this session", TextUtil.fmt(st.coins), coins, Theme.GOOD).at(walls(samples, 0), t));
 
 		efficiencyRows(rows, items, st.coins);

@@ -38,15 +38,7 @@ public final class ProfitPages {
 
 	/** The colour that stands for a skill: its chip in the page heading and its slice under All. */
 	public static int skillColor(Activity a) {
-		if (a == null) return Theme.ACCENT;
-		return switch (a) {
-			case MINING -> Theme.ACCENT;
-			case FISHING -> Theme.BLUE;
-			case FORAGING -> Theme.GOOD;
-			case SLAYER -> Theme.BAD;
-			case DUNGEONS -> 0xFFB98CFF;
-			case DIANA -> Theme.WARN;
-		};
+		return SkillColors.of(a, Mod.cfg == null || Mod.cfg.skillColors, Theme.ACCENT);
 	}
 
 	/** Local midnight today, where "today" starts under All skills (Tige's choice of 2026-12-06). */

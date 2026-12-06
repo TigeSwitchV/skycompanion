@@ -86,7 +86,7 @@ public final class SkillPages {
 			double top = 0;
 			for (double d : rate) top = Math.max(top, d);
 			rows.add(new Row.Gap());
-			rows.add(new Row.Graph("Coins per hour over this fishing session (two-minute average)", "peak " + TextUtil.fmt(top), rate, Theme.ACCENT).at(walls(samples, 1), tail(t, 1)));
+			rows.add(new Row.Graph("Coins per hour over this fishing session (two-minute average)", "peak " + TextUtil.fmt(top), rate, ProfitPages.skillColor(dev.tige.coaltracker.data.Activity.FISHING)).at(walls(samples, 1), tail(t, 1)));
 		} else {
 			rows.add(new Row.Note("You are not fishing right now. Live numbers show here while a fishing session runs.", Theme.MUTED));
 		}
@@ -191,7 +191,7 @@ public final class SkillPages {
 			double top = 0;
 			for (double d : rate) top = Math.max(top, d);
 			rows.add(new Row.Gap());
-			rows.add(new Row.Graph("Coins per hour over this foraging session (two-minute average)", "peak " + TextUtil.fmt(top), rate, Theme.ACCENT).at(walls(samples, 1), tail(t, 1)));
+			rows.add(new Row.Graph("Coins per hour over this foraging session (two-minute average)", "peak " + TextUtil.fmt(top), rate, ProfitPages.skillColor(dev.tige.coaltracker.data.Activity.FORAGING)).at(walls(samples, 1), tail(t, 1)));
 		} else {
 			rows.add(new Row.Note("You are not foraging right now. Live numbers show here once you break a log on Galatea or in Torrhus Canyon.", Theme.MUTED));
 		}
