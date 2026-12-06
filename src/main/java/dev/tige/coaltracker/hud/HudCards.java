@@ -38,7 +38,7 @@ public final class HudCards {
 		return simple(lines, icon, null);
 	}
 
-	/** V28 (3.89.0): {@code spark} (per-hour values, at least two) adds a line under the text; null or shorter: none. */
+	/** V28 (3.96.0): {@code spark} (per-hour values, at least two) adds a line under the text; null or shorter: none. */
 	public static CardModel.Simple simple(List<String> lines, String icon, double[] spark) {
 		// Audit U5: every card title in the same colour, like the tracker card; " · extra" parts are drawn muted.
 		String title = TextUtil.strip(lines.get(0)).trim();

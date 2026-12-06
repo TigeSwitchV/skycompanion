@@ -938,8 +938,17 @@ Status: built, compiles, unit tests pass. Not yet checked in game. **The /loadou
 - Wrong Gear: loadouts can be marked as right per skill; with one marked and Hypixel's name known, the name is checked instead of every piece.
 - Tracker card subtitle shows the loadout (Settings > HUD switch), recap has a Loadout line. Never opens, swaps or clicks anything.
 
+## SkyCompanion menus: title, pause, options, loading (mod 3.92.0, 2026-12-06)
+Status: built, compiles, unit tests pass, checked in the cloud client (title, pause, options and loading screens draw; buttons placed). Not yet checked in game by Tige. Decisions CM1 to CM7.
+- Title screen (direction A): crystal backdrop, logo, Singleplayer / Multiplayer / SkyCompanion dashboard, Options / Mods / Quit row, icon row; account + skin card and last session card on wide screens. Realms hidden.
+- Pause menu: just the buttons (Back to Game, Dashboard, HUD editor, Advancements, Statistics, Options, Disconnect and any other mod's) over the game's blur, no panel or cards (CM8).
+- Backdrop: pre-painted 2560x1440 crystal cavern, scaled to the window off the game thread (CM8).
+- Options: category list + quick video settings; screens behind it unchanged.
+- Loading screen: SkyCompanion logo and accent bar (second Mixin).
+- Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.
 
-## Sparklines on every card, V28 (mod 3.89.0, 2026-12-05)
+
+## Sparklines on every card, V28 (mod 3.96.0, 2026-12-05)
 Built on the suggested answers while Tige's answers are pending; compiles, 637 unit tests pass (`CountSeriesTest` new). Not confirmed in game.
 - Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
 - Settings > HUD > Look of the HUD > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
