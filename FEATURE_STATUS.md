@@ -937,3 +937,6 @@ Status: built, compiles, unit tests pass. Not yet checked in game. **The /loadou
 - Sessions split time and coins at each loadout change (add-only session part `loadouts`). Every skill's History ends with a "By loadout" coins/hr table; Untagged shown apart.
 - Wrong Gear: loadouts can be marked as right per skill; with one marked and Hypixel's name known, the name is checked instead of every piece.
 - Tracker card subtitle shows the loadout (Settings > HUD switch), recap has a Loadout line. Never opens, swaps or clicks anything.
+## "A reader broke" alert (G33), mod 3.88.0 (2026-12-05)
+Status: built, compiles, unit tests pass (`BrokeRuleTest`). Not yet checked in game; needs about a week of play before it can fire. Decisions BR1 to BR6.
+- Feature Health keeps the days each reader matched and the days each activity ran 10+ minutes; a regular reader that goes quiet for 2 active days, or any reader that cannot read its text on 2 days, shows under "Look broken" on the Feature Health page and in the report, with one toast per break.
