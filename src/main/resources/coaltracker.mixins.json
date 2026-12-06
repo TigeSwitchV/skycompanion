@@ -3,7 +3,8 @@
   "package": "dev.tige.coaltracker.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "ClientLevelMixin"
+    "ClientLevelMixin",
+    "LoadingOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 0
