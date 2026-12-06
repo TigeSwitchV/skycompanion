@@ -411,7 +411,7 @@ public final class HudText {
 	}
 
 	/**
-	 * The tracker's title. A mining session is named after what earned it the most coins (3.90.0, Tige's
+	 * The tracker's title. A mining session is named after what earned it the most coins (3.93.0, Tige's
 	 * request of 2026-12-06: "Gemstone Session", "Coal Session"...); the Lifetime view is "Mining Tracker".
 	 */
 	static String trackerTitle() {

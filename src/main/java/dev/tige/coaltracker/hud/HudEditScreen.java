@@ -33,6 +33,14 @@ public class HudEditScreen extends Screen {
 	/** Guide lines of the current drag, or HudLayout.NO_LINE (V22). */
 	private int lineX = HudLayout.NO_LINE, lineY = HudLayout.NO_LINE;
 
+	/** Where closing goes: the SkyCompanion pause menu that opened it (3.92.0); null closes to the game as before. */
+	private net.minecraft.client.gui.screens.Screen back;
+
+	public HudEditScreen returningTo(net.minecraft.client.gui.screens.Screen screen) {
+		back = screen;
+		return this;
+	}
+
 	public HudEditScreen(Config cfg) {
 		super(Component.literal("Arrange SkyCompanion HUD"));
 		this.cfg = cfg;
@@ -249,7 +257,8 @@ public class HudEditScreen extends Screen {
 	public void onClose() {
 		cfg.save();
 		HudManager.editLayout = null;
-		super.onClose();
+		if (back != null) minecraft.gui.setScreen(back);
+		else super.onClose();
 		HudManager.rebuild(Minecraft.getInstance());
 	}
 
