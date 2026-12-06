@@ -355,6 +355,8 @@ Tige wanted the efficiency percentage itself to reflect block quality. Offered: 
 - M5. Older sessions on the website: Coal sessions with a coal count use the 2.13.0 estimate (active time x coal share); other old sessions are left out of efficiency % rather than guessed.
 - M6. Goal time-left rates average only sessions of the matching method, falling back to every session when there are none: item and collection goals use the item's method (Hard Stone is Coal); coins and Coleweight goals use the live session's method in the mod and the latest session's method on the website.
 - M7. Filtering: in-game Session History has a "Mining method" switch and a Method column; the website has one Method filter in the header that applies to every page with the date range (it replaces the separate method boxes on Sessions and Efficiency).
+- M8 (3.90.0, Tige's request of 2026-12-06). The tracker card no longer says "Coal Tracker": a mining session's title is its live method (`MiningMethod.sessionTitle`, same M2 rule, so it can change while you mine), the Lifetime view says "Mining Tracker", and the card icon follows the title word (`IconBook.WORDS`).
+- M9 (3.90.0). One "Mining method" choice (`MiningHistoryPages.historyMethod`, not saved) filters Session History, the Profit Tracker and Collection when Mining is picked in the sidebar. Session view: the running session if it is that method, else the newest saved one of that method (`ProfitScope.methodSession`). Lifetime view: every saved mining session of that method plus the running one (`ProfitScope.methodLifetime`), because `coaltracker-lifetime.json` has no per-method split; sessions deleted or never saved are not in it.
 
 ## Server hosting, several gaming PCs (app 1.11.0, 2026-11-20)
 

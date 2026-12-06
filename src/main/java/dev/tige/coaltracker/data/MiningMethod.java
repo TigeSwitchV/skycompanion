@@ -23,6 +23,22 @@ public enum MiningMethod {
 		this.label = label;
 	}
 
+	/**
+	 * The live tracker card's title for a session of this method (3.90.0, Tige's request of 2026-12-06):
+	 * "Gemstone Session", "Coal Session", "Mixed Mining Session"; nothing dropped yet = "Mining Session".
+	 */
+	public String sessionTitle() {
+		return switch (this) {
+			case COAL -> "Coal Session";
+			case GEMSTONES -> "Gemstone Session";
+			case MITHRIL -> "Mithril Session";
+			case GLACITE -> "Glacite Session";
+			case OTHER -> "Other Mining Session";
+			case MIXED -> "Mixed Mining Session";
+			case UNLABELED -> "Mining Session";
+		};
+	}
+
 	/** True for the methods a material can belong to (not Mixed or Unlabeled). */
 	public boolean isGroup() {
 		return this != MIXED && this != UNLABELED;
