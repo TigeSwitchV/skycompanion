@@ -23,10 +23,17 @@ public sealed interface CardModel {
 		}
 	}
 
-	/** Any element as a card: a title and its lines. */
-	record Simple(String title, List<Line> lines, int width, int height, String icon) implements CardModel {
+	/**
+	 * Any element as a card: a title and its lines. V28 (3.89.0): {@code spark} is the card's own per-hour line,
+	 * drawn under the text, or null for none.
+	 */
+	record Simple(String title, List<Line> lines, int width, int height, String icon, double[] spark) implements CardModel {
 		public Simple(String title, List<Line> lines, int width, int height) {
-			this(title, lines, width, height, null);
+			this(title, lines, width, height, null, null);
+		}
+
+		public Simple(String title, List<Line> lines, int width, int height, String icon) {
+			this(title, lines, width, height, icon, null);
 		}
 	}
 

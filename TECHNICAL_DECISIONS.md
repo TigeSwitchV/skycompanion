@@ -1115,3 +1115,12 @@ Tige's request of 2026-12-06 (switching skills barely changed anything; Profit T
 - SKC1: Tige chose "accent follows the sidebar skill" (2026-12-06, over the recommended "beside it"). With a skill picked in the sidebar the whole dashboard accent (buttons, toggles, highlights, logo) is that skill's colour; under All skills it is the player's own accent. `DashboardScreen.syncSkillAccent` sets it each frame with one int compare (`SkillColors.dashboardAccent`, `Theme.useAccent`); `removed()` puts the player's accent back, so the HUD and other screens always keep it. Skill chips, the All-skills split, the skill drop-down names and each skill's live coins/hr line use the skill colours too.
 - SKC2: Colours are Minecraft chat codes so they match Hypixel: Mining §6 gold, Fishing §b aqua, Foraging §2 dark green, Slayer §c red (Combat), Dungeons §4 dark red (Dungeoneering), Diana §e yellow (not a skill; yellow is free while Hunting is not tracked). Exact codes kept even where dark green/dark red read less well on dark panels. One table: `gui/SkillColors` (pure, tested); `ProfitPages.skillColor` reads it.
 - SKC3: `Config.skillColors` (Settings > General > Look, on by default); off gives the 3.86.0 colours (`SkillColors.classic`). "Coins earned" graphs stay green (money), status colours never change. Mod only: the website has no per-skill colours yet.
+
+
+
+## Sparklines on every card, V28 (mod 3.89.0, 2026-12-05)
+Tige's pick of V28 from `docs/FEATURE_IDEAS_6.md`. Built on suggested answers; Tige's answers pending.
+- SPK1. The Tracker card already shows a coins/hr line in every activity, so the activity cards show their own main count per hour instead (Fishing sea creatures, Foraging logs, Slayer bosses, Diana burrows) rather than repeating coins/hr. Dungeons is left out (card only in the Dungeon Hub).
+- SPK2. `hud/CountSeries` (pure, tested) keeps (active ms, count) points in memory only, one every 15 s of active time like the session samples, halving past 480 points; a count or time going backwards starts it over (new session). Nothing is saved; the session format is unchanged.
+- SPK3. Fed from each card's text builder (`HudText.fishing()` etc., a few times a second, not per frame). The line array only changes when a point is added, so `Paint.sparkline` reuses its cached texture.
+- SPK4. `Config.cardSparklines` (Settings > HUD, default on, travels in the settings file's HUD part) hides every card line, the Tracker card's included. Lifetime view shows no activity lines.

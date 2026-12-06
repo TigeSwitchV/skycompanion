@@ -937,3 +937,10 @@ Status: built, compiles, unit tests pass. Not yet checked in game. **The /loadou
 - Sessions split time and coins at each loadout change (add-only session part `loadouts`). Every skill's History ends with a "By loadout" coins/hr table; Untagged shown apart.
 - Wrong Gear: loadouts can be marked as right per skill; with one marked and Hypixel's name known, the name is checked instead of every piece.
 - Tracker card subtitle shows the loadout (Settings > HUD switch), recap has a Loadout line. Never opens, swaps or clicks anything.
+
+
+## Sparklines on every card, V28 (mod 3.89.0, 2026-12-05)
+Built on the suggested answers while Tige's answers are pending; compiles, 637 unit tests pass (`CountSeriesTest` new). Not confirmed in game.
+- Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
+- Settings > HUD > Look of the HUD > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
+- Checked in the cloud client with `-Dcoaltracker.preview=HUD` (example Fishing card).
