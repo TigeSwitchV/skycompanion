@@ -59,6 +59,7 @@ class MissingListTest {
 			assertEquals(c.get("missingCount").getAsInt(), r.missingCount(), name);
 			assertEquals(c.get("recombCount").getAsInt(), r.recombCount(), name);
 			assertEquals(c.get("mpToGain").getAsInt(), r.mpToGain(), name);
+			assertEquals(c.get("mpToMax").getAsInt(), r.mpToMax(), name);
 			assertEquals(c.get("pricedCost").getAsDouble(), r.pricedCost(), 1e-6, name);
 		}
 	}

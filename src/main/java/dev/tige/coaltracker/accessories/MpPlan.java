@@ -31,6 +31,8 @@ import java.util.function.Function;
  * <li>{@link Extras#topTierOnly}: new buys are only a family's top tier, never a tier that would be upgraded later.</li>
  * <li>{@link Extras#sellOldTier}: a new tier's price is minus what the replaced tier sells for on the Auction House
  *     (lowest BIN after the listing and collection fees, {@link #resale}); never below 0.</li>
+ * <li>3.75.0: a higher tier that gives no more AP than the owned recombobulated tier until it is recombobulated too
+ *     (Candy Artifact recombobulated to Legendary vs a plain Candy Relic) is bought and recombobulated as one move, two steps.</li>
  * <li>Bag slots ({@link Extras#bagSlots} &gt; 0): a new accessory needs a free slot, a higher tier or a recomb does not.
  *     Free slots = bag slots - accessories read in the bag (ids the catalog knows). When none is free the step also buys +2 slots from Jacobus
  *     ({@link Extras#slotPrice}); the second of the two slots is then free for the next new accessory. While ranking,
@@ -126,7 +128,7 @@ public final class MpPlan {
 	}
 
 	/** A possible move; price null = cannot be bought. {@code rank}: price used to order moves. */
-	private record Move(Fam fam, Accessory acc, boolean recomb, String tier, Double price, int gain, double rank) {}
+	private record Move(Fam fam, Accessory acc, boolean recomb, String tier, Double price, int gain, double rank, boolean thenRecomb) {}
 
 	/** One greedy pick, before double buys are dropped and prices are worked out. */
 	private record Pick(Fam fam, Accessory acc, boolean recomb, String tier) {}
@@ -181,10 +183,11 @@ public final class MpPlan {
 				f.haveRecombed = true;
 			} else {
 				f.have = pick.acc();
-				f.haveRecombed = false;
+				f.haveRecombed = pick.thenRecomb();
 			}
 			mp += pick.gain();
 			picks.add(new Pick(f, pick.acc(), pick.recomb(), pick.tier()));
+			if (pick.thenRecomb()) picks.add(new Pick(f, pick.acc(), true, pick.acc().recombTier()));
 			boolean freeBefore = free > 0;
 			if (newFamily && ex.slotsOn()) free = free > 0 ? free - 1 : free + 1;
 			if (ex.slotsOn() && freeBefore != (free > 0)) {
@@ -295,6 +298,12 @@ public final class MpPlan {
 			if (opt.hideSoulbound() && a.isSoulbound()) continue;
 			if (ex.topTierOnly() && !cat.higher(a.id()).isEmpty()) continue;
 			int gain = a.mp() - have;
+			// 3.75.0: a tier that only beats the owned (recombobulated) one once it is recombobulated too: buy it and recomb it in one move
+			boolean thenRecomb = false;
+			if (gain <= 0 && priced && opt.showRecombs() && rp != null && a.recombTier() != null) {
+				gain = AccessoryCatalog.magicalPower(a.id(), a.recombTier()) - have;
+				thenRecomb = true;
+			}
 			if (gain <= 0) continue;
 			Double price;
 			if (a.isSoulbound()) price = opt.soulboundFree() ? 0.0 : null;
@@ -303,15 +312,16 @@ public final class MpPlan {
 				price = b > 0 ? b : null;
 			}
 			if (priced != (price != null)) continue;
-			double rank = price == null ? 0 : Math.max(0, price - back) + slotRank;
-			Move m = new Move(f, a, false, a.tier(), price, gain, rank);
+			double rank = price == null ? 0 : Math.max(0, price - back) + slotRank + (thenRecomb ? rp : 0);
+			if (thenRecomb && price != null) price = price + rp;
+			Move m = new Move(f, a, false, a.tier(), price, gain, rank, thenRecomb);
 			if (out == null || (priced ? better(m, out) : gain > out.gain() || (gain == out.gain() && a.id().compareTo(out.acc().id()) < 0))) out = m;
 		}
 		if (priced && opt.showRecombs() && rp != null && f.have != null && !f.haveRecombed && f.have.recombTier() != null
 				&& !(opt.hideRift() && f.have.rift())) {
 			int gain = AccessoryCatalog.magicalPower(f.have.id(), f.have.recombTier()) - have;
 			if (gain > 0) {
-				Move m = new Move(f, f.have, true, f.have.recombTier(), rp, gain, rp);
+				Move m = new Move(f, f.have, true, f.have.recombTier(), rp, gain, rp, false);
 				if (out == null || better(m, out)) out = m;
 			}
 		}

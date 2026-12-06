@@ -82,7 +82,7 @@ public final class YouPages {
 		rows.add(new Row.Cards(List.of(
 				new Row.Card("Owned", bag == null ? "–" : res.ownedCount() + " / " + res.activeCount(), Theme.TEXT),
 				new Row.Card("Missing", String.valueOf(res.missingCount()), Theme.ACCENT),
-				new Row.Card("AP to gain", "+" + res.mpToGain(), Theme.ACCENT),
+				new Row.Card("AP to max", "+" + res.mpToMax(), Theme.ACCENT),
 				new Row.Card("Cost to buy", res.pricedCount() == 0 ? "–" : TextUtil.fmt(res.pricedCost()), Theme.TEXT))));
 		if (bag == null || bag.pagesRead() == 0) {
 			rows.add(new Row.Note("Open your Accessory Bag (SkyBlock Menu, Your Bags) and flip through every page. Until then everything shows as missing.", Theme.BAD));
@@ -91,6 +91,8 @@ public final class YouPages {
 		} else {
 			rows.add(new Row.Note("Accessory Bag read " + ago(now - bag.oldestRead()) + " (" + (bag.totalPages == 1 ? "its only page" : "all " + bag.totalPages + " pages") + "). Open it again after adding accessories.", Theme.MUTED));
 		}
+		rows.add(new Row.Note("AP to max: every accessory at its best tier" + (c.accessoryShowRecombs ? ", recombobulated" : "") + " (follows the filters below). "
+				+ "The list below shows only the " + (c.accessoryMaxTierOnly ? "top tier" : "next tier") + " of each, worth +" + res.mpToGain() + " AP.", Theme.MUTED));
 		if (res.recombCount() > 0)
 			rows.add(new Row.Note(res.recombCount() + (res.recombCount() == 1 ? " accessory you own is" : " accessories you own are")
 					+ " not recombobulated yet; they are in the list as \"Recomb\" rows. Tiers of one accessory count once in Owned.", Theme.MUTED));

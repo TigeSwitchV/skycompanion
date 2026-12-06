@@ -70,6 +70,8 @@ export interface Result {
 	missingCount: number;
 	recombCount: number;
 	mpToGain: number;
+	/** AP until every family is at its best tier, recombobulated when recombs are on (app 1.38.0, mod 3.75.0). */
+	mpToMax: number;
 	pricedCost: number;
 	pricedCount: number;
 }
@@ -170,7 +172,7 @@ export function compute(cat: Catalog, owned: Set<string>, recombed: Set<string>,
 		if (!fams.has(key)) fams.set(key, []);
 		fams.get(key)!.push(a);
 	}
-	let active = 0, ownedCount = 0, missing = 0, recombs = 0;
+	let active = 0, ownedCount = 0, missing = 0, recombs = 0, toMax = 0;
 	const out: Entry[] = [];
 	const rp = recombPrice !== null && recombPrice > 0 ? recombPrice : null;
 	for (const fam of fams.values()) {
@@ -183,6 +185,15 @@ export function compute(cat: Catalog, owned: Set<string>, recombed: Set<string>,
 		if (anyActive || bestOwned) active++;
 		if (bestOwned) ownedCount++;
 		const have = bestOwned ? ownedMp(bestOwned, recombed) : 0;
+		let famMax = have;
+		for (const a of fam) {
+			if (!owned.has(a.id) && !opt.showDiscontinued && cat.ignored.has(a.id)) continue;
+			if (opt.hideRift && a.rift) continue;
+			if (opt.hideSoulbound && a.soulbound) continue;
+			const to = opt.showRecombs ? recombTier(a) : null;
+			famMax = Math.max(famMax, to ? magicalPower(a.id, to) : a.mp);
+		}
+		toMax += famMax - have;
 		if (opt.showRecombs && bestOwned && !recombed.has(bestOwned.id) && recombTier(bestOwned) && !(opt.hideRift && bestOwned.rift)) {
 			const to = recombTier(bestOwned)!;
 			const gain = magicalPower(bestOwned.id, to) - have;
@@ -244,7 +255,7 @@ export function compute(cat: Catalog, owned: Set<string>, recombed: Set<string>,
 			pricedCount++;
 		}
 	}
-	return { entries: out, ownedCount, activeCount: active, missingCount: missing, recombCount: recombs, mpToGain: mp, pricedCost: cost, pricedCount };
+	return { entries: out, ownedCount, activeCount: active, missingCount: missing, recombCount: recombs, mpToGain: mp, pricedCost: cost, pricedCount, mpToMax: toMax };
 }
 
 // ---- Magical Power target (app 1.29.0, mod 3.30.0; mirrors the mod's MpPlan) ------------------------
@@ -334,7 +345,7 @@ export function currentMp(cat: Catalog, owned: Set<string>, recombed: Set<string
 }
 
 interface Fam { tiers: Accessory[]; have: Accessory | null; haveRecombed: boolean; startHave: Accessory | null; startRecombed: boolean }
-interface Move { fam: Fam; acc: Accessory; recomb: boolean; tier: string | null; price: number | null; gain: number; rank: number }
+interface Move { fam: Fam; acc: Accessory; recomb: boolean; tier: string | null; price: number | null; gain: number; rank: number; thenRecomb: boolean }
 
 const famMp = (f: Fam) => {
 	if (!f.have) return 0;
@@ -367,7 +378,14 @@ function bestMove(cat: Catalog, f: Fam, bin: (id: string) => number, rp: number 
 		if (opt.hideRift && a.rift) continue;
 		if (opt.hideSoulbound && a.soulbound) continue;
 		if (ex.topTierOnly && higherOf(cat, a.id).size > 0) continue;
-		const gain = a.mp - have;
+		let gain = a.mp - have;
+		// app 1.38.0: a tier that only beats the owned recombobulated one once recombobulated too: buy + recomb as one move
+		let thenRecomb = false;
+		const rt = recombTier(a);
+		if (gain <= 0 && priced && opt.showRecombs && rp !== null && rt) {
+			gain = magicalPower(a.id, rt) - have;
+			thenRecomb = true;
+		}
 		if (gain <= 0) continue;
 		let price: number | null;
 		if (a.soulbound) price = opt.soulboundFree ? 0 : null;
@@ -376,15 +394,16 @@ function bestMove(cat: Catalog, f: Fam, bin: (id: string) => number, rp: number 
 			price = b > 0 ? b : null;
 		}
 		if (priced !== (price !== null)) continue;
-		const rank = price === null ? 0 : Math.max(0, price - back) + slotRank;
-		const m: Move = { fam: f, acc: a, recomb: false, tier: a.tier, price, gain, rank };
+		const rank = price === null ? 0 : Math.max(0, price - back) + slotRank + (thenRecomb ? rp! : 0);
+		if (thenRecomb && price !== null) price += rp!;
+		const m: Move = { fam: f, acc: a, recomb: false, tier: a.tier, price, gain, rank, thenRecomb };
 		if (!out || (priced ? better(m, out) : gain > out.gain || (gain === out.gain && cmp(a.id, out.acc.id) < 0))) out = m;
 	}
 	if (priced && opt.showRecombs && rp !== null && f.have && !f.haveRecombed && recombTier(f.have) && !(opt.hideRift && f.have.rift)) {
 		const to = recombTier(f.have)!;
 		const gain = magicalPower(f.have.id, to) - have;
 		if (gain > 0) {
-			const m: Move = { fam: f, acc: f.have, recomb: true, tier: to, price: rp, gain, rank: rp };
+			const m: Move = { fam: f, acc: f.have, recomb: true, tier: to, price: rp, gain, rank: rp, thenRecomb: false };
 			if (!out || better(m, out)) out = m;
 		}
 	}
@@ -435,10 +454,11 @@ export function planToTarget(cat: Catalog, owned: Set<string>, recombed: Set<str
 		if (pick.recomb) f.haveRecombed = true;
 		else {
 			f.have = pick.acc;
-			f.haveRecombed = false;
+			f.haveRecombed = pick.thenRecomb;
 		}
 		mp += pick.gain;
 		picks.push({ fam: f, acc: pick.acc, recomb: pick.recomb, tier: pick.tier });
+		if (pick.thenRecomb) picks.push({ fam: f, acc: pick.acc, recomb: true, tier: recombTier(pick.acc) });
 		const freeBefore = free > 0;
 		if (newFamily && slotsOn(ex)) free = free > 0 ? free - 1 : free + 1;
 		if (slotsOn(ex) && freeBefore !== free > 0) for (const g of fams.values()) best.set(g, bestMove(cat, g, bin, rp, opt, ex, free, true));
