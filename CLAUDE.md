@@ -48,7 +48,7 @@ Progress bar for long jobs (Tige's pick of idea V24 on 2026-12-02; mod 3.55.0 pa
 What should I mine now? (Tige's pick of idea M19 on 2026-12-02; mod 3.57.0 `analytics/MineNow` pure and tested, page Mining > What to Mine, `Pages.mineNowRanking` / `MineNowCache`, Home card `MINE_NOW`, `/skycompanion mine`, `Config.mineNow*`) is decisions MN-1 to MN-6. Today's value goes through `PriceManager.perUnit`; never write re-priced values into session files.
 Rare drop log (Tige's pick of idea G23 on 2026-12-02; mod 3.54.0 package `drops` (`DropText`, `DropLog` pure and tested, `RareDrops` glue), page General > Rare Drops, `config/coaltracker/rare-drops.json`, toast kind DROP) is decisions RD1 to RD8. New activity trackers should feed their action count to `RareDrops.observeTotals` so "since last" works for them.
 
-Sparklines on every card (Tige's pick of idea V28 on 2026-12-05; mod 3.73.0 `hud/CountSeries` pure and tested, `CardModel.Simple.spark`, `HudText.cardSpark`, `Config.cardSparklines`) is decisions SPK1 to SPK4. A new activity card gets its own per-hour line by feeding a `CountSeries` in its text builder and adding its id to `HudText.cardSpark`.
+Sparklines on every card (Tige's pick of idea V28 on 2026-12-05; mod 3.76.0 `hud/CountSeries` pure and tested, `CardModel.Simple.spark`, `HudText.cardSpark`, `Config.cardSparklines`) is decisions SPK1 to SPK4. A new activity card gets its own per-hour line by feeding a `CountSeries` in its text builder and adding its id to `HudText.cardSpark`.
 
 HUD editor snap guides (Tige's pick of idea V22 on 2026-12-01; mod 3.51.0 `HudLayout.snapGuided` / `nudge` pure and tested, guide lines and arrow nudge in `HudEditScreen`) is decisions SG1 to SG5.
 

@@ -1075,8 +1075,11 @@ Tige's pick of idea E20 from `docs/FEATURE_IDEAS_6.md`; answers of 2026-12-05: b
 - AP5. Bag slots: the player types the total (`bagSlots`, add-only in accessories.json per profile; 0 = slots not counted). Used = owned ids the catalog knows. A new accessory needs a free slot; a higher tier or recomb does not. With none free, the step also buys +2 slots at `slotPrice` (add-only, default 10M = the wiki's stated maximum per +2) and the second slot is free for the next one. Ranking counts half the +2 price for a new accessory with no free slot.
 - AP6. Stat multiplier 29.97 x ln(0.0019 x AP + 1)^1.2 and Tuning Points (AP / 10) are shown now, at the end and per step ("Stats" = % more than now). Display only.
 - AP7. The capture tool now also dumps menus titled "Accessory Bag Upgrades" / "Jacobus" so the slot price can be read in a later version. `NumberEditScreen.parse` and the website's `parseMp` accept "10m".
+- AP8 (3.75.0, app 1.38.0). "AP to max" (`MissingList.Result.mpToMax`) = per family, the best tier's AP (recombobulated when recombs are on) minus the owned AP, following the soulbound, Rift and discontinued filters; replaces the misleading "AP to gain" card (which only summed the list rows). Golden `cases` carry `mpToMax`.
+- AP9 (3.75.0). Buy-and-recomb move: a tier whose plain AP does not beat the owned recombobulated tier, but does once recombobulated, is one move (price + Recombobulator, gain to the recombobulated AP) that becomes two steps. Golden `plans` may give their own `owned`.
 
-## Sparklines on every card, V28 (mod 3.73.0, 2026-12-05)
+
+## Sparklines on every card, V28 (mod 3.76.0, 2026-12-05)
 Tige's pick of V28 from `docs/FEATURE_IDEAS_6.md`. Built on suggested answers; Tige's answers pending.
 - SPK1. The Tracker card already shows a coins/hr line in every activity, so the activity cards show their own main count per hour instead (Fishing sea creatures, Foraging logs, Slayer bosses, Diana burrows) rather than repeating coins/hr. Dungeons is left out (card only in the Dungeon Hub).
 - SPK2. `hud/CountSeries` (pure, tested) keeps (active ms, count) points in memory only, one every 15 s of active time like the session samples, halving past 480 points; a count or time going backwards starts it over (new session). Nothing is saved; the session format is unchanged.

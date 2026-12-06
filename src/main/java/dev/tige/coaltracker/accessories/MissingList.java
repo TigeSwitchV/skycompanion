@@ -64,8 +64,13 @@ public final class MissingList {
 		}
 	}
 
-	/** Counts are families (all tiers of an accessory count once). */
-	public record Result(List<Entry> entries, int ownedCount, int activeCount, int missingCount, int recombCount, int mpToGain, double pricedCost, int pricedCount) {}
+	/**
+	 * Counts are families (all tiers of an accessory count once). {@code mpToGain}: AP of the rows listed (the next tier of each
+	 * family, or its top tier with "max tier only", plus recombs of owned ones). {@code mpToMax} (3.75.0): AP still to gain until
+	 * every family is at its best tier, recombobulated when recombs are on; follows the soulbound, Rift and discontinued filters.
+	 */
+	public record Result(List<Entry> entries, int ownedCount, int activeCount, int missingCount, int recombCount, int mpToGain, double pricedCost, int pricedCount,
+						 int mpToMax) {}
 
 	public static boolean covered(AccessoryCatalog cat, String id, Set<String> owned) {
 		if (owned.contains(id)) return true;
@@ -83,7 +88,7 @@ public final class MissingList {
 								 Double recombPrice, Options opt) {
 		Map<String, List<Accessory>> families = new LinkedHashMap<>();
 		for (Accessory a : cat.all().values()) families.computeIfAbsent(cat.family(a.id()), k -> new ArrayList<>()).add(a);
-		int active = 0, ownedCount = 0, missing = 0, recombs = 0;
+		int active = 0, ownedCount = 0, missing = 0, recombs = 0, toMax = 0;
 		List<Entry> out = new ArrayList<>();
 		for (List<Accessory> fam : families.values()) {
 			Accessory bestOwned = null;
@@ -95,6 +100,15 @@ public final class MissingList {
 			if (anyActive || bestOwned != null) active++;
 			if (bestOwned != null) ownedCount++;
 			int ownedMp = bestOwned == null ? 0 : ownedMp(bestOwned, recombed);
+			int famMax = ownedMp;
+			for (Accessory a : fam) {
+				if (!owned.contains(a.id()) && !opt.showDiscontinued() && cat.discontinued(a.id())) continue;
+				if (opt.hideRift() && a.rift()) continue;
+				if (opt.hideSoulbound() && a.isSoulbound()) continue;
+				int v = opt.showRecombs() && a.recombTier() != null ? AccessoryCatalog.magicalPower(a.id(), a.recombTier()) : a.mp();
+				famMax = Math.max(famMax, v);
+			}
+			toMax += famMax - ownedMp;
 
 			if (opt.showRecombs() && bestOwned != null && !recombed.contains(bestOwned.id()) && bestOwned.recombTier() != null
 					&& !(opt.hideRift() && bestOwned.rift())) {
@@ -151,7 +165,7 @@ public final class MissingList {
 				pricedCount++;
 			}
 		}
-		return new Result(out, ownedCount, active, missing, recombs, mp, cost, pricedCount);
+		return new Result(out, ownedCount, active, missing, recombs, mp, cost, pricedCount, toMax);
 	}
 
 	/** Rows with a price first (ordered by the chosen sort), then no price found, then soulbound; ties by name, new before recomb. */

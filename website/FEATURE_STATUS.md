@@ -619,3 +619,4 @@ Status: built, all tests pass (new dungeons.test.ts). Activity switch shows Dung
 
 ## Accessory Power per coin, honest version (app 1.37.0, mod 3.72.0, 2026-12-05)
 Status: built, all tests pass (shared golden `plans` with extras). Accessories page target card: bag slots and Jacobus +2 price boxes (default to what the mod saved), highest tier only and sell the old tier switches (kept in the browser), stat multiplier / Tuning Points / slot cards, a Stats column, skipped double buys. Decisions AP1 to AP7 in the root TECHNICAL_DECISIONS.md. Not yet checked by Tige.
+- App 1.38.0 (mod 3.75.0, 2026-12-06): "Accessory Power to max" replaces "to gain" (best tier of everything, recombobulated); planner buy-and-recomb moves (AP8, AP9).
