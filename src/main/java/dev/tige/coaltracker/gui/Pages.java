@@ -291,6 +291,24 @@ public final class Pages {
 	public static List<Row> build(Page page, Actions actions) {
 		lastActions = actions;
 		if (previewRows != null) return previewRows;
+		List<Row> rows = buildRows(page, actions);
+		dev.tige.coaltracker.data.Activity lo = switch (page) {
+			case MINING_HISTORY -> dev.tige.coaltracker.data.Activity.MINING;
+			case FISHING_HISTORY -> dev.tige.coaltracker.data.Activity.FISHING;
+			case FORAGING_HISTORY -> dev.tige.coaltracker.data.Activity.FORAGING;
+			case SLAYER_HISTORY -> dev.tige.coaltracker.data.Activity.SLAYER;
+			case DUNGEON_HISTORY -> dev.tige.coaltracker.data.Activity.DUNGEONS;
+			case DIANA_HISTORY -> dev.tige.coaltracker.data.Activity.DIANA;
+			default -> null;
+		};
+		if (lo == null) return rows;
+		// Loadout awareness (3.84.0): every skill's history ends with coins/hr per loadout.
+		List<Row> out = new ArrayList<>(rows);
+		out.addAll(HistoryPages.loadoutBlock(lo));
+		return out;
+	}
+
+	private static List<Row> buildRows(Page page, Actions actions) {
 		return switch (page) {
 			case HOME -> home(System.currentTimeMillis());
 			case OVERVIEW -> overview();

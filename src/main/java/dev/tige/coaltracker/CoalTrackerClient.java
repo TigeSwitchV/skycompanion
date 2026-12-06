@@ -113,6 +113,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		dev.tige.coaltracker.itemlist.ItemPanel.init();
 		dev.tige.coaltracker.spotify.Spotify.init(dataDir);
 		dev.tige.coaltracker.gear.Gear.init(dataDir);
+		dev.tige.coaltracker.loadout.Loadouts.init(dataDir);
 		dev.tige.coaltracker.progression.Progression.init(dataDir);
 		dev.tige.coaltracker.dailies.Dailies.init(dataDir);
 		dev.tige.coaltracker.pets.Pets.init(dataDir);
@@ -324,6 +325,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 				Health.guard("chat.events", line, () -> dev.tige.coaltracker.events.MiningEvents.onChat(raw, nowF));
 				Health.guard("chat.filet.end", line, () -> dev.tige.coaltracker.buffs.Buffs.onChat(line));
 				Health.guard("chat.pet", line, () -> dev.tige.coaltracker.gear.Gear.onChat(line));
+				Health.guard("chat.loadout", line, () -> dev.tige.coaltracker.loadout.Loadouts.onChat(line));
 				Health.guard("chat.petlevel", line, () -> dev.tige.coaltracker.pets.Pets.onChat(line));
 				if (line.startsWith("[Sacks]")) Health.guard("chat.sacks", line, () -> sackHealth(trimmed, hovers));
 				boolean caught = Health.guard("chat.fish.creature", line, () -> Mod.FISHING.onChat(line, nowF), false);
@@ -604,6 +606,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		Health.guard("menu.effects", () -> screenTitle(mc), () -> dev.tige.coaltracker.buffs.Buffs.tick(mc, onSb));
 		// Wrong gear warning (3.17.0).
 		Health.guard("menu.equipment", () -> screenTitle(mc), () -> dev.tige.coaltracker.gear.Gear.tick(mc, onSb));
+		if (onSb) Health.guard("menu.loadout", () -> screenTitle(mc), () -> dev.tige.coaltracker.loadout.Loadouts.tick(mc));
 		// Progression guide (3.58.0): worn, inventory, /equipment, pets, HotM and attributes menus.
 		Health.guard("menu.progression", () -> screenTitle(mc), () -> dev.tige.coaltracker.progression.Progression.tick(mc, onSb));
 		if (onSb) {

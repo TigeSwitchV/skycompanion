@@ -925,3 +925,10 @@ Status: built, compiles, unit tests pass. Not yet checked in game. Decisions MR1
 - One "Track mining in" choice; efficiency timings folded under "Show advanced"; Bazaar refresh slider removed.
 - Notifications: one Off / Toast / Toast + chat row per notice kind.
 - One "sells as" row per item; mayor/dailies/cooldown "shows on", soulbound and locked-recipe choices are drop-downs.
+
+## Loadout awareness, idea G35 (mod 3.84.0, 2026-12-06)
+Status: built, compiles, unit tests pass. Not yet checked in game. **The /loadout menu and swap chat text are guesses until Tige's capture** (readers `menu.loadout`, `chat.loadout` on Feature Health). Decisions LO1 to LO7.
+- Loadout worn now: Hypixel's loadout name first (swap chat line or the /loadout menu, remembered per profile in `loadouts.json` with the armor worn then; changing armor by hand makes it stale), else the Wrong Gear set it matches exactly ("Mining gear 1"), else unknown.
+- Sessions split time and coins at each loadout change (add-only session part `loadouts`). Every skill's History ends with a "By loadout" coins/hr table; Untagged shown apart.
+- Wrong Gear: loadouts can be marked as right per skill; with one marked and Hypixel's name known, the name is checked instead of every piece.
+- Tracker card subtitle shows the loadout (Settings > HUD switch), recap has a Loadout line. Never opens, swaps or clicks anything.

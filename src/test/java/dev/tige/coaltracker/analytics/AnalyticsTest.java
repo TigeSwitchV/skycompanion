@@ -123,8 +123,8 @@ class AnalyticsTest {
 		List<Row.Pick> picks = h.stream().filter(r -> r instanceof Row.Pick).map(r -> (Row.Pick) r).toList();
 		assertEquals(2, picks.size());
 		assertArrayEquals(new String[]{"11/13 09:00", "0:30:00", "§660.0k", "§6120.0k", "§fCoal"}, picks.get(1).cells());
-		// Only the recap card (2.17.0) has a title until a session is clicked.
-		assertEquals(List.of("Last session 11/14 13:00 · Coal", "Coach"), h.stream().filter(r -> r instanceof Row.Title).map(r -> ((Row.Title) r).text()).toList());
+		// Only the recap card (2.17.0), Coach and By loadout (3.84.0) have a title until a session is clicked.
+		assertEquals(List.of("Last session 11/14 13:00 · Coal", "Coach", "By loadout"), h.stream().filter(r -> r instanceof Row.Title).map(r -> ((Row.Title) r).text()).toList());
 		picks.get(1).click().run();
 		List<Row> detail = Pages.build(Pages.Page.MINING_HISTORY, () -> { });
 		assertTrue(detail.stream().anyMatch(r -> r instanceof Row.Title t && t.text().equals("Session of 11/13 09:00")));
