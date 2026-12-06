@@ -56,7 +56,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 	private static int goalTimer = 0;
 	private static int tabTimer = 0;
 	private static String utilsSession = null;
-	private static KeyMapping dashboardKey, nextWaypointKey, previousWaypointKey, addWaypointKey;
+	private static KeyMapping dashboardKey, nextWaypointKey, previousWaypointKey, addWaypointKey, hitboxKey;
 	private static int priceHistoryTimer = 0;
 	private static long ahAlertTryAt = 0;
 	/** True until the first world join after connecting; that join starts a new session. */
@@ -393,6 +393,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT,
 				Identifier.fromNamespaceAndPath("coaltracker", "hud"), HudManager::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(RouteRenderer::render);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(dev.tige.coaltracker.hitbox.HitboxRenderer::render);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
 				Identifier.fromNamespaceAndPath("coaltracker", "cooldown"), dev.tige.coaltracker.hud.CooldownOverlay::draw);
 		// Booster Cookie warning and Filet countdown (3.11.0): drawn over the HUD, under menus.
@@ -408,6 +409,8 @@ public class CoalTrackerClient implements ClientModInitializer {
 		nextWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_next", 93, keys));
 		previousWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_previous", 91, keys));
 		addWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_add", -1, keys));
+		// Mob hitbox outlines on/off (3.91.0): unbound until set in Controls.
+		hitboxKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.hitboxes", -1, keys));
 		// Item list (3.21.0): only read inside menus, where it shows or hides the list. O by default.
 		dev.tige.coaltracker.itemlist.ItemPanel.toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.item_list", 79, keys));
 
@@ -450,6 +453,12 @@ public class CoalTrackerClient implements ClientModInitializer {
 		while (nextWaypointKey.consumeClick()) waypointKey(mc, 1);
 		while (previousWaypointKey.consumeClick()) waypointKey(mc, -1);
 		while (addWaypointKey.consumeClick()) waypointKey(mc, 0);
+		while (hitboxKey.consumeClick()) {
+			Mod.cfg.hitboxes = !Mod.cfg.hitboxes;
+			Mod.cfg.save();
+			// Action bar, like vanilla's F3+B message; client only.
+			if (mc.player != null) mc.player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Mob hitboxes: " + (Mod.cfg.hitboxes ? "§ashown" : "§chidden")));
+		}
 		if (Commands.openItemListRequested) {
 			Commands.openItemListRequested = false;
 			mc.gui.setScreen(new dev.tige.coaltracker.itemlist.ItemBrowserScreen(null));

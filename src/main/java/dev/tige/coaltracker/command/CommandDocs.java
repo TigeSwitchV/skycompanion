@@ -149,6 +149,7 @@ public final class CommandDocs {
 			new Key("key.coaltracker.waypoint_next", "]", "while following a route", "Next waypoint."),
 			new Key("key.coaltracker.waypoint_previous", "[", "while following a route", "Previous waypoint."),
 			new Key("key.coaltracker.waypoint_add", "not set", "anywhere", "Save the block you look at as a waypoint."),
+			new Key("key.coaltracker.hitboxes", "not set", "on SkyBlock", "Mob hitbox outlines on or off."),
 			new Key(null, "Ctrl+F", "dashboard", "Jump to the search box."),
 			new Key(null, "Esc", "dashboard search", "Clear the search (press again to close)."),
 			new Key(null, "Ctrl+Backspace", "dashboard search", "Clear the whole search."),

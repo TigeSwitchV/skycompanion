@@ -937,3 +937,8 @@ Status: built, compiles, unit tests pass. Not yet checked in game. **The /loadou
 - Sessions split time and coins at each loadout change (add-only session part `loadouts`). Every skill's History ends with a "By loadout" coins/hr table; Untagged shown apart.
 - Wrong Gear: loadouts can be marked as right per skill; with one marked and Hypixel's name known, the name is checked instead of every piece.
 - Tracker card subtitle shows the loadout (Settings > HUD switch), recap has a Loadout line. Never opens, swaps or clicks anything.
+
+## Mob hitbox outlines (mod 3.91.0, 2026-12-06)
+Status: built, compiles, unit tests pass, checked in the cloud test client (preview HITBOX3D: mobs boxed, armor stand not). Not yet checked in game. Scope answers from Tige pending. Decisions HB1 to HB5.
+- Box around each visible living mob within range on SkyBlock, vanilla gizmos like the waypoints, never through walls. Players, armor stands and invisible mobs skipped.
+- Settings > General > Mob hitboxes (off by default), toggle key unbound in Controls.
