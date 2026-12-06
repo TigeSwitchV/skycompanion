@@ -18,7 +18,7 @@ import java.util.Map;
  * <pre>{"formatVersion":1,"readers":{"&lt;id&gt;":{"first":ms,"last":ms,"count":n,"version":"3.18.0",
  *   "errors":n,"lastErrorAt":ms,"lastError":"..","lastErrorLine":"..","odd":n,"lastOddAt":ms,"lastOddLine":".."}}}</pre>
  * Readers this version does not know are kept as read, so an older or newer jar loses nothing.
- * <p>3.85.0 (G33) adds, all optional: per reader {@code "days"} (local days it matched, newest last),
+ * <p>3.88.0 (G33) adds, all optional: per reader {@code "days"} (local days it matched, newest last),
  * {@code "oddDays"} (days it saw text it could not read) and {@code "alertedFor"} (the {@code last} value
  * it was reported as stopped for, -1 never); at the top {@code "activeDays":{"mining":["2026-12-05",..]}}.
  */

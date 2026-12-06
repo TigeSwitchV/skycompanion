@@ -70,7 +70,7 @@ public final class SystemPages {
 				new Row.Card("Never seen", String.valueOf(c[1]), c[1] > 0 ? Theme.TEXT : Theme.MUTED),
 				new Row.Card("Errors", String.valueOf(c[2]), c[2] > 0 ? Theme.BAD : Theme.MUTED),
 				new Row.Card("Couldn't read", String.valueOf(unread), unread > 0 ? Theme.WARN : Theme.MUTED))));
-		// "A reader broke" alert (3.85.0, idea G33)
+		// "A reader broke" alert (3.88.0, idea G33)
 		List<dev.tige.coaltracker.health.BrokeRule.Broken> broken = dev.tige.coaltracker.health.Health.broken();
 		if (!broken.isEmpty()) {
 			rows.add(new Row.Title("Look broken (" + broken.size() + ")"));
@@ -521,6 +521,11 @@ public final class SystemPages {
 			actions.lookChanged();
 		})));
 		rows.add(new Row.Note("Small item icons beside every page, section title and HUD card, on a chip in your accent colour. Off: text only, as before.", Theme.MUTED));
+		rows.add(new Row.Toggle("Hypixel skill colours", cfg.skillColors, saving(() -> {
+			cfg.skillColors = !cfg.skillColors;
+			actions.lookChanged();
+		})));
+		rows.add(new Row.Note("Each skill in the colour Hypixel gives it: Mining gold, Fishing aqua, Foraging dark green, Slayer red (Combat), Dungeons dark red, Diana yellow. With a skill picked in the sidebar the whole dashboard takes its colour; under All skills and on the HUD your own accent colour stays. Off: the old colours, your accent everywhere.", Theme.MUTED));
 		Theme.Base[] bases = Theme.Base.values();
 		List<String> baseNames = new ArrayList<>();
 		for (Theme.Base b : bases) baseNames.add(b.label);

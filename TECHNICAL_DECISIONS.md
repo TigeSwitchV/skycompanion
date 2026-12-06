@@ -1109,7 +1109,13 @@ Tige's request of 2026-12-06 (switching skills barely changed anything; Profit T
 - LO5: History per skill: coins/hr per loadout over saved sessions, best first, loadouts under 1 min left out, Untagged last and never spread.
 - LO6: Wrong Gear checks the name instead of the pieces only when at least one loadout is marked right for that skill and Hypixel's name is known; otherwise the old piece check runs.
 - LO7: Defaults taken for the open questions (Tige did not object): all three parts (tagging + History, Wrong Gear by name, V26 loadout on the tracker card + recap), mod only, no website. The "pill" is the tracker card subtitle, not a new drawn pill.
-## "A reader broke" alert (G33, mod 3.85.0, 2026-12-05)
+
+## Hypixel's skill colours, idea V25 (mod 3.87.0, 2026-12-06)
+
+- SKC1: Tige chose "accent follows the sidebar skill" (2026-12-06, over the recommended "beside it"). With a skill picked in the sidebar the whole dashboard accent (buttons, toggles, highlights, logo) is that skill's colour; under All skills it is the player's own accent. `DashboardScreen.syncSkillAccent` sets it each frame with one int compare (`SkillColors.dashboardAccent`, `Theme.useAccent`); `removed()` puts the player's accent back, so the HUD and other screens always keep it. Skill chips, the All-skills split, the skill drop-down names and each skill's live coins/hr line use the skill colours too.
+- SKC2: Colours are Minecraft chat codes so they match Hypixel: Mining §6 gold, Fishing §b aqua, Foraging §2 dark green, Slayer §c red (Combat), Dungeons §4 dark red (Dungeoneering), Diana §e yellow (not a skill; yellow is free while Hunting is not tracked). Exact codes kept even where dark green/dark red read less well on dark panels. One table: `gui/SkillColors` (pure, tested); `ProfitPages.skillColor` reads it.
+- SKC3: `Config.skillColors` (Settings > General > Look, on by default); off gives the 3.86.0 colours (`SkillColors.classic`). "Coins earned" graphs stay green (money), status colours never change. Mod only: the website has no per-skill colours yet.
+## "A reader broke" alert (G33, mod 3.88.0, 2026-12-05)
 
 Built on the recommended answers while Tige's answers are pending (thread "Add reader broke alert").
 - BR1. Feature Health now keeps, per reader, the last 14 local days it matched (`days`) and saw unreadable text (`oddDays`), plus the days each activity ran 10 minutes or more (`activeDays`, keys skyblock/mining/fishing/foraging/slayer/dungeons/diana). All add-only fields in `feature-health.json`; older jars drop them on save, which only delays an alert.

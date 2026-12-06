@@ -32,7 +32,9 @@ SkyCompanion Loader, auto-update on launch (Tige's request of 2026-12-05, revers
 
 Loadout awareness (Tige's pick of idea G35 on 2026-12-06; mod 3.84.0 package `loadout` (`LoadoutText`, `LoadoutName`, `LoadoutStore`, `LoadoutTally`, `LoadoutStats` pure and tested; `Loadouts` glue), file `loadouts.json`, session part `loadouts`, History "By loadout", `Config.loadoutChip`) is decisions LO1 to LO7. Hypixel's /loadout name first, else the matching Wrong Gear set; the /loadout texts are unconfirmed until a capture.
 
-"A reader broke" alert (Tige's pick of idea G33 on 2026-12-05; mod 3.85.0 `health/BrokeRule` pure and tested, `HealthBook` days / `activeDays`, toast kind READER (off in Settings > Notifications), "Look broken" on Feature Health) is decisions BR1 to BR6. A new reader that fires by itself whenever its activity runs can be added to `BrokeRule.WATCHED`; never add menus or readers the player can stop triggering by choice.
+Hypixel's skill colours (Tige's pick of idea V25 on 2026-12-06; mod 3.87.0 `gui/SkillColors` pure and tested, `Config.skillColors`) is decisions SKC1 to SKC3. Colour anything that stands for a skill through `ProfitPages.skillColor(activity)`, never a literal; add a new skill's colour to `SkillColors.hypixel` and `classic`. With a skill picked in the sidebar the dashboard accent is that skill's colour (`DashboardScreen.syncSkillAccent`); the HUD always keeps `Config.accentColor`.
+
+"A reader broke" alert (Tige's pick of idea G33 on 2026-12-05; mod 3.88.0 `health/BrokeRule` pure and tested, `HealthBook` days / `activeDays`, toast kind READER (off in Settings > Notifications), "Look broken" on Feature Health) is decisions BR1 to BR6. A new reader that fires by itself whenever its activity runs can be added to `BrokeRule.WATCHED`; never add menus or readers the player can stop triggering by choice.
 
 Server card (Tige's request of 2026-12-02, mod 3.60.0 package `server`, HUD element `server`, `CardModel.Pills`) is decisions SV1 to SV3; TPS comes from a second read-only inject (`setTimeFromServer`) in `ClientLevelMixin`.
 
