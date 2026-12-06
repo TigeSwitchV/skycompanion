@@ -148,6 +148,8 @@ public class Config {
 	public boolean hitboxes = false;
 	/** Which entities get a box: mobs, players, dropped items or all. */
 	public dev.tige.coaltracker.hitbox.HitboxRules.Show hitboxShow = dev.tige.coaltracker.hitbox.HitboxRules.Show.MOBS;
+	/** Tige (2026-12-06): box only slayer bosses, sea creatures and Diana mobs (by nametag), each group switchable. */
+	public boolean hitboxSpecialOnly = false, hitboxSpecialSlayer = true, hitboxSpecialSea = true, hitboxSpecialDiana = true;
 	/** Only entities within this many blocks (8 to 128). */
 	public int hitboxRange = 24;
 	/** Accent colour, the custom colour below, or rainbow. */

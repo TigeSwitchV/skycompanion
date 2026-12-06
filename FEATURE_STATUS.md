@@ -939,6 +939,7 @@ Status: built, compiles, unit tests pass. Not yet checked in game. **The /loadou
 - Tracker card subtitle shows the loadout (Settings > HUD switch), recap has a Loadout line. Never opens, swaps or clicks anything.
 
 ## Hitbox outlines (mod 3.91.0, 2026-12-06)
-Status: built, compiles, unit tests pass, checked in the cloud test client (preview HITBOX3D: mobs boxed, armor stand only under All, boxes hidden behind leaves). Not yet checked in game. "Special mobs only" waiting on Tige's decision. Decisions HB1 to HB5.
+Status: built, compiles, unit tests pass, checked in the cloud test client (preview HITBOX3D: mobs boxed, armor stand only under All, boxes hidden behind leaves). Not yet checked in game. Special mobs only checked in preview (only the cow under an "Inquisitor" nametag boxed); real Hypixel nametags unconfirmed until Tige tries it. Decisions HB1 to HB5.
 - Box around each visible entity of the chosen kind (Mobs / Players / Dropped items / All) within range, anywhere, vanilla gizmos like the waypoints, never through walls. Invisible entities never boxed.
+- "Special mobs only" switch: slayer bosses / sea creatures / Diana mobs by nametag, each group switchable.
 - Settings > General > Hitboxes (off by default): range up to 128, Accent / Custom / Rainbow colour, fill; toggle key unbound in Controls.

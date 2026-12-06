@@ -562,6 +562,13 @@ public final class SystemPages {
 		rows.add(new Row.Dropdown("Box", showNames, shown, saving(i -> {
 			if (i >= 0 && i < shows.length) cfg.hitboxShow = shows[i];
 		})));
+		rows.add(new Row.Toggle("Special mobs only", cfg.hitboxSpecialOnly, saving(() -> cfg.hitboxSpecialOnly = !cfg.hitboxSpecialOnly)));
+		if (cfg.hitboxSpecialOnly) {
+			rows.add(new Row.Toggle("  Slayer bosses", cfg.hitboxSpecialSlayer, saving(() -> cfg.hitboxSpecialSlayer = !cfg.hitboxSpecialSlayer)));
+			rows.add(new Row.Toggle("  Sea creatures", cfg.hitboxSpecialSea, saving(() -> cfg.hitboxSpecialSea = !cfg.hitboxSpecialSea)));
+			rows.add(new Row.Toggle("  Diana mobs (Inquisitor, Champion...)", cfg.hitboxSpecialDiana, saving(() -> cfg.hitboxSpecialDiana = !cfg.hitboxSpecialDiana)));
+		}
+		rows.add(new Row.Note("On: only mobs whose nametag names one of these get a box, and the Box choice above is ignored. Still never through walls.", Theme.MUTED));
 		rows.add(slider("Range", cfg.hitboxRange, dev.tige.coaltracker.hitbox.HitboxRules.MIN_RANGE, dev.tige.coaltracker.hitbox.HitboxRules.MAX_RANGE, 4,
 				cfg.hitboxRange + " blocks", v -> cfg.hitboxRange = (int) Math.round(v)));
 		rows.add(new Row.Note("Hypixel only sends entities within its view distance, so far ones may simply not exist on your side.", Theme.MUTED));

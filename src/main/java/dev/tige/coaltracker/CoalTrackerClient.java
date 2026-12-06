@@ -476,6 +476,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 	/** Location, then the skill trackers, efficiency, HUD and route following. */
 	private static void tickTrackers(net.minecraft.client.Minecraft mc) {
 		Mod.LOCATION.tick(mc);
+		dev.tige.coaltracker.hitbox.HitboxRenderer.tick(mc);
 		if (mc.player != null && Mod.LOCATION.onSkyblock()) {
 			// Fishing (2.23.0): only whether the player's own bobber is in the world. Nothing is sent.
 			long nowF = System.currentTimeMillis();

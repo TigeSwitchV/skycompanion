@@ -32,7 +32,17 @@ public final class HitboxRules {
 	public static final long RAINBOW_MS = 4000;
 
 	public static boolean shows(Show show, Kind kind, boolean self, boolean alive, boolean invisible, double distanceSq, int range) {
-		if (self || !alive || invisible || !picked(show, kind)) return false;
+		return shows(show, false, false, kind, self, alive, invisible, distanceSq, range);
+	}
+
+	/**
+	 * {@code specialOnly} (Tige, 2026-12-06): box only mobs whose nametag names a slayer boss, sea creature
+	 * or Diana mob ({@link SpecialMobs}); the kind choice is then ignored. Some of those (Minos Inquisitor)
+	 * are player-shaped, so players count as mobs here.
+	 */
+	public static boolean shows(Show show, boolean specialOnly, boolean special, Kind kind, boolean self, boolean alive, boolean invisible, double distanceSq, int range) {
+		if (self || !alive || invisible) return false;
+		if (specialOnly ? !(special && (kind == Kind.MOB || kind == Kind.PLAYER)) : !picked(show, kind)) return false;
 		int r = clampRange(range);
 		return distanceSq <= (double) r * r;
 	}

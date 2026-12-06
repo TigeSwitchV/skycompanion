@@ -58,7 +58,8 @@ public final class Preview {
 			done = true;
 			dev.tige.coaltracker.core.Mod.cfg.hitboxes = true;
 			String show = System.getProperty("coaltracker.previewHitbox", "");
-			if (!show.isEmpty()) dev.tige.coaltracker.core.Mod.cfg.hitboxShow = dev.tige.coaltracker.hitbox.HitboxRules.Show.valueOf(show);
+			if (show.equals("SPECIAL")) dev.tige.coaltracker.core.Mod.cfg.hitboxSpecialOnly = true;
+			else if (!show.isEmpty()) dev.tige.coaltracker.core.Mod.cfg.hitboxShow = dev.tige.coaltracker.hitbox.HitboxRules.Show.valueOf(show);
 			double yaw = Math.toRadians(mc.player.getYRot()), fx = -Math.sin(yaw), fz = Math.cos(yaw);
 			double px = mc.player.getX(), py = mc.player.getY(), pz = mc.player.getZ();
 			String[] mobs = {"zombie", "skeleton", "spider", "cow", "slime", "enderman"};
@@ -68,6 +69,9 @@ public final class Preview {
 				double side = (i - 2.5) * 2.2, ahead = 6 + (i % 2) * 3;
 				double x = px + fx * ahead - fz * side, z = pz + fz * ahead + fx * side;
 				list.add(String.format(java.util.Locale.ROOT, "summon %s %.1f %.1f %.1f {NoAI:1b}", mobs[i], x, py, z));
+				// A Hypixel-style invisible nametag stand over the cow, for "special mobs only".
+				if (mobs[i].equals("cow")) list.add(String.format(java.util.Locale.ROOT,
+						"summon armor_stand %.1f %.1f %.1f {Invisible:1b,Marker:1b,NoGravity:1b,CustomNameVisible:1b,CustomName:\"[Lv250] Minos Inquisitor 40M/40M\"}", x, py + 1.5, z));
 			}
 			// An invisible one that must NOT get a box, and an armor stand that must not either.
 			list.add(String.format(java.util.Locale.ROOT, "summon zombie %.1f %.1f %.1f {NoAI:1b,Invisible:1b}", px + fx * 4, py, pz + fz * 4));
