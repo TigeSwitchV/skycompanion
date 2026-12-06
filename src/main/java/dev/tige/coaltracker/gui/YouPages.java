@@ -105,9 +105,12 @@ public final class YouPages {
 		rows.add(new Row.Note("Coins per Accessory Power puts the most AP for your coins first.", Theme.MUTED));
 		rows.add(new Row.Dropdown("Tiers", List.of("Next tier", "Max tier only"), c.accessoryMaxTierOnly ? 1 : 0, saving(i -> c.accessoryMaxTierOnly = i == 1)));
 		rows.add(new Row.Note("Next tier: the tier above the one you own. Max tier only: each family's best tier.", Theme.MUTED));
-		rows.add(new Row.Toggle("Soulbound counts as free", c.accessorySoulboundFree, saving(() -> c.accessorySoulboundFree = !c.accessorySoulboundFree)));
+		rows.add(new Row.Dropdown("Soulbound accessories", List.of("Listed normally", "Listed as free", "Hidden"),
+				c.accessoryHideSoulbound ? 2 : c.accessorySoulboundFree ? 1 : 0, saving(i -> {
+					c.accessorySoulboundFree = i == 1;
+					c.accessoryHideSoulbound = i == 2;
+				})));
 		rows.add(new Row.Note("Soulbound ones cost no coins but can take a while to earn.", Theme.MUTED));
-		rows.add(new Row.Toggle("Hide soulbound", c.accessoryHideSoulbound, saving(() -> c.accessoryHideSoulbound = !c.accessoryHideSoulbound)));
 		rows.add(new Row.Toggle("Hide Rift accessories", c.accessoryHideRift, saving(() -> c.accessoryHideRift = !c.accessoryHideRift)));
 		rows.add(new Row.Toggle("Recombobulator upgrades", c.accessoryShowRecombs, saving(() -> c.accessoryShowRecombs = !c.accessoryShowRecombs)));
 		rows.add(new Row.Note("List accessories you own that are not recombobulated yet, priced at a Recombobulator 3000.", Theme.MUTED));
