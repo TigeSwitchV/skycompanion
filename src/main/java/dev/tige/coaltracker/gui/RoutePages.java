@@ -320,18 +320,9 @@ public final class RoutePages {
 		for (dev.tige.coaltracker.utilities.MiningUtils.Timer t : u.timers()) rows.add(new Row.KeyValue(t.name(), t.left()));
 
 		rows.add(new Row.Gap());
-		rows.add(new Row.Title("Notifications"));
-		rows.add(new Row.Toggle("Pickaxe ability is ready", cfg.notifyAbility, saving(() -> cfg.notifyAbility = !cfg.notifyAbility)));
-		rows.add(new Row.Toggle("Drill fuel below 10%", cfg.notifyFuel, saving(() -> cfg.notifyFuel = !cfg.notifyFuel)));
-		rows.add(new Row.Toggle("Forge item ready to collect", cfg.notifyForge, saving(() -> cfg.notifyForge = !cfg.notifyForge)));
-		rows.add(new Row.Toggle("Play a sound with a notification", cfg.notifySound, saving(() -> cfg.notifySound = !cfg.notifySound)));
-		rows.add(new Row.Note("Goal messages are set on the Goals page. Notices only appear in your own chat.", Theme.MUTED));
-
-		rows.add(new Row.Gap());
-		rows.add(new Row.Title("Pickaxe ability cooldown"));
-		rows.add(new Row.Toggle("Shade the drill's hotbar slot while on cooldown", cfg.cooldownHotbar, saving(() -> cfg.cooldownHotbar = !cfg.cooldownHotbar)));
-		rows.add(new Row.Toggle("Show the cooldown everywhere on SkyBlock (off: private island only)", cfg.cooldownEverywhere, saving(() -> cfg.cooldownEverywhere = !cfg.cooldownEverywhere)));
-		rows.add(new Row.Note("The \"Ability Cooldown\" HUD element is moved or hidden in the HUD editor. The drill's slot is found the first time you use or right-click it.", Theme.MUTED));
+		rows.add(new Row.Title("Settings"));
+		rows.add(settingsLink(SystemPages.TAB_NOTICES, "Ability, fuel and forge notices"));
+		rows.add(settingsLink(SystemPages.TAB_HUD, "Pickaxe ability cooldown"));
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Note("Not built: commissions and powder (their widgets are not on your tab list), Mining XP,", Theme.MUTED));
