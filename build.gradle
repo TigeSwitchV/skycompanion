@@ -40,7 +40,7 @@ test {
 
 // Development previews only: ./gradlew runClient -Dcoaltracker.preview=ITEMLIST passes the switches on to the game.
 tasks.matching { it.name == "runClient" }.configureEach { t ->
-	["coaltracker.preview", "coaltracker.itemRepoDir", "coaltracker.previewQuery", "coaltracker.previewMouse", "coaltracker.previewBag", "coaltracker.previewMpTarget", "coaltracker.previewSkill", "coaltracker.previewElection", "coaltracker.previewSearch", "coaltracker.previewDrop", "coaltracker.previewReplay", "coaltracker.previewJob", "coaltracker.previewTab"].each { k ->
+	["coaltracker.preview", "coaltracker.itemRepoDir", "coaltracker.previewQuery", "coaltracker.previewMouse", "coaltracker.previewBag", "coaltracker.previewMpTarget", "coaltracker.previewSkill", "coaltracker.previewElection", "coaltracker.previewSearch", "coaltracker.previewDrop", "coaltracker.previewReplay", "coaltracker.previewJob", "coaltracker.previewTab", "coaltracker.previewHitbox"].each { k ->
 		def v = System.getProperty(k)
 		if (v) t.jvmArgs("-D${k}=${v}")
 	}

@@ -409,7 +409,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		nextWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_next", 93, keys));
 		previousWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_previous", 91, keys));
 		addWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_add", -1, keys));
-		// Mob hitbox outlines on/off (3.91.0): unbound until set in Controls.
+		// Hitbox outlines on/off (3.91.0): unbound until set in Controls.
 		hitboxKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.hitboxes", -1, keys));
 		// Item list (3.21.0): only read inside menus, where it shows or hides the list. O by default.
 		dev.tige.coaltracker.itemlist.ItemPanel.toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.item_list", 79, keys));
@@ -457,7 +457,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 			Mod.cfg.hitboxes = !Mod.cfg.hitboxes;
 			Mod.cfg.save();
 			// Action bar, like vanilla's F3+B message; client only.
-			if (mc.player != null) mc.player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Mob hitboxes: " + (Mod.cfg.hitboxes ? "§ashown" : "§chidden")));
+			if (mc.player != null) mc.player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Hitboxes: " + (Mod.cfg.hitboxes ? "§ashown" : "§chidden")));
 		}
 		if (Commands.openItemListRequested) {
 			Commands.openItemListRequested = false;

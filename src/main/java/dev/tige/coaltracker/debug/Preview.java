@@ -42,7 +42,6 @@ public final class Preview {
 			return;
 		}
 		if (PAGE.equals("HITBOX3D")) { // mob hitbox outlines (3.91.0): a fresh singleplayer world with mobs in front
-			dev.tige.coaltracker.hitbox.HitboxRenderer.anywhere = true;
 			if (done) return;
 			if (mc.player == null) {
 				if (!worldStarted && mc.gui.screen() instanceof TitleScreen) {
@@ -58,6 +57,8 @@ public final class Preview {
 			if (mc.player.tickCount < 60 || mc.getSingleplayerServer() == null) return;
 			done = true;
 			dev.tige.coaltracker.core.Mod.cfg.hitboxes = true;
+			String show = System.getProperty("coaltracker.previewHitbox", "");
+			if (!show.isEmpty()) dev.tige.coaltracker.core.Mod.cfg.hitboxShow = dev.tige.coaltracker.hitbox.HitboxRules.Show.valueOf(show);
 			double yaw = Math.toRadians(mc.player.getYRot()), fx = -Math.sin(yaw), fz = Math.cos(yaw);
 			double px = mc.player.getX(), py = mc.player.getY(), pz = mc.player.getZ();
 			String[] mobs = {"zombie", "skeleton", "spider", "cow", "slime", "enderman"};
@@ -71,6 +72,7 @@ public final class Preview {
 			// An invisible one that must NOT get a box, and an armor stand that must not either.
 			list.add(String.format(java.util.Locale.ROOT, "summon zombie %.1f %.1f %.1f {NoAI:1b,Invisible:1b}", px + fx * 4, py, pz + fz * 4));
 			list.add(String.format(java.util.Locale.ROOT, "summon armor_stand %.1f %.1f %.1f", px + fx * 4 - fz * 2, py, pz + fz * 4 + fx * 2));
+			list.add(String.format(java.util.Locale.ROOT, "summon item %.1f %.1f %.1f {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:32767}", px + fx * 3 + fz * 2, py + 0.5, pz + fz * 3 - fx * 2));
 			net.minecraft.server.MinecraftServer server = mc.getSingleplayerServer();
 			server.execute(() -> {
 				for (String c : list) server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), c);
