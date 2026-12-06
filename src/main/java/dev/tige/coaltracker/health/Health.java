@@ -92,7 +92,7 @@ public final class Health {
 		}
 	}
 
-	// ---- "A reader broke" alert (3.80.0, idea G33) ------------------------------------------------
+	// ---- "A reader broke" alert (3.82.0, idea G33) ------------------------------------------------
 
 	private static final java.util.Map<BrokeRule.Watch, Integer> secondsToday = new java.util.EnumMap<>(BrokeRule.Watch.class);
 	private static String secondsDay = "";
@@ -128,8 +128,8 @@ public final class Health {
 			if (fresh.isEmpty()) return;
 			for (BrokeRule.Broken b : fresh) BOOK.alerted(b.id(), b.lastMatch());
 			DebugCapture.log("health", "readers look broken: " + fresh);
-			if (dev.tige.coaltracker.core.Mod.cfg != null && dev.tige.coaltracker.core.Mod.cfg.readerAlerts)
-				for (String t : BrokeRule.toasts(fresh, Health::shortDate)) notify.accept(t);
+			// Toasts.notify drops it when "Reader stopped working" is off in Settings > Notifications.
+			for (String t : BrokeRule.toasts(fresh, Health::shortDate)) notify.accept(t);
 		}
 	}
 
