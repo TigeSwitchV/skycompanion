@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * "A reader broke" alert (3.76.0, idea G33). Pure rules, no Minecraft classes, so they can be unit tested.
+ * "A reader broke" alert (3.78.0, idea G33). Pure rules, no Minecraft classes, so they can be unit tested.
  * <p>Two signs that a Hypixel patch broke a reader:
  * <ul>
  * <li><b>Went quiet</b>: a reader that fires by itself whenever its activity runs (watched list below)

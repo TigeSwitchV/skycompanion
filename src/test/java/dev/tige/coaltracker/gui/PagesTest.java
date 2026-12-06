@@ -24,6 +24,7 @@ class PagesTest {
 	void setUp() {
 		Mod.cfg = new Config();
 		Mod.cfg.priceMode = Config.PriceMode.NPC;
+		Mod.cfg.menuSkill = "MINING"; // the item-by-item view of the Profit Tracker and Collection (3.77.0)
 		Mod.TRACKER.reset();
 		Mod.TRACKER.lifetime.clear();
 		Mod.TRACKER.paused = false;
@@ -280,9 +281,11 @@ class PagesTest {
 	@Test
 	void skillSwitchShowsGeneralPagesPlusTheChosenSkill() {
 		Mod.cfg.menuSkill = "ALL";
-		assertEquals(Pages.Page.values().length - Pages.MERGED.size(), Pages.visiblePages().size());
+		// Overview is folded into the Profit Tracker (3.77.0).
+		assertEquals(Pages.Page.values().length - Pages.MERGED.size() - 1, Pages.visiblePages().size());
 		Mod.cfg.menuSkill = "FISHING";
-		assertTrue(Pages.visible(Pages.Page.OVERVIEW));
+		assertFalse(Pages.visible(Pages.Page.OVERVIEW));
+		assertTrue(Pages.visible(Pages.Page.PROFIT));
 		assertTrue(Pages.visible(Pages.Page.TROPHY_FISH));
 		assertFalse(Pages.visible(Pages.Page.ROUTES));
 		assertFalse(Pages.visible(Pages.Page.MINING_SETTINGS));
@@ -306,8 +309,33 @@ class PagesTest {
 		Mod.cfg.menuSkill = "FISHING";
 		assertEquals(Pages.Page.FISHING_HISTORY, Pages.resolved(Pages.Page.HISTORY));
 		assertEquals(Pages.Page.FISHING_ANALYTICS, Pages.resolved(Pages.Page.ANALYTICS));
-		assertFalse(Pages.visible(Pages.Page.FISHING_HISTORY));
+		// 3.77.0: with one skill picked its own History / Analytics sit in its section, right after Live.
+		assertTrue(Pages.visible(Pages.Page.FISHING_HISTORY));
+		assertFalse(Pages.visible(Pages.Page.HISTORY));
+		assertFalse(Pages.visible(Pages.Page.MINING_HISTORY));
+		List<Pages.Page> order = Pages.visiblePages();
+		int firstFishing = order.indexOf(Pages.Page.FISHING_HISTORY);
+		for (int i = 0; i < firstFishing; i++) assertEquals(Pages.Group.LIVE, order.get(i).group, order.get(i) + " comes before the picked skill");
+		assertEquals(Pages.Page.FISHING_ANALYTICS, order.get(firstFishing + 1));
+		for (String skill : new String[]{"FISHING", "MINING", "SLAYER", "DIANA", "FORAGING", "DUNGEONS"}) {
+			Mod.cfg.menuSkill = skill;
+			java.util.Set<Pages.Group> groups = new java.util.HashSet<>();
+			Pages.Group prev = null;
+			for (Pages.Page p : Pages.visiblePages()) {
+				if (p.group != prev) assertTrue(groups.add(p.group), skill + ": " + p + " splits its section");
+				prev = p.group;
+			}
+			assertTrue(groups.contains(Pages.skillFilter()), skill + " has pages of its own");
+		}
+		// Switching skill keeps History / Analytics on the matching skill and leaves hidden pages for the Profit Tracker.
+		Mod.cfg.menuSkill = "SLAYER";
+		assertEquals(Pages.Page.SLAYER_HISTORY, Pages.afterSkillChange(Pages.Page.FISHING_HISTORY));
+		assertEquals(Pages.Page.SLAYER_ANALYTICS, Pages.afterSkillChange(Pages.Page.ANALYTICS));
+		assertEquals(Pages.Page.PROFIT, Pages.afterSkillChange(Pages.Page.TROPHY_FISH));
+		assertEquals(Pages.Page.STORAGE, Pages.afterSkillChange(Pages.Page.STORAGE));
 		Mod.cfg.menuSkill = "ALL";
+		assertEquals(Pages.Page.HISTORY, Pages.afterSkillChange(Pages.Page.SLAYER_HISTORY));
+		assertEquals(Pages.Page.ANALYTICS, Pages.afterSkillChange(Pages.Page.SLAYER_ANALYTICS));
 		assertEquals(Pages.Page.ACCOUNT_HISTORY, Pages.resolved(Pages.Page.HISTORY));
 		assertEquals(Pages.Page.COMPARE, Pages.resolved(Pages.Page.ANALYTICS));
 		assertEquals(Pages.Page.ANALYTICS, Pages.sidebarPage(Pages.Page.DIANA_ANALYTICS));
@@ -339,5 +367,23 @@ class PagesTest {
 		assertTrue(Pages.build(Pages.Page.FISHING_HISTORY, () -> { }).stream().anyMatch(r -> r instanceof Row.Pick p && p.cells()[4].equals("§b120")));
 		assertFalse(Pages.build(Pages.Page.FISHING_ANALYTICS, () -> { }).isEmpty());
 		Mod.HISTORY.set(List.of());
+	}
+
+	@Test
+	void goalsFollowTheSkillSwitch() {
+		var mining = dev.tige.coaltracker.data.Activity.MINING;
+		var fishing = dev.tige.coaltracker.data.Activity.FISHING;
+		var coins = new dev.tige.coaltracker.goals.Goal(dev.tige.coaltracker.goals.Goal.COINS, 1e6, false);
+		assertTrue(ProfitPages.goalShown(coins, fishing));
+		var coal = new dev.tige.coaltracker.goals.Goal(MaterialRegistry.ALL[0].key, 1e6, false);
+		assertTrue(ProfitPages.goalShown(coal, null));
+		assertTrue(ProfitPages.goalShown(coal, MaterialRegistry.ALL[0].activity));
+		assertFalse(ProfitPages.goalShown(coal, dev.tige.coaltracker.data.Activity.DIANA));
+		assertTrue(ProfitPages.goalShown(dev.tige.coaltracker.goals.Goal.skill("FISHING", 1), fishing));
+		assertFalse(ProfitPages.goalShown(dev.tige.coaltracker.goals.Goal.skill("FISHING", 1), mining));
+		assertTrue(ProfitPages.goalShown(dev.tige.coaltracker.goals.Goal.skill("COMBAT", 1), dev.tige.coaltracker.data.Activity.SLAYER));
+		assertFalse(ProfitPages.goalShown(dev.tige.coaltracker.goals.Goal.skill("FARMING", 1), mining));
+		assertTrue(ProfitPages.goalShown(dev.tige.coaltracker.goals.Goal.collection("WHEAT", 1), null));
+		assertFalse(ProfitPages.goalShown(dev.tige.coaltracker.goals.Goal.collection("WHEAT", 1), mining));
 	}
 }
