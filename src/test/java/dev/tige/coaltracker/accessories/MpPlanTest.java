@@ -48,13 +48,14 @@ class MpPlanTest {
 			MissingList.Options opt = new MissingList.Options(MissingList.Sort.valueOf(o.get("sort").getAsString()), o.get("maxTierOnly").getAsBoolean(),
 					o.get("soulboundFree").getAsBoolean(), o.get("hideSoulbound").getAsBoolean(), o.get("hideRift").getAsBoolean(), o.get("showDiscontinued").getAsBoolean(), o.get("showRecombs").getAsBoolean());
 			Set<String> recombed = set(c.get("recombed"));
-			int start = c.get("startMp").isJsonNull() ? MpPlan.currentMp(cat, owned, recombed) : c.get("startMp").getAsInt();
+			Set<String> own = c.has("owned") ? set(c.get("owned")) : owned;
+			int start = c.get("startMp").isJsonNull() ? MpPlan.currentMp(cat, own, recombed) : c.get("startMp").getAsInt();
 			MpPlan.Extras ex = MpPlan.Extras.NONE;
 			if (c.has("extras")) {
 				JsonObject e = c.getAsJsonObject("extras");
 				ex = new MpPlan.Extras(e.get("topTierOnly").getAsBoolean(), e.get("sellOldTier").getAsBoolean(), e.get("bagSlots").getAsInt(), e.get("slotPrice").getAsDouble());
 			}
-			MpPlan.Plan p = MpPlan.plan(cat, owned, recombed, bin::get, g.get("recombPrice").getAsDouble(), opt, start, c.get("target").getAsInt(), ex);
+			MpPlan.Plan p = MpPlan.plan(cat, own, recombed, bin::get, g.get("recombPrice").getAsDouble(), opt, start, c.get("target").getAsInt(), ex);
 			List<JsonElement> exp = c.getAsJsonArray("expect").asList();
 			assertEquals(exp.size(), p.steps().size(), name + ": " + p.steps().stream().map(s -> s.acc().id() + (s.recomb() ? "(R)" : "")).toList());
 			for (int i = 0; i < exp.size(); i++) {

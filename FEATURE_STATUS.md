@@ -906,8 +906,9 @@ Status: built, compiles, unit tests pass (mod and website share the golden `plan
 - Bag reader re-checked with Tige's capture of 2026-12-05 (capture-20261205-170037): 119 ids over 6 pages, matching the game's 119/121.
 - Jacobus prices per step are not on the wiki; the player types the price (default 10M, the stated maximum). The capture tool now dumps the "Accessory Bag Upgrades" menu so a later version can read it.
 - Run on Tige's real files (1101 AP to 1500): about 1.36B without slots, 1.42B with 121 slots (6 × +2 slots at 10M), 1.61B with highest tier only.
+- 3.75.0 + app 1.38.0 (2026-12-06): Tige found "AP to gain" (583) far below what was left. It only added the next tier of each missing accessory plus recombs of owned ones. The card is now "AP to max": every accessory at its best tier, recombobulated when recombs are on (982 on Tige's bag), with the list's own total in a note. The planner can now buy a tier and recombobulate it in one move when the plain tier gives no more AP than the owned recombobulated one (Candy, Speed, Tarantula, Soulflow, Blood God families on Tige's bag). Known: the catalog's upgrade data puts Powder of the People below Few/Many, so the planner stops at Many (to fix separately).
 
 
-## "A reader broke" alert (G33), mod 3.74.0 (2026-12-05)
+## "A reader broke" alert (G33), mod 3.76.0 (2026-12-05)
 Status: built, compiles, unit tests pass (`BrokeRuleTest`). Not yet checked in game; needs about a week of play before it can fire. Decisions BR1 to BR6.
 - Feature Health keeps the days each reader matched and the days each activity ran 10+ minutes; a regular reader that goes quiet for 2 active days, or any reader that cannot read its text on 2 days, shows under "Look broken" on the Feature Health page and in the report, with one toast per break.

@@ -1075,8 +1075,10 @@ Tige's pick of idea E20 from `docs/FEATURE_IDEAS_6.md`; answers of 2026-12-05: b
 - AP5. Bag slots: the player types the total (`bagSlots`, add-only in accessories.json per profile; 0 = slots not counted). Used = owned ids the catalog knows. A new accessory needs a free slot; a higher tier or recomb does not. With none free, the step also buys +2 slots at `slotPrice` (add-only, default 10M = the wiki's stated maximum per +2) and the second slot is free for the next one. Ranking counts half the +2 price for a new accessory with no free slot.
 - AP6. Stat multiplier 29.97 x ln(0.0019 x AP + 1)^1.2 and Tuning Points (AP / 10) are shown now, at the end and per step ("Stats" = % more than now). Display only.
 - AP7. The capture tool now also dumps menus titled "Accessory Bag Upgrades" / "Jacobus" so the slot price can be read in a later version. `NumberEditScreen.parse` and the website's `parseMp` accept "10m".
+- AP8 (3.75.0, app 1.38.0). "AP to max" (`MissingList.Result.mpToMax`) = per family, the best tier's AP (recombobulated when recombs are on) minus the owned AP, following the soulbound, Rift and discontinued filters; replaces the misleading "AP to gain" card (which only summed the list rows). Golden `cases` carry `mpToMax`.
+- AP9 (3.75.0). Buy-and-recomb move: a tier whose plain AP does not beat the owned recombobulated tier, but does once recombobulated, is one move (price + Recombobulator, gain to the recombobulated AP) that becomes two steps. Golden `plans` may give their own `owned`.
 
-## "A reader broke" alert (G33, mod 3.74.0, 2026-12-05)
+## "A reader broke" alert (G33, mod 3.76.0, 2026-12-05)
 
 Built on the recommended answers while Tige's answers are pending (thread "Add reader broke alert").
 - BR1. Feature Health now keeps, per reader, the last 14 local days it matched (`days`) and saw unreadable text (`oddDays`), plus the days each activity ran 10 minutes or more (`activeDays`, keys skyblock/mining/fishing/foraging/slayer/dungeons/diana). All add-only fields in `feature-health.json`; older jars drop them on save, which only delays an alert.
