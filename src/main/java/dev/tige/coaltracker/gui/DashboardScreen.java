@@ -134,6 +134,15 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		super(Component.literal("SkyCompanion"));
 	}
 
+	/** Where closing goes: the SkyCompanion title or pause menu that opened it (3.92.0); null closes to the game as before. */
+	private net.minecraft.client.gui.screens.Screen back;
+
+	/** Opens the dashboard so that closing it goes back to {@code screen}. */
+	public DashboardScreen returningTo(net.minecraft.client.gui.screens.Screen screen) {
+		back = screen;
+		return this;
+	}
+
 	/** Opens on a given page (used by the test preview). */
 	public DashboardScreen(Pages.Page start) {
 		this();
@@ -303,7 +312,8 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	public void onClose() {
 		lastPage = page;
 		Mod.cfg.save();
-		super.onClose();
+		if (back != null) minecraft.gui.setScreen(back);
+		else super.onClose();
 	}
 
 	// ---- search ----------------------------------------------------------------------------------
