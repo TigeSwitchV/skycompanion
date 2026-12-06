@@ -92,7 +92,7 @@ public final class Health {
 		}
 	}
 
-	// ---- "A reader broke" alert (3.88.0, idea G33) ------------------------------------------------
+	// ---- "A reader broke" alert (3.93.0, idea G33) ------------------------------------------------
 
 	private static final java.util.Map<BrokeRule.Watch, Integer> secondsToday = new java.util.EnumMap<>(BrokeRule.Watch.class);
 	private static String secondsDay = "";
