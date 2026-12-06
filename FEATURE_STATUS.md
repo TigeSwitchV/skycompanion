@@ -938,7 +938,16 @@ Status: built, compiles, unit tests pass. Not yet checked in game. **The /loadou
 - Wrong Gear: loadouts can be marked as right per skill; with one marked and Hypixel's name known, the name is checked instead of every piece.
 - Tracker card subtitle shows the loadout (Settings > HUD switch), recap has a Loadout line. Never opens, swaps or clicks anything.
 
-## Hitbox outlines (mod 3.91.0, 2026-12-06)
+## SkyCompanion menus: title, pause, options, loading (mod 3.92.0, 2026-12-06)
+Status: built, compiles, unit tests pass, checked in the cloud client (title, pause, options and loading screens draw; buttons placed). Not yet checked in game by Tige. Decisions CM1 to CM7.
+- Title screen (direction A): crystal backdrop, logo, Singleplayer / Multiplayer / SkyCompanion dashboard, Options / Mods / Quit row, icon row; account + skin card and last session card on wide screens. Realms hidden.
+- Pause menu: just the buttons (Back to Game, Dashboard, HUD editor, Advancements, Statistics, Options, Disconnect and any other mod's) over the game's blur, no panel or cards (CM8).
+- Backdrop: pre-painted 2560x1440 crystal cavern, scaled to the window off the game thread (CM8).
+- Options: category list + quick video settings; screens behind it unchanged.
+- Loading screen: SkyCompanion logo and accent bar (second Mixin).
+- Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.
+
+## Hitbox outlines (mod 3.93.0, 2026-12-06)
 Status: built, compiles, unit tests pass, checked in the cloud test client (preview HITBOX3D: mobs boxed, armor stand only under All, boxes hidden behind leaves). Not yet checked in game. Special mobs only checked in preview (only the cow under an "Inquisitor" nametag boxed); real Hypixel nametags unconfirmed until Tige tries it. Decisions HB1 to HB5.
 - Box around each visible entity of the chosen kind (Mobs / Players / Dropped items / All) within range, anywhere, vanilla gizmos like the waypoints, never through walls. Invisible entities never boxed.
 - "Special mobs only" switch: slayer bosses / sea creatures / Diana mobs by nametag, each group switchable.

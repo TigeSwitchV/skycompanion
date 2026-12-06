@@ -41,7 +41,7 @@ public final class Preview {
 					(int) Math.floor(pz + fz * 8 - fx * 6));
 			return;
 		}
-		if (PAGE.equals("HITBOX3D")) { // mob hitbox outlines (3.91.0): a fresh singleplayer world with mobs in front
+		if (PAGE.equals("HITBOX3D")) { // mob hitbox outlines (3.93.0): a fresh singleplayer world with mobs in front
 			if (done) return;
 			if (mc.player == null) {
 				if (!worldStarted && mc.gui.screen() instanceof TitleScreen) {
@@ -148,7 +148,11 @@ public final class Preview {
 				String rest = PAGE.substring(2);
 				if (rest.equals("PROGRESSION")) dev.tige.coaltracker.progression.Progression.preview(); // 3.58.0: made-up guide and gear
 				if (rest.equals("HOME")) HomePages.homePreview = true; // V9 (3.49.0): made-up card values
-				if (rest.equals("HUD")) mc.gui.setScreen(new HudPreview());
+				if (rest.equals("PAUSE")) { // SkyCompanion pause menu (3.92.0), with made-up card values
+					HomePages.homePreview = true;
+					mc.pauseGame(false);
+				}
+				else if (rest.equals("HUD")) mc.gui.setScreen(new HudPreview());
 				else mc.gui.setScreen(new DashboardScreen(Pages.Page.valueOf(rest)));
 			}
 			else if (PAGE.equals("TOASTS_W")) dev.tige.coaltracker.toasts.Toasts.preview(); // toast notifications (V2, 3.44.0)
@@ -162,6 +166,11 @@ public final class Preview {
 		}
 		if (done || PAGE.isEmpty() || !(mc.gui.screen() instanceof TitleScreen)) return;
 		done = true;
+		if (PAGE.equals("MENU_TITLE")) return; // SkyCompanion title screen (3.92.0): it is already showing
+		if (PAGE.equals("MENU_OPTIONS")) {
+			mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(mc.gui.screen(), mc.options, false));
+			return;
+		}
 		if (PAGE.equals("MINION")) {
 			mc.gui.setScreen(dev.tige.coaltracker.minions.Minions.previewPanel());
 			return;

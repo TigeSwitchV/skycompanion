@@ -144,7 +144,7 @@ public class Config {
 			waypointColorLine = 0, waypointColorSaved = 0xFF55FFFF;
 	/** Beam of light up from each saved waypoint (the group not in a route, 3.4.1; Tige mainly wants it there). */
 	public boolean waypointBeaconSaved = true;
-	// Hitbox outlines (3.91.0, Tige's request of 2026-12-06). Never through walls; invisible entities never shown.
+	// Hitbox outlines (3.93.0, Tige's request of 2026-12-06). Never through walls; invisible entities never shown.
 	public boolean hitboxes = false;
 	/** Which entities get a box: mobs, players, dropped items or all. */
 	public dev.tige.coaltracker.hitbox.HitboxRules.Show hitboxShow = dev.tige.coaltracker.hitbox.HitboxRules.Show.MOBS;
@@ -275,6 +275,8 @@ public class Config {
 	public boolean icons = true;
 	/** Hypixel's skill colours for skill chips, the All-skills split, the skill drop-down and coins/hr lines (V25, 3.87.0). Off: the 3.86.0 colours. */
 	public boolean skillColors = true;
+	/** SkyCompanion title screen, pause menu, main Options screen and loading screen (3.92.0, Tige's pick of 2026-12-06). Off: the game's own menus. */
+	public boolean customMenus = true;
 	/** Cards on the dashboard Home page, in order (V9, 3.49.0). Null = the starting six ({@code HomeLayout.DEFAULT}). Names of {@code gui.HomeCard}. */
 	public java.util.List<String> homeCards = null;
 	public enum HudStyle { CARDS, CLASSIC }

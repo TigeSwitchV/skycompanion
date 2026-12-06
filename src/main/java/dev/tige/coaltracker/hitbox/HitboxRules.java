@@ -1,7 +1,7 @@
 package dev.tige.coaltracker.hitbox;
 
 /**
- * Which entities get a hitbox outline (3.91.0, Tige's request of 2026-12-06). Pure so the rules are
+ * Which entities get a hitbox outline (3.93.0, Tige's request of 2026-12-06). Pure so the rules are
  * tested. Whatever is picked, invisible entities are never boxed (Hypixel's 2021 SkyBlock ruling bans
  * showing them; this also skips Hypixel's invisible nametag armor stands), the player's own box is
  * never drawn, and the boxes are never drawn through walls.

@@ -513,6 +513,8 @@ public final class SystemPages {
 			actions.lookChanged();
 		})));
 		rows.add(new Row.Note("Each skill in the colour Hypixel gives it: Mining gold, Fishing aqua, Foraging dark green, Slayer red (Combat), Dungeons dark red, Diana yellow. With a skill picked in the sidebar the whole dashboard takes its colour; under All skills and on the HUD your own accent colour stays. Off: the old colours, your accent everywhere.", Theme.MUTED));
+		rows.add(new Row.Toggle("SkyCompanion menus", cfg.customMenus, saving(() -> cfg.customMenus = !cfg.customMenus)));
+		rows.add(new Row.Note("The title screen, pause menu, main Options screen and loading screen in SkyCompanion's look, with the crystal background. Every button still does what the game's own does. Off: the game's own menus (from the next time one opens).", Theme.MUTED));
 		Theme.Base[] bases = Theme.Base.values();
 		List<String> baseNames = new ArrayList<>();
 		for (Theme.Base b : bases) baseNames.add(b.label);
@@ -549,7 +551,7 @@ public final class SystemPages {
 		return rows;
 	}
 
-	/** Hitbox outlines (3.91.0). */
+	/** Hitbox outlines (3.93.0). */
 	private static void hitboxRows(Config cfg, Actions actions, List<Row> rows) {
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Hitboxes"));

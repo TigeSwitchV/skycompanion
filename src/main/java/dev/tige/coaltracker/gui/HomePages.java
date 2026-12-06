@@ -99,6 +99,11 @@ public final class HomePages {
 	}
 
 	/** One card's numbers, read from the same shared data its page uses. Never calculates on its own beyond picking. */
+	/** One Home card's value, for the SkyCompanion title and pause screens (3.92.0). */
+	public static Row.Tile tileFor(HomeCard c, long now) {
+		return tile(c, now);
+	}
+
 	static Row.Tile tile(HomeCard c, long now) {
 		try {
 			return switch (c) {
