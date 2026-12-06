@@ -120,6 +120,8 @@ public class Config {
 	public java.util.Map<String, java.util.Map<String, dev.tige.coaltracker.hud.HudPlacement>> hudLayouts = new java.util.LinkedHashMap<>();
 	/** Switch the HUD layout with the activity (3.34.0). Off: every activity uses the Anywhere layout. */
 	public boolean hudPerActivity = true;
+	/** Loadout awareness (3.84.0, idea V26): the loadout worn now in the tracker card's subtitle. */
+	public boolean loadoutChip = true;
 	/** Show saved waypoints and the followed route as markers over the world. */
 	public boolean showWaypoints = true;
 	// Route waypoints in the Skyblocker style (3.4.0, Tige's request of 2026-11-22). Old config files load these defaults.
@@ -257,7 +259,7 @@ public class Config {
 	public boolean animations = true;
 	/** Item icons beside sidebar pages, section titles and HUD card titles (V7, 3.47.0). Off: the 3.46.0 look. */
 	public boolean icons = true;
-	/** V28 (3.83.0): per-hour sparklines on HUD cards (Tracker coins/hr, Fishing, Foraging, Slayer, Diana). Off: no lines. */
+	/** V28 (3.86.0): per-hour sparklines on HUD cards (Tracker coins/hr, Fishing, Foraging, Slayer, Diana). Off: no lines. */
 	public boolean cardSparklines = true;
 	/** Cards on the dashboard Home page, in order (V9, 3.49.0). Null = the starting six ({@code HomeLayout.DEFAULT}). Names of {@code gui.HomeCard}. */
 	public java.util.List<String> homeCards = null;

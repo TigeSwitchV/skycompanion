@@ -3,7 +3,7 @@ package dev.tige.coaltracker.hud;
 import java.util.Arrays;
 
 /**
- * V28 (3.83.0): a running count (sea creatures, logs, bosses, burrows) against active time, kept in memory
+ * V28 (3.86.0): a running count (sea creatures, logs, bosses, burrows) against active time, kept in memory
  * for one HUD card's sparkline. A point is added only after {@link #SPACING_MS} more active time, so feeding it
  * on every HUD model rebuild costs almost nothing; the per-hour line is rebuilt only when a point is added.
  * A count or active time that goes backwards means a new session, so the series starts over. No game classes.

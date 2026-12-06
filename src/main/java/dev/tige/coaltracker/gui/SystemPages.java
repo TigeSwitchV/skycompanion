@@ -586,6 +586,8 @@ public final class SystemPages {
 			dev.tige.coaltracker.hud.HudManager.rebuild(net.minecraft.client.Minecraft.getInstance());
 		})));
 		rows.add(new Row.Note("Mining, fishing, foraging, slayer, dungeons and Diana each keep their own HUD layout; Anywhere is used otherwise. Pick the layout to edit at the top of /skycompanion edit. Off: one layout everywhere.", Theme.MUTED));
+		rows.add(new Row.Toggle("Show my loadout on the tracker card", cfg.loadoutChip, saving(() -> cfg.loadoutChip = !cfg.loadoutChip)));
+		rows.add(new Row.Note("The loadout you wear (Hypixel's /loadout name, or the saved Wrong Gear set it matches) after the area in the tracker card's subtitle.", Theme.MUTED));
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Where cards show"));

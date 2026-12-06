@@ -375,7 +375,7 @@ public final class HudText {
 
 	// ---- card style (3.0.0) --------------------------------------------------------------------
 
-	// V28 (3.83.0): each activity card's own per-hour line, fed by the card's text builder above (a few times a second).
+	// V28 (3.86.0): each activity card's own per-hour line, fed by the card's text builder above (a few times a second).
 	static final CountSeries FISH_LINE = new CountSeries();
 	static final CountSeries FORAGE_LINE = new CountSeries();
 	static final CountSeries SLAYER_LINE = new CountSeries();
@@ -449,6 +449,10 @@ public final class HudText {
 		String title = Mod.miningSession() ? "Coal Tracker" : act.label + " Tracker";
 		String area = Mod.LOCATION.area() == null ? "" : Mod.LOCATION.area();
 		String sub = (area.isEmpty() ? "" : area + " · ") + dev.tige.coaltracker.gui.Pages.viewName();
+		if (Mod.cfg.loadoutChip && Mod.sessions != null && !Mod.sessions.loadoutNow().isEmpty()) {
+			sub += " · " + Mod.sessions.loadoutNow();
+			sub = dev.tige.coaltracker.gui.Ui.fit(sub, dev.tige.coaltracker.gui.Ui.Weight.REGULAR, dev.tige.coaltracker.gui.Ui.Size.SMALL, HudCards.TRACKER_WIDTH - 2 * HudCards.PAD);
+		}
 		String status;
 		int statusColor;
 		if (Mod.TRACKER.stopped) { status = "Stopped"; statusColor = dev.tige.coaltracker.gui.Theme.BAD; }
