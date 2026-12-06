@@ -941,7 +941,8 @@ Status: built, compiles, unit tests pass. Not yet checked in game. **The /loadou
 ## SkyCompanion menus: title, pause, options, loading (mod 3.92.0, 2026-12-06)
 Status: built, compiles, unit tests pass, checked in the cloud client (title, pause, options and loading screens draw; buttons placed). Not yet checked in game by Tige. Decisions CM1 to CM7.
 - Title screen (direction A): crystal backdrop, logo, Singleplayer / Multiplayer / SkyCompanion dashboard, Options / Mods / Quit row, icon row; account + skin card and last session card on wide screens. Realms hidden.
-- Pause menu: one panel with Back to Game, Dashboard, HUD editor, Advancements, Statistics, Options, Disconnect and any other mod's buttons; buffs/events and this-session cards on wide screens; FPS / ping / TPS pills on servers.
+- Pause menu: just the buttons (Back to Game, Dashboard, HUD editor, Advancements, Statistics, Options, Disconnect and any other mod's) over the game's blur, no panel or cards (CM8).
+- Backdrop: pre-painted 2560x1440 crystal cavern, scaled to the window off the game thread (CM8).
 - Options: category list + quick video settings; screens behind it unchanged.
 - Loading screen: SkyCompanion logo and accent bar (second Mixin).
 - Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.

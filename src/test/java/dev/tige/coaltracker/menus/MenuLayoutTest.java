@@ -47,4 +47,17 @@ class MenuLayoutTest {
 		assertTrue(MenuLayout.sidesFit(640, 190, 124, 8));
 		assertFalse(MenuLayout.sidesFit(400, 190, 124, 8));
 	}
+
+	@Test
+	void coverKeepsTheScreenShape() {
+		assertEquals(new MenuLayout.Box(0, 0, 2560, 1440), MenuLayout.cover(2560, 1440, 1920, 1080));
+		// Ultrawide: full width, cut from the top more than the bottom.
+		MenuLayout.Box wide = MenuLayout.cover(2560, 1440, 3440, 1440);
+		assertEquals(2560, wide.w());
+		assertEquals(1072, wide.h());
+		assertEquals(276, wide.y());
+		// Tall window: full height, centred across.
+		MenuLayout.Box tall = MenuLayout.cover(2560, 1440, 1000, 1000);
+		assertEquals(new MenuLayout.Box(560, 0, 1440, 1440), tall);
+	}
 }

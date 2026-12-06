@@ -47,4 +47,18 @@ public final class MenuLayout {
 	public static boolean sidesFit(int screenWidth, int centre, int side, int gap) {
 		return screenWidth >= centre + 2 * (side + 2 * gap);
 	}
+
+	/**
+	 * The part of a srcW x srcH picture that covers a dstW x dstH screen without stretching: the
+	 * largest box of the screen's shape, centred across and kept low (three quarters of the spare
+	 * height goes above), so the crystals at the bottom stay in view.
+	 */
+	public static Box cover(int srcW, int srcH, int dstW, int dstH) {
+		if ((long) srcW * dstH > (long) srcH * dstW) {
+			int w = Math.max(1, (int) Math.round(srcH * (double) dstW / dstH));
+			return new Box((srcW - w) / 2, 0, w, srcH);
+		}
+		int h = Math.max(1, (int) Math.round(srcW * (double) dstH / dstW));
+		return new Box(0, (int) Math.round((srcH - h) * 0.75), srcW, h);
+	}
 }

@@ -74,6 +74,7 @@ public final class MenuSkin {
 		for (GuiEventListener l : children) {
 			if (!(l instanceof AbstractWidget w) || !w.visible) continue;
 			if (styled(w)) draw(g, w, styles.getOrDefault(w, Style.NORMAL), mx, my);
+			else if (w instanceof PlainTextButton) plainText(g, w, mx, my);
 			else w.extractRenderState(g, mx, my, a);
 		}
 	}
@@ -91,12 +92,18 @@ public final class MenuSkin {
 			return;
 		}
 		if (style == Style.PRIMARY && on) {
+			// Soft accent glow under the main button, stronger on hover, and a light top edge.
+			Paint.shadow(g, x0, y0 + 1, x1, y1 + 1, RADIUS, hover ? 7 : 5, Theme.alpha(Theme.ACCENT, hover ? 0x70 : 0x40));
 			Paint.box(g, x0, y0, x1, y1, RADIUS, hover ? lighter(Theme.ACCENT) : Theme.ACCENT);
+			Paint.box(g, x0 + RADIUS, y0 + 0.5f, x1 - RADIUS, y0 + 1.5f, 0.5f, 0x40FFFFFF);
 			Ui.centered(g, label, (x0 + x1) / 2f, ty, Theme.NAV | 0xFF000000, Weight.SEMIBOLD);
 			return;
 		}
-		int fill = !on ? Theme.alpha(Theme.PANEL, 0xA0) : hover ? Theme.PANEL_HOVER : Theme.alpha(Theme.PANEL, 0xE6);
-		Paint.panel(g, x0, y0, x1, y1, RADIUS, fill, hover ? Theme.ACCENT : Theme.BORDER);
+		// Glass: a see-through dark fill, a faint light border and top edge; the accent shows on hover.
+		if (hover) Paint.shadow(g, x0, y0, x1, y1, RADIUS, 5, Theme.alpha(Theme.ACCENT, 0x30));
+		int fill = !on ? Theme.alpha(Theme.PANEL, 0x80) : hover ? Theme.alpha(Theme.PANEL_HOVER, 0xE0) : Theme.alpha(Theme.PANEL, 0xB8);
+		Paint.panel(g, x0, y0, x1, y1, RADIUS, fill, hover ? Theme.alpha(Theme.ACCENT, 0xC0) : GLASS_EDGE);
+		if (on) Paint.box(g, x0 + RADIUS, y0 + 1f, x1 - RADIUS, y0 + 2f, 0.5f, GLASS_TOP);
 		if (w instanceof AbstractSliderButton s) {
 			double v = sliderValue(s);
 			if (v >= 0) {
@@ -110,9 +117,22 @@ public final class MenuSkin {
 		Ui.centered(g, label, (x0 + x1) / 2f, ty, colour, Weight.SEMIBOLD);
 	}
 
+	/** Faint white edges of the glass buttons and cards. */
+	static final int GLASS_EDGE = 0x24FFFFFF, GLASS_TOP = 0x10FFFFFF;
+
+	/** Plain text links (the title screen's copyright line): small muted Inter, lighter on hover. */
+	static void plainText(GuiGraphicsExtractor g, AbstractWidget w, int mx, int my) {
+		boolean hover = mx >= w.getX() && my >= w.getY() && mx < w.getRight() && my < w.getBottom();
+		String label = text(w.getMessage());
+		float tw = Ui.width(label, Weight.REGULAR, Ui.Size.SMALL);
+		float x = w.getRight() - tw - 1, y = w.getY() + (w.getHeight() - 6) / 2f;
+		Ui.text(g, label, x, y, hover ? Theme.TEXT : Theme.MUTED, Weight.REGULAR, Ui.Size.SMALL);
+		if (hover) Paint.box(g, x, y + 7.5f, x + tw, y + 8.25f, 0, Theme.alpha(Theme.TEXT, 0x90));
+	}
+
 	/** The colour a little lighter, for a hovered accent button. */
 	static int lighter(int argb) {
-		return (argb & 0xFF000000) | (BackdropArt.mix(argb & 0xFFFFFF, 0xFFFFFF, 0.15) & 0xFFFFFF);
+		return (argb & 0xFF000000) | (mix(argb & 0xFFFFFF, 0xFFFFFF, 0.15) & 0xFFFFFF);
 	}
 
 	/** A slider's position (0 to 1), or -1 if it cannot be read. */
@@ -136,13 +156,23 @@ public final class MenuSkin {
 
 	/** A card: dark rounded box with a thin border and a soft shadow. */
 	public static void card(GuiGraphicsExtractor g, float x0, float y0, float x1, float y1) {
-		Paint.shadow(g, x0, y0, x1, y1, 6, 8, 0x50000000);
-		Paint.panel(g, x0, y0, x1, y1, 6, Theme.alpha(Theme.PANEL, 0xEE), Theme.BORDER);
+		Paint.shadow(g, x0, y0 + 2, x1, y1 + 2, 6, 12, 0x60000000);
+		Paint.panel(g, x0, y0, x1, y1, 6, Theme.alpha(Theme.PANEL, 0xC8), GLASS_EDGE);
+		Paint.box(g, x0 + 6, y0 + 1f, x1 - 6, y0 + 2f, 0.5f, GLASS_TOP);
 	}
 
 	/** A card's small heading with the accent dot. */
 	public static void heading(GuiGraphicsExtractor g, String text, float x, float y, int dot) {
 		Paint.circle(g, x + 1.5f, y + 3f, 1.5f, dot);
 		Ui.text(g, text, x + 6, y, Theme.MUTED, Weight.SEMIBOLD, Ui.Size.SMALL);
+	}
+
+	/** Mixes two RGB colours, t = 0 gives a and 1 gives b. */
+	static int mix(int a, int b, double t) {
+		t = Math.max(0, Math.min(1, t));
+		int r = (int) Math.round(((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t);
+		int g = (int) Math.round(((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t);
+		int bl = (int) Math.round((a & 0xFF) * (1 - t) + (b & 0xFF) * t);
+		return (r << 16) | (g << 8) | bl;
 	}
 }
