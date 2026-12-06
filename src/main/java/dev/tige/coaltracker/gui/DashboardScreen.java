@@ -287,6 +287,19 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	}
 
 	@Override
+	public void removed() {
+		// V25: the HUD and other screens keep the player's own accent.
+		Theme.useAccent(Mod.cfg.accentColor);
+		super.removed();
+	}
+
+	/** V25: the dashboard accent is the sidebar skill's colour (one int compare a frame, no allocation). */
+	private static void syncSkillAccent() {
+		int want = 0xFF000000 | SkillColors.dashboardAccent(Mod.cfg.skillColors, ProfitPages.activityOf(Pages.skillFilter()), Mod.cfg.accentColor);
+		if (Theme.ACCENT != want) Theme.useAccent(want);
+	}
+
+	@Override
 	public void onClose() {
 		lastPage = page;
 		Mod.cfg.save();
@@ -724,6 +737,12 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		return 0;
 	}
 
+	/** The colour of a skill drop-down entry (V25): the skill's colour, the accent for All skills. */
+	private static int skillLabelColor(int k) {
+		if (k <= 0 || k >= SKILL_VALUES.length) return 0xFF000000 | Mod.cfg.accentColor;
+		return ProfitPages.skillColor(ProfitPages.activityOf(Pages.Group.valueOf(SKILL_VALUES[k])));
+	}
+
 	private void pickSkill(int i) {
 		skillOpen = false;
 		if (i == skillIndex()) return;
@@ -755,6 +774,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
 		super.extractRenderState(g, mx, my, partialTick);
+		syncSkillAccent();
 		mouseX = mx;
 		mouseY = my;
 		float r = 8f;
@@ -877,7 +897,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 				Paint.line(g, l[0] + 7, ry + 6.5f, l[0] + 9f, ry + 8.5f, 0.7f, Theme.ACCENT);
 				Paint.line(g, l[0] + 9f, ry + 8.5f, l[0] + 13f, ry + 4f, 0.7f, Theme.ACCENT);
 			}
-			Ui.text(g, SKILL_LABELS[k], l[0] + 17, ry + 3, on ? Theme.ACCENT : Theme.TEXT, on ? Weight.SEMIBOLD : Weight.REGULAR);
+			Ui.text(g, SKILL_LABELS[k], l[0] + 17, ry + 3, k > 0 && Mod.cfg.skillColors ? skillLabelColor(k) : on ? Theme.ACCENT : Theme.TEXT, on ? Weight.SEMIBOLD : Weight.REGULAR);
 		}
 		if (reveal) g.disableScissor();
 	}
@@ -913,7 +933,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		Paint.panel(g, sk[0], sk[1], sk[2], sk[3], 4f, skHover ? Theme.PANEL_HOVER : Theme.PANEL,
 				skillOpen ? Theme.alpha(Theme.ACCENT, 0x90) : skHover ? Theme.DIM : Theme.BORDER);
 		Ui.text(g, "Skill", sk[0] + 7, sk[1] + 3, Theme.MUTED, Weight.REGULAR);
-		Ui.text(g, SKILL_LABELS[skillIndex()], sk[0] + 9 + Ui.width("Skill", Weight.REGULAR), sk[1] + 3, Theme.ACCENT, Weight.SEMIBOLD);
+		Ui.text(g, SKILL_LABELS[skillIndex()], sk[0] + 9 + Ui.width("Skill", Weight.REGULAR), sk[1] + 3, skillLabelColor(skillIndex()), Weight.SEMIBOLD);
 		// Chevron like the page drop-downs: down when closed, up while open.
 		float tip = skillOpen ? 4.5f : 7f, ends = skillOpen ? 7f : 4.5f;
 		int chev = skillOpen ? Theme.ACCENT : Theme.MUTED;
