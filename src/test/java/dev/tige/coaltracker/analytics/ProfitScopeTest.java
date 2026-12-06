@@ -94,4 +94,42 @@ class ProfitScopeTest {
 		assertSame(mining, ProfitScope.skillLifetime(Activity.MINING, mining, others).stats());
 		assertEquals(0, ProfitScope.skillLifetime(Activity.DIANA, mining, others).stats().coins, 1e-9);
 	}
+
+	static SessionSummary mined(String id, String material, long start, double coins) {
+		JsonObject raw = new JsonObject();
+		raw.addProperty("activity", Activity.MINING.key);
+		long[] units = new long[MaterialRegistry.size()];
+		double[] by = new double[MaterialRegistry.size()];
+		int i = MaterialRegistry.byKey(material).index;
+		units[i] = 10;
+		by[i] = coins;
+		return new SessionSummary(id, start, start + 60_000, 60_000, coins, 0, false, "", units, by, new long[0], new double[0], raw);
+	}
+
+	@Test
+	void methodSessionPicksTheNewestOfThatMethod() {
+		var mm = dev.tige.coaltracker.data.MiningMethod.class;
+		List<SessionSummary> saved = List.of(mined("c2", "COAL", 3_000, 50), mined("g1", "RUBY", 2_000, 700), mined("c1", "COAL", 1_000, 40));
+		Stats run = running(10, 1_000);
+		var r = ProfitScope.methodSession(dev.tige.coaltracker.data.MiningMethod.GEMSTONES, run, dev.tige.coaltracker.data.MiningMethod.COAL, true, true, saved, null);
+		assertEquals(ProfitScope.Kind.LAST, r.kind());
+		assertEquals(700, r.stats().coins, 1e-9);
+		var running = ProfitScope.methodSession(dev.tige.coaltracker.data.MiningMethod.COAL, run, dev.tige.coaltracker.data.MiningMethod.COAL, true, true, saved, null);
+		assertEquals(ProfitScope.Kind.RUNNING, running.kind());
+		var none = ProfitScope.methodSession(dev.tige.coaltracker.data.MiningMethod.MITHRIL, run, dev.tige.coaltracker.data.MiningMethod.COAL, true, true, saved, null);
+		assertEquals(ProfitScope.Kind.NONE, none.kind());
+		assertNotNull(mm);
+	}
+
+	@Test
+	void methodLifetimeAddsUpEverySessionOfThatMethod() {
+		List<SessionSummary> saved = List.of(mined("c2", "COAL", 3_000, 50), mined("g1", "RUBY", 2_000, 700), mined("c1", "COAL", 1_000, 40),
+				saved("f1", Activity.FISHING, 500, 999, 60_000));
+		Stats run = running(10, 1_000);
+		var r = ProfitScope.methodLifetime(dev.tige.coaltracker.data.MiningMethod.COAL, run, dev.tige.coaltracker.data.MiningMethod.COAL, true, true, saved, "c2");
+		assertEquals(ProfitScope.Kind.LIFETIME, r.kind());
+		assertEquals(40 + 10, r.stats().coins, 1e-9); // c2 is the running session's own file
+		var g = ProfitScope.methodLifetime(dev.tige.coaltracker.data.MiningMethod.GEMSTONES, run, dev.tige.coaltracker.data.MiningMethod.COAL, true, true, saved, "c2");
+		assertEquals(700, g.stats().coins, 1e-9);
+	}
 }
