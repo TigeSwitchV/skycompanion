@@ -1,5 +1,5 @@
 {
- "comment": "Shared by the mod (MissingListTest) and the website (accessories.test.ts). Expected values worked out by hand. Counts are families. Plans since 3.72.0 (no double buys, extras: top tier only, sell the old tier, bag slots) were produced by MpPlan, checked by hand and confirmed by the website's own planToTarget.",
+ "comment": "Shared by the mod (MissingListTest) and the website (accessories.test.ts). Expected values worked out by hand. Counts are families. Plans since 3.72.0 (no double buys, extras: top tier only, sell the old tier, bag slots) (3.75.0 adds buy-and-recomb moves, per-plan owned and mpToMax, checked by hand) were produced by MpPlan, checked by hand and confirmed by the website's own planToTarget.",
  "catalog": {
   "formatVersion": 1,
   "hypixelLastUpdated": 1,
@@ -173,7 +173,8 @@
      "upgradeFrom": null,
      "recomb": false
     }
-   ]
+   ],
+   "mpToMax": 86
   },
   {
    "name": "coins per MP, soulbound free",
@@ -242,7 +243,8 @@
      "upgradeFrom": null,
      "recomb": false
     }
-   ]
+   ],
+   "mpToMax": 86
   },
   {
    "name": "max tier, most expensive, no rift",
@@ -303,7 +305,8 @@
      "upgradeFrom": null,
      "recomb": false
     }
-   ]
+   ],
+   "mpToMax": 70
   },
   {
    "name": "no soulbound, discontinued shown",
@@ -372,7 +375,8 @@
      "upgradeFrom": null,
      "recomb": false
     }
-   ]
+   ],
+   "mpToMax": 86
   },
   {
    "name": "owned talisman already recombobulated",
@@ -435,7 +439,8 @@
      "upgradeFrom": null,
      "recomb": false
     }
-   ]
+   ],
+   "mpToMax": 84
   },
   {
    "name": "recombs off",
@@ -496,7 +501,8 @@
      "upgradeFrom": null,
      "recomb": false
     }
-   ]
+   ],
+   "mpToMax": 60
   }
  ],
  "recombPrice": 5000000,
@@ -917,6 +923,70 @@
    "freeSlotsLeft": 0,
    "dropped": 0,
    "startMp": null
+  },
+  {
+   "name": "owned Ring recombobulated: Artifact only helps when recombobulated too",
+   "options": {
+    "sort": "CHEAPEST",
+    "maxTierOnly": false,
+    "soulboundFree": false,
+    "hideSoulbound": false,
+    "hideRift": false,
+    "showDiscontinued": false,
+    "showRecombs": true
+   },
+   "owned": [
+    "FEATHER_RING"
+   ],
+   "recombed": [
+    "FEATHER_RING"
+   ],
+   "startMp": null,
+   "target": 24,
+   "expect": [
+    {
+     "id": "WOLF_RING",
+     "recomb": false,
+     "mpGain": 8,
+     "price": 3000,
+     "mpAfter": 16,
+     "coinsAfter": 3000,
+     "upgradeFrom": null
+    },
+    {
+     "id": "WOLF_RING",
+     "recomb": true,
+     "mpGain": 4,
+     "price": 5000000,
+     "mpAfter": 20,
+     "coinsAfter": 5003000,
+     "upgradeFrom": null
+    },
+    {
+     "id": "FEATHER_ARTIFACT",
+     "recomb": false,
+     "mpGain": 0,
+     "price": 50000,
+     "mpAfter": 20,
+     "coinsAfter": 5053000,
+     "upgradeFrom": "Feather Ring"
+    },
+    {
+     "id": "FEATHER_ARTIFACT",
+     "recomb": true,
+     "mpGain": 4,
+     "price": 5000000,
+     "mpAfter": 24,
+     "coinsAfter": 10053000,
+     "upgradeFrom": null
+    }
+   ],
+   "reached": true,
+   "endMp": 24,
+   "cost": 10053000,
+   "notCountedMp": 15,
+   "notCountedCount": 2,
+   "dropped": 1
   }
  ]
 }

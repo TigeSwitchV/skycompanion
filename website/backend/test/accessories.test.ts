@@ -28,6 +28,7 @@ describe('missing accessories (must match the mod MissingList)', () => {
 			expect(r.missingCount, c.name).toBe(c.missingCount);
 			expect(r.recombCount, c.name).toBe(c.recombCount);
 			expect(r.mpToGain).toBe(c.mpToGain);
+			expect(r.mpToMax, c.name).toBe(c.mpToMax);
 			expect(r.pricedCost).toBeCloseTo(c.pricedCost, 6);
 		}
 	});
@@ -36,8 +37,9 @@ describe('missing accessories (must match the mod MissingList)', () => {
 		for (const c of golden.currentMp) expect(currentMp(cat, owned, new Set<string>(c.recombed))).toBe(c.mp);
 		for (const c of golden.plans) {
 			const rec = new Set<string>(c.recombed);
-			const start = c.startMp ?? currentMp(cat, owned, rec);
-			const p = planToTarget(cat, owned, rec, bin, golden.recombPrice, c.options as Options, start, c.target, c.extras ?? NO_EXTRAS);
+			const own = c.owned ? new Set<string>(c.owned) : owned;
+			const start = c.startMp ?? currentMp(cat, own, rec);
+			const p = planToTarget(cat, own, rec, bin, golden.recombPrice, c.options as Options, start, c.target, c.extras ?? NO_EXTRAS);
 			expect(p.steps.map((s) => s.id + (s.recomb ? '(R)' : '')), c.name).toEqual(c.expect.map((x: { id: string; recomb: boolean }) => x.id + (x.recomb ? '(R)' : '')));
 			c.expect.forEach((x: { mpGain: number; price: number; mpAfter: number; coinsAfter: number; upgradeFrom: string | null }, i: number) => {
 				const s = p.steps[i];

@@ -24,7 +24,7 @@ interface Report {
 	bag: { profile: string; totalPages: number; pagesRead: number; oldestRead: number } | null;
 	bags: number;
 	ahAt: number | null;
-	result: { entries: Entry[]; ownedCount: number; activeCount: number; missingCount: number; recombCount: number; mpToGain: number; pricedCost: number; pricedCount: number } | null;
+	result: { entries: Entry[]; ownedCount: number; activeCount: number; missingCount: number; recombCount: number; mpToGain: number; pricedCost: number; pricedCount: number; mpToMax?: number } | null;
 }
 
 /** Rarity colours as in game (Hypixel's colour codes). */
@@ -221,7 +221,7 @@ export default function Accessories() {
 			<Grid cols={4}>
 				<Stat label="Owned" value={data.bag ? `${r.ownedCount} / ${r.activeCount}` : '–'} sub={data.bag ? `tiers count once, bag read ${ago(data.bag.oldestRead)}` : 'tiers count once'} />
 				<Stat label="Missing" value={r.missingCount} sub={r.recombCount ? `+ ${r.recombCount} to recombobulate` : undefined} />
-				<Stat label="Accessory Power to gain" value={`+${r.mpToGain}`} />
+				<Stat label="Accessory Power to max" value={`+${r.mpToMax ?? r.mpToGain}`} sub={`best tier of everything${showRecombs ? ', recombobulated' : ''}; the list below adds +${r.mpToGain}`} />
 				<Stat label="Cost of priced ones" value={r.pricedCount ? short(r.pricedCost) : '–'} sub={`${r.pricedCount} with an AH price`} />
 			</Grid>
 			{data.mp && (
