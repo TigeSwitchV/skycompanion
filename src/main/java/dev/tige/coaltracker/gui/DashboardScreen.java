@@ -145,6 +145,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	 * skill picked in the sidebar (Account History and Compare Skills are History / Analytics under All).
 	 */
 	static Pages.Page normalize(Pages.Page p) {
+		if (p == Pages.Page.OVERVIEW) return Pages.Page.PROFIT; // folded into the Profit Tracker (3.77.0)
 		if (p == null || !Pages.MERGED.contains(p)) return p;
 		Mod.cfg.menuSkill = p.group.skill ? p.group.name() : null;
 		return Pages.sidebarPage(p);
@@ -157,7 +158,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		y0 = (height - h) / 2;
 		x1 = x0 + w;
 		y1 = y0 + h;
-		if (!Pages.visible(page)) page = Pages.Page.OVERVIEW;
+		if (!Pages.visible(page)) page = Pages.Page.PROFIT;
 		int pages = Pages.visiblePages().size(), groups = 0;
 		Pages.Group last = null;
 		for (Pages.Page p : Pages.visiblePages()) if (p.group != last) { last = p.group; groups++; }
@@ -193,7 +194,30 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		searchFocused = false;
 	}
 
+	/** The page heading, worked out when the page is rebuilt rather than every frame. */
+	private String headTitle = "", headDesc = "", headChip = null;
+	private int headTitleW = 0, headChipW = 0, headChipColor = 0;
+
+	private void refreshHeading() {
+		Pages.Page shown = Pages.resolved(page);
+		headTitle = shown.title;
+		headDesc = shown.description;
+		headTitleW = Ui.width(headTitle, Weight.SEMIBOLD, Ui.Size.MEDIUM);
+		Pages.Group f = Pages.skillFilter();
+		if (f != null) {
+			headChip = f.title;
+			headChipColor = ProfitPages.skillColor(ProfitPages.activityOf(f));
+		} else if (ProfitPages.SKILL_AWARE.contains(shown)) {
+			headChip = "All skills";
+			headChipColor = Theme.MUTED;
+		} else {
+			headChip = null;
+		}
+		headChipW = headChip == null ? 0 : Ui.width(headChip, Weight.SEMIBOLD, Ui.Size.SMALL);
+	}
+
 	private void refresh() {
+		refreshHeading();
 		rows = searching() ? searchRows(query) : Pages.build(page, this);
 		status = Pages.status();
 		statusText = Ui.fit(status.value(), Weight.SEMIBOLD, Theme.NAV_WIDTH - 36);
@@ -632,7 +656,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	/** The Session / Lifetime switch: {x0, y0, x1, y1, middle}. */
 	/** Audit U4 (3.62.0): the Session / Lifetime switch only shows on the pages it changes (and the HUD with them). */
 	private boolean viewSwitchShown() {
-		return !searching() && (page == Pages.Page.HOME || page == Pages.Page.OVERVIEW || page == Pages.Page.PROFIT || page == Pages.Page.COLLECTION);
+		return !searching() && (page == Pages.Page.HOME || page == Pages.Page.PROFIT || page == Pages.Page.COLLECTION);
 	}
 
 	private int[] viewSwitch() {
@@ -684,14 +708,15 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		Mod.cfg.menuSkill = SKILL_VALUES[i];
 		Mod.cfg.save();
 		pageShown();
-		if (!Pages.visible(page)) {
-			page = Pages.Page.OVERVIEW;
+		Pages.Page next = Pages.afterSkillChange(page);
+		if (next != page) {
+			page = next;
 			lastPage = page;
 			scroll = 0;
 			Pages.opened(page);
-		} else if (page == Pages.Page.HISTORY || page == Pages.Page.ANALYTICS) {
+		} else if (ProfitPages.SKILL_AWARE.contains(page) || page == Pages.Page.HISTORY || page == Pages.Page.ANALYTICS) {
 			scroll = 0;
-			Pages.opened(page); // now shows another skill's sessions
+			Pages.opened(page); // now shows another skill's numbers
 		}
 		init();
 	}
@@ -726,11 +751,16 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		// Page heading
 		int hx = contentX0(), hy = y0 + TOP_BAR;
 		g.fill(mainX + 1, hy, x1 - 1, hy + 1, Theme.LINE);
-		Pages.Page shownPage = Pages.resolved(page);
-		String title = searching() ? "Search" : shownPage.title;
-		String desc = searching() ? "Settings and pages matching your search." : shownPage.description;
+		String title = searching() ? "Search" : headTitle;
+		String desc = searching() ? "Settings and pages matching your search." : headDesc;
 		Ui.text(g, title, hx, hy + 6, Theme.TEXT, Weight.SEMIBOLD, Ui.Size.MEDIUM);
 		Ui.text(g, desc, hx, hy + 21, Theme.MUTED, Weight.REGULAR);
+		// Skill chip (3.77.0): which skill the page shows, in that skill's colour.
+		if (!searching() && headChip != null) {
+			int cx0 = hx + headTitleW + 8, cw = headChipW + 10;
+			Paint.box(g, cx0, hy + 6, cx0 + cw, hy + 17, 3f, Theme.alpha(headChipColor, 0x30));
+			Ui.text(g, headChip, cx0 + 5, hy + 7.5f, headChipColor, Weight.SEMIBOLD, Ui.Size.SMALL);
+		}
 		g.fill(mainX + 1, hy + PAGE_HEAD, x1 - 1, hy + PAGE_HEAD + 1, Theme.LINE);
 
 		// Page content. Nothing under an open drop-down list shows hover.

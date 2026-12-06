@@ -85,8 +85,11 @@ public final class LivePages {
 	static String gearMessage = "";
 
 	/** Rare drop log page: which activity is shown (null = all), kept while the game runs. */
-	static String dropActivity = null;
-	static final String[] DROP_ACTS = {null, "mining", "fishing", "foraging", "slayer", "dungeons", "diana", dev.tige.coaltracker.drops.DropLog.OTHER};
+	/** The skill whose drops show: follows the sidebar skill switch since 3.77.0 (it had its own drop-down). */
+	static String dropActivity() {
+		dev.tige.coaltracker.data.Activity a = ProfitPages.activityOf(skillFilter());
+		return a == null ? null : a.key;
+	}
 	static final long[] DROP_HIDE = {0, 100_000, 1_000_000, 10_000_000};
 	static final long[] DROP_TOAST = {0, 100_000, 1_000_000, 10_000_000, -1};
 	static final long[] DROP_SHOT = {1_000_000, 10_000_000, 50_000_000, 100_000_000};
@@ -111,9 +114,9 @@ public final class LivePages {
 		List<dev.tige.coaltracker.drops.DropLog.ItemStat> items;
 		List<dev.tige.coaltracker.drops.DropLog.Entry> all;
 		synchronized (log) {
-			shown = log.view(profile, dropActivity, Mod.cfg.rareDropHideUnder);
-			all = log.view(profile, dropActivity, 0);
-			items = log.byItem(profile, dropActivity);
+			shown = log.view(profile, dropActivity(), Mod.cfg.rareDropHideUnder);
+			all = log.view(profile, dropActivity(), 0);
+			items = log.byItem(profile, dropActivity());
 		}
 		double total = 0;
 		dev.tige.coaltracker.drops.DropLog.Entry best = null;
@@ -130,13 +133,6 @@ public final class LivePages {
 				new Row.Card("Today", TextUtil.fmt(today), Theme.TEXT))));
 		if (best != null) rows.add(new Row.KeyValue("Best drop", best.item + " §6" + TextUtil.fmt(best.value)));
 
-		List<String> actNames = new ArrayList<>();
-		int actSel = 0;
-		for (int i = 0; i < DROP_ACTS.length; i++) {
-			actNames.add(dropActLabel(DROP_ACTS[i]));
-			if (java.util.Objects.equals(DROP_ACTS[i], dropActivity)) actSel = i;
-		}
-		rows.add(new Row.Dropdown("Skill", actNames, actSel, i -> dropActivity = DROP_ACTS[i]));
 		rows.add(new Row.Dropdown("Hide drops under", List.of("Show all", "100k", "1M", "10M"), indexOf(DROP_HIDE, Mod.cfg.rareDropHideUnder, 0),
 				saving(i -> Mod.cfg.rareDropHideUnder = DROP_HIDE[i])));
 
