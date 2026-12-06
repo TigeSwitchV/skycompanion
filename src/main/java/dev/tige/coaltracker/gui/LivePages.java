@@ -283,9 +283,24 @@ public final class LivePages {
 			rows.add(new Row.Buttons(List.of(new Row.Button("Save what I'm wearing as " + a.label + " gear",
 					() -> gearMessage = dev.tige.coaltracker.gear.Gear.saveCurrent(a)))));
 			if (!forget.isEmpty()) rows.add(new Row.Buttons(forget));
+			// Loadout awareness (3.84.0): Hypixel loadouts marked as right are checked by name instead of every piece.
+			List<String> exp = dev.tige.coaltracker.loadout.Loadouts.STORE.expected(profile, a);
+			rows.add(new Row.KeyValue("Right loadouts", exp.isEmpty() ? "§7none marked: the pieces are checked" : String.join(", ", exp)));
+			List<Row.Button> lb = new ArrayList<>();
+			String hyp = dev.tige.coaltracker.loadout.Loadouts.hypixelNow();
+			if (hyp != null && !exp.contains(hyp)) lb.add(new Row.Button("Mark loadout " + hyp + " as right for " + a.label,
+					() -> gearMessage = dev.tige.coaltracker.loadout.Loadouts.expectCurrent(a)));
+			for (String n : exp) lb.add(new Row.Button("Unmark " + n, () -> {
+				dev.tige.coaltracker.loadout.Loadouts.forgetExpected(a, n);
+				gearMessage = "Unmarked loadout " + n + " for " + a.label + ".";
+			}));
+			if (!lb.isEmpty()) rows.add(new Row.Buttons(lb));
 		}
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Wearing now"));
+		var lp = dev.tige.coaltracker.loadout.Loadouts.now();
+		rows.add(new Row.KeyValue("Loadout", lp == null ? "§7not known (swap loadout, open /loadout, or wear a saved set)"
+				: lp.name() + (lp.source() == dev.tige.coaltracker.loadout.LoadoutName.Source.HYPIXEL ? " §7(Hypixel loadout)" : " §7(matches saved gear)")));
 		var worn = dev.tige.coaltracker.gear.Gear.wornNow();
 		for (String slot : dev.tige.coaltracker.gear.GearCheck.SLOTS) {
 			var pc = worn.get(slot);

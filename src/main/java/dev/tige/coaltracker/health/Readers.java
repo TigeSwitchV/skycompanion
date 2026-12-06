@@ -81,6 +81,7 @@ public final class Readers {
 		r("chat.skymall.day", Kind.CHAT, "Sky Mall new day", "Sky Mall log", "Be underground at a SkyBlock day change");
 		r("chat.filet.end", Kind.CHAT, "Filet O' Fortune ended", "Filet warning", "Let Filet run out");
 		r("chat.pet", Kind.CHAT, "Pet summoned", "Wrong gear warning", "Summon a pet");
+		r("chat.loadout", Kind.CHAT, "Loadout swapped (unconfirmed)", "Loadout awareness, Wrong gear warning", "Swap loadout with /loadout");
 		r("chat.petlevel", Kind.CHAT, "Pet level up", "Pet tracker level-up log", "Level up a pet");
 		r("chat.drop", Kind.CHAT, "RARE / PET DROP line", "Rare drop log", "Get any rare drop");
 
@@ -99,6 +100,7 @@ public final class Readers {
 		r("menu.trophy", Kind.MENU, "Odger's Trophy Fish", "Trophy Fish page", "Open Odger's Trophy Fish menu");
 		r("menu.effects", Kind.MENU, "Active Effects", "Filet warning", "Open /effects");
 		r("menu.equipment", Kind.MENU, "Equipment", "Wrong gear warning", "Open /equipment");
+		r("menu.loadout", Kind.MENU, "Loadouts (unconfirmed)", "Loadout awareness, Wrong gear warning", "Open /loadout");
 		r("menu.progression", Kind.MENU, "Pets, HotM, attributes", "Progression guide", "Open your pets menu, /hotm and the attributes menu");
 
 		// ---- fishing and foraging

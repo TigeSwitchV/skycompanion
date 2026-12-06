@@ -131,6 +131,7 @@ public final class Gear {
 		if (++readTimer < READ_EVERY_TICKS) return;
 		readTimer = 0;
 		worn = readWorn(mc);
+		dev.tige.coaltracker.loadout.Loadouts.onWorn(worn);
 
 		long now = System.currentTimeMillis();
 		Activity a = Mod.sessions == null ? null : Mod.sessions.activity();
@@ -145,7 +146,10 @@ public final class Gear {
 		boolean withTool = !firstDone;
 		firstDone = true;
 		if (!enabled(a)) return;
-		List<GearCheck.Problem> problems = GearCheck.check(a, worn, STORE.sets(Mod.PROFILE.currentId(), a), withTool);
+		// Loadout awareness (3.84.0): a known Hypixel loadout is checked by name when loadouts are marked for this skill.
+		List<GearCheck.Problem> problems = GearCheck.checkLoadout(dev.tige.coaltracker.loadout.Loadouts.hypixelNow(),
+				dev.tige.coaltracker.loadout.Loadouts.STORE.expected(Mod.PROFILE.currentId(), a));
+		if (problems == null) problems = GearCheck.check(a, worn, STORE.sets(Mod.PROFILE.currentId(), a), withTool);
 		List<GearCheck.Problem> fresh = new ArrayList<>();
 		for (GearCheck.Problem p : problems) if (warned.add(p.key())) fresh.add(p);
 		if (fresh.isEmpty()) return;

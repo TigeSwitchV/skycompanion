@@ -104,6 +104,32 @@ public final class HistoryPages {
 		return rows;
 	}
 
+	// ---- Loadout awareness (idea G35, 3.84.0) --------------------------------------------------
+
+	/** "By loadout" block for a skill's history page: coins/hr per loadout from saved sessions. */
+	static List<Row> loadoutBlock(dev.tige.coaltracker.data.Activity a) {
+		List<Row> rows = new ArrayList<>();
+		List<com.google.gson.JsonObject> raws = new ArrayList<>();
+		for (SessionSummary s : Mod.HISTORY.sessionsOf(a)) if (s.raw() != null) raws.add(s.raw());
+		if (raws.isEmpty()) return rows;
+		var ranked = dev.tige.coaltracker.loadout.LoadoutStats.rank(raws, 60_000);
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("By loadout"));
+		if (ranked.stream().allMatch(dev.tige.coaltracker.loadout.LoadoutStats.Row::untagged)) {
+			rows.add(new Row.Note("No loadout recorded yet. Swap loadout or open /loadout, or save your gear on the Wrong Gear page; sessions from then on are split by loadout.", Theme.MUTED));
+			return rows;
+		}
+		float[] cols = {0.35f, 0.5f, 0.7f, 0.85f};
+		rows.add(new Row.Table(new String[]{"Loadout", "Sessions", "Time", "Coins", "Coins/hr"}, cols, true));
+		for (var r : ranked) {
+			String c = r.untagged() ? "§7" : "";
+			rows.add(new Row.Table(new String[]{c + r.name(), c + TextUtil.fmt(r.sessions()), c + TextUtil.time(r.activeMs()),
+					"§6" + TextUtil.fmt(r.coins()), (r.untagged() ? "§7" : "§6") + TextUtil.fmt(r.perHour())}, cols, false));
+		}
+		rows.add(new Row.Note("A session that swapped loadout is split at the swap. Untagged is time before any loadout was known, never spread over the others. Loadouts worn under a minute are left out.", Theme.MUTED));
+		return rows;
+	}
+
 	// ---- Compare skills (idea A10, 3.15.0, Tige's answers of 2026-11-26) ------------------------
 
 	static dev.tige.coaltracker.analytics.SkillCompare.Window compareWindow = dev.tige.coaltracker.analytics.SkillCompare.Window.WEEK;

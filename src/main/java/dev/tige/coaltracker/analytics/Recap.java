@@ -56,6 +56,8 @@ public final class Recap {
 		double cw = coleweightGained(s.raw());
 		if (cw > 0) time.append(" §7· Coleweight §d+").append(String.format(Locale.ROOT, "%.2f", cw));
 		out.add(time.toString());
+		String loadout = dev.tige.coaltracker.loadout.LoadoutStats.recapLine(s.raw());
+		if (loadout != null) out.add(loadout);
 
 		String ability = dev.tige.coaltracker.utilities.AbilityText.recapLine(s.raw());
 		if (ability != null) out.add(ability);
@@ -114,6 +116,8 @@ public final class Recap {
 			if (s.activeMs() >= 60_000) time.append(" §7(").append(TextUtil.fmt(trees / s.hours())).append("/hr)");
 		}
 		out.add(time.toString());
+		String loadout = dev.tige.coaltracker.loadout.LoadoutStats.recapLine(s.raw());
+		if (loadout != null) out.add(loadout);
 		if (a == dev.tige.coaltracker.data.Activity.SLAYER && part != null) {
 			// Slayer (3.36.0): bosses, profit after quest cost, average kill time.
 			long bosses = part.has("bosses") ? part.get("bosses").getAsLong() : 0;

@@ -49,6 +49,18 @@ public final class GearCheck {
 		return automatic(skill, now, checkTool);
 	}
 
+	/**
+	 * Loadout awareness (idea G35, 3.84.0): with loadouts marked as right for a skill and Hypixel's
+	 * loadout name known, the name is checked instead of every piece. Returns no problems when the
+	 * name is one of them, one problem when it is not, and null when the name check does not apply
+	 * (nothing marked, or the name is not known) so the piece check runs.
+	 */
+	public static List<Problem> checkLoadout(String hypixelName, List<String> expected) {
+		if (hypixelName == null || hypixelName.isBlank() || expected == null || expected.isEmpty()) return null;
+		for (String e : expected) if (e.equalsIgnoreCase(hypixelName)) return List.of();
+		return List.of(new Problem("loadout:" + hypixelName, "loadout " + hypixelName + " §7(expected: " + String.join(" or ", expected) + ")"));
+	}
+
 	static Saved closest(Map<String, Piece> now, List<Saved> saved, boolean checkTool) {
 		Saved best = null;
 		int bestDiff = Integer.MAX_VALUE;

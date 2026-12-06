@@ -418,6 +418,10 @@ public final class HudText {
 		String title = Mod.miningSession() ? "Coal Tracker" : act.label + " Tracker";
 		String area = Mod.LOCATION.area() == null ? "" : Mod.LOCATION.area();
 		String sub = (area.isEmpty() ? "" : area + " · ") + dev.tige.coaltracker.gui.Pages.viewName();
+		if (Mod.cfg.loadoutChip && Mod.sessions != null && !Mod.sessions.loadoutNow().isEmpty()) {
+			sub += " · " + Mod.sessions.loadoutNow();
+			sub = dev.tige.coaltracker.gui.Ui.fit(sub, dev.tige.coaltracker.gui.Ui.Weight.REGULAR, dev.tige.coaltracker.gui.Ui.Size.SMALL, HudCards.TRACKER_WIDTH - 2 * HudCards.PAD);
+		}
 		String status;
 		int statusColor;
 		if (Mod.TRACKER.stopped) { status = "Stopped"; statusColor = dev.tige.coaltracker.gui.Theme.BAD; }

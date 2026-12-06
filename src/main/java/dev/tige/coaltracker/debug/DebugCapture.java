@@ -88,7 +88,7 @@ public final class DebugCapture {
 	private static final String[] MENU_KEYWORDS = {
 			"sack", "stash", "collection", "commission", "heart of the mountain", "skill", "mining", "forge",
 			"experiment", "superpairs", "chronomatron", "ultrasequencer", "quest", "trophy", "effects", "minion",
-			"accessory bag upgrades", "jacobus"};
+			"accessory bag upgrades", "jacobus", "loadout"};
 
 	public static boolean isOn() { return on; }
 
