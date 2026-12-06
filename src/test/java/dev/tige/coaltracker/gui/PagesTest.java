@@ -127,7 +127,7 @@ class PagesTest {
 	@Test
 	void settingsRowsChangeTheSharedSettings() {
 		List<Row> rows = new java.util.ArrayList<>(Pages.miningSettings());
-		rows.addAll(SystemPages.settings(() -> { }));
+		rows.addAll(SystemPages.settingsAll(() -> { }));
 		Row.Toggle hollows = of(rows, Row.Toggle.class).stream().filter(t -> t.label().startsWith("Only in mining areas")).findFirst().orElseThrow();
 		assertTrue(hollows.on());
 		hollows.flip().run();
@@ -282,7 +282,8 @@ class PagesTest {
 	void skillSwitchShowsGeneralPagesPlusTheChosenSkill() {
 		Mod.cfg.menuSkill = "ALL";
 		// Overview is folded into the Profit Tracker (3.77.0).
-		assertEquals(Pages.Page.values().length - Pages.MERGED.size() - 1, Pages.visiblePages().size());
+		// Overview is folded into the Profit Tracker (3.77.0); Mining Settings and Spotify live in Settings tabs (3.78.0).
+		assertEquals(Pages.Page.values().length - Pages.MERGED.size() - 3, Pages.visiblePages().size());
 		Mod.cfg.menuSkill = "FISHING";
 		assertFalse(Pages.visible(Pages.Page.OVERVIEW));
 		assertTrue(Pages.visible(Pages.Page.PROFIT));
@@ -385,5 +386,28 @@ class PagesTest {
 		assertFalse(ProfitPages.goalShown(dev.tige.coaltracker.goals.Goal.skill("FARMING", 1), mining));
 		assertTrue(ProfitPages.goalShown(dev.tige.coaltracker.goals.Goal.collection("WHEAT", 1), null));
 		assertFalse(ProfitPages.goalShown(dev.tige.coaltracker.goals.Goal.collection("WHEAT", 1), mining));
+	}
+
+	@Test
+	void settingsComeInTabsAndFeaturePagesLinkToThem() {
+		List<Row> rows = SystemPages.settings(() -> { });
+		Row.Tabs tabs = (Row.Tabs) rows.get(0);
+		assertEquals(List.of("General", "HUD", "Notifications", "Tracking", "Prices", "Connections"), tabs.names());
+		tabs.pick().accept(SystemPages.TAB_PRICES);
+		assertTrue(of(SystemPages.settings(() -> { }), Row.Dropdown.class).stream().anyMatch(d -> d.label().equals("Selling method")));
+		SystemPages.settingsTab = SystemPages.TAB_GENERAL;
+		// Every skill's "end the session" choice is in one place, fishing included.
+		List<String> ends = of(SystemPages.settingsTracking(), Row.Dropdown.class).stream().map(Row.Dropdown::label).filter(l -> l.contains(": after")).toList();
+		assertEquals(5, ends.size());
+		Row.Dropdown fishing = of(SystemPages.settingsTracking(), Row.Dropdown.class).stream().filter(d -> d.label().startsWith("Fishing")).findFirst().orElseThrow();
+		assertEquals("3 minutes", fishing.value());
+		fishing.choose().accept(4);
+		assertEquals(10, Mod.cfg.fishingEndMinutes);
+		// A setting lives in exactly one tab.
+		java.util.Map<String, Integer> seen = new java.util.HashMap<>();
+		for (Row r : SystemPages.settingsAll(() -> { })) if (r instanceof Row.Toggle t) seen.merge(t.label(), 1, Integer::sum);
+		seen.forEach((label, n) -> assertEquals(1, n, label + " shows in more than one tab"));
+		// The slayer page no longer holds the end timer; it links to the Tracking tab.
+		assertTrue(of(Pages.build(Pages.Page.SLAYER_ANALYTICS, () -> { }), Row.Dropdown.class).stream().noneMatch(d -> d.label().startsWith("End the session")));
 	}
 }

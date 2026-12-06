@@ -111,7 +111,7 @@ public final class Pages {
 		WHAT_TO_FORGE("What to Forge", Group.FORGE, "Every forge recipe ranked by profit per slot-hour at today's prices."),
 		WRONG_GEAR("Wrong Gear", Group.TOOLS, "A warning when your armor, pet, equipment or tool belongs to another skill."),
 		SPOTIFY("Spotify", Group.TOOLS, "The song playing on your Spotify, as a card on your screen."),
-		SETTINGS("Settings", Group.SYSTEM, "Look, sessions, prices and HUD. Changes save right away."),
+		SETTINGS("Settings", Group.SYSTEM, "What the mod does, in six tabs. Changes save right away."),
 		HEALTH("Feature Health", Group.SYSTEM, "Which readers have seen real Hypixel text, and any that failed."),
 		BACKUPS("Backups", Group.SYSTEM, "Daily backups of your saves, restoring one, and the settings file for your other PC."),
 		// Reached through History / Analytics since 3.64.0 (audit U2); kept so their builders, links and tests stay.
@@ -194,6 +194,8 @@ public final class Pages {
 		Group f = skillFilter();
 		// Overview was folded into the Profit Tracker (3.77.0, Tige's pick of 2026-12-06).
 		if (p == Page.OVERVIEW) return false;
+		// Their settings moved into the Settings tabs (3.78.0): Mining Settings to Tracking, Spotify to Connections.
+		if (p == Page.MINING_SETTINGS || p == Page.SPOTIFY) return false;
 		// With one skill picked, its own History and Analytics sit in its section (3.77.0), so every skill
 		// shows pages of its own; the shared History / Analytics entries then step aside.
 		if (MERGED.contains(p)) return f != null && p.group == f;
@@ -275,12 +277,19 @@ public final class Pages {
 
 		/** Empties the search box (3.41.0: after adding to Hours to Afford). */
 		default void clearQuery() {}
+
+		/** Opens a page (3.78.0: the "Settings for this" buttons). */
+		default void openPage(Page p) {}
 	}
 
 	/** Development only: rows the preview client shows instead of a page (3.45.0, never set in a normal game). */
 	public static List<Row> previewRows;
 
+	/** The dashboard building the page, for the "Settings for this" buttons (3.78.0). */
+	static Actions lastActions;
+
 	public static List<Row> build(Page page, Actions actions) {
+		lastActions = actions;
 		if (previewRows != null) return previewRows;
 		return switch (page) {
 			case HOME -> home(System.currentTimeMillis());
@@ -400,6 +409,17 @@ public final class Pages {
 	/** Pie slices get clearly different colours by rank, because many materials share a chat colour. */
 	static int sliceColor(int rank) {
 		return SLICE_COLORS[rank % SLICE_COLORS.length];
+	}
+
+	/**
+	 * A button on a feature page that opens the Settings tab holding its settings (3.78.0): settings decide
+	 * what the mod does and live in Settings; feature pages only keep controls for what they show.
+	 */
+	static Row.Buttons settingsLink(int tab, String what) {
+		return new Row.Buttons(List.of(new Row.Button("Settings: " + what, () -> {
+			SystemPages.settingsTab = tab;
+			if (lastActions != null) lastActions.openPage(Page.SETTINGS);
+		})));
 	}
 
 	/** The pie chart / bar graph switch shown on the Profit Tracker and Collection pages. */

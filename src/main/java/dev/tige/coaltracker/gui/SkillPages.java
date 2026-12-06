@@ -240,11 +240,7 @@ public final class SkillPages {
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Foraging settings"));
-		List<String> mins = List.of("1 minute", "2 minutes", "3 minutes", "5 minutes", "10 minutes");
-		int[] minVals = {1, 2, 3, 5, 10};
-		int sel = 2;
-		for (int i = 0; i < minVals.length; i++) if (minVals[i] == Mod.cfg.foragingEndMinutes) sel = i;
-		rows.add(new Row.Dropdown("End the session after no logs for", mins, sel, saving(i -> Mod.cfg.foragingEndMinutes = minVals[i])));
+		rows.add(settingsLink(SystemPages.TAB_TRACKING, "When the session ends"));
 		rows.add(new Row.Note("Tracked on: " + String.join(", ", Mod.cfg.foragingAreas) + ". Only logs you break there start foraging; warping does not end it.", Theme.MUTED));
 		return rows;
 	}
@@ -321,7 +317,7 @@ public final class SkillPages {
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Settings"));
-		rows.add(new Row.Toggle("Chat line when a followed creature is caught or a trophy tier is new", cfg.luckChat, saving(() -> cfg.luckChat = !cfg.luckChat)));
+		rows.add(settingsLink(SystemPages.TAB_NOTICES, "The notice when a followed creature is caught"));
 		java.util.LinkedHashSet<String> names = new java.util.LinkedHashSet<>(LUCK_CANDIDATES);
 		names.addAll(cfg.luckCreatures);
 		for (var l : creatures) names.add(l.name());
@@ -359,8 +355,8 @@ public final class SkillPages {
 		rows.add(new Row.Note("Days follow Hypixel's reset at midnight US Eastern (11 PM Chicago time).", Theme.MUTED));
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Settings"));
-		rows.add(new Row.Toggle("Chat reminder when you join SkyBlock and at the daily reset", cfg.dailiesReminder, saving(() -> cfg.dailiesReminder = !cfg.dailiesReminder)));
-		rows.add(new Row.Toggle("Show the Dailies HUD card everywhere on SkyBlock (off: private island only)", cfg.dailiesEverywhere, saving(() -> cfg.dailiesEverywhere = !cfg.dailiesEverywhere)));
+		rows.add(settingsLink(SystemPages.TAB_NOTICES, "The join reminder"));
+		rows.add(settingsLink(SystemPages.TAB_HUD, "Where the Dailies card shows"));
 		for (dev.tige.coaltracker.dailies.DailyBook.Daily d : dev.tige.coaltracker.dailies.DailyBook.Daily.values()) {
 			boolean on = !cfg.dailiesOff.contains(d.name());
 			rows.add(new Row.Toggle("Track: " + d.label, on, saving(() -> {

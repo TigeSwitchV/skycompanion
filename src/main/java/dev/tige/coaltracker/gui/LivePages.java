@@ -67,13 +67,7 @@ public final class LivePages {
 			rows.add(new Row.KeyValue("Filet O' Fortune", fl > 0 ? "§a" + (b.filetPrecise() ? "" : "~") + dev.tige.coaltracker.buffs.BuffText.shortTime(fl) + " left"
 					: b.filetKnownOff() ? "§cNot active" : "§7Not seen (open /effects)"));
 		}
-		rows.add(new Row.Toggle("Big on-screen warning when no Booster Cookie is active or under 1 hour is left", cfg.cookiePopup, saving(() -> cfg.cookiePopup = !cfg.cookiePopup)));
-		rows.add(new Row.Toggle("Hourly chat reminder while the Booster Cookie is running low", cfg.cookieChat, saving(() -> cfg.cookieChat = !cfg.cookieChat)));
-		rows.add(slider("Start the cookie reminders with this much left", cfg.cookieChatLeadHours, 1, 72, 1, cfg.cookieChatLeadHours + " h", v -> cfg.cookieChatLeadHours = (int) Math.round(v)));
-		rows.add(new Row.Toggle("Chat notice before the God Potion runs out", cfg.godPotionChat, saving(() -> cfg.godPotionChat = !cfg.godPotionChat)));
-		rows.add(slider("God Potion notice with this much left", cfg.godPotionLeadMinutes, 5, 240, 5, cfg.godPotionLeadMinutes + " min", v -> cfg.godPotionLeadMinutes = (int) Math.round(v)));
-		rows.add(new Row.Toggle("Chat warning while mining without a Filet O' Fortune (every 10 min)", cfg.filetChat, saving(() -> cfg.filetChat = !cfg.filetChat)));
-		rows.add(new Row.Toggle("On-screen countdown for the Filet O' Fortune's last 5 seconds", cfg.filetCountdown, saving(() -> cfg.filetCountdown = !cfg.filetCountdown)));
+		rows.add(settingsLink(SystemPages.TAB_NOTICES, "Cookie, God Potion and Filet warnings"));
 		rows.add(new Row.Note("Cookie and God Potion come from the tab list footer; the Filet from the tab list or the /effects menu when you open it.", Theme.MUTED));
 
 		priceAlerts(rows);
@@ -174,13 +168,7 @@ public final class LivePages {
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Notices"));
-		rows.add(new Row.Dropdown("Toast for drops worth", List.of("Every drop", "100k or more", "1M or more", "10M or more", "Never"),
-				indexOf(DROP_TOAST, Mod.cfg.rareDropToastMin, 2), saving(i -> Mod.cfg.rareDropToastMin = DROP_TOAST[i])));
-		rows.add(new Row.Toggle("Screenshot on big drops (saved on this PC only)", Mod.cfg.rareDropScreenshot,
-				saving(() -> Mod.cfg.rareDropScreenshot = !Mod.cfg.rareDropScreenshot)));
-		if (Mod.cfg.rareDropScreenshot)
-			rows.add(new Row.Dropdown("Screenshot for drops worth", List.of("1M or more", "10M or more", "50M or more", "100M or more"),
-					indexOf(DROP_SHOT, Mod.cfg.rareDropScreenshotMin, 1), saving(i -> Mod.cfg.rareDropScreenshotMin = DROP_SHOT[i])));
+		rows.add(settingsLink(SystemPages.TAB_NOTICES, "Drop toasts and screenshots"));
 		rows.add(new Row.Note("Value is the price when the drop happened. \"Since last\" counts bosses (slayer), sea creatures (fishing), burrows (Diana), runs (dungeons), blocks (mining) or logs (foraging) since your last drop of the same item, from 3.54.0 on. Drops outside a tracked skill show the time since the last one. Unpriced drops (most pets) show –; their toast still shows unless they are plain RARE drops. ~ marks drops copied from older sessions.", Theme.MUTED));
 		return rows;
 	}
@@ -483,8 +471,8 @@ public final class LivePages {
 			}
 			rows.add(new Row.Note("Votes are live from Hypixel at the last read. The winner gets all their perks; the runner-up becomes minister with the perk in blue.", Theme.MUTED));
 		}
-		rows.add(new Row.Toggle("Show the Mayor HUD card everywhere on SkyBlock (off: private island only)", cfg.mayorEverywhere, saving(() -> cfg.mayorEverywhere = !cfg.mayorEverywhere)));
-		rows.add(new Row.Toggle("Read Hypixel's public election data (hourly, no API key, nothing about you)", cfg.mayorOnline, saving(() -> cfg.mayorOnline = !cfg.mayorOnline)));
+		rows.add(settingsLink(SystemPages.TAB_CONNECTIONS, "Election data"));
+		rows.add(settingsLink(SystemPages.TAB_HUD, "Where the Mayor card shows"));
 		long at = dev.tige.coaltracker.mayor.Mayors.fetchedAt();
 		String err = dev.tige.coaltracker.mayor.Mayors.lastError();
 		rows.add(new Row.Note("Perks from Hypixel's public election resource" + (at > 0 ? ", read " + dev.tige.coaltracker.calendar.EventCalendar.shortTime(Math.max(0, now - at)) + " ago" : "")

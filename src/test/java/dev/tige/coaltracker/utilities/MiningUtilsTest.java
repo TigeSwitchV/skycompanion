@@ -103,7 +103,10 @@ class MiningUtilsTest {
 		assertTrue(HudText.abilityLine(0).endsWith("not seen yet") || HudText.abilityLine(0).contains(":"));
 		List<Row> rows = Pages.build(Pages.Page.UTILITIES, () -> { });
 		assertTrue(rows.stream().anyMatch(r -> r instanceof Row.Title t && t.text().equals("Pickaxe ability")));
-		Row.Toggle first = (Row.Toggle) rows.stream().filter(r -> r instanceof Row.Toggle).findFirst().orElseThrow();
+		// 3.78.0: the notices moved to Settings > Notifications; the page links there.
+		assertTrue(rows.stream().anyMatch(r -> r instanceof Row.Buttons b && b.buttons().get(0).label().startsWith("Settings: ")));
+		Row.Toggle first = (Row.Toggle) dev.tige.coaltracker.gui.SystemPages.settingsNotices().stream()
+				.filter(r -> r instanceof Row.Toggle t && t.label().equals("Pickaxe ability is ready")).findFirst().orElseThrow();
 		first.flip().run();
 		assertEquals(false, Mod.cfg.notifyAbility);
 		Mod.cfg = new Config();

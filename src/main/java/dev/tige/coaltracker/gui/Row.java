@@ -162,6 +162,11 @@ public sealed interface Row {
 		public int height() { return 34; }
 	}
 
+	/** A row of tabs across the page (3.78.0, the Settings tabs); {@code selected} is highlighted. */
+	record Tabs(List<String> names, int selected, IntConsumer pick) implements Row {
+		public int height() { return 24; }
+	}
+
 	record Gap() implements Row {
 		public int height() { return 6; }
 	}
