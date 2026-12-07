@@ -6,9 +6,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import java.util.ArrayDeque;
 
 /**
- * FPS, ping, TPS and lobby day for the Server card (3.60.0). Everything here is read except one small ping request every 5 s (3.107.0, Tige's choice):
- * FPS is the client's own counter, ping is timed from the server's answers to blocks we break or
- * place (3.107.0), TPS is worked out from the world time the server sends (it arrives about once a second
+ * FPS, ping, TPS and lobby day for the Server card (3.60.0). Everything here is read except one
+ * small ping request every 5 s (3.110.0, Tige's choice): FPS is the client's own counter, ping is
+ * the game's own timing of that request (F3's ping log), TPS is worked out from the world time the server sends (it arrives about once a second
  * and says how many ticks have passed), and the day is the one F3 shows.
  */
 public final class ServerStats {
@@ -68,7 +68,7 @@ public final class ServerStats {
 	}
 
 	/**
-	 * Our ping in ms, or -1 before the first answer (3.107.0). Hypixel sets the tab-list latency
+	 * Our ping in ms, or -1 before the first answer (3.110.0). Hypixel sets the tab-list latency
 	 * at join and does not keep it current, so while the Server card can show, the mod sends the
 	 * same small ping request F3's ping graph uses, once every {@link #PING_EVERY_MS} ms (Tige
 	 * approved this on 2026-12-06; it is the mod's only packet of its own). The game itself times

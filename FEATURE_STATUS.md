@@ -214,6 +214,8 @@ The pricing already compared every Hard Stone item per raw unit and picked NPC (
 | Efficiency % = time breaking the method's blocks | Built, unit tested, golden file shared with the website. Glacite/Mithril block ids unconfirmed |
 | Goal time-left uses same-method sessions | Built, existing goal tests pass |
 | In-game history method filter + column | Built. Not yet checked in game |
+| 3.108.0: tracker card title names the session's method live ("Gemstone Session", "Coal Session", "Mixed Mining Session"; Lifetime = "Mining Tracker"), icon follows it | Built, unit tested. Not yet checked in game |
+| 3.108.0: "Mining method" drop-down (All mining sessions / one method) on Profit Tracker and Collection with Mining picked, shared with Session History; Session = running or last of that method, Lifetime = saved sessions of that method added up | Built, unit tested (`ProfitScopeTest`). Not yet checked in game |
 | Website: header Method filter on every page, migration 4 relabels old sessions | Built, 63 tests pass, checked in a headless browser |
 
 ## Server hosting, several gaming PCs (app 1.11.0, 2026-11-20)
@@ -955,3 +957,9 @@ Status: built, compiles, unit tests pass. Refactor only, nothing to see in game.
 ## "A reader broke" alert (G33), mod 3.106.0 (2026-12-05)
 Status: built, compiles, unit tests pass (`BrokeRuleTest`). Not yet checked in game; needs about a week of play before it can fire. Decisions BR1 to BR6.
 - Feature Health keeps the days each reader matched and the days each activity ran 10+ minutes; a regular reader that goes quiet for 2 active days, or any reader that cannot read its text on 2 days, shows under "Look broken" on the Feature Health page and in the report, with one toast per break.
+
+## Sparklines on every card, V28 (mod 3.107.0, 2026-12-05)
+Built on the suggested answers while Tige's answers are pending; compiles, 637 unit tests pass (`CountSeriesTest` new). Not confirmed in game.
+- Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
+- Settings > HUD > Look of the HUD > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
+- Checked in the cloud client with `-Dcoaltracker.preview=HUD` (example Fishing card).

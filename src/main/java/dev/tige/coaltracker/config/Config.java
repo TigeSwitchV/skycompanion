@@ -263,6 +263,8 @@ public class Config {
 	public boolean skillColors = true;
 	/** SkyCompanion title screen, pause menu, main Options screen and loading screen (3.92.0, Tige's pick of 2026-12-06). Off: the game's own menus. */
 	public boolean customMenus = true;
+	/** V28 (3.107.0): per-hour sparklines on HUD cards (Tracker coins/hr, Fishing, Foraging, Slayer, Diana). Off: no lines. */
+	public boolean cardSparklines = true;
 	/** Cards on the dashboard Home page, in order (V9, 3.49.0). Null = the starting six ({@code HomeLayout.DEFAULT}). Names of {@code gui.HomeCard}. */
 	public java.util.List<String> homeCards = null;
 	public enum HudStyle { CARDS, CLASSIC }

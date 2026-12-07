@@ -127,7 +127,7 @@ public final class HudManager {
 		return Math.max(4, (w - card) / 2);
 	}
 
-	/** True while the Server card is switched on and would draw (on SkyBlock); only then is ping asked (3.107.0). */
+	/** True while the Server card is switched on and would draw (on SkyBlock); only then is ping asked (3.110.0). */
 	public static boolean serverCardShows() {
 		return Mod.cfg.enabled && Mod.LOCATION.onSkyblock() && placement(SERVER).visible;
 	}
@@ -226,7 +226,8 @@ public final class HudManager {
 			}
 			List<String> lines = hidden ? List.of() : e.lines();
 			if (cards && !lines.isEmpty()) {
-				CardModel.Simple card = HudCards.simple(lines, dev.tige.coaltracker.gui.Icons.on() ? dev.tige.coaltracker.gui.IconBook.hud(e.id, lines.get(0)) : null);
+				CardModel.Simple card = HudCards.simple(lines, dev.tige.coaltracker.gui.Icons.on() ? dev.tige.coaltracker.gui.IconBook.hud(e.id, lines.get(0)) : null,
+						HudText.cardSpark(e.id));
 				next.put(e.id, new HudModel(lines.toArray(new String[0]), card.width(), card.height(), card));
 				continue;
 			}
