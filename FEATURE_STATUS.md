@@ -952,6 +952,16 @@ Status: built, compiles, unit tests pass. Refactor only, nothing to see in game.
 - `Activity` holds each skill's name, colours, emoji, icon and rate label; skill lists are built from it; `SkillTableTest` fails the build if a new skill is missing anywhere (mod and website).
 - CH2 part 1: `/skycompanion` commands split from one 1,290-line file into `Commands` + five group files, code moved verbatim. CH3: CLAUDE.md slimmed to rules and checklists; feature map in `docs/FEATURES.md`. DashboardScreen / CoalTrackerClient split waits for open PRs.
 
+## "A reader broke" alert (G33), mod 3.106.0 (2026-12-05)
+Status: built, compiles, unit tests pass (`BrokeRuleTest`). Not yet checked in game; needs about a week of play before it can fire. Decisions BR1 to BR6.
+- Feature Health keeps the days each reader matched and the days each activity ran 10+ minutes; a regular reader that goes quiet for 2 active days, or any reader that cannot read its text on 2 days, shows under "Look broken" on the Feature Health page and in the report, with one toast per break.
+
+## Sparklines on every card, V28 (mod 3.107.0, 2026-12-05)
+Built on the suggested answers while Tige's answers are pending; compiles, 637 unit tests pass (`CountSeriesTest` new). Not confirmed in game.
+- Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
+- Settings > HUD > Look of the HUD > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
+- Checked in the cloud client with `-Dcoaltracker.preview=HUD` (example Fishing card).
+
 ## Check every pull request, idea RT1 (CI only, 2026-12-07)
 
 - Status: built. Version rule self-tested and dry-run against the 8 open PRs (flags #15 and #16 for re-using #8's 3.93.0). Website tests (143 backend + 13 web) and build pass locally; mod build is confirmed by the workflow's first run on its own PR. Decisions RT1-1 to RT1-6.

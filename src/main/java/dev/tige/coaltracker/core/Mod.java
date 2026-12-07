@@ -77,6 +77,11 @@ public final class Mod {
 		lastTickActivity = a;
 	}
 
+	/** The activity worked out at the end of the last client tick, or null. */
+	public static dev.tige.coaltracker.data.Activity lastActivity() {
+		return lastTickActivity;
+	}
+
 	/** For drawing (every frame): the last tick's answer instead of working it out again up to 300 times a second. */
 	public static boolean shouldRunForDraw() {
 		return lastTickActivity != null;
