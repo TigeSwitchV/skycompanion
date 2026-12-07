@@ -15,6 +15,7 @@ import dev.tige.coaltracker.hud.HudManager;
 import dev.tige.coaltracker.hud.HudEditScreen;
 import dev.tige.coaltracker.tracking.StashMenu;
 import dev.tige.coaltracker.health.Health;
+import dev.tige.coaltracker.health.TickGuard;
 
 import static dev.tige.coaltracker.CoalTrackerClient.*;
 
@@ -40,7 +41,6 @@ final class ClientTick {
 	static long ahAlertTryAt = 0;
 
 	static int effSettingsTimer = 0;
-	static boolean effWarned = false;
 
 	static int gearTimer = 0;
 	static final dev.tige.coaltracker.collections.CollectionScanner collectionScanner = new dev.tige.coaltracker.collections.CollectionScanner();
@@ -68,31 +68,43 @@ final class ClientTick {
 		collectionStore.counter.onInventory(collectionScanner.totals(mc.player.getInventory()), mc.gui.screen() != null, System.currentTimeMillis());
 	}
 
-	/** One client tick, in a fixed order (audit A1: was one 215-line lambda). */
+	/**
+	 * One client tick, in a fixed order (audit A1: was one 215-line lambda). Since 3.117.0 (RT4) every
+	 * step runs through {@link TickGuard}: an exception never leaves this method, so it cannot crash the
+	 * game. Side features inside use {@code TickGuard.run} (paused after repeated errors); each group below
+	 * is wrapped in {@code TickGuard.core} as the last net, so a failing core step only skips the rest of
+	 * its group for that one tick.
+	 */
 	static void onTick(net.minecraft.client.Minecraft mc) {
-		Mod.nextTick();
-		if (Mod.lifetimeStore.consumeReset()) {
-			Mod.TRACKER.lifetime.clear();
-			Mod.TRACKER.profileLifetime.clear();
-			for (dev.tige.coaltracker.tracking.Stats st : Mod.TRACKER.activityLifetime.values()) st.clear();
-		}
-		if (++saveTimer >= SAVE_EVERY_TICKS) {
-			saveTimer = 0;
-			if (Mod.TRACKER.dirty) Mod.saveLifetime();
-			collectionStore.saveCounterIfDirty();
-		}
-		tickInput(mc);
-		tickTrackers(mc);
-		tickMiningUtilities(mc);
-		tickNotices(mc);
-		tickMenuReaders(mc);
-		tickActivity(mc);
+		TickGuard.core("tick.save", "Saving", () -> {
+			Mod.nextTick();
+			if (Mod.lifetimeStore.consumeReset()) {
+				Mod.TRACKER.lifetime.clear();
+				Mod.TRACKER.profileLifetime.clear();
+				for (dev.tige.coaltracker.tracking.Stats st : Mod.TRACKER.activityLifetime.values()) st.clear();
+			}
+			if (++saveTimer >= SAVE_EVERY_TICKS) {
+				saveTimer = 0;
+				if (Mod.TRACKER.dirty) Mod.saveLifetime();
+				collectionStore.saveCounterIfDirty();
+			}
+		});
+		TickGuard.core("tick.input", "Keys and commands", () -> tickInput(mc));
+		TickGuard.core("tick.trackers", "Location and trackers", () -> tickTrackers(mc));
+		TickGuard.core("tick.mining", "Mining utilities", () -> tickMiningUtilities(mc));
+		TickGuard.core("tick.notices", "Notices", () -> tickNotices(mc));
+		TickGuard.core("tick.menus", "Menu readers", () -> tickMenuReaders(mc));
+		TickGuard.core("tick.activity", "Activity and sessions", () -> tickActivity(mc));
+		TickGuard.core("tick.guard", "Paused feature notice", () -> {
+			if (mc.player == null) return;
+			for (String line : TickGuard.drainNotices()) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.PAUSED, line);
+		});
 	}
 
 	/** Preview, Discord, key presses and screens asked for by commands. */
 	static void tickInput(net.minecraft.client.Minecraft mc) {
-		dev.tige.coaltracker.debug.Preview.tick(mc);
-		dev.tige.coaltracker.discord.Discord.tick();
+		TickGuard.run("preview", "Preview", () -> dev.tige.coaltracker.debug.Preview.tick(mc));
+		TickGuard.run("discord", "Discord", dev.tige.coaltracker.discord.Discord::tick);
 		while (dashboardKey.consumeClick()) {
 			if (mc.gui.screen() == null) mc.gui.setScreen(new DashboardScreen());
 		}
@@ -122,7 +134,7 @@ final class ClientTick {
 	/** Location, then the skill trackers, efficiency, HUD and route following. */
 	static void tickTrackers(net.minecraft.client.Minecraft mc) {
 		Mod.LOCATION.tick(mc);
-		dev.tige.coaltracker.hitbox.HitboxRenderer.tick(mc);
+		TickGuard.run("hitboxes", "Hitbox outlines", () -> dev.tige.coaltracker.hitbox.HitboxRenderer.tick(mc));
 		if (mc.player != null && Mod.LOCATION.onSkyblock()) {
 			// Fishing (2.23.0): only whether the player's own bobber is in the world. Nothing is sent.
 			long nowF = System.currentTimeMillis();
@@ -138,32 +150,31 @@ final class ClientTick {
 		Health.guard("sidebar.dungeon.floor", () -> "dungeon tick", () -> dev.tige.coaltracker.dungeons.Dungeons.tick(mc, Mod.LOCATION.onSkyblock()));
 		// Rare drop log (3.54.0): action counters for "since last", and a screenshot if one is wanted. Read only.
 		if (Mod.LOCATION.onSkyblock()) Health.guard("chat.drop", () -> "drop log tick", () -> dev.tige.coaltracker.drops.RareDrops.tick(mc));
-		Mod.CW.tick(Mod.cfg.coleweightOnline, mc.player != null && Mod.LOCATION.onSkyblock(), () -> mc.player == null ? null : playerId(mc));
+		TickGuard.run("coleweight", "Coleweight", () -> Mod.CW.tick(Mod.cfg.coleweightOnline, mc.player != null && Mod.LOCATION.onSkyblock(), () -> mc.player == null ? null : playerId(mc)));
 		if (--effSettingsTimer <= 0) {
 			effSettingsTimer = 20;
 			effSettings = Mod.cfg.efficiency();
 		}
-		try {
+		// The efficiency tracker must never be able to break the game or the other features.
+		TickGuard.run("efficiency", "Efficiency tracker", () -> {
 			Mod.ACTIVITY.tick(GameSignals.read(mc, GameSignals.now()));
 			Mod.ABILITY.tick(GameSignals.now(), Mod.UTILS.ability(), Mod.ACTIVITY.isRunning(), Mod.UTILS.abilityName());
-		} catch (Throwable t) {
-			// The efficiency tracker must never be able to break the game or the other features.
-			if (!effWarned) {
-				effWarned = true;
-				Mod.LOG.warn("Efficiency tracker failed; it will keep trying", t);
-			}
-		}
-		DebugCapture.tick(mc);
-		dev.tige.coaltracker.server.ServerStats.tickPing(mc, HudManager.serverCardShows());
-		HudManager.tick(mc);
-		if (mc.player != null) for (String line : dev.tige.coaltracker.spotify.Spotify.drainMessages()) mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §f" + line));
-		dev.tige.coaltracker.hud.CooldownOverlay.tick(mc);
+		});
+		TickGuard.run("capture", "Debug capture", () -> DebugCapture.tick(mc));
+		TickGuard.run("ping", "Server card ping", () -> dev.tige.coaltracker.server.ServerStats.tickPing(mc, HudManager.serverCardShows()));
+		TickGuard.run("hud", "HUD", () -> HudManager.tick(mc));
+		TickGuard.run("spotify", "Spotify", () -> {
+			if (mc.player != null) for (String line : dev.tige.coaltracker.spotify.Spotify.drainMessages()) mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §f" + line));
+		});
+		TickGuard.run("cooldowns", "Cooldown overlay", () -> dev.tige.coaltracker.hud.CooldownOverlay.tick(mc));
 		Mod.playerPos = mc.player == null ? null : new double[]{mc.player.getX(), mc.player.getY(), mc.player.getZ()};
-		if (mc.player != null && Mod.ROUTES.following() != null) {
-			net.minecraft.world.phys.Vec3 eye = mc.player.getEyePosition();
-			Mod.ROUTES.advance(eye.x, eye.y, eye.z, Mod.cfg.waypointReach);
-		}
-		dev.tige.coaltracker.tracking.BlockWatch.tick(mc);
+		TickGuard.run("routes", "Routes", () -> {
+			if (mc.player != null && Mod.ROUTES.following() != null) {
+				net.minecraft.world.phys.Vec3 eye = mc.player.getEyePosition();
+				Mod.ROUTES.advance(eye.x, eye.y, eye.z, Mod.cfg.waypointReach);
+			}
+		});
+		TickGuard.run("blockwatch", "Blocks mined", () -> dev.tige.coaltracker.tracking.BlockWatch.tick(mc));
 	}
 
 	/** Mining utilities and the tab list readers (every 2 s), on SkyBlock only. */
@@ -173,7 +184,7 @@ final class ClientTick {
 			Mod.UTILS.notifyAbility = Mod.cfg.notifyAbility;
 			Mod.UTILS.notifyFuel = Mod.cfg.notifyFuel;
 			Mod.UTILS.notifyForge = Mod.cfg.notifyForge;
-			Mod.UTILS.tick(nowMs);
+			TickGuard.run("utils", "Mining utilities", () -> Mod.UTILS.tick(nowMs));
 			if (++tabTimer >= 40) {
 				tabTimer = 0;
 				java.util.List<String> tab = LocationService.tabLines(mc);
@@ -206,35 +217,44 @@ final class ClientTick {
 			}
 			if (++gearTimer >= 20) {
 				gearTimer = 0;
-				String tool = TextUtil.strip(mc.player.getMainHandItem().getHoverName().getString());
-				dev.tige.coaltracker.upgrade.Upgrades.GEAR.sample(Mod.TRACKER.session.activeMs, Mod.UTILS.tabStats(),
-						Mod.UTILS.ability() == dev.tige.coaltracker.utilities.MiningUtils.Ability.ACTIVE, tool);
+				TickGuard.run("upgrades", "Upgrade advisor", () -> {
+					String tool = TextUtil.strip(mc.player.getMainHandItem().getHoverName().getString());
+					dev.tige.coaltracker.upgrade.Upgrades.GEAR.sample(Mod.TRACKER.session.activeMs, Mod.UTILS.tabStats(),
+							Mod.UTILS.ability() == dev.tige.coaltracker.utilities.MiningUtils.Ability.ACTIVE, tool);
+				});
 			}
-			for (String line : dev.tige.coaltracker.upgrade.Upgrades.drainMessages()) mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §f" + line));
-			java.util.List<String> notices = Mod.UTILS.drainNotices();
-			for (String notice : notices) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.ofUtilityNotice(notice), notice);
-			if (!notices.isEmpty() && Mod.cfg.notifySound) mc.player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6f, 1.2f);
+			TickGuard.run("notices.mining", "Mining notices", () -> {
+				for (String line : dev.tige.coaltracker.upgrade.Upgrades.drainMessages()) mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §f" + line));
+				java.util.List<String> notices = Mod.UTILS.drainNotices();
+				for (String notice : notices) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.ofUtilityNotice(notice), notice);
+				if (!notices.isEmpty() && Mod.cfg.notifySound) mc.player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6f, 1.2f);
+			});
 		}
 	}
 
 	/** Profile toast, last-session recap and goal toasts. */
 	static void tickNotices(net.minecraft.client.Minecraft mc) {
 		if (pendingProfileMessage != null && mc.player != null) {
-			dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.PROFILE, pendingProfileMessage);
+			String m = pendingProfileMessage;
 			pendingProfileMessage = null;
+			dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.PROFILE, m);
 		}
 		if (lastRecapTicks > 0 && mc.player != null && Mod.LOCATION.onSkyblock() && --lastRecapTicks == 0) {
-			showLastRecap(mc);
-			setupHint(mc);
+			TickGuard.run("recap", "Last session recap", () -> {
+				showLastRecap(mc);
+				setupHint(mc);
+			});
 		}
 		if (mc.player != null) {
 			if (++goalTimer >= 20) {
 				goalTimer = 0;
-				for (Goal goal : Goals.newlyReached(Mod.cfg.goals, Goals.live())) {
-					dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.GOAL, "§aGoal reached: §f" + TextUtil.fmt(goal.target) + " "
-							+ Goals.label(goal) + (goal.isTotal() ? "" : goal.lifetime ? " (lifetime)" : " (this session)"));
-					Mod.cfg.save();
-				}
+				TickGuard.run("goals", "Goal notices", () -> {
+					for (Goal goal : Goals.newlyReached(Mod.cfg.goals, Goals.live())) {
+						dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.GOAL, "§aGoal reached: §f" + TextUtil.fmt(goal.target) + " "
+								+ Goals.label(goal) + (goal.isTotal() ? "" : goal.lifetime ? " (lifetime)" : " (this session)"));
+						Mod.cfg.save();
+					}
+				});
 			}
 		}
 	}
@@ -244,7 +264,7 @@ final class ClientTick {
 		// Collection menus can be opened anywhere in SkyBlock, so they are read before the area check.
 		Health.guard("menu.collection", () -> screenTitle(mc), () -> collectionMenu.tick(mc, collectionStore));
 		// Pickups for every other collection (3.16.0), anywhere on SkyBlock except dungeons and Kuudra.
-		tickCollectionCounter(mc);
+		TickGuard.core("collections", "Collection counter", () -> tickCollectionCounter(mc));
 		Health.guard("menu.accessories", () -> screenTitle(mc), () -> dev.tige.coaltracker.accessories.Accessories.tick(mc, Mod.PROFILE.currentId()));
 		Health.guard("menu.sacks", () -> screenTitle(mc), () -> dev.tige.coaltracker.sacks.Sacks.tick(mc, Mod.PROFILE.currentId()));
 		// Minion snapshot (3.28.0): minion menus the player opens.
@@ -269,7 +289,7 @@ final class ClientTick {
 		if (onSb) Health.guard("menu.loadout", () -> screenTitle(mc), () -> dev.tige.coaltracker.loadout.Loadouts.tick(mc));
 		// Progression guide (3.58.0): worn, inventory, /equipment, pets, HotM and attributes menus.
 		Health.guard("menu.progression", () -> screenTitle(mc), () -> dev.tige.coaltracker.progression.Progression.tick(mc, onSb));
-		if (onSb) {
+		if (onSb) TickGuard.run("notices.menus", "Dailies, forge and event notices", () -> {
 			if (dailiesReminderTicks > 0 && --dailiesReminderTicks == 0 && Mod.cfg.dailiesReminder) {
 				String r = dev.tige.coaltracker.dailies.Dailies.reminder(System.currentTimeMillis());
 				if (r != null) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.DAILIES, r);
@@ -278,12 +298,12 @@ final class ClientTick {
 			for (String line : dev.tige.coaltracker.forge.Forge.drainNotices()) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.FORGE, line);
 			for (String line : dev.tige.coaltracker.calendar.EventCalendar.drainNotices()) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.EVENT, line);
 			for (String line : dev.tige.coaltracker.fishing.FishingLuck.drainNotices()) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.FISHING, line);
-		}
+		});
 		Health.guard("menu.sbmenu", () -> screenTitle(mc), () -> accountReader.tick(mc, Mod.cfg, Mod.PROFILE.currentId(), Mod.LOCATION.onSkyblock()));
 		Health.guard("menu.hotm", () -> screenTitle(mc), () -> tickReader.tick(mc, Mod.cfg, Mod.PROFILE.currentId(), Mod.LOCATION.onSkyblock()));
-		Health.tick(mc.player != null && Mod.LOCATION.onSkyblock(), Mod.lastActivity(),
-				t -> dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.READER, t));
-		if (mc.player != null && Mod.LOCATION.onSkyblock()) dev.tige.coaltracker.events.MiningEvents.tick(mc, System.currentTimeMillis());
+		TickGuard.run("health", "Reader broke check", () -> Health.tick(mc.player != null && Mod.LOCATION.onSkyblock(), Mod.lastActivity(),
+				t -> dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.READER, t)));
+		if (mc.player != null && Mod.LOCATION.onSkyblock()) TickGuard.run("events", "Mining events", () -> dev.tige.coaltracker.events.MiningEvents.tick(mc, System.currentTimeMillis()));
 	}
 
 	/** Activity switch, prices and alerts, then the tracker and session for a tracked activity. */
@@ -293,7 +313,7 @@ final class ClientTick {
 		boolean tracked = activityNow != null;
 		// Activity framework (2.23.0): a different activity ends the session and starts a new one.
 		if (tracked) switchActivity(activityNow, System.currentTimeMillis());
-		if (tracked || (mc.player != null && Mod.LOCATION.onSkyblock())) {
+		if (tracked || (mc.player != null && Mod.LOCATION.onSkyblock())) TickGuard.run("prices", "Prices and price alerts", () -> {
 			// Prices, price history and price alerts run anywhere on SkyBlock (2.20.0), with a
 			// slower Bazaar refresh outside the tracked areas. Same public endpoint as before.
 			Mod.PRICES.tick(tracked);
@@ -314,17 +334,19 @@ final class ClientTick {
 			}
 			java.util.List<String> alerts = Mod.PRICE_ALERTS.check(Mod.cfg.priceAlerts, Mod.PRICES.bazaar, dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS);
 			if (mc.player != null) for (String line : alerts) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.PRICE, line);
-		}
+		});
 		if (!tracked) return;
-		Mod.TRACKER.tick(mc, Mod.cfg);
+		TickGuard.core("tracker", "Tracker", () -> Mod.TRACKER.tick(mc, Mod.cfg));
 		Health.guard("menu.stash", () -> screenTitle(mc), () -> stashMenu.tick(mc, Mod.TRACKER));
-		Mod.sessions.tick(System.currentTimeMillis(), Mod.LOCATION.area());
-		if (mc.player != null && Mod.ROUTES.following() != null) {
-			long items = 0;
-			for (long u : Mod.TRACKER.session.units) items += u;
-			Mod.HEATMAP.route(Mod.ROUTES.following().name, Mod.ROUTES.following().points);
-			Mod.ROUTES.tickFollowing(Mod.TRACKER.session.activeMs, Mod.TRACKER.session.coins, items);
-		}
+		TickGuard.core("sessions", "Sessions", () -> Mod.sessions.tick(System.currentTimeMillis(), Mod.LOCATION.area()));
+		TickGuard.run("routes.follow", "Route stats", () -> {
+			if (mc.player != null && Mod.ROUTES.following() != null) {
+				long items = 0;
+				for (long u : Mod.TRACKER.session.units) items += u;
+				Mod.HEATMAP.route(Mod.ROUTES.following().name, Mod.ROUTES.following().points);
+				Mod.ROUTES.tickFollowing(Mod.TRACKER.session.activeMs, Mod.TRACKER.session.coins, items);
+			}
+		});
 	}
 
 	/** Route waypoint keys (3.4.0): 1 next, -1 previous, 0 add or remove the looked-at block. Purely local. */

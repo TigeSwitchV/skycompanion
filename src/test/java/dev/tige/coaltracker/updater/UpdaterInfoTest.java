@@ -49,4 +49,12 @@ class UpdaterInfoTest {
 		assertTrue(UpdaterInfo.token(dir, " github_pat_11ABCDEFG0123456789_abcdefWXYZ \n").contains("WXYZ"));
 		assertEquals("github_pat_11ABCDEFG0123456789_abcdefWXYZ", UpdaterInfo.read(dir.resolve("updater.json")).get("token").getAsString());
 	}
+
+	@Test
+	void crashGuardLine(@TempDir Path dir) throws Exception {
+		java.nio.file.Files.writeString(dir.resolve(UpdaterInfo.STATE), "{\"loadedFrom\":\"loader\",\"badVersion\":\"3.117.0\",\"rolledBackAt\":0}");
+		String all = String.join("\n", UpdaterInfo.status(dir, "3.116.0", 10 * 60000));
+		assertTrue(all.contains("3.117.0 didn't start"), all);
+		assertFalse(String.join("\n", UpdaterInfo.status(dir, "3.117.0", 0)).contains("Crash guard"), "pinned back on purpose");
+	}
 }

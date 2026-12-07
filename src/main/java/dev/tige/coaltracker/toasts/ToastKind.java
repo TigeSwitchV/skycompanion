@@ -17,7 +17,9 @@ public enum ToastKind {
 	FISHING("Trophy fish and fishing luck", Tone.BLUE),
 	PROFILE("Profile switch", Tone.MUTED),
 	DROP("Rare drops", Tone.ACCENT),
-	READER("Reader stopped working", Tone.BAD);
+	READER("Reader stopped working", Tone.BAD),
+	/** A feature paused after repeated errors (3.117.0, RT4). */
+	PAUSED("Feature paused after errors", Tone.BAD);
 
 	/** The colour family of a kind's stripe, icon ring and timer bar. ACCENT follows the theme accent. */
 	public enum Tone { ACCENT, GOOD, WARN, BAD, BLUE, MUTED }

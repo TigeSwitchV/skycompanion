@@ -28,6 +28,10 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 	static final String MOD_ID = "coaltracker";
 	private static final Object LOCK = new Object();
 	private static boolean launchMovedOn;
+	/** The updater folder and the build this start loaded, for the title screen mark (crash guard). */
+	static volatile Path stateDir;
+	static volatile String startedVersion = "";
+	private static final java.util.concurrent.atomic.AtomicBoolean MARKED = new java.util.concurrent.atomic.AtomicBoolean();
 
 	@Override
 	public void onPreLaunch() {
@@ -55,10 +59,12 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 		String mc = fl.getModContainer("minecraft").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("26.2");
 		String fabricVersion = FabricLoaderImpl.VERSION;
 
-		installPending(dir, cache);
-
 		// A copy in the mods folder (the old way of installing, or the fallback) is already loaded by Fabric.
 		Optional<ModContainer> existing = fl.getModContainer(MOD_ID);
+		if (existing.isEmpty()) guard(game, dir, settings, state, cache);
+
+		installPending(dir, cache);
+
 		Path existingJar = existing.map(LoaderPreLaunch::originJar).orElse(null);
 		String existingVersion = existing.map(c -> Versions.clean(c.getMetadata().getVersion().getFriendlyString())).orElse("");
 		if (cache.current() == null && existingJar != null && Files2.isOldModJar(existingJar.getFileName().toString())) {
@@ -66,7 +72,7 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 			LOG.info("Copied the installed SkyCompanion {} into the loader's cache", existingVersion);
 		}
 
-		String result = check(settings, cache, mc);
+		String result = check(settings, state, cache, mc);
 		state.addProperty("lastCheck", System.currentTimeMillis());
 		state.addProperty("lastResult", result);
 		LOG.info("Update check: {}", result);
@@ -76,6 +82,7 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 		boolean broken = fabricVersion.equals(UpdaterFiles.str(state, "injectBrokenFor"));
 
 		if (existing.isPresent()) {
+			CrashGuard.notGuarded(state);
 			state.addProperty("loadedFrom", "mods");
 			state.addProperty("loaded", existingVersion);
 			if (jar != null && existingJar != null && existingJar.startsWith(modsDir)) {
@@ -95,6 +102,7 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 			return;
 		}
 		if (jar == null) {
+			CrashGuard.notGuarded(state);
 			state.addProperty("loadedFrom", "none");
 			saveState(dir, state);
 			Messages.add("SkyCompanion not loaded", "No build downloaded yet: " + result);
@@ -102,6 +110,7 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 		}
 		if (broken) {
 			Files.copy(jar, modsDir.resolve(jar.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+			CrashGuard.notGuarded(state);
 			state.addProperty("loadedFrom", "none");
 			saveState(dir, state);
 			Messages.add("SkyCompanion needs a restart", "This Fabric Loader can't load it directly. Restart once.");
@@ -111,6 +120,9 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 			Inject.add(jar);
 			state.addProperty("loadedFrom", "loader");
 			state.addProperty("loaded", cache.currentVersion());
+			CrashGuard.starting(state, cache.currentVersion(), System.currentTimeMillis());
+			stateDir = dir;
+			startedVersion = cache.currentVersion();
 			LOG.info("Loaded SkyCompanion {} from {}", cache.currentVersion(), jar.getFileName());
 			if (!cache.currentVersion().equals(UpdaterFiles.str(state, "lastShown"))) {
 				if (!UpdaterFiles.str(state, "lastShown").isEmpty()) Messages.add("SkyCompanion updated", "Now on " + cache.currentVersion() + ".");
@@ -119,6 +131,7 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 		} catch (Throwable t) {
 			LOG.error("Could not load SkyCompanion directly; falling back to the mods folder", t);
 			state.addProperty("injectBrokenFor", fabricVersion);
+			CrashGuard.notGuarded(state);
 			state.addProperty("loadedFrom", "none");
 			Files.copy(jar, modsDir.resolve(jar.getFileName()), StandardCopyOption.REPLACE_EXISTING);
 			Messages.add("SkyCompanion needs a restart", "This Fabric Loader can't load it directly. Restart once.");
@@ -126,8 +139,60 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 		saveState(dir, state);
 	}
 
+	/**
+	 * Crash guard (RT3): if the last start of the current build never reached the title screen, count it,
+	 * and go back to the previous build when the rule in updater.json says so. Never throws.
+	 */
+	private static void guard(Path game, Path dir, JsonObject settings, JsonObject state, Cache cache) {
+		try {
+			String cur = cache.currentVersion();
+			boolean crash = CrashGuard.crashSince(game, UpdaterFiles.longValue(state, "launchStartedAt", 0));
+			CrashGuard.Verdict v = CrashGuard.judge(settings, state, cur, crash);
+			if (v == CrashGuard.Verdict.FAILED_WAIT) {
+				LOG.warn("SkyCompanion {} did not reach the title screen last time ({} failed start(s)); trying it again", cur, UpdaterFiles.integer(state, "launchFailures", 0));
+				return;
+			}
+			if (v != CrashGuard.Verdict.ROLL_BACK) return;
+			if (!cache.swap()) {
+				LOG.warn("SkyCompanion {} did not start last time, and there is no previous build to go back to", cur);
+				Messages.add("SkyCompanion " + cur + " may be broken", "It didn't reach the title screen last time and there is no older build to use.");
+				state.addProperty("launchFailures", 0);
+				return;
+			}
+			CrashGuard.rolledBack(state, cur, System.currentTimeMillis());
+			if (cur.equals(Versions.clean(UpdaterFiles.str(settings, "pin")))) {
+				settings.addProperty("pin", "");
+				UpdaterFiles.write(dir.resolve(UpdaterFiles.SETTINGS), settings);
+			}
+			LOG.warn("SkyCompanion {} did not start last time; using {} and skipping {} until a newer build", cur, cache.currentVersion(), cur);
+			Messages.add("SkyCompanion " + cur + " didn't start", "Using " + cache.currentVersion() + ". " + cur + " is skipped until a newer build.");
+		} catch (Throwable t) {
+			LOG.warn("Crash guard failed; starting normally", t);
+		}
+	}
+
+	/** Title screen reached (called by {@link LoaderClient}): this start of the build was good. Off the client thread. */
+	static void markReached() {
+		Path dir = stateDir;
+		String v = startedVersion;
+		if (dir == null || v.isEmpty() || !MARKED.compareAndSet(false, true)) return;
+		Thread t = new Thread(() -> {
+			try {
+				JsonObject st = UpdaterFiles.state(dir);
+				if (!v.equals(UpdaterFiles.str(st, "launchVersion"))) return;
+				st.addProperty("launchReached", true);
+				st.addProperty("launchFailures", 0);
+				UpdaterFiles.write(dir.resolve(UpdaterFiles.STATE), st);
+			} catch (Throwable e) {
+				LOG.warn("Could not mark this start as good", e);
+			}
+		}, "SkyCompanion crash guard");
+		t.setDaemon(false);
+		t.start();
+	}
+
 	/** Settings say what to do; returns a one-line result for the log, state.json and /skycompanion update. */
-	private String check(JsonObject settings, Cache cache, String mc) {
+	private String check(JsonObject settings, JsonObject state, Cache cache, String mc) {
 		String pin = Versions.clean(UpdaterFiles.str(settings, "pin"));
 		if (!UpdaterFiles.bool(settings, "enabled", true)) return "Updates are off.";
 		if (!pin.isEmpty() && pin.equals(cache.currentVersion()) && cache.current() != null) return "Pinned to " + pin + ".";
@@ -136,8 +201,9 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 		String token = UpdaterFiles.str(settings, "token").trim();
 		String repo = UpdaterFiles.str(settings, "repo");
 		int wait = Math.max(1, Math.min(60, UpdaterFiles.integer(settings, "maxWaitSeconds", 5)));
+		String bad = UpdaterFiles.str(state, "badVersion");
 		String[] out = new String[1];
-		Thread t = new Thread(() -> out[0] = update(new GitHub(repo, token), pin, cache, mc), "SkyCompanion update check");
+		Thread t = new Thread(() -> out[0] = update(new GitHub(repo, token), pin, bad, cache, mc), "SkyCompanion update check");
 		t.setDaemon(true);
 		t.start();
 		try {
@@ -153,11 +219,12 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 	}
 
 	/** Runs on the check thread. Downloads to a .part file, checks size and SHA-256, then installs it. */
-	private static String update(GitHub gh, String pin, Cache cache, String mc) {
+	private static String update(GitHub gh, String pin, String bad, Cache cache, String mc) {
 		try {
 			Releases.Build b = Releases.pick(gh.release(pin), mc);
 			if (b == null) return "The release has no checked jar for Minecraft " + mc + ".";
 			if (b.version().equals(cache.currentVersion()) && cache.current() != null) return "Up to date (" + b.version() + ").";
+			if (CrashGuard.skip(bad, b.version(), pin)) return "Skipped " + b.version() + " (it didn't start); using " + cache.currentVersion() + ".";
 			Path dir = cacheDir(cache);
 			Path part = dir.resolve(b.assetName() + ".part");
 			gh.download(b, part);

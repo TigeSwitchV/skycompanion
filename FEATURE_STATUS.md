@@ -982,6 +982,11 @@ Built on the suggested answers while Tige's answers are pending; compiles, 637 u
 
 - Status: built. Version rule self-tested and dry-run against the 8 open PRs (flags #15 and #16 for re-using #8's 3.93.0). Website tests (143 backend + 13 web) and build pass locally; mod build is confirmed by the workflow's first run on its own PR. Decisions RT1-1 to RT1-6.
 
+## Safety net for bad releases, RT3 + RT4 (loader 1.2.0, mod 3.117.0, 2026-12-07)
+Status: built, compiles, unit tests pass (`CrashGuardTest`, `StepBookTest`, `UpdaterInfoTest`). Not yet checked in game. Decisions RT3-1 to RT3-5, RT4-1 to RT4-4.
+- Loader 1.2.0 crash guard: a build that doesn't reach the title screen is replaced by the previous one at once after a crash report, else after 2 failed starts; skipped until a newer build. Needs the new loader jar installed by hand on each PC.
+- Mod: every client tick step guarded; a side feature failing 3 times in a minute is paused with one toast and shown on Feature Health (Resume button); tracking itself never paused.
+
 ## Hitbox outlines (mod 3.114.0, 2026-12-06)
 Status: built, compiles, unit tests pass, checked in the cloud test client (preview HITBOX3D: mobs boxed, armor stand only under All, boxes hidden behind leaves). Not yet checked in game. Special mobs only checked in preview (only the cow under an "Inquisitor" nametag boxed); real Hypixel nametags unconfirmed until Tige tries it. Decisions HB1 to HB5.
 - Box around each visible entity of the chosen kind (Mobs / Players / Dropped items / All) within range, anywhere, vanilla gizmos like the waypoints, never through walls. Invisible entities never boxed.

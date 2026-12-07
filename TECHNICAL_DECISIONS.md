@@ -1183,6 +1183,19 @@ Tige's pick from round 7. Workflow `.github/workflows/pr-checks.yml`, script `.g
 - RT1-5: Checks run on each push to a PR, not when main or another PR moves, so a result can go stale. The workflow rule "rebase onto main before merge" reruns them. Making the checks required before merge is a branch protection setting only Tige can turn on.
 - RT1-6: CI-only changes take no mod version: they do not change the jar, and the release workflow skips a version that is already released.
 
+## Safety net for bad releases, ideas RT3 + RT4 (loader 1.2.0, mod 3.117.0, 2026-12-07)
+
+Tige's pick from round 7. Rollback rule chosen by Tige on 2026-12-07 ("crash report or 2 failed starts").
+- RT3-1: A start the loader injects is recorded in state.json (`launchVersion`, `launchStartedAt`, `launchReached=false`). The loader's own client entrypoint marks it good on the first title screen, or on joining a world (setups that skip the title screen), on a background thread. The mark is the loader's, not the mod's, so a build that breaks in its own init cannot fake it.
+- RT3-2: Next start, if the current build's last start was not marked good it counts as failed. Rollback (`Cache.swap`) when a Minecraft crash report (`crash-reports/crash-*.txt`) or JVM crash file (`hs_err_pid*.log`) was written at or after that start, or after `rollbackAfterStarts` failed starts in a row (default 2). Closing the game during loading once never rolls back.
+- RT3-3: The failed build is kept as `badVersion` and the update check skips it until a newer release; a toast says "X didn't start, using Y". A pin to the bad build is cleared at rollback; pinning it again by hand tries it again (pins bypass the skip).
+- RT3-4: Only guards builds the loader injects. Copies loaded from the mods folder (old install or the inject fallback) are not guarded and clear the launch mark. With no previous build there is nothing to go back to; a toast says the build may be broken.
+- RT3-5: Settings in updater.json (`rollbackAfterStarts`, 0 = off; `rollbackOnCrashReport`). A new loader version: installed by hand once (replace `skycompanion-loader-*.jar`).
+- RT4-1: Every step of `ClientTick` runs through `health/TickGuard`, so no exception leaves the client tick. Each top-level group (`tickInput` ... `tickActivity`) is wrapped in `TickGuard.core` as the last net; side features inside are wrapped in `TickGuard.run`.
+- RT4-2: A side feature (HUD, ping, Coleweight, Spotify, capture, cooldowns, routes, efficiency, prices, notices ...) that throws 3 times within 60 s is paused until restart (or Resume on Feature Health) with one toast (`ToastKind.PAUSED`, switchable in Settings > Notifications). Pauses are in memory only.
+- RT4-3: Core steps (saving, location, tracker, sessions, collection counter) are never paused, only counted, with one toast when they keep failing: a paused tracker would silently lose counts.
+- RT4-4: Hypixel text readers keep `Health.guard` (recorded on Feature Health, never paused). Each failing step logs its first stack trace once per run. `OutOfMemoryError` and other VM errors (except stack overflow) are rethrown.
+
 ## Hitbox outlines (mod 3.114.0, 2026-12-06)
 
 - HB1: Tige's request of 2026-12-06: hitboxes for visible entities only, never through walls, drawn like the route waypoints. `hitbox/HitboxRenderer` on Fabric `LevelRenderEvents.BEFORE_GIZMOS` with vanilla `Gizmos.cuboid` (same as `RouteRenderer`), but **never** `setAlwaysOnTop()`: boxes are depth tested like F3+B, so a block hides the part of an entity behind it. There is no through-walls setting and none may be added (Hypixel: no seeing through blocks; project rule: no ESP).

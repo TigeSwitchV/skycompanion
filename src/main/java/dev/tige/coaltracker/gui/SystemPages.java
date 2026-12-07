@@ -81,6 +81,24 @@ public final class SystemPages {
 			}
 			rows.add(new Row.Note("Usually a Hypixel update changed the text. It clears by itself once the reader matches again.", Theme.MUTED));
 		}
+		// Tick steps (3.117.0, RT4): side features paused after repeated errors, core steps that keep failing.
+		List<dev.tige.coaltracker.health.StepBook.Step> steps = dev.tige.coaltracker.health.TickGuard.BOOK.steps();
+		if (!steps.isEmpty()) {
+			int paused = dev.tige.coaltracker.health.TickGuard.BOOK.pausedCount();
+			rows.add(new Row.Title("Features with errors this run (" + steps.size() + ")"));
+			for (var s : steps) {
+				String state = s.paused ? "§cpaused" : s.core ? "§ekeeps running" : "§7running";
+				rows.add(new Row.Note(s.label + "  " + state + "§r  ·  " + s.errors + (s.errors == 1 ? " error" : " errors") + ", last "
+						+ dev.tige.coaltracker.health.Health.when(s.lastErrorAt), s.paused ? Theme.BAD : Theme.WARN));
+				rows.add(new Row.Note("    " + s.lastError, Theme.DIM));
+			}
+			rows.add(new Row.Note("A feature that fails 3 times in a minute is paused until you restart, so it can't crash the game. Tracking itself is never paused.", Theme.MUTED));
+			if (paused > 0) rows.add(new Row.Buttons(List.of(new Row.Button("Resume paused features", () -> {
+				int n = dev.tige.coaltracker.health.TickGuard.BOOK.resumeAll();
+				healthMessage = n == 1 ? "1 feature runs again." : n + " features run again.";
+			}))));
+			rows.add(Pages.settingsLink(TAB_NOTICES, "Feature paused toast"));
+		}
 		rows.add(Pages.settingsLink(TAB_NOTICES, "Reader stopped working toast"));
 		rows.add(new Row.Note("A reader that matched on most days you did its activity, then not on the last 2, or that could not read its text on 2 days. Once per break, a minute after you join SkyBlock.", Theme.MUTED));
 		rows.add(new Row.Dropdown("Show", HEALTH_FILTERS, healthFilter, i -> healthFilter = i));
