@@ -1150,3 +1150,11 @@ Built on the recommended answers while Tige's answers are pending (thread "Add r
 - BR4. Menus, held items, web downloads, rare lines (drops, level-ups, deaths) and readers tied to a place, buff or tool you can stop using (God Potion, Filet, faction quests, Jacob, fuel, Compact, chests, pet XP) are never watched for going quiet. Tab widget readers are watched; the toast says "or that tab widget is off".
 - BR5. One toast per reader per break (toast kind READER, added at the end), a minute after joining SkyBlock, at most once a day per run; three or more at once become one summary toast. `alertedFor` stores the last-match time it was reported for, so it re-arms only after the reader matches again. The toast is switched off like any notice, in Settings > Notifications ("Reader stopped working", 3.81.0 `Config.noticesOff`); the Feature Health page and the report always list "Look broken".
 - BR6. Mod only, no website.
+
+
+## Sparklines on every card, V28 (mod 3.107.0, 2026-12-05)
+Tige's pick of V28 from `docs/FEATURE_IDEAS_6.md`. Built on suggested answers; Tige approved the merge on 2026-12-07 without changing them.
+- SPK1. The Tracker card already shows a coins/hr line in every activity, so the activity cards show their own main count per hour instead (Fishing sea creatures, Foraging logs, Slayer bosses, Diana burrows) rather than repeating coins/hr. Dungeons is left out (card only in the Dungeon Hub).
+- SPK2. `hud/CountSeries` (pure, tested) keeps (active ms, count) points in memory only, one every 15 s of active time like the session samples, halving past 480 points; a count or time going backwards starts it over (new session). Nothing is saved; the session format is unchanged.
+- SPK3. Fed from each card's text builder (`HudText.fishing()` etc., a few times a second, not per frame). The line array only changes when a point is added, so `Paint.sparkline` reuses its cached texture.
+- SPK4. `Config.cardSparklines` (Settings > HUD, default on, travels in the settings file's HUD part) hides every card line, the Tracker card's included. Lifetime view shows no activity lines.

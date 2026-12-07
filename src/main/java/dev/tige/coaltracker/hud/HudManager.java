@@ -221,7 +221,8 @@ public final class HudManager {
 			}
 			List<String> lines = hidden ? List.of() : e.lines();
 			if (cards && !lines.isEmpty()) {
-				CardModel.Simple card = HudCards.simple(lines, dev.tige.coaltracker.gui.Icons.on() ? dev.tige.coaltracker.gui.IconBook.hud(e.id, lines.get(0)) : null);
+				CardModel.Simple card = HudCards.simple(lines, dev.tige.coaltracker.gui.Icons.on() ? dev.tige.coaltracker.gui.IconBook.hud(e.id, lines.get(0)) : null,
+						HudText.cardSpark(e.id));
 				next.put(e.id, new HudModel(lines.toArray(new String[0]), card.width(), card.height(), card));
 				continue;
 			}
