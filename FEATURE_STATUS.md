@@ -949,7 +949,7 @@ Status: built, compiles, unit tests pass, checked in the cloud client (title, pa
 - Loading screen: SkyCompanion logo and accent bar (second Mixin).
 - Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.
 
-## First-run setup, idea UX1 (mod 3.109.0, 2026-12-07)
+## First-run setup, idea UX1 (mod 3.111.0, 2026-12-07)
 
 Status: **Unit tested** (`FirstRunTest`, `PagesTest.skillsHiddenInTheSetupLeaveTheSidebar`), setup page seen in the preview client. Not yet confirmed in game by Tige.
 - Three steps on a dashboard page that is never in the sidebar: skills you play, HUD (style, which cards, HUD editor button), selling method.

@@ -115,7 +115,7 @@ public final class Toasts {
 	public static void notify(Minecraft mc, ToastKind kind, String text) {
 		if (text == null || text.isBlank()) return;
 		if (Mod.cfg != null && Mod.cfg.noticesOff.contains(kind.name())) return;
-		// A skill hidden in the first-run setup (UX1, 3.109.0) sends no notices.
+		// A skill hidden in the first-run setup (UX1, 3.111.0) sends no notices.
 		if (Mod.cfg != null && !dev.tige.coaltracker.setup.FirstRun.noticeShown(Mod.cfg.hiddenSkills, kind)) return;
 		boolean toasts = (Mod.cfg == null || Mod.cfg.toasts) && dev.tige.coaltracker.hud.HudManager.placement(dev.tige.coaltracker.hud.HudManager.TOASTS).visible;
 		if (toasts) {

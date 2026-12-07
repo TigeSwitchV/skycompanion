@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * First-run setup (UX1, 3.109.0, Tige's pick of 2026-12-07): which skills the player plays. Pure and
+ * First-run setup (UX1, 3.111.0, Tige's pick of 2026-12-07): which skills the player plays. Pure and
  * tested; the setup page and the code that hides things read it. A hidden skill is only hidden:
  * its trackers keep running and its sessions are still saved.
  */

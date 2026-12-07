@@ -320,7 +320,7 @@ class PagesTest {
 		Mod.cfg.menuSkill = "ALL";
 		// Overview is folded into the Profit Tracker (3.77.0).
 		// Overview is folded into the Profit Tracker (3.77.0); Mining Settings and Spotify live in Settings tabs (3.78.0).
-		// ... and the first-run setup (3.109.0) is never in the sidebar.
+		// ... and the first-run setup (3.111.0) is never in the sidebar.
 		assertEquals(Pages.Page.values().length - Pages.MERGED.size() - 4, Pages.visiblePages().size());
 		Mod.cfg.menuSkill = "FISHING";
 		assertFalse(Pages.visible(Pages.Page.OVERVIEW));

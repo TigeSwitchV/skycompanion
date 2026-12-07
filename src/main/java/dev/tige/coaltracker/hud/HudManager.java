@@ -69,7 +69,7 @@ public final class HudManager {
 	private static volatile Map<String, HudModel> models = Map.of();
 	private static int countdown = 0;
 
-	/** True for a card of a skill the player hid in the first-run setup (UX1, 3.109.0). */
+	/** True for a card of a skill the player hid in the first-run setup (UX1, 3.111.0). */
 	static boolean hiddenBySetup(HudElement e) {
 		return dev.tige.coaltracker.gui.Pages.hiddenSkill(dev.tige.coaltracker.gui.Pages.hudSkill(e.id));
 	}
@@ -130,6 +130,11 @@ public final class HudManager {
 			card = 200; // no font yet (tests)
 		}
 		return Math.max(4, (w - card) / 2);
+	}
+
+	/** True while the Server card is switched on and would draw (on SkyBlock); only then is ping asked (3.110.0). */
+	public static boolean serverCardShows() {
+		return Mod.cfg.enabled && Mod.LOCATION.onSkyblock() && placement(SERVER).visible;
 	}
 
 	/** Moves an element. The tracker's Anywhere place is also kept in the old settings, for older versions. */
@@ -193,7 +198,7 @@ public final class HudManager {
 		Map<String, HudModel> next = new HashMap<>();
 		for (HudElement e : ELEMENTS) {
 			if (!all && !placement(e).visible) continue;
-			if (hiddenBySetup(e)) continue; // a skill hidden in the first-run setup (UX1, 3.109.0), editor included
+			if (hiddenBySetup(e)) continue; // a skill hidden in the first-run setup (UX1, 3.111.0), editor included
 			boolean hidden = !all && MINING_ONLY.contains(e.id) && !Mod.miningSession();
 			if (e == TOASTS) {
 				// Live toasts are drawn by Toasts itself; the editor gets a sample card of the same size to drag

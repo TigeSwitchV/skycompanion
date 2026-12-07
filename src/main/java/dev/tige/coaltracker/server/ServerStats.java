@@ -2,14 +2,13 @@ package dev.tige.coaltracker.server;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.multiplayer.PlayerInfo;
 
 import java.util.ArrayDeque;
 
 /**
- * FPS, ping, TPS and lobby day for the Server card (3.60.0). Everything here is read, never sent:
- * FPS is the client's own counter, ping is the latency the server reports for us in the player
- * list, TPS is worked out from the world time the server sends (it arrives about once a second
+ * FPS, ping, TPS and lobby day for the Server card (3.60.0). Everything here is read except one
+ * small ping request every 5 s (3.110.0, Tige's choice): FPS is the client's own counter, ping is
+ * the game's own timing of that request (F3's ping log), TPS is worked out from the world time the server sends (it arrives about once a second
  * and says how many ticks have passed), and the day is the one F3 shows.
  */
 public final class ServerStats {
@@ -68,13 +67,45 @@ public final class ServerStats {
 		return Minecraft.getInstance().getFps();
 	}
 
-	/** Our own latency from the player list in ms, or -1 when the server has not given one. */
+	/**
+	 * Our ping in ms, or -1 before the first answer (3.110.0). Hypixel sets the tab-list latency
+	 * at join and does not keep it current, so while the Server card can show, the mod sends the
+	 * same small ping request F3's ping graph uses, once every {@link #PING_EVERY_MS} ms (Tige
+	 * approved this on 2026-12-06; it is the mod's only packet of its own). The game itself times
+	 * the answer into F3's ping log, and the newest entry is read from there.
+	 */
 	public static int ping() {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.getConnection() == null) return -1;
-		PlayerInfo info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
-		if (info == null || info.getLatency() <= 0) return -1;
-		return info.getLatency();
+		if (mc.getConnection() == null || !answered) return -1;
+		net.minecraft.util.debugchart.LocalSampleLogger log = mc.getDebugOverlay().getPingLogger();
+		int n = log.size();
+		return n == 0 ? -1 : (int) log.get(n - 1);
+	}
+
+	public static final long PING_EVERY_MS = 5000;
+	private static long lastPingSent;
+	private static Object pingConnection;
+	private static boolean answered;
+
+	/** Every client tick; {@code wanted} is true while the Server card is on and can show. */
+	public static void tickPing(Minecraft mc, boolean wanted) {
+		var conn = mc.getConnection();
+		if (conn != pingConnection) { // new server: old values do not count
+			pingConnection = conn;
+			answered = false;
+			lastPingSent = 0;
+			mc.getDebugOverlay().getPingLogger().reset();
+		}
+		if (conn == null) return;
+		if (!answered && mc.getDebugOverlay().getPingLogger().size() > 0) answered = true;
+		long now = net.minecraft.util.Util.getMillis();
+		if (!dueForPing(wanted, lastPingSent, now)) return;
+		lastPingSent = now;
+		conn.send(new net.minecraft.network.protocol.ping.ServerboundPingRequestPacket(now));
+	}
+
+	static boolean dueForPing(boolean wanted, long lastSent, long now) {
+		return wanted && (lastSent == 0 || now - lastSent >= PING_EVERY_MS);
 	}
 
 	/** The lobby's day as F3 shows it, or -1 outside a world. */

@@ -499,6 +499,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 			}
 		}
 		DebugCapture.tick(mc);
+		dev.tige.coaltracker.server.ServerStats.tickPing(mc, HudManager.serverCardShows());
 		HudManager.tick(mc);
 		if (mc.player != null) for (String line : dev.tige.coaltracker.spotify.Spotify.drainMessages()) mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §f" + line));
 		dev.tige.coaltracker.hud.CooldownOverlay.tick(mc);
@@ -723,7 +724,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 	private static int lastRecapTicks = 0;
 	private static int lastRecapAfterVersion = 0;
 
-	/** UX1 (3.109.0): one chat line, once, pointing at the first-run setup until it is done or skipped. */
+	/** UX1 (3.111.0): one chat line, once, pointing at the first-run setup until it is done or skipped. */
 	private static void setupHint(net.minecraft.client.Minecraft mc) {
 		if (Mod.cfg.setupDone || Mod.cfg.setupHintShown || mc.player == null) return;
 		String key = dashboardKey == null ? "M" : dashboardKey.getTranslatedKeyMessage().getString();
