@@ -154,6 +154,20 @@ public class Config {
 			waypointColorLine = 0, waypointColorSaved = 0xFF55FFFF;
 	/** Beam of light up from each saved waypoint (the group not in a route, 3.4.1; Tige mainly wants it there). */
 	public boolean waypointBeaconSaved = true;
+	// Hitbox outlines (3.114.0, Tige's request of 2026-12-06). Never through walls; invisible entities never shown.
+	public boolean hitboxes = false;
+	/** Which entities get a box: mobs, players, dropped items or all. */
+	public dev.tige.coaltracker.hitbox.HitboxRules.Show hitboxShow = dev.tige.coaltracker.hitbox.HitboxRules.Show.MOBS;
+	/** Tige (2026-12-06): box only slayer bosses, sea creatures and Diana mobs (by nametag), each group switchable. */
+	public boolean hitboxSpecialOnly = false, hitboxSpecialSlayer = true, hitboxSpecialSea = true, hitboxSpecialDiana = true;
+	/** Only entities within this many blocks (8 to 128). */
+	public int hitboxRange = 24;
+	/** Accent colour, the custom colour below, or rainbow. */
+	public dev.tige.coaltracker.hitbox.HitboxRules.ColorMode hitboxColorMode = dev.tige.coaltracker.hitbox.HitboxRules.ColorMode.ACCENT;
+	/** Custom outline colour (RGB). */
+	public int hitboxColor = 0xFFFFFF;
+	/** Light see-through fill inside the box, 0 = outline only. */
+	public int hitboxFillPercent = 0;
 	/** Coleweight tracker may download the cost table and your official Coleweight from ninjune.dev (approved by Tige 2026-11-18). */
 	public boolean coleweightOnline = true;
 	/** Collection and coin targets set by the player, for the profile in {@link #goalsProfile} (2.21.0). */

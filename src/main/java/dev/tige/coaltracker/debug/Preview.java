@@ -41,6 +41,48 @@ public final class Preview {
 					(int) Math.floor(pz + fz * 8 - fx * 6));
 			return;
 		}
+		if (PAGE.equals("HITBOX3D")) { // mob hitbox outlines (3.114.0): a fresh singleplayer world with mobs in front
+			if (done) return;
+			if (mc.player == null) {
+				if (!worldStarted && mc.gui.screen() instanceof TitleScreen) {
+					worldStarted = true;
+					String name = "preview-" + System.currentTimeMillis() % 100000;
+					mc.createWorldOpenFlows().createFreshLevel(name,
+							new net.minecraft.world.level.LevelSettings(name, net.minecraft.world.level.GameType.CREATIVE, net.minecraft.world.level.LevelSettings.DifficultySettings.DEFAULT, true, net.minecraft.world.level.WorldDataConfiguration.DEFAULT),
+							new net.minecraft.world.level.levelgen.WorldOptions(1L, false, false),
+							net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions, new TitleScreen());
+				}
+				return;
+			}
+			if (mc.player.tickCount < 60 || mc.getSingleplayerServer() == null) return;
+			done = true;
+			dev.tige.coaltracker.core.Mod.cfg.hitboxes = true;
+			String show = System.getProperty("coaltracker.previewHitbox", "");
+			if (show.equals("SPECIAL")) dev.tige.coaltracker.core.Mod.cfg.hitboxSpecialOnly = true;
+			else if (!show.isEmpty()) dev.tige.coaltracker.core.Mod.cfg.hitboxShow = dev.tige.coaltracker.hitbox.HitboxRules.Show.valueOf(show);
+			double yaw = Math.toRadians(mc.player.getYRot()), fx = -Math.sin(yaw), fz = Math.cos(yaw);
+			double px = mc.player.getX(), py = mc.player.getY(), pz = mc.player.getZ();
+			String[] mobs = {"zombie", "skeleton", "spider", "cow", "slime", "enderman"};
+			StringBuilder cmds = new StringBuilder();
+			java.util.List<String> list = new java.util.ArrayList<>();
+			for (int i = 0; i < mobs.length; i++) {
+				double side = (i - 2.5) * 2.2, ahead = 6 + (i % 2) * 3;
+				double x = px + fx * ahead - fz * side, z = pz + fz * ahead + fx * side;
+				list.add(String.format(java.util.Locale.ROOT, "summon %s %.1f %.1f %.1f {NoAI:1b}", mobs[i], x, py, z));
+				// A Hypixel-style invisible nametag stand over the cow, for "special mobs only".
+				if (mobs[i].equals("cow")) list.add(String.format(java.util.Locale.ROOT,
+						"summon armor_stand %.1f %.1f %.1f {Invisible:1b,Marker:1b,NoGravity:1b,CustomNameVisible:1b,CustomName:\"[Lv250] Minos Inquisitor 40M/40M\"}", x, py + 1.5, z));
+			}
+			// An invisible one that must NOT get a box, and an armor stand that must not either.
+			list.add(String.format(java.util.Locale.ROOT, "summon zombie %.1f %.1f %.1f {NoAI:1b,Invisible:1b}", px + fx * 4, py, pz + fz * 4));
+			list.add(String.format(java.util.Locale.ROOT, "summon armor_stand %.1f %.1f %.1f", px + fx * 4 - fz * 2, py, pz + fz * 4 + fx * 2));
+			list.add(String.format(java.util.Locale.ROOT, "summon item %.1f %.1f %.1f {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:32767}", px + fx * 3 + fz * 2, py + 0.5, pz + fz * 3 - fx * 2));
+			net.minecraft.server.MinecraftServer server = mc.getSingleplayerServer();
+			server.execute(() -> {
+				for (String c : list) server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), c);
+			});
+			return;
+		}
 		if (PAGE.startsWith("ITEMLIST")) { // item list (3.21.0), with -Dcoaltracker.itemRepoDir=<repo copy>
 			if (mouseAt != null) { // keep the pretend cursor in place (Xvfb has no real one)
 				try {

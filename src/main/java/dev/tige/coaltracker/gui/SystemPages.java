@@ -564,7 +564,48 @@ public final class SystemPages {
 					cfg.save();
 					actions.lookChanged();
 				}))));
+		hitboxRows(cfg, actions, rows);
 		return rows;
+	}
+
+	/** Hitbox outlines (3.114.0). */
+	private static void hitboxRows(Config cfg, Actions actions, List<Row> rows) {
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Hitboxes"));
+		rows.add(new Row.Toggle("Hitbox outlines", cfg.hitboxes, saving(() -> cfg.hitboxes = !cfg.hitboxes)));
+		rows.add(new Row.Note("A box around each entity of the kind you pick, drawn like the route waypoints, anywhere. Never through walls: a block hides the part behind it, as with F3+B. Invisible entities and your own box are never drawn. A toggle key can be set in Controls.", Theme.MUTED));
+		dev.tige.coaltracker.hitbox.HitboxRules.Show[] shows = dev.tige.coaltracker.hitbox.HitboxRules.Show.values();
+		List<String> showNames = new ArrayList<>();
+		for (dev.tige.coaltracker.hitbox.HitboxRules.Show sh : shows) showNames.add(sh.label);
+		int shown = cfg.hitboxShow == null ? 0 : cfg.hitboxShow.ordinal();
+		rows.add(new Row.Dropdown("Box", showNames, shown, saving(i -> {
+			if (i >= 0 && i < shows.length) cfg.hitboxShow = shows[i];
+		})));
+		rows.add(new Row.Toggle("Special mobs only", cfg.hitboxSpecialOnly, saving(() -> cfg.hitboxSpecialOnly = !cfg.hitboxSpecialOnly)));
+		if (cfg.hitboxSpecialOnly) {
+			rows.add(new Row.Toggle("  Slayer bosses", cfg.hitboxSpecialSlayer, saving(() -> cfg.hitboxSpecialSlayer = !cfg.hitboxSpecialSlayer)));
+			rows.add(new Row.Toggle("  Sea creatures", cfg.hitboxSpecialSea, saving(() -> cfg.hitboxSpecialSea = !cfg.hitboxSpecialSea)));
+			rows.add(new Row.Toggle("  Diana mobs (Inquisitor, Champion...)", cfg.hitboxSpecialDiana, saving(() -> cfg.hitboxSpecialDiana = !cfg.hitboxSpecialDiana)));
+		}
+		rows.add(new Row.Note("On: only mobs whose nametag names one of these get a box, and the Box choice above is ignored. Still never through walls.", Theme.MUTED));
+		rows.add(slider("Range", cfg.hitboxRange, dev.tige.coaltracker.hitbox.HitboxRules.MIN_RANGE, dev.tige.coaltracker.hitbox.HitboxRules.MAX_RANGE, 4,
+				cfg.hitboxRange + " blocks", v -> cfg.hitboxRange = (int) Math.round(v)));
+		rows.add(new Row.Note("Hypixel only sends entities within its view distance, so far ones may simply not exist on your side.", Theme.MUTED));
+		rows.add(slider("Box fill", cfg.hitboxFillPercent, 0, 60, 5, cfg.hitboxFillPercent == 0 ? "outline only" : cfg.hitboxFillPercent + "%",
+				v -> cfg.hitboxFillPercent = (int) Math.round(v)));
+		dev.tige.coaltracker.hitbox.HitboxRules.ColorMode[] modes = dev.tige.coaltracker.hitbox.HitboxRules.ColorMode.values();
+		List<String> modeNames = new ArrayList<>();
+		for (dev.tige.coaltracker.hitbox.HitboxRules.ColorMode m : modes) modeNames.add(m.label);
+		int mode = cfg.hitboxColorMode == null ? 0 : cfg.hitboxColorMode.ordinal();
+		rows.add(new Row.Dropdown("Outline colour", modeNames, mode, saving(i -> {
+			if (i >= 0 && i < modes.length) cfg.hitboxColorMode = modes[i];
+		})));
+		rows.add(new Row.Buttons(List.of(new Row.Button("Pick custom colour (" + Theme.hex(cfg.hitboxColor) + ")", () -> actions.editColour(cfg.hitboxColor, rgb -> {
+			cfg.hitboxColor = rgb & 0xFFFFFF;
+			cfg.hitboxColorMode = dev.tige.coaltracker.hitbox.HitboxRules.ColorMode.CUSTOM;
+			cfg.save();
+			actions.lookChanged();
+		})))));
 	}
 
 	static final List<String> SHOWS_ON = List.of("Private island only", "Everywhere on SkyBlock");

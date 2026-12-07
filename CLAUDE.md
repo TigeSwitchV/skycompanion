@@ -75,6 +75,7 @@ Package layout and what each class does: see "Structure as of 1.4.0" in `PROJECT
 
 - Nothing that helps during a dungeon run (map, solvers, waypoints, live score); the run log reads only finished-run results and chests the player opens.
 - No Diana burrow guessing, waypoints or Inquisitor alerts. No highlighting treasure chests or help with the lockpick.
+- Hitbox outlines: never `setAlwaysOnTop()` (never through walls) and never box invisible entities. "Special mobs only" (Diana included) is Tige's one exception to no-highlighting and no-Inquisitor-alerts (2026-12-06): never add an alert, sound or through-walls to it.
 - Wrong Gear only warns: never swap gear or open the wardrobe. Loadouts and minions are only read: nothing is opened, swapped or clicked (minion `UseEntityCallback` always returns PASS).
 - Menus are cosmetic: keep the game's and other mods' buttons working (move and draw widgets, never rebuild their actions); no account switcher, proxy manager or version selector.
 - Read inventories only from menus the player opens (sacks, storage, accessories, minions, HotM, forge, pets, Commissions, Odger, Jacob). Tab list footer by reflection, not a Mixin.

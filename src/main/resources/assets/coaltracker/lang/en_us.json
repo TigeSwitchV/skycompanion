@@ -4,5 +4,6 @@
 	"key.coaltracker.waypoint_next": "Next route waypoint",
 	"key.coaltracker.waypoint_previous": "Previous route waypoint",
 	"key.coaltracker.waypoint_add": "Add/remove looked-at block as route waypoint",
+	"key.coaltracker.hitboxes": "Hitbox outlines on/off",
 	"key.category.coaltracker.main": "SkyCompanion"
 }
