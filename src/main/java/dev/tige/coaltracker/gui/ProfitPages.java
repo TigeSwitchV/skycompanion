@@ -69,7 +69,7 @@ public final class ProfitPages {
 	}
 
 	/**
-	 * The mining method the Profit Tracker, Collection and Session History pages show (3.104.0, Tige's request of
+	 * The mining method the Profit Tracker, Collection and Session History pages show (3.107.0, Tige's request of
 	 * 2026-12-06), or null for every mining session. Only applies with Mining picked in the sidebar.
 	 */
 	static dev.tige.coaltracker.data.MiningMethod miningMethod() {

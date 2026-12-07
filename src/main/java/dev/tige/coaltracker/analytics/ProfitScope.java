@@ -105,7 +105,7 @@ public final class ProfitScope {
 	}
 
 	/**
-	 * Mining, one method, Session view (3.104.0, Tige's request of 2026-12-06): the running mining session when it
+	 * Mining, one method, Session view (3.107.0, Tige's request of 2026-12-06): the running mining session when it
 	 * is that method, otherwise the newest saved mining session of that method.
 	 */
 	public static Result methodSession(MiningMethod method, Stats running, MiningMethod runningMethod, boolean runningIsMining,
