@@ -494,6 +494,10 @@ public final class SystemPages {
 	static List<Row> settingsGeneral(Actions actions) {
 		Config cfg = Mod.cfg;
 		List<Row> rows = new ArrayList<>();
+		rows.add(new Row.Title("Skills you play"));
+		rows.add(new Row.Note(SetupPages.skillsSummary(cfg.hiddenSkills), Theme.MUTED));
+		rows.add(new Row.Buttons(List.of(new Row.Button("Run the first-run setup again", () -> SetupPages.open(actions)))));
+		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Look"));
 		rows.add(new Row.Toggle("Smooth font", cfg.smoothFont, saving(() -> {
 			cfg.smoothFont = !cfg.smoothFont;
@@ -559,17 +563,7 @@ public final class SystemPages {
 		rows.add(new Row.Toggle("Show the HUD", cfg.enabled, saving(() -> cfg.enabled = !cfg.enabled)));
 		rows.add(new Row.Note("Session, Profile or Lifetime numbers: pick them with the switch at the top of the dashboard. The HUD shows the same.", Theme.MUTED));
 		rows.add(new Row.Note("Profile: " + Mod.PROFILE.label(Mod.PROFILE.current()) + (Mod.cfg.knownProfiles.size() > 1 ? " (" + Mod.cfg.knownProfiles.size() + " seen on this PC)" : ""), Theme.MUTED));
-		for (Group g : Group.values()) {
-			if (g != Group.GENERAL && skillFilter() != null && skillFilter() != g) continue;
-			boolean first = true;
-			for (HudElement e : HudManager.ELEMENTS) {
-				if (hudSkill(e.id) != g) continue;
-				if (first) rows.add(new Row.Note(g.title + " HUD elements", Theme.ACCENT));
-				first = false;
-				HudPlacement p = HudManager.placement(e);
-				rows.add(new Row.Toggle("Element: " + e.title, p.visible, saving(() -> p.visible = !p.visible)));
-			}
-		}
+		rows.addAll(hudElementRows(skillFilter()));
 		rows.add(new Row.Buttons(List.of(
 				new Row.Button("Arrange HUD", actions::openHudEditor),
 				new Row.Button("Reset layout", saving(() -> {
@@ -607,6 +601,27 @@ public final class SystemPages {
 		return rows;
 	}
 
+	/**
+	 * One switch per HUD element, grouped by skill: General first, then each skill the player did not hide in the
+	 * first-run setup (UX1, 3.98.0). {@code only} keeps one skill (the sidebar's pick); null = every shown skill.
+	 */
+	static List<Row> hudElementRows(Group only) {
+		List<Row> rows = new ArrayList<>();
+		for (Group g : Group.values()) {
+			if (g != Group.GENERAL && only != null && only != g) continue;
+			if (hiddenSkill(g)) continue;
+			boolean first = true;
+			for (HudElement e : HudManager.ELEMENTS) {
+				if (hudSkill(e.id) != g) continue;
+				if (first) rows.add(new Row.Note(g.title + " HUD elements", Theme.ACCENT));
+				first = false;
+				HudPlacement p = HudManager.placement(e);
+				rows.add(new Row.Toggle("Element: " + e.title, p.visible, saving(() -> p.visible = !p.visible)));
+			}
+		}
+		return rows;
+	}
+
 	public static List<Row> settingsNotices() {
 		Config cfg = Mod.cfg;
 		List<Row> rows = new ArrayList<>();
@@ -622,6 +637,7 @@ public final class SystemPages {
 		rows.add(new Row.Title("Which notices"));
 		List<String> ways = cfg.toasts ? List.of("Off", "Toast", "Toast + chat") : List.of("Off", "Chat");
 		for (dev.tige.coaltracker.toasts.ToastKind k : dev.tige.coaltracker.toasts.ToastKind.values()) {
+			if (!dev.tige.coaltracker.setup.FirstRun.noticeShown(cfg.hiddenSkills, k)) continue; // a skill hidden in the setup (UX1)
 			int sel = !dev.tige.coaltracker.toasts.Toasts.on(k) ? 0 : cfg.toasts && dev.tige.coaltracker.toasts.Toasts.alsoChat(k) ? 2 : 1;
 			rows.add(new Row.Dropdown(k.label, ways, sel, saving(i -> {
 				dev.tige.coaltracker.toasts.Toasts.setOn(k, i > 0);
@@ -683,11 +699,11 @@ public final class SystemPages {
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("When a session ends"));
 		rows.add(new Row.Note("Mining uses the idle setting above. Every other skill ends its session this long after you stop, or when you disconnect or quit.", Theme.MUTED));
-		rows.add(endAfter("Fishing: after no casts for", cfg.fishingEndMinutes, new int[]{1, 2, 3, 5, 10}, v -> cfg.fishingEndMinutes = v));
-		rows.add(endAfter("Foraging: after no logs for", cfg.foragingEndMinutes, new int[]{1, 2, 3, 5, 10}, v -> cfg.foragingEndMinutes = v));
-		rows.add(endAfter("Slayer: after the last boss by", cfg.slayerEndMinutes, new int[]{2, 3, 5, 10, 15}, v -> cfg.slayerEndMinutes = v));
-		rows.add(endAfter("Dungeons: after the last run by", cfg.dungeonEndMinutes, new int[]{2, 3, 5, 10, 15}, v -> cfg.dungeonEndMinutes = v));
-		rows.add(endAfter("Diana: after the last burrow by", cfg.dianaEndMinutes, new int[]{2, 3, 5, 10, 15}, v -> cfg.dianaEndMinutes = v));
+		if (!hiddenSkill(Group.FISHING)) rows.add(endAfter("Fishing: after no casts for", cfg.fishingEndMinutes, new int[]{1, 2, 3, 5, 10}, v -> cfg.fishingEndMinutes = v));
+		if (!hiddenSkill(Group.FORAGING)) rows.add(endAfter("Foraging: after no logs for", cfg.foragingEndMinutes, new int[]{1, 2, 3, 5, 10}, v -> cfg.foragingEndMinutes = v));
+		if (!hiddenSkill(Group.SLAYER)) rows.add(endAfter("Slayer: after the last boss by", cfg.slayerEndMinutes, new int[]{2, 3, 5, 10, 15}, v -> cfg.slayerEndMinutes = v));
+		if (!hiddenSkill(Group.DUNGEONS)) rows.add(endAfter("Dungeons: after the last run by", cfg.dungeonEndMinutes, new int[]{2, 3, 5, 10, 15}, v -> cfg.dungeonEndMinutes = v));
+		if (!hiddenSkill(Group.DIANA)) rows.add(endAfter("Diana: after the last burrow by", cfg.dianaEndMinutes, new int[]{2, 3, 5, 10, 15}, v -> cfg.dianaEndMinutes = v));
 		rows.add(new Row.Gap());
 		for (Row r : miningSettings()) rows.add(r instanceof Row.Title t ? new Row.Title("Mining · " + t.text()) : r);
 		return rows;

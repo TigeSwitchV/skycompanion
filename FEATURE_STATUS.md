@@ -946,3 +946,11 @@ Status: built, compiles, unit tests pass, checked in the cloud client (title, pa
 - Options: category list + quick video settings; screens behind it unchanged.
 - Loading screen: SkyCompanion logo and accent bar (second Mixin).
 - Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.
+
+## First-run setup, idea UX1 (mod 3.98.0, 2026-12-07)
+
+Status: **Unit tested** (`FirstRunTest`, `PagesTest.skillsHiddenInTheSetupLeaveTheSidebar`), setup page seen in the preview client. Not yet confirmed in game by Tige.
+- Three steps on a dashboard page that is never in the sidebar: skills you play, HUD (style, which cards, HUD editor button), selling method.
+- Shown once to everyone (Tige's choice, 2026-12-07): every dashboard open goes to it until Finish or Skip. Again from Settings > General or `/skycompanion setup`.
+- Unticked skills: pages, skill switch entry, HUD cards (also in the HUD editor), notices and their Settings rows are hidden; still tracked. Forge follows Mining. Home cards are not filtered.
+- One chat line on the first SkyBlock join until the setup is done. Preview: `-Dcoaltracker.preview=SETUP`.

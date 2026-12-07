@@ -39,6 +39,7 @@ public final class IconBook {
 			case CRAFT_PROFIT -> "crafting_table";
 			case SPOTIFY -> "jukebox";
 			case SETTINGS -> "repeater";
+			case SETUP -> "name_tag";
 			case MINING_HISTORY -> "coal_ore";
 			case HISTORY -> "lectern";
 			case MINING_ANALYTICS -> "diamond_pickaxe";

@@ -53,6 +53,16 @@ public class Config {
 	public boolean showLifetime = false;
 	/** Skill picked with the switch at the top of the dashboard sidebar: "ALL", "MINING", "FISHING" or "FORAGING" (3.12.0, foraging 3.14.0). */
 	public String menuSkill = "ALL";
+	/**
+	 * First-run setup (UX1, 3.98.0): skills the player said they do not play ("FISHING", "DIANA", ...,
+	 * {@code Pages.Group} names). Their pages, skill-switch entry, HUD cards and notices are hidden;
+	 * they are still tracked. Empty = every skill shown (old files, and a skill added later shows by itself).
+	 */
+	public java.util.Set<String> hiddenSkills = new java.util.LinkedHashSet<>();
+	/** UX1: the first-run setup was finished or skipped. Old files load this as false, so it shows once to everyone. */
+	public boolean setupDone = false;
+	/** UX1: the one chat line pointing at the setup was shown (first SkyBlock join before the setup was done). */
+	public boolean setupHintShown = false;
 	public PriceMode priceMode = PriceMode.INSTASELL;
 	public int hudX = 4;
 	public int hudY = 4;
@@ -498,6 +508,8 @@ public class Config {
 		if (this.priceAlerts == null) this.priceAlerts = new java.util.ArrayList<>();
 		this.priceAlerts.removeIf(java.util.Objects::isNull);
 		if (this.menuSkill == null) this.menuSkill = "ALL";
+		if (this.hiddenSkills == null) this.hiddenSkills = new java.util.LinkedHashSet<>();
+		this.hiddenSkills.removeIf(java.util.Objects::isNull);
 		if (this.forgeBuy == null) this.forgeBuy = "BUY_ORDER";
 		if (this.craftBuy == null) this.craftBuy = "BUY_ORDER";
 		if (this.itemListSort == null) this.itemListSort = "NAME";

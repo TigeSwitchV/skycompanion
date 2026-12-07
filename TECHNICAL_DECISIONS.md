@@ -1128,3 +1128,13 @@ Tige asked whether the mod could reskin Minecraft "like a client" (a Polar Clien
 - CM6 (replaced by CM8 the same day): the first crystal backdrop was painted in code (`BackdropArt`) at half resolution; Tige found it too low quality.
 - CM7: `Config.customMenus` (Settings > General > Look, on by default) off gives the game's own menus from the next time one opens; the loading screen follows it too. Cosmetic only: nothing is sent, clicked or changed in the game. Not done on purpose: account switcher (Microsoft login tokens), proxy manager, version selector.
 - CM8 (Tige, 2026-12-06: "everything premium"): the backdrop is a 2560x1440 PNG painted offline by `tools/art/backdrop.py` (nebula, faceted glowing crystals, bloom, rim-lit floor, dithered). `Backdrop` reads it and scales it to the window's exact pixel size (`MenuLayout.cover`, cut from the top on ultrawide so the crystals stay) on the IO thread, uploads it on the render thread and draws it 1:1 with one blit; plain `Theme.NAV` for the few frames before. Fixed colours (no longer follows the theme). The pause menu is only its buttons over the game's blur (no panel, cards or pills, Tige's wish). Buttons and cards are glass: see-through fill, faint white edge and top light, accent glow on hover and under the main button.
+
+## First-run setup, idea UX1 (mod 3.98.0, 2026-12-07)
+
+Tige's top pick of round 7 (`docs/FEATURE_IDEAS_7.md`). Pure logic in `setup/FirstRun`, page in `gui/SetupPages`.
+
+- FR1: `Config.hiddenSkills` (set of `Pages.Group` names) instead of a "played" list: empty means everything shows, so old files and any skill added later show by default. It travels in the settings file (Look). The last shown skill cannot be hidden.
+- FR2: Hidden is not off. Trackers, sessions and lifetime totals keep running; only the sidebar, skill switch, HUD cards, notices (`FirstRun.skillOf(ToastKind)`) and that skill's Settings rows are hidden. A hidden skill picked in the switch counts as All. The Forge section follows Mining.
+- FR3: `Config.setupDone` loads false from old files, so the setup shows once to existing players too (Tige's choice of 2026-12-07); Skip changes nothing because every switch starts as it is. `setupDone` and `setupHintShown` are PC-only (`SettingsFile.NEVER`).
+- FR4: The setup is a dashboard page (`Page.SETUP`, not in the sidebar or settings search) built from existing rows, and every control writes the same setting as its Settings tab, so there is one source of truth.
+- FR5: One chat line, once, on the first SkyBlock join while the setup is not done ("Press M or /skycompanion setup"). Help text, so chat, not a toast.

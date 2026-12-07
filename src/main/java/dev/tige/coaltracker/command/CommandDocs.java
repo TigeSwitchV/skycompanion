@@ -129,6 +129,7 @@ public final class CommandDocs {
 			new Cmd("Tools", "/skycompanion mayor", "Mayor and minister perks, and who leads the election."),
 			new Cmd("Tools", "/skycompanion spotify", "Spotify widget status."),
 			new Cmd("Tools", "/skycompanion spotify clientid <id> | login | logout", "Set up or remove the Spotify connection."),
+			new Cmd("Tools", "/skycompanion setup", "The first-run setup again: skills you play, HUD and how items are priced."),
 			new Cmd("Tools", "/skycompanion settings [export | import]", "Settings file for your other PC: export writes it, import opens the picker (Backups page)."),
 			new Cmd("Tools", "/skycompanion update [on | off | pin <version> | unpin | rollback | token]", "SkyCompanion Loader: show which build runs and the last update check, switch updates, pin or go back a build, or save an optional GitHub token from the clipboard (only raises GitHub's hourly limit)."),
 			new Cmd("Tools", "/skycompanion health [export]", "Feature health: which readers work; export writes a report file."),

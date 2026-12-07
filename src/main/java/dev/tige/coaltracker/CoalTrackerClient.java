@@ -567,7 +567,10 @@ public class CoalTrackerClient implements ClientModInitializer {
 			dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.PROFILE, pendingProfileMessage);
 			pendingProfileMessage = null;
 		}
-		if (lastRecapTicks > 0 && mc.player != null && Mod.LOCATION.onSkyblock() && --lastRecapTicks == 0) showLastRecap(mc);
+		if (lastRecapTicks > 0 && mc.player != null && Mod.LOCATION.onSkyblock() && --lastRecapTicks == 0) {
+			showLastRecap(mc);
+			setupHint(mc);
+		}
 		if (mc.player != null) {
 			if (++goalTimer >= 20) {
 				goalTimer = 0;
@@ -718,6 +721,15 @@ public class CoalTrackerClient implements ClientModInitializer {
 	private static int dailiesReminderTicks = 0;
 	private static int lastRecapTicks = 0;
 	private static int lastRecapAfterVersion = 0;
+
+	/** UX1 (3.98.0): one chat line, once, pointing at the first-run setup until it is done or skipped. */
+	private static void setupHint(net.minecraft.client.Minecraft mc) {
+		if (Mod.cfg.setupDone || Mod.cfg.setupHintShown || mc.player == null) return;
+		String key = dashboardKey == null ? "M" : dashboardKey.getTranslatedKeyMessage().getString();
+		mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §fPress §e" + key + "§f (or §e/skycompanion setup§f) to pick the skills you play. It takes a minute."));
+		Mod.cfg.setupHintShown = true;
+		Mod.cfg.save();
+	}
 
 	/** Shows the session that ended while you were away (disconnect or quit), once. */
 	private static void showLastRecap(net.minecraft.client.Minecraft mc) {
