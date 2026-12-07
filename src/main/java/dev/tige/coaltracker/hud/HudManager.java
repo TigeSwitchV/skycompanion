@@ -127,7 +127,7 @@ public final class HudManager {
 		return Math.max(4, (w - card) / 2);
 	}
 
-	/** True while the Server card is switched on and would draw (on SkyBlock); only then is ping asked (3.102.0). */
+	/** True while the Server card is switched on and would draw (on SkyBlock); only then is ping asked (3.107.0). */
 	public static boolean serverCardShows() {
 		return Mod.cfg.enabled && Mod.LOCATION.onSkyblock() && placement(SERVER).visible;
 	}
