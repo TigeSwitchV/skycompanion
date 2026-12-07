@@ -375,7 +375,7 @@ public final class HudText {
 
 	// ---- card style (3.0.0) --------------------------------------------------------------------
 
-	// V28 (3.105.0): each activity card's own per-hour line, fed by the card's text builder above (a few times a second).
+	// V28 (3.107.0): each activity card's own per-hour line, fed by the card's text builder above (a few times a second).
 	static final CountSeries FISH_LINE = new CountSeries();
 	static final CountSeries FORAGE_LINE = new CountSeries();
 	static final CountSeries SLAYER_LINE = new CountSeries();
