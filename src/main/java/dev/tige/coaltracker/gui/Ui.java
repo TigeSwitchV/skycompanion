@@ -86,6 +86,14 @@ public final class Ui {
 		return version;
 	}
 
+	private static String label;
+
+	/** The version as the player sees it: "4.0.0 Beta 1" for a beta, else the same as {@link #version()}. */
+	public static String versionLabel() {
+		if (label == null) label = dev.tige.coaltracker.updater.UpdaterInfo.label(version());
+		return label;
+	}
+
 	public static boolean smooth() {
 		return Mod.cfg == null || Mod.cfg.smoothFont;
 	}

@@ -50,5 +50,7 @@ jobs:
           V: ${{ steps.v.outputs.version }}
         run: |
           git log -1 --pretty=%B > notes.txt
+          # Beta builds (4.0.0-beta.N, decision BV2) are published as normal releases marked Latest, never
+          # as GitHub pre-releases: the loader asks for releases/latest, which skips pre-releases.
           gh release create "v$V" "build/libs/skycompanion-$V+26.2.jar" loader/build/libs/skycompanion-loader-*.jar \
-            --title "SkyCompanion $V" --notes-file notes.txt --target "$GITHUB_SHA"
+            --title "SkyCompanion $V" --notes-file notes.txt --target "$GITHUB_SHA" --latest

@@ -107,6 +107,29 @@ public final class UpdaterInfo {
 		return plus >= 0 ? s.substring(0, plus) : s;
 	}
 
+	/**
+	 * How a version is shown to the player: "4.0.0-beta.1" -> "4.0.0 Beta 1", "3.117.0" stays.
+	 * Only the display changes; files, releases and the loader keep the real version (decision BV1).
+	 */
+	public static String label(String v) {
+		String s = clean(v);
+		int dash = s.indexOf('-');
+		if (dash < 0) return s;
+		String pre = s.substring(dash + 1);
+		String[] p = pre.split("\\.");
+		StringBuilder sb = new StringBuilder(s.substring(0, dash));
+		for (String part : p) {
+			if (part.isEmpty()) continue;
+			sb.append(' ').append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+		}
+		return sb.toString();
+	}
+
+	/** True for a pre-release build such as 4.0.0-beta.1. */
+	public static boolean isBeta(String v) {
+		return clean(v).contains("-");
+	}
+
 	static String ago(long ms) {
 		long m = Math.max(0, ms) / 60000;
 		if (m < 1) return "just now";

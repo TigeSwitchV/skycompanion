@@ -38,6 +38,19 @@ class LoaderLogicTest {
 		assertTrue(b.assetUrl().endsWith("/assets/2"));
 	}
 
+	/** Beta builds (decision BV3): loader 1.2.0 already handles them, since it never compares versions. */
+	@Test
+	void picksABetaBuild() {
+		Releases.Build b = Releases.pick(release("v4.0.0-beta.1", "skycompanion-4.0.0-beta.1+26.2.jar", "sha256:" + SHA), "26.2");
+		assertNotNull(b);
+		assertEquals("4.0.0-beta.1", b.version());
+		assertEquals("skycompanion-4.0.0-beta.1+26.2.jar", b.assetName());
+		assertEquals("4.0.0-beta.1", Versions.clean("4.0.0-beta.1+26.2"));
+		assertTrue(Files2.isOldModJar("skycompanion-4.0.0-beta.1+26.2.jar"));
+		assertTrue(CrashGuard.skip("4.0.0-beta.1", "4.0.0-beta.1", ""));
+		assertFalse(CrashGuard.skip("4.0.0-beta.1", "4.0.0-beta.2", ""));
+	}
+
 	@Test
 	void refusesUncheckedOrOtherMinecraft() {
 		assertNull(Releases.pick(release("v3.67.0", "skycompanion-3.67.0+26.2.jar", null), "26.2"));

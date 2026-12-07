@@ -22,13 +22,44 @@ export function parseProps(text) {
 	return out;
 }
 
-/** Compares dotted numeric versions ("3.99.0" vs "3.100.0"). Returns -1, 0 or 1. */
+/**
+ * Compares versions the SemVer way ("3.99.0" < "3.100.0" < "4.0.0-beta.1" < "4.0.0-beta.2" <
+ * "4.0.0-beta.10" < "4.0.0"). A "v" in front and "+26.2" behind are ignored. Returns -1, 0 or 1.
+ */
 export function compareVersions(a, b) {
-	const pa = String(a).split('.').map((x) => parseInt(x, 10) || 0);
-	const pb = String(b).split('.').map((x) => parseInt(x, 10) || 0);
-	for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-		const d = (pa[i] || 0) - (pb[i] || 0);
+	const split = (v) => {
+		let s = String(v ?? '').trim().replace(/^v/i, '');
+		const plus = s.indexOf('+');
+		if (plus >= 0) s = s.slice(0, plus);
+		const dash = s.indexOf('-');
+		return {
+			core: (dash >= 0 ? s.slice(0, dash) : s).split('.').map((x) => parseInt(x, 10) || 0),
+			pre: dash >= 0 ? s.slice(dash + 1).split('.') : [],
+		};
+	};
+	const x = split(a);
+	const y = split(b);
+	for (let i = 0; i < Math.max(x.core.length, y.core.length); i++) {
+		const d = (x.core[i] || 0) - (y.core[i] || 0);
 		if (d !== 0) return d < 0 ? -1 : 1;
+	}
+	// Same numbers: a release is newer than any of its pre-releases.
+	if (!x.pre.length || !y.pre.length) return x.pre.length === y.pre.length ? 0 : x.pre.length ? -1 : 1;
+	for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+		if (i >= x.pre.length) return -1;
+		if (i >= y.pre.length) return 1;
+		const p = x.pre[i];
+		const q = y.pre[i];
+		const pn = /^\d+$/.test(p);
+		const qn = /^\d+$/.test(q);
+		if (pn && qn) {
+			const d = Number(p) - Number(q);
+			if (d !== 0) return d < 0 ? -1 : 1;
+		} else if (pn !== qn) {
+			return pn ? -1 : 1;
+		} else if (p !== q) {
+			return p < q ? -1 : 1;
+		}
 	}
 	return 0;
 }
@@ -159,6 +190,20 @@ function selfTest() {
 	assert(compareVersions('3.100.0', '3.99.0') === 1, 'numeric compare');
 	assert(compareVersions('3.93.0', '3.93.0') === 0, 'equal');
 	assert(compareVersions('3.9.1', '3.10.0') === -1, 'minor');
+	assert(compareVersions('4.0.0-beta.1', '3.117.0') === 1, 'beta 1 is newer than 3.117.0');
+	assert(compareVersions('4.0.0-beta.2', '4.0.0-beta.1') === 1, 'beta 2 > beta 1');
+	assert(compareVersions('4.0.0-beta.10', '4.0.0-beta.9') === 1, 'beta 10 > beta 9');
+	assert(compareVersions('4.0.0', '4.0.0-beta.12') === 1, 'release > its betas');
+	assert(compareVersions('4.0.0-beta.1', '4.0.0-beta.1') === 0, 'same beta');
+	assert(compareVersions('4.0.0-beta.1', '4.0.0-alpha.3') === 1, 'beta > alpha');
+	assert(compareVersions('4.0.0-beta.1+26.2', 'v4.0.0-beta.1') === 0, 'v and +build ignored');
+	assert(compareVersions('4.1.0-beta.1', '4.0.0') === 1, 'next beta series > release');
+	{
+		const t = decide({ prNumber: 9, mainProps: { version: '3.117.0' }, prProps: p('4.0.0-beta.1'), changed: ['gradle.properties'], others: [] });
+		assert(t.errors.length === 0, 'beta bump from 3.117.0 passes');
+		const u = decide({ prNumber: 9, mainProps: { version: '4.0.0-beta.1' }, prProps: p('4.0.0-beta.1'), changed: ['src/a.java'], others: [] });
+		assert(u.errors.length === 1, 'same beta with mod change fails');
+	}
 	let r = decide({ prNumber: 9, mainProps: m, prProps: p('3.92.0'), changed: ['src/main/java/X.java'], others: [] });
 	assert(r.errors.length === 1, 'mod change without bump fails');
 	r = decide({ prNumber: 9, mainProps: m, prProps: p('3.92.0'), changed: ['docs/A.md', 'website/web/src/x.ts', 'README.md'], others: [] });

@@ -122,6 +122,8 @@ Safety net for bad releases (Tige's pick of ideas RT3 + RT4 on 2026-12-07; loade
 
 Pull request checks (Tige's pick of idea RT1 on 2026-12-07; CI only, `.github/workflows/pr-checks.yml`, `.github/scripts/version-check.mjs` with `--self-test`) is decisions RT1-1 to RT1-6. Every PR to `main` runs the mod build + tests, the website tests + build and a version check (mod changed -> version above main's; an older open PR keeps a shared version).
 
+Beta version numbers (Tige's request of 2026-12-07; mod 4.0.0-beta.1, `updater/UpdaterInfo.label` / `isBeta` pure and tested, `gui/Ui.versionLabel`, `.github/scripts/version-check.mjs` SemVer compare, `--latest` in `release.yml`) is decisions BV1 to BV3. Mod PRs take the next `4.0.0-beta.N`; the shown version reads "4.0.0 Beta N".
+
 ## Delivery history
 
 - Before 3.67.0 (decided 2026-11-22, replaced by the next bullet): install every new build straight into the Prism mods folder on BOTH PCs, replacing the old one. LOLZ: `C:\Users\krbat\AppData\Roaming\PrismLauncher\instances\26.2\minecraft\mods`. kolee-laptop: `C:\Users\krbat\AppData\Roaming\PrismLauncher\instances\TEST\minecraft\mods`. Delete only old `coaltracker-*.jar` and `skycompanion-*.jar` files there, never other mods. If a file is locked, ask Tige to close the game. If a PC is offline, install there the next time it is reachable and say which PC is pending. Website zips still go to Downloads.

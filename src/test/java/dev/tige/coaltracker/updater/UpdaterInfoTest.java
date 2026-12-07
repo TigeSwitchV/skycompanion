@@ -11,6 +11,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class UpdaterInfoTest {
 	@Test
+	void betaLabels() {
+		assertEquals("4.0.0 Beta 1", UpdaterInfo.label("4.0.0-beta.1+26.2"));
+		assertEquals("4.0.0 Beta 10", UpdaterInfo.label("v4.0.0-beta.10"));
+		assertEquals("3.117.0", UpdaterInfo.label("3.117.0+26.2"));
+		assertEquals("4.0.0", UpdaterInfo.label("4.0.0"));
+		assertTrue(UpdaterInfo.isBeta("4.0.0-beta.1+26.2"));
+		assertFalse(UpdaterInfo.isBeta("4.0.0+26.2"));
+	}
+
+	@Test
 	void notInstalled(@TempDir Path dir) {
 		List<String> l = UpdaterInfo.status(dir, "3.67.0", 0);
 		assertEquals(1, l.size());

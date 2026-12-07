@@ -48,7 +48,7 @@ public final class Menus {
 		if (footer == null) {
 			String fabric = FabricLoader.getInstance().getModContainer("fabricloader")
 					.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");
-			footer = "SkyCompanion " + dev.tige.coaltracker.gui.Ui.version() + " · Fabric " + fabric + " · Minecraft "
+			footer = "SkyCompanion " + dev.tige.coaltracker.gui.Ui.versionLabel() + " · Fabric " + fabric + " · Minecraft "
 					+ SharedConstants.getCurrentVersion().name();
 		}
 		return footer;
