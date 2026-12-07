@@ -1129,7 +1129,7 @@ Tige asked whether the mod could reskin Minecraft "like a client" (a Polar Clien
 - CM7: `Config.customMenus` (Settings > General > Look, on by default) off gives the game's own menus from the next time one opens; the loading screen follows it too. Cosmetic only: nothing is sent, clicked or changed in the game. Not done on purpose: account switcher (Microsoft login tokens), proxy manager, version selector.
 - CM8 (Tige, 2026-12-06: "everything premium"): the backdrop is a 2560x1440 PNG painted offline by `tools/art/backdrop.py` (nebula, faceted glowing crystals, bloom, rim-lit floor, dithered). `Backdrop` reads it and scales it to the window's exact pixel size (`MenuLayout.cover`, cut from the top on ultrawide so the crystals stay) on the IO thread, uploads it on the render thread and draws it 1:1 with one blit; plain `Theme.NAV` for the few frames before. Fixed colours (no longer follows the theme). The pause menu is only its buttons over the game's blur (no panel, cards or pills, Tige's wish). Buttons and cards are glass: see-through fill, faint white edge and top light, accent glow on hover and under the main button.
 
-## First-run setup, idea UX1 (mod 3.101.0, 2026-12-07)
+## First-run setup, idea UX1 (mod 3.102.0, 2026-12-07)
 
 Tige's top pick of round 7 (`docs/FEATURE_IDEAS_7.md`). Pure logic in `setup/FirstRun`, page in `gui/SetupPages`.
 

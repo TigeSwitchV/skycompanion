@@ -603,7 +603,7 @@ public final class SystemPages {
 
 	/**
 	 * One switch per HUD element, grouped by skill: General first, then each skill the player did not hide in the
-	 * first-run setup (UX1, 3.101.0). {@code only} keeps one skill (the sidebar's pick); null = every shown skill.
+	 * first-run setup (UX1, 3.102.0). {@code only} keeps one skill (the sidebar's pick); null = every shown skill.
 	 */
 	static List<Row> hudElementRows(Group only) {
 		List<Row> rows = new ArrayList<>();

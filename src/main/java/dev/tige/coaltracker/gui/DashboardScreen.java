@@ -84,7 +84,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	/** V9 (3.49.0): the first open after starting the game shows Home; later opens remember the last page. */
 	private static Pages.Page lastPage = Pages.Page.HOME;
 
-	/** The dashboard opens on the first-run setup's first step next (UX1, 3.101.0). */
+	/** The dashboard opens on the first-run setup's first step next (UX1, 3.102.0). */
 	public static void openSetup() {
 		SetupPages.step = 0;
 		lastPage = Pages.Page.SETUP;
@@ -163,7 +163,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 
 	public DashboardScreen() {
 		super(Component.literal("SkyCompanion"));
-		// First-run setup (UX1, 3.101.0): every open goes to the setup until it is finished or skipped.
+		// First-run setup (UX1, 3.102.0): every open goes to the setup until it is finished or skipped.
 		if (Mod.cfg != null && !Mod.cfg.setupDone) page = Pages.Page.SETUP;
 	}
 

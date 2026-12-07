@@ -54,7 +54,7 @@ public class Config {
 	/** Skill picked with the switch at the top of the dashboard sidebar: "ALL" or an Activity name such as "MINING" (3.12.0). */
 	public String menuSkill = "ALL";
 	/**
-	 * First-run setup (UX1, 3.101.0): skills the player said they do not play ("FISHING", "DIANA", ...,
+	 * First-run setup (UX1, 3.102.0): skills the player said they do not play ("FISHING", "DIANA", ...,
 	 * {@code Pages.Group} names). Their pages, skill-switch entry, HUD cards and notices are hidden;
 	 * they are still tracked. Empty = every skill shown (old files, and a skill added later shows by itself).
 	 */
