@@ -1139,7 +1139,7 @@ Tige picked the CH list of round 7 on 2026-12-07. Refactor only: no behaviour, c
 - CHS5 (CH2, part 1): the /skycompanion tree is split by topic. `Commands` keeps registration, help and the system commands (gui, health, settings, update, debug) plus shared helpers (`say`, `findMaterial`, `describe`); each group file adds its top-level sub-commands in `attach(root)` with their handlers moved verbatim. Brigadier sorts suggestions, so the order of top-level children does not matter. `CommandDocsTest` scans all group files. `DashboardScreen` and `CoalTrackerClient` are split later, after open PRs 8, 16, 18, 20 and 21 are merged or closed (Tige, 2026-12-07).
 - CHS4: `SkillTableTest` checks every skill end to end (section, pages, HUD card, layout key, icon, colours) and that the website's `backend/src/services/skills.ts` names it with the same rate label, so mod and website cannot drift.
 
-## "A reader broke" alert (G33, mod 3.105.0, 2026-12-05)
+## "A reader broke" alert (G33, mod 3.106.0, 2026-12-05)
 
 Built on the recommended answers while Tige's answers are pending (thread "Add reader broke alert").
 - BR1. Feature Health now keeps, per reader, the last 14 local days it matched (`days`) and saw unreadable text (`oddDays`), plus the days each activity ran 10 minutes or more (`activeDays`, keys skyblock/mining/fishing/foraging/slayer/dungeons/diana). All add-only fields in `feature-health.json`; older jars drop them on save, which only delays an alert.
