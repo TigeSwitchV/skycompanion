@@ -499,6 +499,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 			}
 		}
 		DebugCapture.tick(mc);
+		dev.tige.coaltracker.server.ServerStats.tickPing(mc, HudManager.serverCardShows());
 		HudManager.tick(mc);
 		if (mc.player != null) for (String line : dev.tige.coaltracker.spotify.Spotify.drainMessages()) mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §f" + line));
 		dev.tige.coaltracker.hud.CooldownOverlay.tick(mc);
