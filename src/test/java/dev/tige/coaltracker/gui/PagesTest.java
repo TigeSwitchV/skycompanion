@@ -79,7 +79,7 @@ class PagesTest {
 		assertEquals(0.2, pie.slices().get(1).fraction(), 1e-9);
 		assertEquals("§fCoal", pie.slices().get(0).label());
 		assertTrue(of(rows, Row.Bar.class).isEmpty());
-		Row.Dropdown method = of(rows, Row.Dropdown.class).get(0); // 3.107.0: the mining method filter comes first
+		Row.Dropdown method = of(rows, Row.Dropdown.class).get(0); // 3.108.0: the mining method filter comes first
 		assertEquals("All mining sessions", method.value());
 		Row.Dropdown chart = of(rows, Row.Dropdown.class).get(1);
 		assertEquals("Pie chart", chart.value());

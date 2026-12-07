@@ -193,7 +193,7 @@ public final class MiningHistoryPages {
 	/** A short message about the last export, shown on the history page. */
 	static volatile String exportNotice = "";
 
-	/** Mining method shown in the history list, the Profit Tracker and Collection (3.107.0); null = all (Tige, 2026-11-20). */
+	/** Mining method shown in the history list, the Profit Tracker and Collection (3.108.0); null = all (Tige, 2026-11-20). */
 	static dev.tige.coaltracker.data.MiningMethod historyMethod = null;
 
 	/** Recap card (2.17.0): the clicked session, or the last finished one when none is clicked. */
