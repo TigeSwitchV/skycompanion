@@ -1129,6 +1129,16 @@ Tige asked whether the mod could reskin Minecraft "like a client" (a Polar Clien
 - CM7: `Config.customMenus` (Settings > General > Look, on by default) off gives the game's own menus from the next time one opens; the loading screen follows it too. Cosmetic only: nothing is sent, clicked or changed in the game. Not done on purpose: account switcher (Microsoft login tokens), proxy manager, version selector.
 - CM8 (Tige, 2026-12-06: "everything premium"): the backdrop is a 2560x1440 PNG painted offline by `tools/art/backdrop.py` (nebula, faceted glowing crystals, bloom, rim-lit floor, dithered). `Backdrop` reads it and scales it to the window's exact pixel size (`MenuLayout.cover`, cut from the top on ultrawide so the crystals stay) on the IO thread, uploads it on the render thread and draws it 1:1 with one blit; plain `Theme.NAV` for the few frames before. Fixed colours (no longer follows the theme). The pause menu is only its buttons over the game's blur (no panel, cards or pills, Tige's wish). Buttons and cards are glass: see-through fill, faint white edge and top light, accent glow on hover and under the main button.
 
+## One skill table, idea CH1 (mod 3.100.0, 2026-12-07)
+
+Tige picked the CH list of round 7 on 2026-12-07. Refactor only: no behaviour, colour, text or save file changes.
+
+- CHS1: `data/Activity` is the skill table. Each entry carries what only describes the skill: key, label, own-rate label (`mainLabel`), Hypixel colour (was `SkillColors.hypixel`), Discord colour and emoji (were `DiscordText.COLOR_*` and `icon`), HUD icon item (was in `IconBook.HUD`). Values copied unchanged.
+- CHS2: Lists that named every skill by hand are built from the table: `HudLayouts.KEYS`, the dashboard skill drop-down (`SKILL_LABELS` / `SKILL_VALUES`), `Pages.MERGED`, `Pages.resolved`, the History "By loadout" lookup, `Pages.hudSkill` for skill cards, `ProfitPages.activityOf` (now `Group.activity`).
+- CHS3: Tracker behaviour (session parts, "active now", own count, gear switches) stays in each tracker and in exhaustive `switch` expressions, so the compiler lists those places when a skill is added. A shared tracker interface was not added: the trackers differ too much for it to remove code without risk.
+- CHS5 (CH2, part 1): the /skycompanion tree is split by topic. `Commands` keeps registration, help and the system commands (gui, health, settings, update, debug) plus shared helpers (`say`, `findMaterial`, `describe`); each group file adds its top-level sub-commands in `attach(root)` with their handlers moved verbatim. Brigadier sorts suggestions, so the order of top-level children does not matter. `CommandDocsTest` scans all group files. `DashboardScreen` and `CoalTrackerClient` are split later, after open PRs 8, 16, 18, 20 and 21 are merged or closed (Tige, 2026-12-07).
+- CHS4: `SkillTableTest` checks every skill end to end (section, pages, HUD card, layout key, icon, colours) and that the website's `backend/src/services/skills.ts` names it with the same rate label, so mod and website cannot drift.
+
 ## Check every pull request, idea RT1 (CI only, no mod version, 2026-12-07)
 
 Tige's pick from round 7. Workflow `.github/workflows/pr-checks.yml`, script `.github/scripts/version-check.mjs`.

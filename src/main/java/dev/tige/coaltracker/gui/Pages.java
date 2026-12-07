@@ -56,21 +56,38 @@ public final class Pages {
 	/** Sidebar sections by skill (3.12.0, Tige's request of 2026-11-26; were Tracking / Insights / Tools / You). */
 	public enum Group {
 		/** HUD elements that belong to no skill ("General HUD elements" in Settings); no page uses it since 3.64.0. */
-		GENERAL("General", false),
+		GENERAL("General"),
 		// Sidebar sections (audit U1, Tige's choice of 2026-12-04): these always show, whatever skill is picked.
-		LIVE("Live", false), HISTORY("History", false), MONEY("Money", false), INVENTORY("Inventory", false), YOU("You", false),
-		MINING("Mining", true), FISHING("Fishing", true), FORAGING("Foraging", true), SLAYER("Slayer", true), DUNGEONS("Dungeons", true), DIANA("Diana", true),
+		LIVE("Live"), HISTORY("History"), MONEY("Money"), INVENTORY("Inventory"), YOU("You"),
+		// One section per skill, named like its Activity (the skill switch saves that name in Config.menuSkill).
+		MINING(dev.tige.coaltracker.data.Activity.MINING), FISHING(dev.tige.coaltracker.data.Activity.FISHING), FORAGING(dev.tige.coaltracker.data.Activity.FORAGING), SLAYER(dev.tige.coaltracker.data.Activity.SLAYER),
+		DUNGEONS(dev.tige.coaltracker.data.Activity.DUNGEONS), DIANA(dev.tige.coaltracker.data.Activity.DIANA),
 		/** Forge profit ledger (3.25.0): its own section, shown under All and Mining (the Forge is a mining feature). */
-		FORGE("Forge", false),
-		TOOLS("Tools", false), SYSTEM("System", false);
+		FORGE("Forge"),
+		TOOLS("Tools"), SYSTEM("System");
 
 		public final String title;
 		/** A skill's own section, shown only under All or that skill. */
 		public final boolean skill;
+		/** The skill of a skill section (CH1); null for every other section. */
+		public final dev.tige.coaltracker.data.Activity activity;
 
-		Group(String title, boolean skill) {
+		Group(String title) {
 			this.title = title;
-			this.skill = skill;
+			this.skill = false;
+			this.activity = null;
+		}
+
+		Group(dev.tige.coaltracker.data.Activity activity) {
+			this.title = activity.label;
+			this.skill = true;
+			this.activity = activity;
+		}
+
+		/** The sidebar section of a skill. */
+		public static Group of(dev.tige.coaltracker.data.Activity a) {
+			for (Group g : values()) if (g.activity == a) return g;
+			throw new IllegalStateException("No sidebar section for " + a); // SkillTableTest catches this at build time
 		}
 	}
 
@@ -142,34 +159,57 @@ public final class Pages {
 	}
 
 	/** Pages shown inside History / Analytics instead of in the sidebar (audit U2). */
-	public static final java.util.Set<Page> MERGED = java.util.EnumSet.of(Page.ACCOUNT_HISTORY, Page.COMPARE,
-			Page.MINING_HISTORY, Page.MINING_ANALYTICS, Page.FISHING_HISTORY, Page.FISHING_ANALYTICS, Page.FORAGING_HISTORY, Page.FORAGING_ANALYTICS,
-			Page.SLAYER_HISTORY, Page.SLAYER_ANALYTICS, Page.DUNGEON_HISTORY, Page.DUNGEON_ANALYTICS, Page.DIANA_HISTORY, Page.DIANA_ANALYTICS);
+	public static final java.util.Set<Page> MERGED = merged();
+
+	private static java.util.Set<Page> merged() {
+		java.util.Set<Page> m = java.util.EnumSet.of(Page.ACCOUNT_HISTORY, Page.COMPARE);
+		for (dev.tige.coaltracker.data.Activity a : dev.tige.coaltracker.data.Activity.values()) {
+			m.add(historyOf(a));
+			m.add(analyticsOf(a));
+		}
+		return java.util.Collections.unmodifiableSet(m);
+	}
+
+	/** A skill's own History page (shown inside History when that skill is picked). */
+	public static Page historyOf(dev.tige.coaltracker.data.Activity a) {
+		return switch (a) {
+			case MINING -> Page.MINING_HISTORY;
+			case FISHING -> Page.FISHING_HISTORY;
+			case FORAGING -> Page.FORAGING_HISTORY;
+			case SLAYER -> Page.SLAYER_HISTORY;
+			case DUNGEONS -> Page.DUNGEON_HISTORY;
+			case DIANA -> Page.DIANA_HISTORY;
+		};
+	}
+
+	/** A skill's own Analytics page. */
+	public static Page analyticsOf(dev.tige.coaltracker.data.Activity a) {
+		return switch (a) {
+			case MINING -> Page.MINING_ANALYTICS;
+			case FISHING -> Page.FISHING_ANALYTICS;
+			case FORAGING -> Page.FORAGING_ANALYTICS;
+			case SLAYER -> Page.SLAYER_ANALYTICS;
+			case DUNGEONS -> Page.DUNGEON_ANALYTICS;
+			case DIANA -> Page.DIANA_ANALYTICS;
+		};
+	}
+
+	/** The skill whose own History page this is, or null. */
+	static dev.tige.coaltracker.data.Activity historySkill(Page p) {
+		for (dev.tige.coaltracker.data.Activity a : dev.tige.coaltracker.data.Activity.values()) if (historyOf(a) == p) return a;
+		return null;
+	}
 
 	/** The page History (or Analytics) shows for the skill picked in the sidebar. */
 	public static Page resolved(Page p) {
 		Group f = skillFilter();
 		if (p == Page.HISTORY) {
 			if (f == null) return Page.ACCOUNT_HISTORY;
-			return switch (f) {
-				case FISHING -> Page.FISHING_HISTORY;
-				case FORAGING -> Page.FORAGING_HISTORY;
-				case SLAYER -> Page.SLAYER_HISTORY;
-				case DUNGEONS -> Page.DUNGEON_HISTORY;
-				case DIANA -> Page.DIANA_HISTORY;
-				default -> Page.MINING_HISTORY;
-			};
+			return historyOf(f.activity);
 		}
 		if (p == Page.ANALYTICS) {
 			if (f == null) return Page.COMPARE;
-			return switch (f) {
-				case FISHING -> Page.FISHING_ANALYTICS;
-				case FORAGING -> Page.FORAGING_ANALYTICS;
-				case SLAYER -> Page.SLAYER_ANALYTICS;
-				case DUNGEONS -> Page.DUNGEON_ANALYTICS;
-				case DIANA -> Page.DIANA_ANALYTICS;
-				default -> Page.MINING_ANALYTICS;
-			};
+			return analyticsOf(f.activity);
 		}
 		return p;
 	}
@@ -238,12 +278,12 @@ public final class Pages {
 	public static Group hudSkill(String id) {
 		return switch (id) {
 			case "stats", "utilities", "efficiency", "coleweight", "ability", "chests", "cooldown" -> Group.MINING;
-			case "fishing", "luck" -> Group.FISHING;
-			case "foraging" -> Group.FORAGING;
-			case "slayer" -> Group.SLAYER;
-			case "dungeons" -> Group.DUNGEONS;
-			case "diana" -> Group.DIANA;
-			default -> Group.GENERAL;
+			case "luck" -> Group.FISHING;
+			default -> {
+				// A skill's own card has the skill's key as its id (CH1).
+				dev.tige.coaltracker.data.Activity a = dev.tige.coaltracker.data.Activity.find(id);
+				yield a != null ? Group.of(a) : Group.GENERAL;
+			}
 		};
 	}
 
@@ -292,15 +332,7 @@ public final class Pages {
 		lastActions = actions;
 		if (previewRows != null) return previewRows;
 		List<Row> rows = buildRows(page, actions);
-		dev.tige.coaltracker.data.Activity lo = switch (page) {
-			case MINING_HISTORY -> dev.tige.coaltracker.data.Activity.MINING;
-			case FISHING_HISTORY -> dev.tige.coaltracker.data.Activity.FISHING;
-			case FORAGING_HISTORY -> dev.tige.coaltracker.data.Activity.FORAGING;
-			case SLAYER_HISTORY -> dev.tige.coaltracker.data.Activity.SLAYER;
-			case DUNGEON_HISTORY -> dev.tige.coaltracker.data.Activity.DUNGEONS;
-			case DIANA_HISTORY -> dev.tige.coaltracker.data.Activity.DIANA;
-			default -> null;
-		};
+		dev.tige.coaltracker.data.Activity lo = historySkill(page);
 		if (lo == null) return rows;
 		// Loadout awareness (3.84.0): every skill's history ends with coins/hr per loadout.
 		List<Row> out = new ArrayList<>(rows);
