@@ -972,6 +972,10 @@ Built on the suggested answers while Tige's answers are pending; compiles, 637 u
 - Settings > HUD > Look of the HUD > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
 - Checked in the cloud client with `-Dcoaltracker.preview=HUD` (example Fishing card).
 
+## Check every pull request, idea RT1 (CI only, 2026-12-07)
+
+- Status: built. Version rule self-tested and dry-run against the 8 open PRs (flags #15 and #16 for re-using #8's 3.93.0). Website tests (143 backend + 13 web) and build pass locally; mod build is confirmed by the workflow's first run on its own PR. Decisions RT1-1 to RT1-6.
+
 ## Hitbox outlines (mod 3.112.0, 2026-12-06)
 Status: built, compiles, unit tests pass, checked in the cloud test client (preview HITBOX3D: mobs boxed, armor stand only under All, boxes hidden behind leaves). Not yet checked in game. Special mobs only checked in preview (only the cow under an "Inquisitor" nametag boxed); real Hypixel nametags unconfirmed until Tige tries it. Decisions HB1 to HB5.
 - Box around each visible entity of the chosen kind (Mobs / Players / Dropped items / All) within range, anywhere, vanilla gizmos like the waypoints, never through walls. Invisible entities never boxed.
