@@ -947,8 +947,13 @@ Status: built, compiles, unit tests pass, checked in the cloud client (title, pa
 - Loading screen: SkyCompanion logo and accent bar (second Mixin).
 - Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.
 
+## One skill table, idea CH1 (mod 3.100.0, 2026-12-07)
+Status: built, compiles, unit tests pass. Refactor only, nothing to see in game. Decisions CHS1 to CHS4.
+- `Activity` holds each skill's name, colours, emoji, icon and rate label; skill lists are built from it; `SkillTableTest` fails the build if a new skill is missing anywhere (mod and website).
+- CH2 part 1: `/skycompanion` commands split from one 1,290-line file into `Commands` + five group files, code moved verbatim. CH3: CLAUDE.md slimmed to rules and checklists; feature map in `docs/FEATURES.md`. DashboardScreen / CoalTrackerClient split waits for open PRs.
 
-## Sparklines on every card, V28 (mod 3.96.0, 2026-12-05)
+
+## Sparklines on every card, V28 (mod 3.105.0, 2026-12-05)
 Built on the suggested answers while Tige's answers are pending; compiles, 637 unit tests pass (`CountSeriesTest` new). Not confirmed in game.
 - Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
 - Settings > HUD > Look of the HUD > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
