@@ -7,23 +7,17 @@ import dev.tige.coaltracker.core.Mod;
 import dev.tige.coaltracker.core.TextUtil;
 import dev.tige.coaltracker.debug.DebugCapture;
 import dev.tige.coaltracker.efficiency.GameSignals;
-import dev.tige.coaltracker.gui.DashboardScreen;
 import net.minecraft.network.chat.Component;
-import dev.tige.coaltracker.core.LocationService;
 import dev.tige.coaltracker.goals.Goal;
-import net.minecraft.sounds.SoundEvents;
-import dev.tige.coaltracker.goals.Goals;
 import dev.tige.coaltracker.hud.HudManager;
 import dev.tige.coaltracker.routes.RouteRenderer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
-import dev.tige.coaltracker.hud.HudEditScreen;
 import dev.tige.coaltracker.storage.LifetimeStore;
 import dev.tige.coaltracker.storage.SessionStorage;
 import dev.tige.coaltracker.tracking.SessionManager;
 import net.fabricmc.loader.api.FabricLoader;
 import dev.tige.coaltracker.tracking.SackMessages;
-import dev.tige.coaltracker.tracking.StashMenu;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -37,59 +31,23 @@ import net.minecraft.resources.Identifier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static dev.tige.coaltracker.ClientTick.*;
+
 /** Entry point. Loads settings and totals, then connects game events to the mod's services. */
 public class CoalTrackerClient implements ClientModInitializer {
-	private static final int SAVE_EVERY_TICKS = 20 * 30;
 	// Chat lines about the material stash (seen in Tige's captures, 2026-11-14).
-	private static final Pattern STASH_COUNT = Pattern.compile("You have ([\\d,]+) materials? stashed away!");
-	private static final Pattern STASH_STILL = Pattern.compile("You still have ([\\d,]+) materials? totalling");
-	private static final Pattern STASH_PICKUP = Pattern.compile("You picked up ([\\d,]+) items? from your material stash!");
-	private static final String STASH_PICKUP_ALL = "You picked up all items from your material stash!";
-	private static final StashMenu stashMenu = new StashMenu();
-	private static final dev.tige.coaltracker.tracking.CollectionMenu collectionMenu = new dev.tige.coaltracker.tracking.CollectionMenu();
-	/** Account page (3.0.0): SkyBlock level from the tab list, skill average from the SkyBlock Menu. */
-	private static final dev.tige.coaltracker.profile.AccountReader accountReader = new dev.tige.coaltracker.profile.AccountReader();
-	private static final dev.tige.coaltracker.ticks.TickReader tickReader = new dev.tige.coaltracker.ticks.TickReader();
-	private static dev.tige.coaltracker.storage.CollectionStore collectionStore;
-	private static final int GLFW_KEY_M = 77;
-	private static int saveTimer = 0;
-	private static int goalTimer = 0;
-	private static int tabTimer = 0;
-	private static String utilsSession = null;
-	private static KeyMapping dashboardKey, nextWaypointKey, previousWaypointKey, addWaypointKey, hitboxKey;
-	private static int priceHistoryTimer = 0;
-	private static long ahAlertTryAt = 0;
+	static final Pattern STASH_COUNT = Pattern.compile("You have ([\\d,]+) materials? stashed away!");
+	static final Pattern STASH_STILL = Pattern.compile("You still have ([\\d,]+) materials? totalling");
+	static final Pattern STASH_PICKUP = Pattern.compile("You picked up ([\\d,]+) items? from your material stash!");
+	static final String STASH_PICKUP_ALL = "You picked up all items from your material stash!";
+	static final dev.tige.coaltracker.ticks.TickReader tickReader = new dev.tige.coaltracker.ticks.TickReader();
+	static dev.tige.coaltracker.storage.CollectionStore collectionStore;
+	static final int GLFW_KEY_M = 77;
+	static KeyMapping dashboardKey, nextWaypointKey, previousWaypointKey, addWaypointKey, hitboxKey;
 	/** True until the first world join after connecting; that join starts a new session. */
-	private static boolean freshConnection = true;
+	static boolean freshConnection = true;
 	/** Efficiency thresholds from the config, refreshed once a second. */
-	private static volatile dev.tige.coaltracker.efficiency.EfficiencySettings effSettings = dev.tige.coaltracker.efficiency.EfficiencySettings.DEFAULTS;
-	private static int effSettingsTimer = 0;
-	private static boolean effWarned = false;
-	private static int gearTimer = 0;
-
-	private static final dev.tige.coaltracker.collections.CollectionScanner collectionScanner = new dev.tige.coaltracker.collections.CollectionScanner();
-	private static Object counterLevel = null;
-
-	/** Collections are not gained in dungeons or Kuudra, so nothing is counted there. */
-	private static boolean countsCollectionsHere() {
-		String area = Mod.LOCATION.area();
-		if (area == null) return true;
-		String a = area.toLowerCase(java.util.Locale.ROOT);
-		return !(a.contains("catacombs") || a.contains("dungeon") || a.contains("kuudra"));
-	}
-
-	private static void tickCollectionCounter(net.minecraft.client.Minecraft mc) {
-		if (mc.player == null || mc.level == null || !Mod.LOCATION.onSkyblock() || !countsCollectionsHere()) {
-			collectionStore.counter.onWorldChange();
-			counterLevel = null;
-			return;
-		}
-		if (mc.level != counterLevel) {
-			counterLevel = mc.level;
-			collectionStore.counter.onWorldChange();
-		}
-		collectionStore.counter.onInventory(collectionScanner.totals(mc.player.getInventory()), mc.gui.screen() != null, System.currentTimeMillis());
-	}
+	static volatile dev.tige.coaltracker.efficiency.EfficiencySettings effSettings = dev.tige.coaltracker.efficiency.EfficiencySettings.DEFAULTS;
 
 	@Override
 	public void onInitializeClient() {
@@ -287,7 +245,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 			IoThread.flush(5000); // let the last save reach the disk before the game exits
 		});
 
-		ClientTickEvents.END_CLIENT_TICK.register(CoalTrackerClient::onTick);
+		ClientTickEvents.END_CLIENT_TICK.register(ClientTick::onTick);
 
 		// Skill XP check (3.21.2): other mods may rewrite or hide the action bar before GAME sees it,
 		// so the capture also reads it first, in an early ALLOW phase. Always allows; never changes anything.
@@ -423,290 +381,6 @@ public class CoalTrackerClient implements ClientModInitializer {
 		Mod.LOG.info("SkyCompanion loaded");
 	}
 
-	/** One client tick, in a fixed order (audit A1: was one 215-line lambda). */
-	private static void onTick(net.minecraft.client.Minecraft mc) {
-		Mod.nextTick();
-		if (Mod.lifetimeStore.consumeReset()) {
-			Mod.TRACKER.lifetime.clear();
-			Mod.TRACKER.profileLifetime.clear();
-			for (dev.tige.coaltracker.tracking.Stats st : Mod.TRACKER.activityLifetime.values()) st.clear();
-		}
-		if (++saveTimer >= SAVE_EVERY_TICKS) {
-			saveTimer = 0;
-			if (Mod.TRACKER.dirty) Mod.saveLifetime();
-			collectionStore.saveCounterIfDirty();
-		}
-		tickInput(mc);
-		tickTrackers(mc);
-		tickMiningUtilities(mc);
-		tickNotices(mc);
-		tickMenuReaders(mc);
-		tickActivity(mc);
-	}
-
-	/** Preview, Discord, key presses and screens asked for by commands. */
-	private static void tickInput(net.minecraft.client.Minecraft mc) {
-		dev.tige.coaltracker.debug.Preview.tick(mc);
-		dev.tige.coaltracker.discord.Discord.tick();
-		while (dashboardKey.consumeClick()) {
-			if (mc.gui.screen() == null) mc.gui.setScreen(new DashboardScreen());
-		}
-		while (nextWaypointKey.consumeClick()) waypointKey(mc, 1);
-		while (previousWaypointKey.consumeClick()) waypointKey(mc, -1);
-		while (addWaypointKey.consumeClick()) waypointKey(mc, 0);
-		while (hitboxKey.consumeClick()) {
-			Mod.cfg.hitboxes = !Mod.cfg.hitboxes;
-			Mod.cfg.save();
-			// Action bar, like vanilla's F3+B message; client only.
-			if (mc.player != null) mc.player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Hitboxes: " + (Mod.cfg.hitboxes ? "§ashown" : "§chidden")));
-		}
-		if (Commands.openItemListRequested) {
-			Commands.openItemListRequested = false;
-			mc.gui.setScreen(new dev.tige.coaltracker.itemlist.ItemBrowserScreen(null));
-		}
-		if (Commands.openDashboardRequested) {
-			Commands.openDashboardRequested = false;
-			mc.gui.setScreen(new DashboardScreen());
-		}
-		if (Commands.openEditorRequested) {
-			Commands.openEditorRequested = false;
-			mc.gui.setScreen(new HudEditScreen(Mod.cfg));
-		}
-	}
-
-	/** Location, then the skill trackers, efficiency, HUD and route following. */
-	private static void tickTrackers(net.minecraft.client.Minecraft mc) {
-		Mod.LOCATION.tick(mc);
-		dev.tige.coaltracker.hitbox.HitboxRenderer.tick(mc);
-		if (mc.player != null && Mod.LOCATION.onSkyblock()) {
-			// Fishing (2.23.0): only whether the player's own bobber is in the world. Nothing is sent.
-			long nowF = System.currentTimeMillis();
-			Mod.FISHING.tickHook(mc.player.fishing != null, nowF);
-			if (Mod.sessions.activity() == dev.tige.coaltracker.data.Activity.FISHING && Mod.FISHING.activeNow(nowF)) Mod.TRACKER.markActive();
-			if (Mod.sessions.activity() == dev.tige.coaltracker.data.Activity.DIANA && Mod.DIANA.activeNow(nowF)) Mod.TRACKER.markActive();
-		}
-		// Slayer (3.36.0): quest sidebar, tab widget and RNG meter menu. Read only.
-		Health.guard("sidebar.slayer", () -> "slayer tick", () -> dev.tige.coaltracker.slayer.Slayer.tick(mc, Mod.LOCATION.onSkyblock()));
-		// Hours to Afford (3.41.0): the purse line of the sidebar. Read only.
-		Health.guard("sidebar.purse", () -> "purse tick", () -> dev.tige.coaltracker.afford.Afford.tick(mc, Mod.LOCATION.onSkyblock()));
-		// Dungeons (3.37.0): floor sidebar, tab secrets and reward chest menus. Read only.
-		Health.guard("sidebar.dungeon.floor", () -> "dungeon tick", () -> dev.tige.coaltracker.dungeons.Dungeons.tick(mc, Mod.LOCATION.onSkyblock()));
-		// Rare drop log (3.54.0): action counters for "since last", and a screenshot if one is wanted. Read only.
-		if (Mod.LOCATION.onSkyblock()) Health.guard("chat.drop", () -> "drop log tick", () -> dev.tige.coaltracker.drops.RareDrops.tick(mc));
-		Mod.CW.tick(Mod.cfg.coleweightOnline, mc.player != null && Mod.LOCATION.onSkyblock(), () -> mc.player == null ? null : playerId(mc));
-		if (--effSettingsTimer <= 0) {
-			effSettingsTimer = 20;
-			effSettings = Mod.cfg.efficiency();
-		}
-		try {
-			Mod.ACTIVITY.tick(GameSignals.read(mc, GameSignals.now()));
-			Mod.ABILITY.tick(GameSignals.now(), Mod.UTILS.ability(), Mod.ACTIVITY.isRunning(), Mod.UTILS.abilityName());
-		} catch (Throwable t) {
-			// The efficiency tracker must never be able to break the game or the other features.
-			if (!effWarned) {
-				effWarned = true;
-				Mod.LOG.warn("Efficiency tracker failed; it will keep trying", t);
-			}
-		}
-		DebugCapture.tick(mc);
-		dev.tige.coaltracker.server.ServerStats.tickPing(mc, HudManager.serverCardShows());
-		HudManager.tick(mc);
-		if (mc.player != null) for (String line : dev.tige.coaltracker.spotify.Spotify.drainMessages()) mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §f" + line));
-		dev.tige.coaltracker.hud.CooldownOverlay.tick(mc);
-		Mod.playerPos = mc.player == null ? null : new double[]{mc.player.getX(), mc.player.getY(), mc.player.getZ()};
-		if (mc.player != null && Mod.ROUTES.following() != null) {
-			net.minecraft.world.phys.Vec3 eye = mc.player.getEyePosition();
-			Mod.ROUTES.advance(eye.x, eye.y, eye.z, Mod.cfg.waypointReach);
-		}
-		dev.tige.coaltracker.tracking.BlockWatch.tick(mc);
-	}
-
-	/** Mining utilities and the tab list readers (every 2 s), on SkyBlock only. */
-	private static void tickMiningUtilities(net.minecraft.client.Minecraft mc) {
-		if (mc.player != null && Mod.LOCATION.onSkyblock()) {
-			long nowMs = System.currentTimeMillis();
-			Mod.UTILS.notifyAbility = Mod.cfg.notifyAbility;
-			Mod.UTILS.notifyFuel = Mod.cfg.notifyFuel;
-			Mod.UTILS.notifyForge = Mod.cfg.notifyForge;
-			Mod.UTILS.tick(nowMs);
-			if (++tabTimer >= 40) {
-				tabTimer = 0;
-				java.util.List<String> tab = LocationService.tabLines(mc);
-				// Feature health (3.18.0): a reader that throws is recorded and skipped, the others still run.
-				Health.guard("tab.stats", "tab list", () -> Mod.UTILS.onTabLines(tab, nowMs));
-				Health.guard("tab.quests", "tab list", () -> dev.tige.coaltracker.dailies.Dailies.onTab(tab, nowMs));
-				Health.guard("tab.forge", "tab list", () -> dev.tige.coaltracker.forge.Forge.onTab(tab, nowMs));
-				Health.guard("footer.cookie", "tab list footer", () -> dev.tige.coaltracker.buffs.Buffs.onTab(mc, tab, nowMs));
-				Health.guard("tab.pet", "tab list", () -> dev.tige.coaltracker.gear.Gear.onTab(tab));
-				Health.guard("tab.progression", "tab list", () -> dev.tige.coaltracker.progression.Progression.onTab(tab));
-				Health.guard("tab.petxp", "tab list", () -> dev.tige.coaltracker.pets.Pets.onTab(tab, nowMs));
-				dev.tige.coaltracker.fiesta.FiestaTracker.State before = Mod.FIESTA.state();
-				Health.guard("tab.mayor", "tab list", () -> Mod.FIESTA.onTab(tab, nowMs));
-				Health.guard("tab.jacob", "tab list", () -> dev.tige.coaltracker.calendar.EventCalendar.onTab(tab, Mod.FIESTA.mayor(), Mod.FIESTA.minister(), nowMs));
-				Health.guard("tab.powder", "tab list", () -> Mod.CW.onTab(tab, Mod.miningNow() && !Mod.TRACKER.stopped && !Mod.TRACKER.paused));
-				if (Mod.FIESTA.state() != before) DebugCapture.log("fiesta", Mod.FIESTA.state() + " mayor=" + Mod.FIESTA.mayor() + " minister=" + Mod.FIESTA.minister());
-				if (!Mod.cfg.fiestaConfirmedTerm.isEmpty() && Mod.FIESTA.coleGone()) {
-					// Cole left office: the confirmation was for his term only.
-					Mod.cfg.fiestaConfirmedTerm = "";
-					Mod.FIESTA.confirmedTerm = "";
-					Mod.cfg.save();
-				}
-			}
-			String sessionId = Mod.sessions.id();
-			if (sessionId != null && !sessionId.equals(utilsSession)) {
-				utilsSession = sessionId;
-				Mod.UTILS.newSession();
-				Mod.BLOCKS.reset();
-				Mod.HEATMAP.reset();
-			}
-			if (++gearTimer >= 20) {
-				gearTimer = 0;
-				String tool = TextUtil.strip(mc.player.getMainHandItem().getHoverName().getString());
-				dev.tige.coaltracker.upgrade.Upgrades.GEAR.sample(Mod.TRACKER.session.activeMs, Mod.UTILS.tabStats(),
-						Mod.UTILS.ability() == dev.tige.coaltracker.utilities.MiningUtils.Ability.ACTIVE, tool);
-			}
-			for (String line : dev.tige.coaltracker.upgrade.Upgrades.drainMessages()) mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §f" + line));
-			java.util.List<String> notices = Mod.UTILS.drainNotices();
-			for (String notice : notices) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.ofUtilityNotice(notice), notice);
-			if (!notices.isEmpty() && Mod.cfg.notifySound) mc.player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6f, 1.2f);
-		}
-	}
-
-	/** Profile toast, last-session recap and goal toasts. */
-	private static void tickNotices(net.minecraft.client.Minecraft mc) {
-		if (pendingProfileMessage != null && mc.player != null) {
-			dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.PROFILE, pendingProfileMessage);
-			pendingProfileMessage = null;
-		}
-		if (lastRecapTicks > 0 && mc.player != null && Mod.LOCATION.onSkyblock() && --lastRecapTicks == 0) {
-			showLastRecap(mc);
-			setupHint(mc);
-		}
-		if (mc.player != null) {
-			if (++goalTimer >= 20) {
-				goalTimer = 0;
-				for (Goal goal : Goals.newlyReached(Mod.cfg.goals, Goals.live())) {
-					dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.GOAL, "§aGoal reached: §f" + TextUtil.fmt(goal.target) + " "
-							+ Goals.label(goal) + (goal.isTotal() ? "" : goal.lifetime ? " (lifetime)" : " (this session)"));
-					Mod.cfg.save();
-				}
-			}
-		}
-	}
-
-	/** Menu readers and their notices. Each reader is guarded so one failure cannot stop the rest. */
-	private static void tickMenuReaders(net.minecraft.client.Minecraft mc) {
-		// Collection menus can be opened anywhere in SkyBlock, so they are read before the area check.
-		Health.guard("menu.collection", () -> screenTitle(mc), () -> collectionMenu.tick(mc, collectionStore));
-		// Pickups for every other collection (3.16.0), anywhere on SkyBlock except dungeons and Kuudra.
-		tickCollectionCounter(mc);
-		Health.guard("menu.accessories", () -> screenTitle(mc), () -> dev.tige.coaltracker.accessories.Accessories.tick(mc, Mod.PROFILE.currentId()));
-		Health.guard("menu.sacks", () -> screenTitle(mc), () -> dev.tige.coaltracker.sacks.Sacks.tick(mc, Mod.PROFILE.currentId()));
-		// Minion snapshot (3.28.0): minion menus the player opens.
-		Health.guard("menu.minions", () -> screenTitle(mc), () -> dev.tige.coaltracker.minions.Minions.tick(mc, Mod.PROFILE.currentId()));
-		// Skill goals (3.29.0): the Skills menu the player opens.
-		Health.guard("menu.skills", () -> screenTitle(mc), () -> dev.tige.coaltracker.skills.Skills.tick(mc, Mod.PROFILE.currentId()));
-		Health.guard("menu.storage", () -> screenTitle(mc), () -> dev.tige.coaltracker.backpacks.StorageMemory.tick(mc, Mod.PROFILE.currentId()));
-		// Dailies checklist (3.7.0): Commissions menu, daily reset notice and the join reminder.
-		boolean onSb = mc.player != null && Mod.LOCATION.onSkyblock();
-		Health.guard("menu.commissions", () -> screenTitle(mc), () -> dev.tige.coaltracker.dailies.Dailies.tick(mc, onSb));
-		// Forge profit ledger (3.25.0): Quick Forge from the HotM menu, ranking for the website.
-		Health.guard("menu.quickforge", () -> screenTitle(mc), () -> dev.tige.coaltracker.forge.Forge.tick(mc, onSb));
-		// Mayor perks (3.42.0): Hypixel's public election resource, at most hourly on SkyBlock. No key, nothing sent about the player.
-		Health.guard("web.election", () -> "election tick", () -> dev.tige.coaltracker.mayor.Mayors.tick(onSb));
-		// Event calendar (3.10.0): Jacob crops from open menus, chat reminders.
-		Health.guard("menu.calendar", () -> screenTitle(mc), () -> dev.tige.coaltracker.calendar.EventCalendar.tick(mc, onSb));
-		if (onSb) Health.guard("menu.trophy", () -> screenTitle(mc), () -> dev.tige.coaltracker.fishing.FishingLuck.tick(mc));
-		// Buff expiry and Booster Cookie warning (3.11.0).
-		Health.guard("menu.effects", () -> screenTitle(mc), () -> dev.tige.coaltracker.buffs.Buffs.tick(mc, onSb));
-		// Wrong gear warning (3.17.0).
-		Health.guard("menu.equipment", () -> screenTitle(mc), () -> dev.tige.coaltracker.gear.Gear.tick(mc, onSb));
-		if (onSb) Health.guard("menu.loadout", () -> screenTitle(mc), () -> dev.tige.coaltracker.loadout.Loadouts.tick(mc));
-		// Progression guide (3.58.0): worn, inventory, /equipment, pets, HotM and attributes menus.
-		Health.guard("menu.progression", () -> screenTitle(mc), () -> dev.tige.coaltracker.progression.Progression.tick(mc, onSb));
-		if (onSb) {
-			if (dailiesReminderTicks > 0 && --dailiesReminderTicks == 0 && Mod.cfg.dailiesReminder) {
-				String r = dev.tige.coaltracker.dailies.Dailies.reminder(System.currentTimeMillis());
-				if (r != null) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.DAILIES, r);
-			}
-			for (String line : dev.tige.coaltracker.dailies.Dailies.drainNotices()) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.DAILIES, line);
-			for (String line : dev.tige.coaltracker.forge.Forge.drainNotices()) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.FORGE, line);
-			for (String line : dev.tige.coaltracker.calendar.EventCalendar.drainNotices()) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.EVENT, line);
-			for (String line : dev.tige.coaltracker.fishing.FishingLuck.drainNotices()) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.FISHING, line);
-		}
-		Health.guard("menu.sbmenu", () -> screenTitle(mc), () -> accountReader.tick(mc, Mod.cfg, Mod.PROFILE.currentId(), Mod.LOCATION.onSkyblock()));
-		Health.guard("menu.hotm", () -> screenTitle(mc), () -> tickReader.tick(mc, Mod.cfg, Mod.PROFILE.currentId(), Mod.LOCATION.onSkyblock()));
-		Health.tick(mc.player != null && Mod.LOCATION.onSkyblock(), Mod.lastActivity(),
-				t -> dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.READER, t));
-		if (mc.player != null && Mod.LOCATION.onSkyblock()) dev.tige.coaltracker.events.MiningEvents.tick(mc, System.currentTimeMillis());
-	}
-
-	/** Activity switch, prices and alerts, then the tracker and session for a tracked activity. */
-	private static void tickActivity(net.minecraft.client.Minecraft mc) {
-		dev.tige.coaltracker.data.Activity activityNow = Mod.detectedActivity();
-		Mod.rememberActivity(activityNow);
-		boolean tracked = activityNow != null;
-		// Activity framework (2.23.0): a different activity ends the session and starts a new one.
-		if (tracked) switchActivity(activityNow, System.currentTimeMillis());
-		if (tracked || (mc.player != null && Mod.LOCATION.onSkyblock())) {
-			// Prices, price history and price alerts run anywhere on SkyBlock (2.20.0), with a
-			// slower Bazaar refresh outside the tracked areas. Same public endpoint as before.
-			Mod.PRICES.tick(tracked);
-			if (++priceHistoryTimer >= 20 * 60) {
-				priceHistoryTimer = 0;
-				long freshFor = Math.max(dev.tige.coaltracker.economy.PriceManager.STALE_MS, Mod.PRICES.refreshSeconds(tracked) * 1000L + 60_000);
-				Mod.PRICE_HISTORY.maybeRecord(System.currentTimeMillis(), Mod.PRICES, freshFor);
-			}
-			// Auction House alerts (3.52.0, E16): keep the public lowest-BIN listing about an hour fresh,
-			// only while such an alert exists. A failed read waits 10 minutes before the next try.
-			if (dev.tige.coaltracker.economy.PriceAlerts.anyAh(Mod.cfg.priceAlerts) && Mod.cfg.priceAlertsAuctions) {
-				var ah = dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS;
-				long nowMs = System.currentTimeMillis();
-				if (!ah.fresh(nowMs) && !ah.running() && nowMs - ahAlertTryAt > 10 * 60_000L) {
-					ahAlertTryAt = nowMs;
-					ah.refresh(ok -> {});
-				}
-			}
-			java.util.List<String> alerts = Mod.PRICE_ALERTS.check(Mod.cfg.priceAlerts, Mod.PRICES.bazaar, dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS);
-			if (mc.player != null) for (String line : alerts) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.PRICE, line);
-		}
-		if (!tracked) return;
-		Mod.TRACKER.tick(mc, Mod.cfg);
-		Health.guard("menu.stash", () -> screenTitle(mc), () -> stashMenu.tick(mc, Mod.TRACKER));
-		Mod.sessions.tick(System.currentTimeMillis(), Mod.LOCATION.area());
-		if (mc.player != null && Mod.ROUTES.following() != null) {
-			long items = 0;
-			for (long u : Mod.TRACKER.session.units) items += u;
-			Mod.HEATMAP.route(Mod.ROUTES.following().name, Mod.ROUTES.following().points);
-			Mod.ROUTES.tickFollowing(Mod.TRACKER.session.activeMs, Mod.TRACKER.session.coins, items);
-		}
-	}
-
-	/** Route waypoint keys (3.4.0): 1 next, -1 previous, 0 add or remove the looked-at block. Purely local. */
-	private static void waypointKey(net.minecraft.client.Minecraft mc, int what) {
-		if (mc.player == null) return;
-		if (what == 0) {
-			int[] b = lookedAtBlock(mc);
-			if (b == null) {
-				mc.player.sendOverlayMessage(Component.literal("§cLook at a block to add it as a waypoint."));
-				return;
-			}
-			dev.tige.coaltracker.routes.RouteBook.Toggled t = Mod.ROUTES.toggleBlock(b[0], b[1], b[2], Mod.LOCATION.area());
-			mc.player.sendOverlayMessage(Component.literal(t.number() < 0 ? "§c" + t.route().name + " is full."
-					: t.added() ? "§aAdded waypoint " + t.number() + " to " + t.route().name + " §7(" + b[0] + ", " + b[1] + ", " + b[2] + ")"
-					: "§eRemoved waypoint " + t.number() + " from " + t.route().name));
-			return;
-		}
-		dev.tige.coaltracker.routes.Route r = Mod.ROUTES.following();
-		if (r == null || r.points.isEmpty()) {
-			mc.player.sendOverlayMessage(Component.literal("§7Not following a route."));
-			return;
-		}
-		if (what > 0) Mod.ROUTES.next();
-		else Mod.ROUTES.previous();
-		mc.player.sendOverlayMessage(Component.literal("§f" + r.name + ": waypoint " + (Mod.ROUTES.current() + 1) + " of " + r.points.size()));
-	}
-
 	/** Reach for picking waypoint blocks with the add key or the Routes page. */
 	public static final double PICK_RANGE = 30;
 
@@ -720,22 +394,22 @@ public class CoalTrackerClient implements ClientModInitializer {
 	}
 
 	/** Changes the session's activity (2.23.0) and notes the change in a running capture. */
-	private static void switchActivity(dev.tige.coaltracker.data.Activity act, long now) {
+	static void switchActivity(dev.tige.coaltracker.data.Activity act, long now) {
 		dev.tige.coaltracker.data.Activity before = Mod.sessions.activity();
 		Mod.sessions.switchActivity(act, now);
 		if (before != act) DebugCapture.log("activity-switch", before.key + " -> " + act.key + " area=" + Mod.LOCATION.area());
 	}
 
 	/** Ticks after joining SkyBlock before the last-session recap, so it is not buried by join messages. */
-	private static final int LAST_RECAP_DELAY_TICKS = 100;
+	static final int LAST_RECAP_DELAY_TICKS = 100;
 	/** The dailies reminder waits 10 s after joining, so the tab list and profile have been read. */
-	private static final int DAILIES_REMINDER_DELAY_TICKS = 200;
-	private static int dailiesReminderTicks = 0;
-	private static int lastRecapTicks = 0;
-	private static int lastRecapAfterVersion = 0;
+	static final int DAILIES_REMINDER_DELAY_TICKS = 200;
+	static int dailiesReminderTicks = 0;
+	static int lastRecapTicks = 0;
+	static int lastRecapAfterVersion = 0;
 
 	/** UX1 (3.111.0): one chat line, once, pointing at the first-run setup until it is done or skipped. */
-	private static void setupHint(net.minecraft.client.Minecraft mc) {
+	static void setupHint(net.minecraft.client.Minecraft mc) {
 		if (Mod.cfg.setupDone || Mod.cfg.setupHintShown || mc.player == null) return;
 		String key = dashboardKey == null ? "M" : dashboardKey.getTranslatedKeyMessage().getString();
 		mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §fPress §e" + key + "§f (or §e/skycompanion setup§f) to pick the skills you play. It takes a minute."));
@@ -744,7 +418,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 	}
 
 	/** Shows the session that ended while you were away (disconnect or quit), once. */
-	private static void showLastRecap(net.minecraft.client.Minecraft mc) {
+	static void showLastRecap(net.minecraft.client.Minecraft mc) {
 		if (!Mod.cfg.recapInChat) return;
 		if (Mod.HISTORY.version() <= lastRecapAfterVersion) {
 			lastRecapTicks = 20; // the saved sessions are still being read; look again in a second
@@ -764,7 +438,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 	 * goals, collection readings and Coleweight come out. A session that began before any profile was
 	 * known simply takes this one.
 	 */
-	private static void onProfileChange(net.minecraft.client.Minecraft mc, dev.tige.coaltracker.profile.ProfileService.Change change) {
+	static void onProfileChange(net.minecraft.client.Minecraft mc, dev.tige.coaltracker.profile.ProfileService.Change change) {
 		long now = System.currentTimeMillis();
 		var after = change.after();
 		String legacy = Mod.PROFILE.legacyId();
@@ -795,10 +469,10 @@ public class CoalTrackerClient implements ClientModInitializer {
 	}
 
 	/** A profile message that arrived before the player existed, shown on the next tick that has one. */
-	private static String pendingProfileMessage = null;
+	static String pendingProfileMessage = null;
 
 	/** The open menu's title, for the feature health record when a menu reader fails. */
-	private static String screenTitle(net.minecraft.client.Minecraft mc) {
+	static String screenTitle(net.minecraft.client.Minecraft mc) {
 		var sc = mc.gui.screen();
 		return sc == null ? "no menu open" : "menu \"" + dev.tige.coaltracker.core.Menus.title(sc).trim() + "\"";
 	}
@@ -808,7 +482,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 	 * Treasurite, Glacite Jewel...) are valued by name at today's Bazaar (or NPC) price and counted as session
 	 * coins. Names the item list does not know, or items with no price, are left as they were (untracked).
 	 */
-	private static void valueOtherDrops(java.util.Map<String, Long> items) {
+	static void valueOtherDrops(java.util.Map<String, Long> items) {
 		for (java.util.Map.Entry<String, Long> e : items.entrySet()) {
 			String id = dev.tige.coaltracker.sacks.Sacks.index().idFor(e.getKey());
 			if (id == null) id = dev.tige.coaltracker.slayer.Slayer.idOf(e.getKey());
@@ -819,7 +493,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 	}
 
 	/** Feature health (3.18.0): a [Sacks] line counts as read when its hover gives at least one item. */
-	private static void sackHealth(String line, Hovers hovers) {
+	static void sackHealth(String line, Hovers hovers) {
 		SackMessages.Parsed p = hovers.sacks();
 		boolean any = !p.untracked().isEmpty();
 		for (long v : p.added()) any |= v != 0;
@@ -829,7 +503,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 	}
 
 	/** A chat message's hover text, joined and [Sacks]-parsed only when first asked for (audit A5). */
-	private static final class Hovers {
+	static final class Hovers {
 		private final Component message;
 		private String text;
 		private SackMessages.Parsed sacks;
@@ -855,7 +529,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		return id == null ? null : id.toString().replace("-", "");
 	}
 
-	private static long number(String digits) {
+	static long number(String digits) {
 		return Long.parseLong(digits.replace(",", ""));
 	}
 }
