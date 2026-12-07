@@ -24,16 +24,7 @@ public final class ProfitPages {
 
 	/** The activity of a skill section; null for All skills or a section that is not a skill. */
 	public static Activity activityOf(Group g) {
-		if (g == null) return null;
-		return switch (g) {
-			case MINING -> Activity.MINING;
-			case FISHING -> Activity.FISHING;
-			case FORAGING -> Activity.FORAGING;
-			case SLAYER -> Activity.SLAYER;
-			case DUNGEONS -> Activity.DUNGEONS;
-			case DIANA -> Activity.DIANA;
-			default -> null;
-		};
+		return g == null ? null : g.activity;
 	}
 
 	/** The colour that stands for a skill: its chip in the page heading and its slice under All. */

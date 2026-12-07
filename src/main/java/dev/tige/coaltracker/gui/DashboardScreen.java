@@ -47,12 +47,21 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	/** Height of the "All / Mining / Fishing" switch under the logo (3.12.0). */
 	private static final int SKILL_H = 20;
 	/** 3.40.0: the skill switch is a drop-down (six tabs no longer fit the sidebar). */
-	private static final String[] ALL_SKILL_LABELS = {"All skills", "Mining", "Fishing", "Foraging", "Slayer", "Dungeons", "Diana"};
-	private static final String[] ALL_SKILL_VALUES = {"ALL", "MINING", "FISHING", "FORAGING", "SLAYER", "DUNGEONS", "DIANA"};
-	/** The skill drop-down's entries: All plus every skill not hidden in the first-run setup (UX1, 3.98.0). */
+	/** CH1 (3.100.0): All skills, then every skill in the skill table's order. */
+	private static final String[] ALL_SKILL_LABELS = skillChoices(true);
+	private static final String[] ALL_SKILL_VALUES = skillChoices(false);
+	/** The skill drop-down's entries: All plus every skill not hidden in the first-run setup (UX1). */
 	private String[] skillLabels = ALL_SKILL_LABELS, skillValues = ALL_SKILL_VALUES;
 
-	/** Drops skills hidden in the first-run setup from the skill drop-down (UX1, 3.98.0). */
+	private static String[] skillChoices(boolean labels) {
+		dev.tige.coaltracker.data.Activity[] all = dev.tige.coaltracker.data.Activity.values();
+		String[] out = new String[all.length + 1];
+		out[0] = labels ? "All skills" : "ALL";
+		for (int i = 0; i < all.length; i++) out[i + 1] = labels ? all[i].label : all[i].name();
+		return out;
+	}
+
+	/** Drops skills hidden in the first-run setup from the skill drop-down (UX1). */
 	private void syncSkills() {
 		List<String> l = new ArrayList<>(), v = new ArrayList<>();
 		for (int i = 0; i < ALL_SKILL_VALUES.length; i++) {
@@ -75,7 +84,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	/** V9 (3.49.0): the first open after starting the game shows Home; later opens remember the last page. */
 	private static Pages.Page lastPage = Pages.Page.HOME;
 
-	/** The dashboard opens on the first-run setup's first step next (UX1, 3.98.0). */
+	/** The dashboard opens on the first-run setup's first step next (UX1, 3.101.0). */
 	public static void openSetup() {
 		SetupPages.step = 0;
 		lastPage = Pages.Page.SETUP;
@@ -154,7 +163,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 
 	public DashboardScreen() {
 		super(Component.literal("SkyCompanion"));
-		// First-run setup (UX1, 3.98.0): every open goes to the setup until it is finished or skipped.
+		// First-run setup (UX1, 3.101.0): every open goes to the setup until it is finished or skipped.
 		if (Mod.cfg != null && !Mod.cfg.setupDone) page = Pages.Page.SETUP;
 	}
 
@@ -788,7 +797,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	/** The colour of a skill drop-down entry (V25): the skill's colour, the accent for All skills. */
 	private int skillLabelColor(int k) {
 		if (k <= 0 || k >= skillValues.length) return 0xFF000000 | Mod.cfg.accentColor;
-		return ProfitPages.skillColor(ProfitPages.activityOf(Pages.Group.valueOf(skillValues[k])));
+		return ProfitPages.skillColor(dev.tige.coaltracker.data.Activity.valueOf(skillValues[k]));
 	}
 
 	private void pickSkill(int i) {

@@ -947,10 +947,16 @@ Status: built, compiles, unit tests pass, checked in the cloud client (title, pa
 - Loading screen: SkyCompanion logo and accent bar (second Mixin).
 - Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.
 
-## First-run setup, idea UX1 (mod 3.98.0, 2026-12-07)
+## First-run setup, idea UX1 (mod 3.101.0, 2026-12-07)
 
 Status: **Unit tested** (`FirstRunTest`, `PagesTest.skillsHiddenInTheSetupLeaveTheSidebar`), setup page seen in the preview client. Not yet confirmed in game by Tige.
 - Three steps on a dashboard page that is never in the sidebar: skills you play, HUD (style, which cards, HUD editor button), selling method.
 - Shown once to everyone (Tige's choice, 2026-12-07): every dashboard open goes to it until Finish or Skip. Again from Settings > General or `/skycompanion setup`.
 - Unticked skills: pages, skill switch entry, HUD cards (also in the HUD editor), notices and their Settings rows are hidden; still tracked. Forge follows Mining. Home cards are not filtered.
 - One chat line on the first SkyBlock join until the setup is done. Preview: `-Dcoaltracker.preview=SETUP`.
+
+## One skill table, idea CH1 (mod 3.100.0, 2026-12-07)
+Status: built, compiles, unit tests pass. Refactor only, nothing to see in game. Decisions CHS1 to CHS4.
+- `Activity` holds each skill's name, colours, emoji, icon and rate label; skill lists are built from it; `SkillTableTest` fails the build if a new skill is missing anywhere (mod and website).
+- CH2 part 1: `/skycompanion` commands split from one 1,290-line file into `Commands` + five group files, code moved verbatim. CH3: CLAUDE.md slimmed to rules and checklists; feature map in `docs/FEATURES.md`. DashboardScreen / CoalTrackerClient split waits for open PRs.
+

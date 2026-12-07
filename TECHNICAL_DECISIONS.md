@@ -1129,7 +1129,7 @@ Tige asked whether the mod could reskin Minecraft "like a client" (a Polar Clien
 - CM7: `Config.customMenus` (Settings > General > Look, on by default) off gives the game's own menus from the next time one opens; the loading screen follows it too. Cosmetic only: nothing is sent, clicked or changed in the game. Not done on purpose: account switcher (Microsoft login tokens), proxy manager, version selector.
 - CM8 (Tige, 2026-12-06: "everything premium"): the backdrop is a 2560x1440 PNG painted offline by `tools/art/backdrop.py` (nebula, faceted glowing crystals, bloom, rim-lit floor, dithered). `Backdrop` reads it and scales it to the window's exact pixel size (`MenuLayout.cover`, cut from the top on ultrawide so the crystals stay) on the IO thread, uploads it on the render thread and draws it 1:1 with one blit; plain `Theme.NAV` for the few frames before. Fixed colours (no longer follows the theme). The pause menu is only its buttons over the game's blur (no panel, cards or pills, Tige's wish). Buttons and cards are glass: see-through fill, faint white edge and top light, accent glow on hover and under the main button.
 
-## First-run setup, idea UX1 (mod 3.98.0, 2026-12-07)
+## First-run setup, idea UX1 (mod 3.101.0, 2026-12-07)
 
 Tige's top pick of round 7 (`docs/FEATURE_IDEAS_7.md`). Pure logic in `setup/FirstRun`, page in `gui/SetupPages`.
 
@@ -1138,3 +1138,13 @@ Tige's top pick of round 7 (`docs/FEATURE_IDEAS_7.md`). Pure logic in `setup/Fir
 - FR3: `Config.setupDone` loads false from old files, so the setup shows once to existing players too (Tige's choice of 2026-12-07); Skip changes nothing because every switch starts as it is. `setupDone` and `setupHintShown` are PC-only (`SettingsFile.NEVER`).
 - FR4: The setup is a dashboard page (`Page.SETUP`, not in the sidebar or settings search) built from existing rows, and every control writes the same setting as its Settings tab, so there is one source of truth.
 - FR5: One chat line, once, on the first SkyBlock join while the setup is not done ("Press M or /skycompanion setup"). Help text, so chat, not a toast.
+## One skill table, idea CH1 (mod 3.100.0, 2026-12-07)
+
+Tige picked the CH list of round 7 on 2026-12-07. Refactor only: no behaviour, colour, text or save file changes.
+
+- CHS1: `data/Activity` is the skill table. Each entry carries what only describes the skill: key, label, own-rate label (`mainLabel`), Hypixel colour (was `SkillColors.hypixel`), Discord colour and emoji (were `DiscordText.COLOR_*` and `icon`), HUD icon item (was in `IconBook.HUD`). Values copied unchanged.
+- CHS2: Lists that named every skill by hand are built from the table: `HudLayouts.KEYS`, the dashboard skill drop-down (`SKILL_LABELS` / `SKILL_VALUES`), `Pages.MERGED`, `Pages.resolved`, the History "By loadout" lookup, `Pages.hudSkill` for skill cards, `ProfitPages.activityOf` (now `Group.activity`).
+- CHS3: Tracker behaviour (session parts, "active now", own count, gear switches) stays in each tracker and in exhaustive `switch` expressions, so the compiler lists those places when a skill is added. A shared tracker interface was not added: the trackers differ too much for it to remove code without risk.
+- CHS5 (CH2, part 1): the /skycompanion tree is split by topic. `Commands` keeps registration, help and the system commands (gui, health, settings, update, debug) plus shared helpers (`say`, `findMaterial`, `describe`); each group file adds its top-level sub-commands in `attach(root)` with their handlers moved verbatim. Brigadier sorts suggestions, so the order of top-level children does not matter. `CommandDocsTest` scans all group files. `DashboardScreen` and `CoalTrackerClient` are split later, after open PRs 8, 16, 18, 20 and 21 are merged or closed (Tige, 2026-12-07).
+- CHS4: `SkillTableTest` checks every skill end to end (section, pages, HUD card, layout key, icon, colours) and that the website's `backend/src/services/skills.ts` names it with the same rate label, so mod and website cannot drift.
+

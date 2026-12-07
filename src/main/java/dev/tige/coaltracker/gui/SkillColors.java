@@ -20,14 +20,7 @@ public final class SkillColors {
 
 	/** Hypixel's colour for an activity. */
 	public static int hypixel(Activity a) {
-		return switch (a) {
-			case MINING -> GOLD;
-			case FISHING -> AQUA;
-			case FORAGING -> DARK_GREEN;
-			case SLAYER -> RED;
-			case DUNGEONS -> DARK_RED;
-			case DIANA -> YELLOW;
-		};
+		return a.hypixelColor;
 	}
 
 	/** The colours before 3.87.0: mining in the accent colour, the others from the theme. */

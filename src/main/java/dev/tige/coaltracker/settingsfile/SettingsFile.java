@@ -61,7 +61,7 @@ public final class SettingsFile {
 			"legacyProfileId", "lastProfile", "knownProfiles", "account", "affordPurse",
 			"slayerLevels", "slayerMeters", "dianaSince", "fiestaConfirmedTerm",
 			"abilityCooldownMs", "cooldownItemId", "forgeQuickPct", "configVersion",
-			// UX1 (3.98.0): whether this PC has been through the first-run setup.
+			// UX1 (3.101.0): whether this PC has been through the first-run setup.
 			"setupDone", "setupHintShown",
 			// Goals are moved by profile in their own way (see goalsByProfile).
 			"goals", "profileGoals", "goalsProfile");

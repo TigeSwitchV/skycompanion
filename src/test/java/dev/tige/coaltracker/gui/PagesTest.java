@@ -318,7 +318,7 @@ class PagesTest {
 		Mod.cfg.menuSkill = "ALL";
 		// Overview is folded into the Profit Tracker (3.77.0).
 		// Overview is folded into the Profit Tracker (3.77.0); Mining Settings and Spotify live in Settings tabs (3.78.0).
-		// ... and the first-run setup (3.98.0) is never in the sidebar.
+		// ... and the first-run setup (3.101.0) is never in the sidebar.
 		assertEquals(Pages.Page.values().length - Pages.MERGED.size() - 4, Pages.visiblePages().size());
 		Mod.cfg.menuSkill = "FISHING";
 		assertFalse(Pages.visible(Pages.Page.OVERVIEW));
@@ -354,7 +354,8 @@ class PagesTest {
 		int firstFishing = order.indexOf(Pages.Page.FISHING_HISTORY);
 		for (int i = 0; i < firstFishing; i++) assertEquals(Pages.Group.LIVE, order.get(i).group, order.get(i) + " comes before the picked skill");
 		assertEquals(Pages.Page.FISHING_ANALYTICS, order.get(firstFishing + 1));
-		for (String skill : new String[]{"FISHING", "MINING", "SLAYER", "DIANA", "FORAGING", "DUNGEONS"}) {
+		for (dev.tige.coaltracker.data.Activity skillA : dev.tige.coaltracker.data.Activity.values()) {
+			String skill = skillA.name();
 			Mod.cfg.menuSkill = skill;
 			java.util.Set<Pages.Group> groups = new java.util.HashSet<>();
 			Pages.Group prev = null;
