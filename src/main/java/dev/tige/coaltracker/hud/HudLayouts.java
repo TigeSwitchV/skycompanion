@@ -17,7 +17,15 @@ public final class HudLayouts {
 
 	public static final String ANYWHERE = "anywhere";
 	/** Layout keys in editor order. Activity keys never change (see {@link Activity}). */
-	public static final List<String> KEYS = List.of(ANYWHERE, Activity.MINING.key, Activity.FISHING.key, Activity.FORAGING.key, Activity.SLAYER.key, Activity.DUNGEONS.key, Activity.DIANA.key);
+	public static final List<String> KEYS = keys();
+
+	/** Anywhere, then every skill in table order (CH1). */
+	private static List<String> keys() {
+		List<String> k = new java.util.ArrayList<>();
+		k.add(ANYWHERE);
+		for (Activity a : Activity.values()) k.add(a.key);
+		return List.copyOf(k);
+	}
 
 	public static String label(String key) {
 		if (ANYWHERE.equals(key)) return "Anywhere";

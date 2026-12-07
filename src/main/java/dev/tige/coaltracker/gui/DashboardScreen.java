@@ -47,8 +47,17 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	/** Height of the "All / Mining / Fishing" switch under the logo (3.12.0). */
 	private static final int SKILL_H = 20;
 	/** 3.40.0: the skill switch is a drop-down (six tabs no longer fit the sidebar). */
-	private static final String[] SKILL_LABELS = {"All skills", "Mining", "Fishing", "Foraging", "Slayer", "Dungeons", "Diana"};
-	private static final String[] SKILL_VALUES = {"ALL", "MINING", "FISHING", "FORAGING", "SLAYER", "DUNGEONS", "DIANA"};
+	/** CH1 (3.100.0): All skills, then every skill in the skill table's order. */
+	private static final String[] SKILL_LABELS = skillChoices(true);
+	private static final String[] SKILL_VALUES = skillChoices(false);
+
+	private static String[] skillChoices(boolean labels) {
+		dev.tige.coaltracker.data.Activity[] all = dev.tige.coaltracker.data.Activity.values();
+		String[] out = new String[all.length + 1];
+		out[0] = labels ? "All skills" : "ALL";
+		for (int i = 0; i < all.length; i++) out[i + 1] = labels ? all[i].label : all[i].name();
+		return out;
+	}
 	private static final int PAGE_HEAD = 34;
 	private static final int GAP = 8;
 	private static final int CARD_PAD = 8;
@@ -756,7 +765,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	/** The colour of a skill drop-down entry (V25): the skill's colour, the accent for All skills. */
 	private static int skillLabelColor(int k) {
 		if (k <= 0 || k >= SKILL_VALUES.length) return 0xFF000000 | Mod.cfg.accentColor;
-		return ProfitPages.skillColor(ProfitPages.activityOf(Pages.Group.valueOf(SKILL_VALUES[k])));
+		return ProfitPages.skillColor(dev.tige.coaltracker.data.Activity.valueOf(SKILL_VALUES[k]));
 	}
 
 	private void pickSkill(int i) {

@@ -558,7 +558,7 @@ Built: Account History (General), Fishing History + Fishing Analytics (Fishing),
 - Kept on purpose: mod id `coaltracker`, `/coaltracker` command, jar name, all save and config files and folders (`coaltracker-lifetime.json`, `config/coaltracker/`, `coaltracker-debug/`). The mining HUD card is still titled "Coal Tracker" (it is the coal tracker feature, next to "Fishing Tracker" / "Foraging Tracker").
 - Built on 3.23.0; all unit tests pass. Awaiting Tige's in-game check.
 
-## Storage pages in a fixed grid, mod 3.99.0 (2026-12-07)
+## Storage pages in a fixed grid, mod 3.101.0 (2026-12-07)
 
 - Tige asked for the backpacks in the Storage preview to line up in a grid. Pages now fill left to right, row by row, in page order, and every card is the same size (made for the tallest page shown); a small backpack sits at the top of its cell. The dashboard Storage page gives its cards the same tallest height too. Decision ST10.
 - Built and unit tests pass; checked in a dev world (screenshots/storage-grid-3.99.0.png). Awaiting Tige's in-game check.
@@ -951,3 +951,9 @@ Status: built, compiles, unit tests pass, checked in the cloud client (title, pa
 - Options: category list + quick video settings; screens behind it unchanged.
 - Loading screen: SkyCompanion logo and accent bar (second Mixin).
 - Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.
+
+## One skill table, idea CH1 (mod 3.100.0, 2026-12-07)
+Status: built, compiles, unit tests pass. Refactor only, nothing to see in game. Decisions CHS1 to CHS4.
+- `Activity` holds each skill's name, colours, emoji, icon and rate label; skill lists are built from it; `SkillTableTest` fails the build if a new skill is missing anywhere (mod and website).
+- CH2 part 1: `/skycompanion` commands split from one 1,290-line file into `Commands` + five group files, code moved verbatim. CH3: CLAUDE.md slimmed to rules and checklists; feature map in `docs/FEATURES.md`. DashboardScreen / CoalTrackerClient split waits for open PRs.
+
