@@ -68,4 +68,12 @@ class ServerStatsTest {
 		assertEquals(ServerStats.Tone.NONE, ServerStats.pingTone(-1));
 		assertEquals("19.85", ServerStats.tpsText(19.849));
 	}
+
+	@Test
+	void pingAskedOnlyEveryFiveSecondsWhileCardShows() {
+		assertTrue(ServerStats.dueForPing(true, 0, 100));
+		assertFalse(ServerStats.dueForPing(true, 1000, 5999));
+		assertTrue(ServerStats.dueForPing(true, 1000, 6000));
+		assertFalse(ServerStats.dueForPing(false, 0, 100_000)); // card off or not on SkyBlock: nothing sent
+	}
 }

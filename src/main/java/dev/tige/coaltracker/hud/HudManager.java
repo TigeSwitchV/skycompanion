@@ -127,6 +127,11 @@ public final class HudManager {
 		return Math.max(4, (w - card) / 2);
 	}
 
+	/** True while the Server card is switched on and would draw (on SkyBlock); only then is ping asked (3.110.0). */
+	public static boolean serverCardShows() {
+		return Mod.cfg.enabled && Mod.LOCATION.onSkyblock() && placement(SERVER).visible;
+	}
+
 	/** Moves an element. The tracker's Anywhere place is also kept in the old settings, for older versions. */
 	public static void moveTo(HudElement e, int x, int y) {
 		HudPlacement p = placement(e);
