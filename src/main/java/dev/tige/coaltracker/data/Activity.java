@@ -20,7 +20,7 @@ public enum Activity {
 	FORAGING("foraging", "Foraging", "Logs/hr", 0xFF00AA00, 0x4CC38A, "🪓", "oak_log"),
 	SLAYER("slayer", "Slayer", "Bosses/hr", 0xFFFF5555, 0xD64545, "⚔️", "iron_sword"),
 	DUNGEONS("dungeons", "Dungeons", "Runs/hr", 0xFFAA0000, 0x8A5CD6, "🏰", "skeleton_skull"),
-	DIANA("diana", "Diana", "Burrows/hr", 0xFFFFFF55, 0xE0B040, "🏺", "golden_shovel");
+	DIANA("diana", "Diana", "Burrows/hr", 0xFFFFFF55, 0xE45FB4, "🏺", "golden_shovel");
 
 	public final String key;
 	public final String label;

@@ -1019,6 +1019,7 @@ Tige's request of 2026-12-03, answered "go" to plan v2 in `DISCORD_PLAN.md`.
 - DS12. Session embed = inline field grid; colour = gold (new best) > green/red vs average > activity colour. The other recap lines go to "More" unchanged.
 - DS13. Author line = IGN with `https://mc-heads.net/avatar/<IGN>/64` (only names matching `[A-Za-z0-9_]{1,16}`); Discord fetches it, the PC does not. With the head shown, the IGN leaves the footer.
 - DS14. `Config.discordCharts` (default on). `discord test` sends the last finished session with the real look when there is one.
+- DS15 (3.116.0, Tige 2026-12-07). Weekly "Coins per day" legend sits beside the title only when it fits there; otherwise it wraps into rows under the title and the bars move down, so it never covers the title. Diana's Discord colour is pink `0xE45FB4` (was amber `0xE0B040`, too close to Mining), set in `Activity` so embeds and charts agree; `DiscordChartTest.skillColoursAreDistinct` keeps every pair of Discord colours apart.
 
 ## Audit fixes, step 1: quick wins (3.62.0)
 Tige's request of 2026-12-04 ("begin working on all of these fixes"), report `AUDIT_2026-12-04.md`.
