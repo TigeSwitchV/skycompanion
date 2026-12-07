@@ -597,6 +597,8 @@ public final class SystemPages {
 			actions.lookChanged();
 		})));
 		rows.add(new Row.Note("Cards: rounded cards with a graph. Classic: the text HUD of 2.x.", Theme.MUTED));
+		rows.add(new Row.Toggle("Card sparklines", cfg.cardSparklines, saving(() -> cfg.cardSparklines = !cfg.cardSparklines)));
+		rows.add(new Row.Note("A small per-hour line on HUD cards: coins on the Tracker card, sea creatures on Fishing, logs on Foraging, bosses on Slayer, burrows on Diana. Off: no lines.", Theme.MUTED));
 		rows.add(slider("HUD background opacity", cfg.hudOpacity, 0, 100, 5, cfg.hudOpacity + "%", v -> cfg.hudOpacity = (int) Math.round(v)));
 		rows.add(new Row.Note("How see-through every HUD card's background is. Text always stays solid. Default 85%.", Theme.MUTED));
 		rows.add(new Row.Toggle("HUD layout per activity", cfg.hudPerActivity, saving(() -> {
