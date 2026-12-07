@@ -193,7 +193,7 @@ public final class MiningHistoryPages {
 	/** A short message about the last export, shown on the history page. */
 	static volatile String exportNotice = "";
 
-	/** Mining method shown in the history list; null = all (Tige, 2026-11-20). */
+	/** Mining method shown in the history list, the Profit Tracker and Collection (3.108.0); null = all (Tige, 2026-11-20). */
 	static dev.tige.coaltracker.data.MiningMethod historyMethod = null;
 
 	/** Recap card (2.17.0): the clicked session, or the last finished one when none is clicked. */
@@ -324,12 +324,7 @@ public final class MiningHistoryPages {
 					if (Mod.sessionSink instanceof SessionStorage st) Mod.HISTORY.reload(st, true);
 				}))));
 		if (!exportNotice.isEmpty()) rows.add(new Row.Note(exportNotice, Theme.GOOD));
-		var methods = dev.tige.coaltracker.data.MiningMethod.values();
-		List<String> methodNames = new ArrayList<>();
-		methodNames.add("All");
-		methodNames.addAll(labels(methods, m -> m.label));
-		rows.add(new Row.Dropdown("Mining method", methodNames, historyMethod == null ? 0 : historyMethod.ordinal() + 1,
-				i -> historyMethod = i == 0 ? null : methods[i - 1]));
+		rows.add(ProfitPages.methodDropdown());
 		if (all.isEmpty() && historyMethod != null && !Mod.HISTORY.miningSessions().isEmpty()) {
 			rows.add(new Row.Note("No saved " + historyMethod.label + " sessions.", Theme.MUTED));
 			return rows;

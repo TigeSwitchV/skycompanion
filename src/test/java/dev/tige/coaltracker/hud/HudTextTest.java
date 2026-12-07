@@ -25,7 +25,7 @@ class HudTextTest {
 
 		List<String> lines = HudText.summary();
 		assertEquals(List.of(
-				"§6§lCoal Tracker §a[Session] §7(idle)",
+				"§6§lCoal Session §a[Session] §7(idle)",
 				"§7Coal/hr: §f32.0k §8(16.0k)",
 				"§7Hard Stone/hr: §71.2k §8(576)",
 				"§7Coins/hr: §633.2k",
@@ -72,7 +72,7 @@ class HudTextTest {
 		Mod.TRACKER.onStashTotal(1_600);
 		List<String> lines = HudText.summary();
 		assertEquals(List.of(
-				"§6§lCoal Tracker §a[Session] §7(idle)",
+				"§6§lCoal Session §a[Session] §7(idle)",
 				"§7Coal/hr: §f10.0k §8(10.0k)",
 				lines.get(2),
 				"§7Misc/hr: §f50.3k §8(50.3k)",

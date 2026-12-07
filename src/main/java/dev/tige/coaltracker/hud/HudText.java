@@ -88,7 +88,7 @@ public final class HudText {
 	public static List<String> summary() {
 		List<String> lines = new ArrayList<>();
 		Stats st = stats();
-		lines.add((Mod.miningSession() ? "§6§lCoal Tracker " : "§6§l" + activity().label + " Tracker ") + view() + status());
+		lines.add("§6§l" + trackerTitle() + " " + view() + status());
 		materialLines(lines, st);
 		lines.add("§7Coins/hr: §6" + TextUtil.fmt(st.perHour(st.coins)));
 		lines.add("§7Coins: §6" + TextUtil.fmt(st.coins) + " §8| §7Time: §f" + TextUtil.time(st.activeMs));
@@ -441,12 +441,24 @@ public final class HudText {
 		return (pct > 0 ? "▲ " : "▼ ") + Math.abs(pct) + "% last 10 min vs average";
 	}
 
+	/**
+	 * The tracker's title. A mining session is named after what earned it the most coins (3.108.0, Tige's
+	 * request of 2026-12-06: "Gemstone Session", "Coal Session"...); the Lifetime view is "Mining Tracker".
+	 */
+	static String trackerTitle() {
+		if (!Mod.miningSession()) return activity().label + " Tracker";
+		if (Mod.cfg.showLifetime) return "Mining Tracker";
+		if (Mod.sessions != null) return Mod.sessions.method().sessionTitle();
+		Stats s = Mod.TRACKER.session;
+		return dev.tige.coaltracker.data.MiningMethod.classify(s.coinsByMaterial, s.units).sessionTitle();
+	}
+
 	/** The tracker element as a card: headline rate, graph, stat row, top drops plus Misc, profit, goal. */
 	public static CardModel.Tracker trackerCard() {
 		Stats st = stats();
 		boolean session = !Mod.cfg.showLifetime;
 		dev.tige.coaltracker.data.Activity act = activity();
-		String title = Mod.miningSession() ? "Coal Tracker" : act.label + " Tracker";
+		String title = trackerTitle();
 		String area = Mod.LOCATION.area() == null ? "" : Mod.LOCATION.area();
 		String sub = (area.isEmpty() ? "" : area + " · ") + dev.tige.coaltracker.gui.Pages.viewName();
 		if (Mod.cfg.loadoutChip && Mod.sessions != null && !Mod.sessions.loadoutNow().isEmpty()) {

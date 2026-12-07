@@ -1,6 +1,7 @@
 package dev.tige.coaltracker.analytics;
 
 import dev.tige.coaltracker.data.Activity;
+import dev.tige.coaltracker.data.MiningMethod;
 import dev.tige.coaltracker.tracking.Stats;
 
 import java.util.EnumMap;
@@ -101,6 +102,42 @@ public final class ProfitScope {
 	public static Result skillLifetime(Activity skill, Stats mining, Map<Activity, Stats> others) {
 		Stats s = skill == Activity.MINING ? mining : others.get(skill);
 		return new Result(s == null ? new Stats() : s, Kind.LIFETIME, Map.of(), true, 0);
+	}
+
+	/**
+	 * Mining, one method, Session view (3.108.0, Tige's request of 2026-12-06): the running mining session when it
+	 * is that method, otherwise the newest saved mining session of that method.
+	 */
+	public static Result methodSession(MiningMethod method, Stats running, MiningMethod runningMethod, boolean runningIsMining,
+			boolean runningStarted, List<SessionSummary> saved, String runningId) {
+		if (runningStarted && runningIsMining && running != null && runningMethod == method) return new Result(running, Kind.RUNNING, Map.of(), true, 0);
+		for (SessionSummary s : saved) { // newest first
+			if (s.activity() != Activity.MINING || s.id().equals(runningId) || s.method() != method) continue;
+			Stats st = new Stats();
+			add(st, s);
+			return new Result(st, Kind.LAST, Map.of(), false, s.endedAt() > 0 ? s.endedAt() : s.startedAt());
+		}
+		return new Result(new Stats(), Kind.NONE, Map.of(), true, 0);
+	}
+
+	/**
+	 * Mining, one method, Lifetime view: every saved mining session of that method added up, plus the running one
+	 * when it is that method. The lifetime save has no split by method, so this comes from the session files.
+	 */
+	public static Result methodLifetime(MiningMethod method, Stats running, MiningMethod runningMethod, boolean runningIsMining,
+			boolean runningStarted, List<SessionSummary> saved, String runningId) {
+		Stats total = new Stats();
+		boolean any = false, summaries = false;
+		for (SessionSummary s : saved) {
+			if (s.activity() != Activity.MINING || s.id().equals(runningId) || s.method() != method) continue;
+			add(total, s);
+			any = summaries = true;
+		}
+		if (runningStarted && runningIsMining && running != null && runningMethod == method) {
+			add(total, running);
+			any = true;
+		}
+		return new Result(total, any ? Kind.LIFETIME : Kind.NONE, Map.of(), !summaries, 0);
 	}
 
 	/** Adds one set of totals to another, sources and other drops included. */

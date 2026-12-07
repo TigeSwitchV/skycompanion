@@ -82,4 +82,17 @@ class MiningMethodTest {
 		assertNull(EfficiencyCalculator.methodEfficiencyPercent(15_000, 60_000, MiningMethod.UNLABELED));
 		assertNull(EfficiencyCalculator.methodEfficiencyPercent(0, 0, MiningMethod.COAL));
 	}
+
+	@Test
+	void sessionTitleNamesWhatEarnedTheMost() {
+		double[] coins = new double[dev.tige.coaltracker.data.MaterialRegistry.size()];
+		long[] units = new long[coins.length];
+		coins[dev.tige.coaltracker.data.MaterialRegistry.byKey("RUBY").index] = 900;
+		units[dev.tige.coaltracker.data.MaterialRegistry.byKey("RUBY").index] = 30;
+		coins[dev.tige.coaltracker.data.MaterialRegistry.byKey("COAL").index] = 100;
+		units[dev.tige.coaltracker.data.MaterialRegistry.byKey("COAL").index] = 3000;
+		org.junit.jupiter.api.Assertions.assertEquals("Gemstone Session", dev.tige.coaltracker.data.MiningMethod.classify(coins, units).sessionTitle());
+		org.junit.jupiter.api.Assertions.assertEquals("Coal Session", dev.tige.coaltracker.data.MiningMethod.COAL.sessionTitle());
+		org.junit.jupiter.api.Assertions.assertEquals("Mining Session", dev.tige.coaltracker.data.MiningMethod.classify(new double[coins.length], new long[coins.length]).sessionTitle());
+	}
 }
