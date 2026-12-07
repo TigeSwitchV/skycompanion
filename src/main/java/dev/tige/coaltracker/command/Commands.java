@@ -78,7 +78,7 @@ public final class Commands {
 									return 1;
 								})))
 						.then(literal("setup").executes(c -> {
-							// First-run setup (UX1, 3.102.0): skills you play, HUD, prices.
+							// First-run setup (UX1, 3.109.0): skills you play, HUD, prices.
 							dev.tige.coaltracker.gui.DashboardScreen.openSetup();
 							openDashboardRequested = true;
 							return 1;

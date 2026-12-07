@@ -131,7 +131,7 @@ public final class Pages {
 		SETTINGS("Settings", Group.SYSTEM, "What the mod does, in six tabs. Changes save right away."),
 		HEALTH("Feature Health", Group.SYSTEM, "Which readers have seen real Hypixel text, and any that failed."),
 		BACKUPS("Backups", Group.SYSTEM, "Daily backups of your saves, restoring one, and the settings file for your other PC."),
-		/** First-run setup (UX1, 3.102.0): never in the sidebar; opened on the first dashboard open, from Settings > General and /skycompanion setup. */
+		/** First-run setup (UX1, 3.109.0): never in the sidebar; opened on the first dashboard open, from Settings > General and /skycompanion setup. */
 		SETUP("First-run setup", Group.SYSTEM, "Skills you play, your HUD and prices. All of it can be changed later."),
 		// Reached through History / Analytics since 3.64.0 (audit U2); kept so their builders, links and tests stay.
 		ACCOUNT_HISTORY("Account History", Group.HISTORY, "Every skill side by side. Each skill's rates only use its own sessions."),
@@ -231,7 +231,7 @@ public final class Pages {
 		return null;
 	}
 
-	/** True for a skill the player hid in the first-run setup (UX1, 3.102.0); the Forge counts as Mining. */
+	/** True for a skill the player hid in the first-run setup (UX1, 3.109.0); the Forge counts as Mining. */
 	public static boolean hiddenSkill(Group g) {
 		return Mod.cfg != null && dev.tige.coaltracker.setup.FirstRun.hidden(Mod.cfg.hiddenSkills, g);
 	}
@@ -243,7 +243,7 @@ public final class Pages {
 		if (p == Page.OVERVIEW) return false;
 		// Their settings moved into the Settings tabs (3.78.0): Mining Settings to Tracking, Spotify to Connections.
 		if (p == Page.MINING_SETTINGS || p == Page.SPOTIFY) return false;
-		// The setup is opened on its own, never from the sidebar (UX1, 3.102.0).
+		// The setup is opened on its own, never from the sidebar (UX1, 3.109.0).
 		if (p == Page.SETUP) return false;
 		// Skills the player said they do not play (first-run setup): their pages are hidden, and the Forge with Mining.
 		if (hiddenSkill(p.group)) return false;

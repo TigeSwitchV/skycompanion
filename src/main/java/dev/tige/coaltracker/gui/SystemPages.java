@@ -70,6 +70,19 @@ public final class SystemPages {
 				new Row.Card("Never seen", String.valueOf(c[1]), c[1] > 0 ? Theme.TEXT : Theme.MUTED),
 				new Row.Card("Errors", String.valueOf(c[2]), c[2] > 0 ? Theme.BAD : Theme.MUTED),
 				new Row.Card("Couldn't read", String.valueOf(unread), unread > 0 ? Theme.WARN : Theme.MUTED))));
+		// "A reader broke" alert (3.106.0, idea G33)
+		List<dev.tige.coaltracker.health.BrokeRule.Broken> broken = dev.tige.coaltracker.health.Health.broken();
+		if (!broken.isEmpty()) {
+			rows.add(new Row.Title("Look broken (" + broken.size() + ")"));
+			for (var b : broken) {
+				rows.add(new Row.Note(dev.tige.coaltracker.health.BrokeRule.line(b, dev.tige.coaltracker.health.Health::shortDate), Theme.BAD));
+				var r = dev.tige.coaltracker.health.Readers.get(b.id());
+				if (r != null) rows.add(new Row.Note("    Feeds: " + r.feeds() + "  ·  To test: " + r.howTo(), Theme.DIM));
+			}
+			rows.add(new Row.Note("Usually a Hypixel update changed the text. It clears by itself once the reader matches again.", Theme.MUTED));
+		}
+		rows.add(Pages.settingsLink(TAB_NOTICES, "Reader stopped working toast"));
+		rows.add(new Row.Note("A reader that matched on most days you did its activity, then not on the last 2, or that could not read its text on 2 days. Once per break, a minute after you join SkyBlock.", Theme.MUTED));
 		rows.add(new Row.Dropdown("Show", HEALTH_FILTERS, healthFilter, i -> healthFilter = i));
 		long now = System.currentTimeMillis();
 		boolean armed = now - healthClearArmedAt < 5000;
@@ -578,6 +591,8 @@ public final class SystemPages {
 			actions.lookChanged();
 		})));
 		rows.add(new Row.Note("Cards: rounded cards with a graph. Classic: the text HUD of 2.x.", Theme.MUTED));
+		rows.add(new Row.Toggle("Card sparklines", cfg.cardSparklines, saving(() -> cfg.cardSparklines = !cfg.cardSparklines)));
+		rows.add(new Row.Note("A small per-hour line on HUD cards: coins on the Tracker card, sea creatures on Fishing, logs on Foraging, bosses on Slayer, burrows on Diana. Off: no lines.", Theme.MUTED));
 		rows.add(slider("HUD background opacity", cfg.hudOpacity, 0, 100, 5, cfg.hudOpacity + "%", v -> cfg.hudOpacity = (int) Math.round(v)));
 		rows.add(new Row.Note("How see-through every HUD card's background is. Text always stays solid. Default 85%.", Theme.MUTED));
 		rows.add(new Row.Toggle("HUD layout per activity", cfg.hudPerActivity, saving(() -> {
@@ -603,7 +618,7 @@ public final class SystemPages {
 
 	/**
 	 * One switch per HUD element, grouped by skill: General first, then each skill the player did not hide in the
-	 * first-run setup (UX1, 3.102.0). {@code only} keeps one skill (the sidebar's pick); null = every shown skill.
+	 * first-run setup (UX1, 3.109.0). {@code only} keeps one skill (the sidebar's pick); null = every shown skill.
 	 */
 	static List<Row> hudElementRows(Group only) {
 		List<Row> rows = new ArrayList<>();

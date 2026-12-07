@@ -61,12 +61,12 @@ public final class SettingsFile {
 			"legacyProfileId", "lastProfile", "knownProfiles", "account", "affordPurse",
 			"slayerLevels", "slayerMeters", "dianaSince", "fiestaConfirmedTerm",
 			"abilityCooldownMs", "cooldownItemId", "forgeQuickPct", "configVersion",
-			// UX1 (3.102.0): whether this PC has been through the first-run setup.
+			// UX1 (3.109.0): whether this PC has been through the first-run setup.
 			"setupDone", "setupHintShown",
 			// Goals are moved by profile in their own way (see goalsByProfile).
 			"goals", "profileGoals", "goalsProfile");
 
-	private static final Set<String> HUD_KEYS = Set.of("hud", "hudLayouts", "hudPerActivity", "hudStyle", "hudOpacity", "hudX", "hudY",
+	private static final Set<String> HUD_KEYS = Set.of("hud", "cardSparklines", "hudLayouts", "hudPerActivity", "hudStyle", "hudOpacity", "hudX", "hudY",
 			"showLifetime", "effHudLines", "cooldownHotbar", "cooldownEverywhere", "dailiesEverywhere", "mayorEverywhere",
 			"spotifyOnlyPickedIslands", "spotifyIslands");
 	private static final Set<String> LOOK_KEYS = Set.of("themeBase", "accentColor", "smoothFont", "animations", "icons", "homeCards",

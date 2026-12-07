@@ -625,7 +625,8 @@ public class CoalTrackerClient implements ClientModInitializer {
 		}
 		Health.guard("menu.sbmenu", () -> screenTitle(mc), () -> accountReader.tick(mc, Mod.cfg, Mod.PROFILE.currentId(), Mod.LOCATION.onSkyblock()));
 		Health.guard("menu.hotm", () -> screenTitle(mc), () -> tickReader.tick(mc, Mod.cfg, Mod.PROFILE.currentId(), Mod.LOCATION.onSkyblock()));
-		Health.tick();
+		Health.tick(mc.player != null && Mod.LOCATION.onSkyblock(), Mod.lastActivity(),
+				t -> dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.READER, t));
 		if (mc.player != null && Mod.LOCATION.onSkyblock()) dev.tige.coaltracker.events.MiningEvents.tick(mc, System.currentTimeMillis());
 	}
 
@@ -722,7 +723,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 	private static int lastRecapTicks = 0;
 	private static int lastRecapAfterVersion = 0;
 
-	/** UX1 (3.102.0): one chat line, once, pointing at the first-run setup until it is done or skipped. */
+	/** UX1 (3.109.0): one chat line, once, pointing at the first-run setup until it is done or skipped. */
 	private static void setupHint(net.minecraft.client.Minecraft mc) {
 		if (Mod.cfg.setupDone || Mod.cfg.setupHintShown || mc.player == null) return;
 		String key = dashboardKey == null ? "M" : dashboardKey.getTranslatedKeyMessage().getString();

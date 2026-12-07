@@ -16,7 +16,7 @@ import static dev.tige.coaltracker.gui.Pages.labels;
 import static dev.tige.coaltracker.gui.Pages.saving;
 
 /**
- * The first-run setup page (UX1, 3.102.0, Tige's pick of 2026-12-07): three short steps, skills you play,
+ * The first-run setup page (UX1, 3.109.0, Tige's pick of 2026-12-07): three short steps, skills you play,
  * your HUD and how items are priced. Every choice saves at once and is the same setting as in the
  * Settings tabs, so Skip leaves everything as it was. The dashboard opens here until it is finished
  * or skipped; Settings > General and /skycompanion setup open it again.

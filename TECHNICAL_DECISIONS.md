@@ -1129,7 +1129,7 @@ Tige asked whether the mod could reskin Minecraft "like a client" (a Polar Clien
 - CM7: `Config.customMenus` (Settings > General > Look, on by default) off gives the game's own menus from the next time one opens; the loading screen follows it too. Cosmetic only: nothing is sent, clicked or changed in the game. Not done on purpose: account switcher (Microsoft login tokens), proxy manager, version selector.
 - CM8 (Tige, 2026-12-06: "everything premium"): the backdrop is a 2560x1440 PNG painted offline by `tools/art/backdrop.py` (nebula, faceted glowing crystals, bloom, rim-lit floor, dithered). `Backdrop` reads it and scales it to the window's exact pixel size (`MenuLayout.cover`, cut from the top on ultrawide so the crystals stay) on the IO thread, uploads it on the render thread and draws it 1:1 with one blit; plain `Theme.NAV` for the few frames before. Fixed colours (no longer follows the theme). The pause menu is only its buttons over the game's blur (no panel, cards or pills, Tige's wish). Buttons and cards are glass: see-through fill, faint white edge and top light, accent glow on hover and under the main button.
 
-## First-run setup, idea UX1 (mod 3.102.0, 2026-12-07)
+## First-run setup, idea UX1 (mod 3.109.0, 2026-12-07)
 
 Tige's top pick of round 7 (`docs/FEATURE_IDEAS_7.md`). Pure logic in `setup/FirstRun`, page in `gui/SetupPages`.
 
@@ -1148,3 +1148,20 @@ Tige picked the CH list of round 7 on 2026-12-07. Refactor only: no behaviour, c
 - CHS5 (CH2, part 1): the /skycompanion tree is split by topic. `Commands` keeps registration, help and the system commands (gui, health, settings, update, debug) plus shared helpers (`say`, `findMaterial`, `describe`); each group file adds its top-level sub-commands in `attach(root)` with their handlers moved verbatim. Brigadier sorts suggestions, so the order of top-level children does not matter. `CommandDocsTest` scans all group files. `DashboardScreen` and `CoalTrackerClient` are split later, after open PRs 8, 16, 18, 20 and 21 are merged or closed (Tige, 2026-12-07).
 - CHS4: `SkillTableTest` checks every skill end to end (section, pages, HUD card, layout key, icon, colours) and that the website's `backend/src/services/skills.ts` names it with the same rate label, so mod and website cannot drift.
 
+## "A reader broke" alert (G33, mod 3.106.0, 2026-12-05)
+
+Built on the recommended answers while Tige's answers are pending (thread "Add reader broke alert").
+- BR1. Feature Health now keeps, per reader, the last 14 local days it matched (`days`) and saw unreadable text (`oddDays`), plus the days each activity ran 10 minutes or more (`activeDays`, keys skyblock/mining/fishing/foraging/slayer/dungeons/diana). All add-only fields in `feature-health.json`; older jars drop them on save, which only delays an alert.
+- BR2. Went quiet: a watched reader (`BrokeRule.WATCHED`, readers that fire by themselves whenever their activity runs) that matched on at least 3 of the 5 active days before, then on none of the last 2 finished active days. Today never counts; a match after the last finished active day clears it.
+- BR3. Can't read: unreadable text on 2 different days after the last matching day. Any reader except web downloads (being offline is not a broken reader). This is the only alert for menus, because the player decides when to open them.
+- BR4. Menus, held items, web downloads, rare lines (drops, level-ups, deaths) and readers tied to a place, buff or tool you can stop using (God Potion, Filet, faction quests, Jacob, fuel, Compact, chests, pet XP) are never watched for going quiet. Tab widget readers are watched; the toast says "or that tab widget is off".
+- BR5. One toast per reader per break (toast kind READER, added at the end), a minute after joining SkyBlock, at most once a day per run; three or more at once become one summary toast. `alertedFor` stores the last-match time it was reported for, so it re-arms only after the reader matches again. The toast is switched off like any notice, in Settings > Notifications ("Reader stopped working", 3.81.0 `Config.noticesOff`); the Feature Health page and the report always list "Look broken".
+- BR6. Mod only, no website.
+
+
+## Sparklines on every card, V28 (mod 3.107.0, 2026-12-05)
+Tige's pick of V28 from `docs/FEATURE_IDEAS_6.md`. Built on suggested answers; Tige approved the merge on 2026-12-07 without changing them.
+- SPK1. The Tracker card already shows a coins/hr line in every activity, so the activity cards show their own main count per hour instead (Fishing sea creatures, Foraging logs, Slayer bosses, Diana burrows) rather than repeating coins/hr. Dungeons is left out (card only in the Dungeon Hub).
+- SPK2. `hud/CountSeries` (pure, tested) keeps (active ms, count) points in memory only, one every 15 s of active time like the session samples, halving past 480 points; a count or time going backwards starts it over (new session). Nothing is saved; the session format is unchanged.
+- SPK3. Fed from each card's text builder (`HudText.fishing()` etc., a few times a second, not per frame). The line array only changes when a point is added, so `Paint.sparkline` reuses its cached texture.
+- SPK4. `Config.cardSparklines` (Settings > HUD, default on, travels in the settings file's HUD part) hides every card line, the Tracker card's included. Lifetime view shows no activity lines.
