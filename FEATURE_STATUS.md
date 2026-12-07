@@ -947,7 +947,12 @@ Status: built, compiles, unit tests pass, checked in the cloud client (title, pa
 - Loading screen: SkyCompanion logo and accent bar (second Mixin).
 - Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.
 
-## Hitbox outlines (mod 3.93.0, 2026-12-06)
+## One skill table, idea CH1 (mod 3.100.0, 2026-12-07)
+Status: built, compiles, unit tests pass. Refactor only, nothing to see in game. Decisions CHS1 to CHS4.
+- `Activity` holds each skill's name, colours, emoji, icon and rate label; skill lists are built from it; `SkillTableTest` fails the build if a new skill is missing anywhere (mod and website).
+- CH2 part 1: `/skycompanion` commands split from one 1,290-line file into `Commands` + five group files, code moved verbatim. CH3: CLAUDE.md slimmed to rules and checklists; feature map in `docs/FEATURES.md`. DashboardScreen / CoalTrackerClient split waits for open PRs.
+
+## Hitbox outlines (mod 3.103.0, 2026-12-06)
 Status: built, compiles, unit tests pass, checked in the cloud test client (preview HITBOX3D: mobs boxed, armor stand only under All, boxes hidden behind leaves). Not yet checked in game. Special mobs only checked in preview (only the cow under an "Inquisitor" nametag boxed); real Hypixel nametags unconfirmed until Tige tries it. Decisions HB1 to HB5.
 - Box around each visible entity of the chosen kind (Mobs / Players / Dropped items / All) within range, anywhere, vanilla gizmos like the waypoints, never through walls. Invisible entities never boxed.
 - "Special mobs only" switch: slayer bosses / sea creatures / Diana mobs by nametag, each group switchable.

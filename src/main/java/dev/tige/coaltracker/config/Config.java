@@ -51,7 +51,7 @@ public class Config {
 	public java.util.List<String> foragingAreas = new java.util.ArrayList<>(java.util.List.of("Galatea", "Moonglade Marsh", "Torrhus Canyon"));
 	/** HUD shows lifetime totals instead of this session. */
 	public boolean showLifetime = false;
-	/** Skill picked with the switch at the top of the dashboard sidebar: "ALL", "MINING", "FISHING" or "FORAGING" (3.12.0, foraging 3.14.0). */
+	/** Skill picked with the switch at the top of the dashboard sidebar: "ALL" or an Activity name such as "MINING" (3.12.0). */
 	public String menuSkill = "ALL";
 	public PriceMode priceMode = PriceMode.INSTASELL;
 	public int hudX = 4;
@@ -144,7 +144,7 @@ public class Config {
 			waypointColorLine = 0, waypointColorSaved = 0xFF55FFFF;
 	/** Beam of light up from each saved waypoint (the group not in a route, 3.4.1; Tige mainly wants it there). */
 	public boolean waypointBeaconSaved = true;
-	// Hitbox outlines (3.93.0, Tige's request of 2026-12-06). Never through walls; invisible entities never shown.
+	// Hitbox outlines (3.103.0, Tige's request of 2026-12-06). Never through walls; invisible entities never shown.
 	public boolean hitboxes = false;
 	/** Which entities get a box: mobs, players, dropped items or all. */
 	public dev.tige.coaltracker.hitbox.HitboxRules.Show hitboxShow = dev.tige.coaltracker.hitbox.HitboxRules.Show.MOBS;

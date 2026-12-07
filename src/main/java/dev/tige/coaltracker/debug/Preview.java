@@ -41,7 +41,7 @@ public final class Preview {
 					(int) Math.floor(pz + fz * 8 - fx * 6));
 			return;
 		}
-		if (PAGE.equals("HITBOX3D")) { // mob hitbox outlines (3.93.0): a fresh singleplayer world with mobs in front
+		if (PAGE.equals("HITBOX3D")) { // mob hitbox outlines (3.103.0): a fresh singleplayer world with mobs in front
 			if (done) return;
 			if (mc.player == null) {
 				if (!worldStarted && mc.gui.screen() instanceof TitleScreen) {

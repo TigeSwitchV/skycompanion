@@ -140,14 +140,7 @@ public final class SkillCompare {
 
 	/** What each skill's own rate counts. */
 	public static String mainLabel(Activity a) {
-		return switch (a) {
-			case MINING -> "Coal/hr";
-			case FISHING -> "Sea creatures/hr";
-			case FORAGING -> "Logs/hr";
-			case SLAYER -> "Bosses/hr";
-			case DUNGEONS -> "Runs/hr";
-			case DIANA -> "Burrows/hr";
-		};
+		return a.mainLabel;
 	}
 
 	/** The skill's own count from a saved session record. */

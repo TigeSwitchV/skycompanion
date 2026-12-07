@@ -551,7 +551,7 @@ public final class SystemPages {
 		return rows;
 	}
 
-	/** Hitbox outlines (3.93.0). */
+	/** Hitbox outlines (3.103.0). */
 	private static void hitboxRows(Config cfg, Actions actions, List<Row> rows) {
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Hitboxes"));

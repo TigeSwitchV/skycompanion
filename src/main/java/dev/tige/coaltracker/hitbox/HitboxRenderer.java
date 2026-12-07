@@ -20,7 +20,7 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 
 /**
- * Hitbox outlines (3.93.0): a box around each visible entity of the chosen kind near the player, drawn with
+ * Hitbox outlines (3.103.0): a box around each visible entity of the chosen kind near the player, drawn with
  * the same vanilla gizmos as the route waypoints. Unlike the waypoints there is no "through walls"
  * choice: the boxes are always depth tested like vanilla F3+B, so a wall hides the part of a mob
  * behind it. Invisible entities and the player's own box are always skipped (see {@link HitboxRules}).
