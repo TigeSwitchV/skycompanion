@@ -410,7 +410,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		nextWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_next", 93, keys));
 		previousWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_previous", 91, keys));
 		addWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_add", -1, keys));
-		// Hitbox outlines on/off (3.103.0): unbound until set in Controls.
+		// Hitbox outlines on/off (3.112.0): unbound until set in Controls.
 		hitboxKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.hitboxes", -1, keys));
 		// Item list (3.21.0): only read inside menus, where it shows or hides the list. O by default.
 		dev.tige.coaltracker.itemlist.ItemPanel.toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.item_list", 79, keys));
@@ -509,6 +509,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 			}
 		}
 		DebugCapture.tick(mc);
+		dev.tige.coaltracker.server.ServerStats.tickPing(mc, HudManager.serverCardShows());
 		HudManager.tick(mc);
 		if (mc.player != null) for (String line : dev.tige.coaltracker.spotify.Spotify.drainMessages()) mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §f" + line));
 		dev.tige.coaltracker.hud.CooldownOverlay.tick(mc);
@@ -577,7 +578,10 @@ public class CoalTrackerClient implements ClientModInitializer {
 			dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.PROFILE, pendingProfileMessage);
 			pendingProfileMessage = null;
 		}
-		if (lastRecapTicks > 0 && mc.player != null && Mod.LOCATION.onSkyblock() && --lastRecapTicks == 0) showLastRecap(mc);
+		if (lastRecapTicks > 0 && mc.player != null && Mod.LOCATION.onSkyblock() && --lastRecapTicks == 0) {
+			showLastRecap(mc);
+			setupHint(mc);
+		}
 		if (mc.player != null) {
 			if (++goalTimer >= 20) {
 				goalTimer = 0;
@@ -632,7 +636,8 @@ public class CoalTrackerClient implements ClientModInitializer {
 		}
 		Health.guard("menu.sbmenu", () -> screenTitle(mc), () -> accountReader.tick(mc, Mod.cfg, Mod.PROFILE.currentId(), Mod.LOCATION.onSkyblock()));
 		Health.guard("menu.hotm", () -> screenTitle(mc), () -> tickReader.tick(mc, Mod.cfg, Mod.PROFILE.currentId(), Mod.LOCATION.onSkyblock()));
-		Health.tick();
+		Health.tick(mc.player != null && Mod.LOCATION.onSkyblock(), Mod.lastActivity(),
+				t -> dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.READER, t));
 		if (mc.player != null && Mod.LOCATION.onSkyblock()) dev.tige.coaltracker.events.MiningEvents.tick(mc, System.currentTimeMillis());
 	}
 
@@ -728,6 +733,15 @@ public class CoalTrackerClient implements ClientModInitializer {
 	private static int dailiesReminderTicks = 0;
 	private static int lastRecapTicks = 0;
 	private static int lastRecapAfterVersion = 0;
+
+	/** UX1 (3.111.0): one chat line, once, pointing at the first-run setup until it is done or skipped. */
+	private static void setupHint(net.minecraft.client.Minecraft mc) {
+		if (Mod.cfg.setupDone || Mod.cfg.setupHintShown || mc.player == null) return;
+		String key = dashboardKey == null ? "M" : dashboardKey.getTranslatedKeyMessage().getString();
+		mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §fPress §e" + key + "§f (or §e/skycompanion setup§f) to pick the skills you play. It takes a minute."));
+		Mod.cfg.setupHintShown = true;
+		Mod.cfg.save();
+	}
 
 	/** Shows the session that ended while you were away (disconnect or quit), once. */
 	private static void showLastRecap(net.minecraft.client.Minecraft mc) {

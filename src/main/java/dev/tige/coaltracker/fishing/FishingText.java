@@ -61,7 +61,7 @@ public final class FishingText {
 			{"Phew! It's only an Agarimoo.", "Agarimoo"},
 	};
 
-	/** Every sea creature name this reader knows (hitbox "special mobs", 3.103.0). */
+	/** Every sea creature name this reader knows (hitbox "special mobs", 3.112.0). */
 	public static java.util.List<String> creatureNames() {
 		java.util.List<String> out = new java.util.ArrayList<>();
 		for (String[] sp : SPAWNS) if (!out.contains(sp[1])) out.add(sp[1]);

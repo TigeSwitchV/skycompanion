@@ -39,6 +39,7 @@ public final class IconBook {
 			case CRAFT_PROFIT -> "crafting_table";
 			case SPOTIFY -> "jukebox";
 			case SETTINGS -> "repeater";
+			case SETUP -> "name_tag";
 			case MINING_HISTORY -> "coal_ore";
 			case HISTORY -> "lectern";
 			case MINING_ANALYTICS -> "diamond_pickaxe";
@@ -77,6 +78,10 @@ public final class IconBook {
 			{"hard stone", "stone"},
 			{"coal", "coal_ore"},
 			{"gemstone", "amethyst_shard"},
+			{"mithril", "prismarine_crystals"},
+			{"glacite", "packed_ice"},
+			{"mining session", "iron_pickaxe"},
+			{"mining tracker", "iron_pickaxe"},
 			{"powder", "glowstone_dust"},
 			{"treasure", "trapped_chest"},
 			{"chests", "trapped_chest"},

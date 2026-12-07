@@ -41,7 +41,7 @@ public final class Preview {
 					(int) Math.floor(pz + fz * 8 - fx * 6));
 			return;
 		}
-		if (PAGE.equals("HITBOX3D")) { // mob hitbox outlines (3.103.0): a fresh singleplayer world with mobs in front
+		if (PAGE.equals("HITBOX3D")) { // mob hitbox outlines (3.112.0): a fresh singleplayer world with mobs in front
 			if (done) return;
 			if (mc.player == null) {
 				if (!worldStarted && mc.gui.screen() instanceof TitleScreen) {
@@ -541,6 +541,9 @@ public final class Preview {
 			simple = java.util.List.of(
 					dev.tige.coaltracker.hud.HudCards.simple(java.util.List.of("§b§lEfficiency", "§7Now: §aActive mining", "§7Efficiency: §f87%", "§7Uptime: §f94%"), dev.tige.coaltracker.gui.IconBook.hud("efficiency", "")),
 					dev.tige.coaltracker.hud.HudCards.simple(java.util.List.of("§7Mining Speed Boost: §eready in 34s", "§a||||||||||||§8||||||||"), dev.tige.coaltracker.gui.IconBook.hud("cooldown", "")),
+					dev.tige.coaltracker.hud.HudCards.simple(java.util.List.of("§3§lFishing", "§7Sea creatures/hr: §b412 §8(287)", "§7Trophy fish: §63"),
+							dev.tige.coaltracker.gui.IconBook.hud("fishing", ""),
+							new double[] {380, 395, 420, 410, 372, 360, 401, 433, 452, 440, 418, 405, 412}),
 					dev.tige.coaltracker.hud.HudCards.simple(java.util.List.of("§5§lColeweight", "§7Total: §d3,412.60 §8(#1204 at sync)", "§7CW/hr: §d18.40 §8(+27.90)"), dev.tige.coaltracker.gui.IconBook.hud("coleweight", "")),
 					dev.tige.coaltracker.hud.HudCards.simple(java.util.List.of("§fDailies §7· 4 open · reset 4h 12m", "§c✖ §fDwarven commission §7bonus still listed",
 							"§c✖ §fforge §71 ready, 1 empty", "§c✖ §ffaction quests §73 of 5 left", "§c✖ §fexperiments"), dev.tige.coaltracker.gui.IconBook.hud("dailies", "")));

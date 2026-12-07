@@ -355,6 +355,8 @@ Tige wanted the efficiency percentage itself to reflect block quality. Offered: 
 - M5. Older sessions on the website: Coal sessions with a coal count use the 2.13.0 estimate (active time x coal share); other old sessions are left out of efficiency % rather than guessed.
 - M6. Goal time-left rates average only sessions of the matching method, falling back to every session when there are none: item and collection goals use the item's method (Hard Stone is Coal); coins and Coleweight goals use the live session's method in the mod and the latest session's method on the website.
 - M7. Filtering: in-game Session History has a "Mining method" switch and a Method column; the website has one Method filter in the header that applies to every page with the date range (it replaces the separate method boxes on Sessions and Efficiency).
+- M8 (3.108.0, Tige's request of 2026-12-06). The tracker card no longer says "Coal Tracker": a mining session's title is its live method (`MiningMethod.sessionTitle`, same M2 rule, so it can change while you mine), the Lifetime view says "Mining Tracker", and the card icon follows the title word (`IconBook.WORDS`).
+- M9 (3.108.0). One "Mining method" choice (`MiningHistoryPages.historyMethod`, not saved) filters Session History, the Profit Tracker and Collection when Mining is picked in the sidebar. Session view: the running session if it is that method, else the newest saved one of that method (`ProfitScope.methodSession`). Lifetime view: every saved mining session of that method plus the running one (`ProfitScope.methodLifetime`), because `coaltracker-lifetime.json` has no per-method split; sessions deleted or never saved are not in it.
 
 ## Server hosting, several gaming PCs (app 1.11.0, 2026-11-20)
 
@@ -502,6 +504,7 @@ Tige's pick of idea E7 on 2026-11-23. Plan sent in the thread "Add sack value di
 - SV1. Read only while the player has a sack menu open (title ending " Sack", not "Sack of Sacks"; sizes stripped, so "Large Mining Sack" is "Mining Sack"). Format confirmed by capture-20261122-215241: item slots carry their SkyBlock id and a "Stored: 889,683/895.9k" lore line; the Gemstones Sack has one slot per gem type with " Rough: N (..)", " Flawed: N (..)", " Fine: N (..)" lines (the bracket is rough-equivalents, not coins), read per tier as ROUGH_/FLAWED_/FINE_<TYPE>_GEM. Nothing is opened, clicked or sent.
 - SV2. The last reading of every sack is stored per SkyBlock profile in `sacks.json` (amounts only, `readAt`). Values are worked out at today's prices whenever shown.
 - SV3. Prices: tracked materials use the mod's own valuation and selling setting (so Hard Stone stays Concentrated Stone/Silex). Other items: Bazaar price for the chosen method after tax, or the NPC price, whichever is higher; NPC method = NPC only. Items with neither are listed as "no price" and count 0.
+- SV4 (3.110.0, 2026-12-06) Ping no longer comes from our tab-list latency: Hypixel sets it at join and does not update it, so Tige saw a wrong ping. Options offered: time block-action acks (no sending, only while mining) or a vanilla ping request; Tige chose the ping request. Every 5 s, only while the Server card is on and shows on SkyBlock, the mod sends `ServerboundPingRequestPacket` (the packet F3's ping graph sends). Vanilla's `PingDebugMonitor` times the pong into the F3 ping log; the card reads the newest entry, so no mixin is needed. The log is reset on a new connection; "–" until the first answer.
 - SV4. NPC prices and a name-to-id fallback come from Hypixel's public items resource, saved trimmed as `item-index.json`, downloaded at most once a day and only after a sack menu is opened.
 - SV5. Panel: drawn top-left beside the open sack menu (Fabric `ScreenEvents.afterExtract`), text built on the tick; sack total, top 8 items by value, overall value of all sacks read. Switch `Config.sackPanel` (on). Dashboard page "Sacks" (You group): totals, per-sack table with items on click, Forget button.
 
@@ -1129,6 +1132,15 @@ Tige asked whether the mod could reskin Minecraft "like a client" (a Polar Clien
 - CM7: `Config.customMenus` (Settings > General > Look, on by default) off gives the game's own menus from the next time one opens; the loading screen follows it too. Cosmetic only: nothing is sent, clicked or changed in the game. Not done on purpose: account switcher (Microsoft login tokens), proxy manager, version selector.
 - CM8 (Tige, 2026-12-06: "everything premium"): the backdrop is a 2560x1440 PNG painted offline by `tools/art/backdrop.py` (nebula, faceted glowing crystals, bloom, rim-lit floor, dithered). `Backdrop` reads it and scales it to the window's exact pixel size (`MenuLayout.cover`, cut from the top on ultrawide so the crystals stay) on the IO thread, uploads it on the render thread and draws it 1:1 with one blit; plain `Theme.NAV` for the few frames before. Fixed colours (no longer follows the theme). The pause menu is only its buttons over the game's blur (no panel, cards or pills, Tige's wish). Buttons and cards are glass: see-through fill, faint white edge and top light, accent glow on hover and under the main button.
 
+## First-run setup, idea UX1 (mod 3.111.0, 2026-12-07)
+
+Tige's top pick of round 7 (`docs/FEATURE_IDEAS_7.md`). Pure logic in `setup/FirstRun`, page in `gui/SetupPages`.
+
+- FR1: `Config.hiddenSkills` (set of `Pages.Group` names) instead of a "played" list: empty means everything shows, so old files and any skill added later show by default. It travels in the settings file (Look). The last shown skill cannot be hidden.
+- FR2: Hidden is not off. Trackers, sessions and lifetime totals keep running; only the sidebar, skill switch, HUD cards, notices (`FirstRun.skillOf(ToastKind)`) and that skill's Settings rows are hidden. A hidden skill picked in the switch counts as All. The Forge section follows Mining.
+- FR3: `Config.setupDone` loads false from old files, so the setup shows once to existing players too (Tige's choice of 2026-12-07); Skip changes nothing because every switch starts as it is. `setupDone` and `setupHintShown` are PC-only (`SettingsFile.NEVER`).
+- FR4: The setup is a dashboard page (`Page.SETUP`, not in the sidebar or settings search) built from existing rows, and every control writes the same setting as its Settings tab, so there is one source of truth.
+- FR5: One chat line, once, on the first SkyBlock join while the setup is not done ("Press M or /skycompanion setup"). Help text, so chat, not a toast.
 ## One skill table, idea CH1 (mod 3.100.0, 2026-12-07)
 
 Tige picked the CH list of round 7 on 2026-12-07. Refactor only: no behaviour, colour, text or save file changes.
@@ -1139,7 +1151,25 @@ Tige picked the CH list of round 7 on 2026-12-07. Refactor only: no behaviour, c
 - CHS5 (CH2, part 1): the /skycompanion tree is split by topic. `Commands` keeps registration, help and the system commands (gui, health, settings, update, debug) plus shared helpers (`say`, `findMaterial`, `describe`); each group file adds its top-level sub-commands in `attach(root)` with their handlers moved verbatim. Brigadier sorts suggestions, so the order of top-level children does not matter. `CommandDocsTest` scans all group files. `DashboardScreen` and `CoalTrackerClient` are split later, after open PRs 8, 16, 18, 20 and 21 are merged or closed (Tige, 2026-12-07).
 - CHS4: `SkillTableTest` checks every skill end to end (section, pages, HUD card, layout key, icon, colours) and that the website's `backend/src/services/skills.ts` names it with the same rate label, so mod and website cannot drift.
 
-## Hitbox outlines (mod 3.103.0, 2026-12-06)
+## "A reader broke" alert (G33, mod 3.106.0, 2026-12-05)
+
+Built on the recommended answers while Tige's answers are pending (thread "Add reader broke alert").
+- BR1. Feature Health now keeps, per reader, the last 14 local days it matched (`days`) and saw unreadable text (`oddDays`), plus the days each activity ran 10 minutes or more (`activeDays`, keys skyblock/mining/fishing/foraging/slayer/dungeons/diana). All add-only fields in `feature-health.json`; older jars drop them on save, which only delays an alert.
+- BR2. Went quiet: a watched reader (`BrokeRule.WATCHED`, readers that fire by themselves whenever their activity runs) that matched on at least 3 of the 5 active days before, then on none of the last 2 finished active days. Today never counts; a match after the last finished active day clears it.
+- BR3. Can't read: unreadable text on 2 different days after the last matching day. Any reader except web downloads (being offline is not a broken reader). This is the only alert for menus, because the player decides when to open them.
+- BR4. Menus, held items, web downloads, rare lines (drops, level-ups, deaths) and readers tied to a place, buff or tool you can stop using (God Potion, Filet, faction quests, Jacob, fuel, Compact, chests, pet XP) are never watched for going quiet. Tab widget readers are watched; the toast says "or that tab widget is off".
+- BR5. One toast per reader per break (toast kind READER, added at the end), a minute after joining SkyBlock, at most once a day per run; three or more at once become one summary toast. `alertedFor` stores the last-match time it was reported for, so it re-arms only after the reader matches again. The toast is switched off like any notice, in Settings > Notifications ("Reader stopped working", 3.81.0 `Config.noticesOff`); the Feature Health page and the report always list "Look broken".
+- BR6. Mod only, no website.
+
+
+## Sparklines on every card, V28 (mod 3.107.0, 2026-12-05)
+Tige's pick of V28 from `docs/FEATURE_IDEAS_6.md`. Built on suggested answers; Tige approved the merge on 2026-12-07 without changing them.
+- SPK1. The Tracker card already shows a coins/hr line in every activity, so the activity cards show their own main count per hour instead (Fishing sea creatures, Foraging logs, Slayer bosses, Diana burrows) rather than repeating coins/hr. Dungeons is left out (card only in the Dungeon Hub).
+- SPK2. `hud/CountSeries` (pure, tested) keeps (active ms, count) points in memory only, one every 15 s of active time like the session samples, halving past 480 points; a count or time going backwards starts it over (new session). Nothing is saved; the session format is unchanged.
+- SPK3. Fed from each card's text builder (`HudText.fishing()` etc., a few times a second, not per frame). The line array only changes when a point is added, so `Paint.sparkline` reuses its cached texture.
+- SPK4. `Config.cardSparklines` (Settings > HUD, default on, travels in the settings file's HUD part) hides every card line, the Tracker card's included. Lifetime view shows no activity lines.
+
+## Hitbox outlines (mod 3.112.0, 2026-12-06)
 
 - HB1: Tige's request of 2026-12-06: hitboxes for visible entities only, never through walls, drawn like the route waypoints. `hitbox/HitboxRenderer` on Fabric `LevelRenderEvents.BEFORE_GIZMOS` with vanilla `Gizmos.cuboid` (same as `RouteRenderer`), but **never** `setAlwaysOnTop()`: boxes are depth tested like F3+B, so a block hides the part of an entity behind it. There is no through-walls setting and none may be added (Hypixel: no seeing through blocks; project rule: no ESP).
 - HB2: Invisible entities are never boxed whatever is picked: Hypixel's 2021 SkyBlock ruling bans showing invisible entities (ghosts, Fels), which vanilla F3+B does. This also skips Hypixel's invisible nametag armor stands. The player's own box is never drawn. Rules in `hitbox/HitboxRules` (pure, tested).

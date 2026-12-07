@@ -214,6 +214,8 @@ The pricing already compared every Hard Stone item per raw unit and picked NPC (
 | Efficiency % = time breaking the method's blocks | Built, unit tested, golden file shared with the website. Glacite/Mithril block ids unconfirmed |
 | Goal time-left uses same-method sessions | Built, existing goal tests pass |
 | In-game history method filter + column | Built. Not yet checked in game |
+| 3.108.0: tracker card title names the session's method live ("Gemstone Session", "Coal Session", "Mixed Mining Session"; Lifetime = "Mining Tracker"), icon follows it | Built, unit tested. Not yet checked in game |
+| 3.108.0: "Mining method" drop-down (All mining sessions / one method) on Profit Tracker and Collection with Mining picked, shared with Session History; Session = running or last of that method, Lifetime = saved sessions of that method added up | Built, unit tested (`ProfitScopeTest`). Not yet checked in game |
 | Website: header Method filter on every page, migration 4 relabels old sessions | Built, 63 tests pass, checked in a headless browser |
 
 ## Server hosting, several gaming PCs (app 1.11.0, 2026-11-20)
@@ -947,12 +949,30 @@ Status: built, compiles, unit tests pass, checked in the cloud client (title, pa
 - Loading screen: SkyCompanion logo and accent bar (second Mixin).
 - Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.
 
+## First-run setup, idea UX1 (mod 3.111.0, 2026-12-07)
+
+Status: **Unit tested** (`FirstRunTest`, `PagesTest.skillsHiddenInTheSetupLeaveTheSidebar`), setup page seen in the preview client. Not yet confirmed in game by Tige.
+- Three steps on a dashboard page that is never in the sidebar: skills you play, HUD (style, which cards, HUD editor button), selling method.
+- Shown once to everyone (Tige's choice, 2026-12-07): every dashboard open goes to it until Finish or Skip. Again from Settings > General or `/skycompanion setup`.
+- Unticked skills: pages, skill switch entry, HUD cards (also in the HUD editor), notices and their Settings rows are hidden; still tracked. Forge follows Mining. Home cards are not filtered.
+- One chat line on the first SkyBlock join until the setup is done. Preview: `-Dcoaltracker.preview=SETUP`.
+
 ## One skill table, idea CH1 (mod 3.100.0, 2026-12-07)
 Status: built, compiles, unit tests pass. Refactor only, nothing to see in game. Decisions CHS1 to CHS4.
 - `Activity` holds each skill's name, colours, emoji, icon and rate label; skill lists are built from it; `SkillTableTest` fails the build if a new skill is missing anywhere (mod and website).
 - CH2 part 1: `/skycompanion` commands split from one 1,290-line file into `Commands` + five group files, code moved verbatim. CH3: CLAUDE.md slimmed to rules and checklists; feature map in `docs/FEATURES.md`. DashboardScreen / CoalTrackerClient split waits for open PRs.
 
-## Hitbox outlines (mod 3.103.0, 2026-12-06)
+## "A reader broke" alert (G33), mod 3.106.0 (2026-12-05)
+Status: built, compiles, unit tests pass (`BrokeRuleTest`). Not yet checked in game; needs about a week of play before it can fire. Decisions BR1 to BR6.
+- Feature Health keeps the days each reader matched and the days each activity ran 10+ minutes; a regular reader that goes quiet for 2 active days, or any reader that cannot read its text on 2 days, shows under "Look broken" on the Feature Health page and in the report, with one toast per break.
+
+## Sparklines on every card, V28 (mod 3.107.0, 2026-12-05)
+Built on the suggested answers while Tige's answers are pending; compiles, 637 unit tests pass (`CountSeriesTest` new). Not confirmed in game.
+- Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
+- Settings > HUD > Look of the HUD > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
+- Checked in the cloud client with `-Dcoaltracker.preview=HUD` (example Fishing card).
+
+## Hitbox outlines (mod 3.112.0, 2026-12-06)
 Status: built, compiles, unit tests pass, checked in the cloud test client (preview HITBOX3D: mobs boxed, armor stand only under All, boxes hidden behind leaves). Not yet checked in game. Special mobs only checked in preview (only the cow under an "Inquisitor" nametag boxed); real Hypixel nametags unconfirmed until Tige tries it. Decisions HB1 to HB5.
 - Box around each visible entity of the chosen kind (Mobs / Players / Dropped items / All) within range, anywhere, vanilla gizmos like the waypoints, never through walls. Invisible entities never boxed.
 - "Special mobs only" switch: slayer bosses / sea creatures / Diana mobs by nametag, each group switchable.
