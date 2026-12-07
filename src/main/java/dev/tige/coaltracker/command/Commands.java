@@ -77,6 +77,12 @@ public final class Commands {
 													: "Feature health report written to coaltracker-debug/" + path.getFileName() + ".")));
 									return 1;
 								})))
+						.then(literal("setup").executes(c -> {
+							// First-run setup (UX1, 3.111.0): skills you play, HUD, prices.
+							dev.tige.coaltracker.gui.DashboardScreen.openSetup();
+							openDashboardRequested = true;
+							return 1;
+						}))
 						.then(literal("settings")
 								.executes(c -> {
 									dev.tige.coaltracker.gui.DashboardScreen.openOn(dev.tige.coaltracker.gui.Pages.Page.BACKUPS);

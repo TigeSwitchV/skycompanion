@@ -131,6 +131,8 @@ public final class Pages {
 		SETTINGS("Settings", Group.SYSTEM, "What the mod does, in six tabs. Changes save right away."),
 		HEALTH("Feature Health", Group.SYSTEM, "Which readers have seen real Hypixel text, and any that failed."),
 		BACKUPS("Backups", Group.SYSTEM, "Daily backups of your saves, restoring one, and the settings file for your other PC."),
+		/** First-run setup (UX1, 3.111.0): never in the sidebar; opened on the first dashboard open, from Settings > General and /skycompanion setup. */
+		SETUP("First-run setup", Group.SYSTEM, "Skills you play, your HUD and prices. All of it can be changed later."),
 		// Reached through History / Analytics since 3.64.0 (audit U2); kept so their builders, links and tests stay.
 		ACCOUNT_HISTORY("Account History", Group.HISTORY, "Every skill side by side. Each skill's rates only use its own sessions."),
 		COMPARE("Compare Skills", Group.HISTORY, "Which skill pays best this week, month, year or all time."),
@@ -225,8 +227,13 @@ public final class Pages {
 	public static Group skillFilter() {
 		String s = Mod.cfg.menuSkill;
 		if (s == null) return null;
-		for (Group g : Group.values()) if (g.skill && g.name().equalsIgnoreCase(s)) return g;
+		for (Group g : Group.values()) if (g.skill && g.name().equalsIgnoreCase(s)) return hiddenSkill(g) ? null : g;
 		return null;
+	}
+
+	/** True for a skill the player hid in the first-run setup (UX1, 3.111.0); the Forge counts as Mining. */
+	public static boolean hiddenSkill(Group g) {
+		return Mod.cfg != null && dev.tige.coaltracker.setup.FirstRun.hidden(Mod.cfg.hiddenSkills, g);
 	}
 
 	/** General pages always show; a skill's pages show under All or that skill. */
@@ -236,6 +243,10 @@ public final class Pages {
 		if (p == Page.OVERVIEW) return false;
 		// Their settings moved into the Settings tabs (3.78.0): Mining Settings to Tracking, Spotify to Connections.
 		if (p == Page.MINING_SETTINGS || p == Page.SPOTIFY) return false;
+		// The setup is opened on its own, never from the sidebar (UX1, 3.111.0).
+		if (p == Page.SETUP) return false;
+		// Skills the player said they do not play (first-run setup): their pages are hidden, and the Forge with Mining.
+		if (hiddenSkill(p.group)) return false;
 		// With one skill picked, its own History and Analytics sit in its section (3.77.0), so every skill
 		// shows pages of its own; the shared History / Analytics entries then step aside.
 		if (MERGED.contains(p)) return f != null && p.group == f;
@@ -391,6 +402,7 @@ public final class Pages {
 			case CRAFT_PROFIT -> craftProfit(System.currentTimeMillis());
 			case SPOTIFY -> spotify(actions);
 			case SETTINGS -> settings(actions);
+			case SETUP -> SetupPages.setup(actions);
 			case FORGE_LEDGER -> forgeLedger(System.currentTimeMillis());
 			case WHAT_TO_FORGE -> whatToForge(System.currentTimeMillis());
 		};

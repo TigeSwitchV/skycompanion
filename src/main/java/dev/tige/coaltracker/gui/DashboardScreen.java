@@ -48,8 +48,10 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	private static final int SKILL_H = 20;
 	/** 3.40.0: the skill switch is a drop-down (six tabs no longer fit the sidebar). */
 	/** CH1 (3.100.0): All skills, then every skill in the skill table's order. */
-	private static final String[] SKILL_LABELS = skillChoices(true);
-	private static final String[] SKILL_VALUES = skillChoices(false);
+	private static final String[] ALL_SKILL_LABELS = skillChoices(true);
+	private static final String[] ALL_SKILL_VALUES = skillChoices(false);
+	/** The skill drop-down's entries: All plus every skill not hidden in the first-run setup (UX1). */
+	private String[] skillLabels = ALL_SKILL_LABELS, skillValues = ALL_SKILL_VALUES;
 
 	private static String[] skillChoices(boolean labels) {
 		dev.tige.coaltracker.data.Activity[] all = dev.tige.coaltracker.data.Activity.values();
@@ -57,6 +59,20 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		out[0] = labels ? "All skills" : "ALL";
 		for (int i = 0; i < all.length; i++) out[i + 1] = labels ? all[i].label : all[i].name();
 		return out;
+	}
+
+	/** Drops skills hidden in the first-run setup from the skill drop-down (UX1). */
+	private void syncSkills() {
+		List<String> l = new ArrayList<>(), v = new ArrayList<>();
+		for (int i = 0; i < ALL_SKILL_VALUES.length; i++) {
+			if (i > 0 && Pages.hiddenSkill(Pages.Group.valueOf(ALL_SKILL_VALUES[i]))) continue;
+			l.add(ALL_SKILL_LABELS[i]);
+			v.add(ALL_SKILL_VALUES[i]);
+		}
+		if (v.size() != skillValues.length) {
+			skillLabels = l.toArray(String[]::new);
+			skillValues = v.toArray(String[]::new);
+		}
 	}
 	private static final int PAGE_HEAD = 34;
 	private static final int GAP = 8;
@@ -67,6 +83,12 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 
 	/** V9 (3.49.0): the first open after starting the game shows Home; later opens remember the last page. */
 	private static Pages.Page lastPage = Pages.Page.HOME;
+
+	/** The dashboard opens on the first-run setup's first step next (UX1, 3.111.0). */
+	public static void openSetup() {
+		SetupPages.step = 0;
+		lastPage = Pages.Page.SETUP;
+	}
 
 	/** The page the dashboard opens on next (commands that open a page). */
 	public static void openOn(Pages.Page p) {
@@ -141,6 +163,8 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 
 	public DashboardScreen() {
 		super(Component.literal("SkyCompanion"));
+		// First-run setup (UX1, 3.111.0): every open goes to the setup until it is finished or skipped.
+		if (Mod.cfg != null && !Mod.cfg.setupDone) page = Pages.Page.SETUP;
 	}
 
 	/** Where closing goes: the SkyCompanion title or pause menu that opened it (3.92.0); null closes to the game as before. */
@@ -181,8 +205,18 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		y0 = (height - h) / 2;
 		x1 = x0 + w;
 		y1 = y0 + h;
-		if (!Pages.visible(page)) page = Pages.Page.PROFIT;
-		int pages = Pages.visiblePages().size(), groups = 0;
+		if (!Pages.visible(page) && page != Pages.Page.SETUP) page = Pages.Page.PROFIT;
+		layoutNav();
+		Pages.opened(page);
+		closeDrop();
+		refresh();
+	}
+
+	/** Sizes the sidebar rows to the pages shown; again after the setup hides or shows a skill (UX1). */
+	private void layoutNav() {
+		syncSkills();
+		int h = y1 - y0;
+		int pages = Math.max(1, Pages.visiblePages().size()), groups = 0;
 		Pages.Group last = null;
 		for (Pages.Page p : Pages.visiblePages()) if (p.group != last) { last = p.group; groups++; }
 		int navSpace = h - 48 - 26 - SKILL_H;
@@ -196,10 +230,10 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		showStatus = 44 + SKILL_H + groups * groupRow + pages * navRow <= h - 28;
 		navHeight = groups * groupRow + pages * navRow + 4;
 		navScroll = Math.max(0, Math.min(navScroll, navMax()));
-		Pages.opened(page);
-		closeDrop();
-		refresh();
 	}
+
+	/** How many sidebar pages the nav was last sized for. */
+	private int pagesShown = -1;
 
 	private boolean searching() {
 		// On the Storage page the box searches items instead of settings (3.20.0).
@@ -240,6 +274,10 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	}
 
 	private void refresh() {
+		if (pagesShown != Pages.visiblePages().size()) {
+			pagesShown = Pages.visiblePages().size();
+			layoutNav();
+		}
 		refreshHeading();
 		rows = searching() ? searchRows(query) : Pages.build(page, this);
 		status = Pages.status();
@@ -390,7 +428,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		if (controlPages == null) {
 			List<Pages.Page> out = new ArrayList<>();
 			for (Pages.Page p : Pages.Page.values()) {
-				if (p == Pages.Page.SETTINGS || p == Pages.Page.MINING_SETTINGS || p == Pages.Page.SPOTIFY || p == Pages.Page.STORAGE || p == Pages.Page.AFFORD) continue;
+				if (p == Pages.Page.SETTINGS || p == Pages.Page.SETUP || p == Pages.Page.MINING_SETTINGS || p == Pages.Page.SPOTIFY || p == Pages.Page.STORAGE || p == Pages.Page.AFFORD) continue;
 				try {
 					for (Row r : Pages.build(p, this)) if (controlLabel(r) != null) { out.add(p); break; }
 				} catch (RuntimeException e) {
@@ -737,7 +775,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	/** The open skill list: {x0, y0, x1, y1}, right under the skill field. */
 	private int[] skillList() {
 		int[] sk = skillSwitch();
-		return new int[]{sk[0], sk[3] + 2, sk[2], sk[3] + 2 + SKILL_LABELS.length * DROP_ROW + 6};
+		return new int[]{sk[0], sk[3] + 2, sk[2], sk[3] + 2 + skillLabels.length * DROP_ROW + 6};
 	}
 
 	private int navTop() {
@@ -752,20 +790,20 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	private int skillIndex() {
 		Pages.Group f = Pages.skillFilter();
 		if (f == null) return 0;
-		for (int i = 1; i < SKILL_VALUES.length; i++) if (SKILL_VALUES[i].equals(f.name())) return i;
+		for (int i = 1; i < skillValues.length; i++) if (skillValues[i].equals(f.name())) return i;
 		return 0;
 	}
 
 	/** The colour of a skill drop-down entry (V25): the skill's colour, the accent for All skills. */
-	private static int skillLabelColor(int k) {
-		if (k <= 0 || k >= SKILL_VALUES.length) return 0xFF000000 | Mod.cfg.accentColor;
-		return ProfitPages.skillColor(dev.tige.coaltracker.data.Activity.valueOf(SKILL_VALUES[k]));
+	private int skillLabelColor(int k) {
+		if (k <= 0 || k >= skillValues.length) return 0xFF000000 | Mod.cfg.accentColor;
+		return ProfitPages.skillColor(dev.tige.coaltracker.data.Activity.valueOf(skillValues[k]));
 	}
 
 	private void pickSkill(int i) {
 		skillOpen = false;
 		if (i == skillIndex()) return;
-		Mod.cfg.menuSkill = SKILL_VALUES[i];
+		Mod.cfg.menuSkill = skillValues[i];
 		Mod.cfg.save();
 		pageShown();
 		Pages.Page next = Pages.afterSkillChange(page);
@@ -908,7 +946,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		boolean reveal = reveal(g, l, skillShownAt, true);
 		Paint.shadow(g, l[0], l[1], l[2], l[3], 4f, 6, Theme.SHADOW);
 		Paint.panel(g, l[0], l[1], l[2], l[3], 4f, Theme.PANEL_2, Theme.alpha(Theme.ACCENT, 0x60));
-		for (int k = 0; k < SKILL_LABELS.length; k++) {
+		for (int k = 0; k < skillLabels.length; k++) {
 			int ry = l[1] + 3 + k * DROP_ROW;
 			boolean on = k == chosen, hover = in(mx, my, l[0] + 3, ry, l[2] - 3, ry + DROP_ROW);
 			if (hover || on) Paint.box(g, l[0] + 3, ry, l[2] - 3, ry + DROP_ROW, 3f, hover ? Theme.PANEL_HOVER : Theme.ACCENT_SOFT);
@@ -916,7 +954,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 				Paint.line(g, l[0] + 7, ry + 6.5f, l[0] + 9f, ry + 8.5f, 0.7f, Theme.ACCENT);
 				Paint.line(g, l[0] + 9f, ry + 8.5f, l[0] + 13f, ry + 4f, 0.7f, Theme.ACCENT);
 			}
-			Ui.text(g, SKILL_LABELS[k], l[0] + 17, ry + 3, k > 0 && Mod.cfg.skillColors ? skillLabelColor(k) : on ? Theme.ACCENT : Theme.TEXT, on ? Weight.SEMIBOLD : Weight.REGULAR);
+			Ui.text(g, skillLabels[k], l[0] + 17, ry + 3, k > 0 && Mod.cfg.skillColors ? skillLabelColor(k) : on ? Theme.ACCENT : Theme.TEXT, on ? Weight.SEMIBOLD : Weight.REGULAR);
 		}
 		if (reveal) g.disableScissor();
 	}
@@ -952,7 +990,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		Paint.panel(g, sk[0], sk[1], sk[2], sk[3], 4f, skHover ? Theme.PANEL_HOVER : Theme.PANEL,
 				skillOpen ? Theme.alpha(Theme.ACCENT, 0x90) : skHover ? Theme.DIM : Theme.BORDER);
 		Ui.text(g, "Skill", sk[0] + 7, sk[1] + 3, Theme.MUTED, Weight.REGULAR);
-		Ui.text(g, SKILL_LABELS[skillIndex()], sk[0] + 9 + Ui.width("Skill", Weight.REGULAR), sk[1] + 3, skillLabelColor(skillIndex()), Weight.SEMIBOLD);
+		Ui.text(g, skillLabels[skillIndex()], sk[0] + 9 + Ui.width("Skill", Weight.REGULAR), sk[1] + 3, skillLabelColor(skillIndex()), Weight.SEMIBOLD);
 		// Chevron like the page drop-downs: down when closed, up while open.
 		float tip = skillOpen ? 4.5f : 7f, ends = skillOpen ? 7f : 4.5f;
 		int chev = skillOpen ? Theme.ACCENT : Theme.MUTED;
@@ -1862,7 +1900,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 			int[] l = skillList();
 			if (in(mx, my, l[0], l[1] + 3, l[2], l[3] - 3)) {
 				int k = (int) ((my - l[1] - 3) / DROP_ROW);
-				if (k >= 0 && k < SKILL_LABELS.length) pickSkill(k);
+				if (k >= 0 && k < skillLabels.length) pickSkill(k);
 			}
 			skillOpen = false;
 			return true;
