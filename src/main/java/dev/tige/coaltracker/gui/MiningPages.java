@@ -82,6 +82,7 @@ public final class MiningPages {
 		Stats st = scope.stats();
 		Group skill = skillFilter();
 		List<Row> rows = new ArrayList<>();
+		if (skillFilter() == Group.MINING) rows.add(ProfitPages.methodDropdown());
 		rows.add(new Row.Note(ProfitPages.scopeText(scope, System.currentTimeMillis()), Theme.MUTED));
 		if (scope.kind() == ProfitScope.Kind.NONE) return rows;
 		String sign = st.profit() < 0 ? "-" : "";
@@ -264,6 +265,7 @@ public final class MiningPages {
 		ProfitScope.Result scope = ProfitPages.scope();
 		Stats st = scope.stats();
 		List<Row> rows = new ArrayList<>();
+		if (skillFilter() == Group.MINING) rows.add(ProfitPages.methodDropdown());
 		rows.add(new Row.Note(ProfitPages.scopeText(scope, System.currentTimeMillis()), Theme.MUTED));
 		if (scope.kind() == ProfitScope.Kind.NONE) return rows;
 		if (!scope.sources()) return collectionTotals(rows, st);

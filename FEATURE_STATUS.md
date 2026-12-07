@@ -214,6 +214,8 @@ The pricing already compared every Hard Stone item per raw unit and picked NPC (
 | Efficiency % = time breaking the method's blocks | Built, unit tested, golden file shared with the website. Glacite/Mithril block ids unconfirmed |
 | Goal time-left uses same-method sessions | Built, existing goal tests pass |
 | In-game history method filter + column | Built. Not yet checked in game |
+| 3.108.0: tracker card title names the session's method live ("Gemstone Session", "Coal Session", "Mixed Mining Session"; Lifetime = "Mining Tracker"), icon follows it | Built, unit tested. Not yet checked in game |
+| 3.108.0: "Mining method" drop-down (All mining sessions / one method) on Profit Tracker and Collection with Mining picked, shared with Session History; Session = running or last of that method, Lifetime = saved sessions of that method added up | Built, unit tested (`ProfitScopeTest`). Not yet checked in game |
 | Website: header Method filter on every page, migration 4 relabels old sessions | Built, 63 tests pass, checked in a headless browser |
 
 ## Server hosting, several gaming PCs (app 1.11.0, 2026-11-20)
@@ -558,7 +560,7 @@ Built: Account History (General), Fishing History + Fishing Analytics (Fishing),
 - Kept on purpose: mod id `coaltracker`, `/coaltracker` command, jar name, all save and config files and folders (`coaltracker-lifetime.json`, `config/coaltracker/`, `coaltracker-debug/`). The mining HUD card is still titled "Coal Tracker" (it is the coal tracker feature, next to "Fishing Tracker" / "Foraging Tracker").
 - Built on 3.23.0; all unit tests pass. Awaiting Tige's in-game check.
 
-## Storage pages in a fixed grid, mod 3.101.0 (2026-12-07)
+## Storage pages in a fixed grid, mod 3.109.0 (2026-12-07)
 
 - Tige asked for the backpacks in the Storage preview to line up in a grid. Pages now fill left to right, row by row, in page order, and every card is the same size (made for the tallest page shown); a small backpack sits at the top of its cell. The dashboard Storage page gives its cards the same tallest height too. Decision ST10.
 - Built and unit tests pass; checked in a dev world (screenshots/storage-grid-3.99.0.png). Awaiting Tige's in-game check.
@@ -957,3 +959,12 @@ Status: built, compiles, unit tests pass. Refactor only, nothing to see in game.
 - `Activity` holds each skill's name, colours, emoji, icon and rate label; skill lists are built from it; `SkillTableTest` fails the build if a new skill is missing anywhere (mod and website).
 - CH2 part 1: `/skycompanion` commands split from one 1,290-line file into `Commands` + five group files, code moved verbatim. CH3: CLAUDE.md slimmed to rules and checklists; feature map in `docs/FEATURES.md`. DashboardScreen / CoalTrackerClient split waits for open PRs.
 
+## "A reader broke" alert (G33), mod 3.106.0 (2026-12-05)
+Status: built, compiles, unit tests pass (`BrokeRuleTest`). Not yet checked in game; needs about a week of play before it can fire. Decisions BR1 to BR6.
+- Feature Health keeps the days each reader matched and the days each activity ran 10+ minutes; a regular reader that goes quiet for 2 active days, or any reader that cannot read its text on 2 days, shows under "Look broken" on the Feature Health page and in the report, with one toast per break.
+
+## Sparklines on every card, V28 (mod 3.107.0, 2026-12-05)
+Built on the suggested answers while Tige's answers are pending; compiles, 637 unit tests pass (`CountSeriesTest` new). Not confirmed in game.
+- Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
+- Settings > HUD > Look of the HUD > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
+- Checked in the cloud client with `-Dcoaltracker.preview=HUD` (example Fishing card).

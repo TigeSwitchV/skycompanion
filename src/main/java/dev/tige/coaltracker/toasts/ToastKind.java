@@ -16,7 +16,8 @@ public enum ToastKind {
 	DAILIES("Dailies", Tone.ACCENT),
 	FISHING("Trophy fish and fishing luck", Tone.BLUE),
 	PROFILE("Profile switch", Tone.MUTED),
-	DROP("Rare drops", Tone.ACCENT);
+	DROP("Rare drops", Tone.ACCENT),
+	READER("Reader stopped working", Tone.BAD);
 
 	/** The colour family of a kind's stripe, icon ring and timer bar. ACCENT follows the theme accent. */
 	public enum Tone { ACCENT, GOOD, WARN, BAD, BLUE, MUTED }
