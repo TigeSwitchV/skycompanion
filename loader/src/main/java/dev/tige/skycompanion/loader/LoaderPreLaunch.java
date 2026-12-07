@@ -171,6 +171,10 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 		}
 	}
 
+	static boolean reachedMarked() {
+		return MARKED.get() || stateDir == null;
+	}
+
 	/** Title screen reached (called by {@link LoaderClient}): this start of the build was good. Off the client thread. */
 	static void markReached() {
 		Path dir = stateDir;
