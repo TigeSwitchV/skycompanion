@@ -410,7 +410,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		nextWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_next", 93, keys));
 		previousWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_previous", 91, keys));
 		addWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_add", -1, keys));
-		// Hitbox outlines on/off (3.112.0): unbound until set in Controls.
+		// Hitbox outlines on/off (3.114.0): unbound until set in Controls.
 		hitboxKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.hitboxes", -1, keys));
 		// Item list (3.21.0): only read inside menus, where it shows or hides the list. O by default.
 		dev.tige.coaltracker.itemlist.ItemPanel.toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.item_list", 79, keys));

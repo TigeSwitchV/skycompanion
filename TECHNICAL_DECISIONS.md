@@ -711,6 +711,7 @@ Tige's answers 2026-11-27 (plan `SPOTIFY_PLAN.md`): Spotify Web API over the Win
 - SP6. Islands: `Config.spotifyOnlyPickedIslands` + `spotifyIslands` (tab "Area:" names; "Outside SkyBlock" stands for anywhere else). A picked name matches the area exactly or its start before " " or "(". The master switch hides the card too.
 - SP7. Nothing goes to Hypixel; no packets. Unrelated to the game connection.
 - ST8 (3.23.0; first built as an uninstalled 3.21.0 on a stale tree). Storage preview over the real Storage menu: drawn in the menu's afterExtract on a new stratum with an opaque background; the menu's own slot tooltip is dropped by clearing `GuiGraphicsExtractor.deferredTooltip` (reflection). The menu stays open (replacing the screen would close it and send a close). All input to the menu is held back except Escape and the inventory key. - ST9. Click a page to open it: Tige chose this (NEU style) on 2026-11-27 over the view-only recommendation, knowing it relaxes the no-packets rule for this one case. One player left click on a card = one PICKUP click on that page's icon slot via `gameMode.handleContainerInput`, only on the player's press; nothing else is ever clicked for them. The item list panel hides while the preview covers the menu.
+- ST10 (3.113.0, Tige's request of 2026-12-07). Storage pages sit in a fixed grid: the Storage menu preview fills left to right, row by row, in page order, and every card has one size, made for the tallest page shown (smaller backpacks sit at the top of their cell). The dashboard Storage page gives every card in a run of storage grids that same tallest height. Was a shortest-column stack, which left cards out of line.
 
 ## Rename to SkyCompanion (mod 3.24.0, 2026-11-27)
 
@@ -1179,7 +1180,7 @@ Tige's pick from round 7. Workflow `.github/workflows/pr-checks.yml`, script `.g
 - RT1-5: Checks run on each push to a PR, not when main or another PR moves, so a result can go stale. The workflow rule "rebase onto main before merge" reruns them. Making the checks required before merge is a branch protection setting only Tige can turn on.
 - RT1-6: CI-only changes take no mod version: they do not change the jar, and the release workflow skips a version that is already released.
 
-## Hitbox outlines (mod 3.112.0, 2026-12-06)
+## Hitbox outlines (mod 3.114.0, 2026-12-06)
 
 - HB1: Tige's request of 2026-12-06: hitboxes for visible entities only, never through walls, drawn like the route waypoints. `hitbox/HitboxRenderer` on Fabric `LevelRenderEvents.BEFORE_GIZMOS` with vanilla `Gizmos.cuboid` (same as `RouteRenderer`), but **never** `setAlwaysOnTop()`: boxes are depth tested like F3+B, so a block hides the part of an entity behind it. There is no through-walls setting and none may be added (Hypixel: no seeing through blocks; project rule: no ESP).
 - HB2: Invisible entities are never boxed whatever is picked: Hypixel's 2021 SkyBlock ruling bans showing invisible entities (ghosts, Fels), which vanilla F3+B does. This also skips Hypixel's invisible nametag armor stands. The player's own box is never drawn. Rules in `hitbox/HitboxRules` (pure, tested).

@@ -560,6 +560,11 @@ Built: Account History (General), Fishing History + Fishing Analytics (Fishing),
 - Kept on purpose: mod id `coaltracker`, `/coaltracker` command, jar name, all save and config files and folders (`coaltracker-lifetime.json`, `config/coaltracker/`, `coaltracker-debug/`). The mining HUD card is still titled "Coal Tracker" (it is the coal tracker feature, next to "Fishing Tracker" / "Foraging Tracker").
 - Built on 3.23.0; all unit tests pass. Awaiting Tige's in-game check.
 
+## Storage pages in a fixed grid, mod 3.113.0 (2026-12-07)
+
+- Tige asked for the backpacks in the Storage preview to line up in a grid. Pages now fill left to right, row by row, in page order, and every card is the same size (made for the tallest page shown); a small backpack sits at the top of its cell. The dashboard Storage page gives its cards the same tallest height too. Decision ST10.
+- Built and unit tests pass; checked in a dev world (screenshots/storage-grid-3.99.0.png). Awaiting Tige's in-game check.
+
 ## Storage preview in the /storage menu, mod 3.23.0 (2026-11-27)
 
 - Tige asked for the preview inside the real Storage menu, NEU style. While Hypixel's "Storage" menu is open, a full-screen preview covers it: every Ender Chest page and backpack (remembered ones plus ones the menu lists but were never opened, "Not seen yet"), items with tooltips, worth, last seen, search (non-matching pages hidden, matches highlighted), total worth.
@@ -976,7 +981,7 @@ Built on the suggested answers while Tige's answers are pending; compiles, 637 u
 
 - Status: built. Version rule self-tested and dry-run against the 8 open PRs (flags #15 and #16 for re-using #8's 3.93.0). Website tests (143 backend + 13 web) and build pass locally; mod build is confirmed by the workflow's first run on its own PR. Decisions RT1-1 to RT1-6.
 
-## Hitbox outlines (mod 3.112.0, 2026-12-06)
+## Hitbox outlines (mod 3.114.0, 2026-12-06)
 Status: built, compiles, unit tests pass, checked in the cloud test client (preview HITBOX3D: mobs boxed, armor stand only under All, boxes hidden behind leaves). Not yet checked in game. Special mobs only checked in preview (only the cow under an "Inquisitor" nametag boxed); real Hypixel nametags unconfirmed until Tige tries it. Decisions HB1 to HB5.
 - Box around each visible entity of the chosen kind (Mobs / Players / Dropped items / All) within range, anywhere, vanilla gizmos like the waypoints, never through walls. Invisible entities never boxed.
 - "Special mobs only" switch: slayer bosses / sea creatures / Diana mobs by nametag, each group switchable.

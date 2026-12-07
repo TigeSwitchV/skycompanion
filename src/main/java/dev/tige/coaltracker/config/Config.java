@@ -154,7 +154,7 @@ public class Config {
 			waypointColorLine = 0, waypointColorSaved = 0xFF55FFFF;
 	/** Beam of light up from each saved waypoint (the group not in a route, 3.4.1; Tige mainly wants it there). */
 	public boolean waypointBeaconSaved = true;
-	// Hitbox outlines (3.112.0, Tige's request of 2026-12-06). Never through walls; invisible entities never shown.
+	// Hitbox outlines (3.114.0, Tige's request of 2026-12-06). Never through walls; invisible entities never shown.
 	public boolean hitboxes = false;
 	/** Which entities get a box: mobs, players, dropped items or all. */
 	public dev.tige.coaltracker.hitbox.HitboxRules.Show hitboxShow = dev.tige.coaltracker.hitbox.HitboxRules.Show.MOBS;

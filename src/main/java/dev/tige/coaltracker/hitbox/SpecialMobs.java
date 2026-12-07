@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * "Special mobs only" for the hitbox outlines (3.112.0, Tige's choice of 2026-12-06, Diana included).
+ * "Special mobs only" for the hitbox outlines (3.114.0, Tige's choice of 2026-12-06, Diana included).
  * A Hypixel mob's name sits on its nametag ("☠ Revenant Horror 500k❤", "[Lv250] Minos Inquisitor 40M/40M❤").
  * Pure: says which group a nametag (formatting codes already removed) belongs to, or null.
  */
