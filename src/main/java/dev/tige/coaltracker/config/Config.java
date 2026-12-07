@@ -51,7 +51,7 @@ public class Config {
 	public java.util.List<String> foragingAreas = new java.util.ArrayList<>(java.util.List.of("Galatea", "Moonglade Marsh", "Torrhus Canyon"));
 	/** HUD shows lifetime totals instead of this session. */
 	public boolean showLifetime = false;
-	/** Skill picked with the switch at the top of the dashboard sidebar: "ALL", "MINING", "FISHING" or "FORAGING" (3.12.0, foraging 3.14.0). */
+	/** Skill picked with the switch at the top of the dashboard sidebar: "ALL" or an Activity name such as "MINING" (3.12.0). */
 	public String menuSkill = "ALL";
 	public PriceMode priceMode = PriceMode.INSTASELL;
 	public int hudX = 4;
