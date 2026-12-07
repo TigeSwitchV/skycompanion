@@ -17,6 +17,18 @@ Same as every round: client-side only, read what Hypixel already shows you (chat
 
 **Size:** S = about a day, M = a few days, L = a week or more.
 
+## Status on 2026-12-07 evening (mod 3.116.0 on main)
+
+Shipped items are struck through in the tables below.
+
+| State | Ideas |
+| --- | --- |
+| **Done** | RT1 PR checks (PR 22), UX1 first-run setup (3.111.0), CH1 skill table + CH3 slim CLAUDE.md + CH2 part 1 commands split (3.100.0), CH2 rest: dashboard and client tick split (3.115.0) |
+| **Left from the top 5** | RT2 what's new + check list, RT3 + RT4 safety net for bad releases |
+| **Not started** | RT2 to RT6, DS1 to DS3, PF1 to PF3 (the jar is still 4.6 MB: `backdrop.png` unchanged), UX2 to UX6, CS1 to CS3, G37, E21, A18, S23, S24, V29 |
+
+Also merged since this list, not from it: storage pages in a fixed grid (3.113.0), hitbox outlines (3.114.0), real ping on the Server card (3.110.0), mining session names (3.108.0), Discord weekly chart fix (3.116.0). From round 6: G33 reader alert (3.106.0) and V28 sparklines (3.107.0).
+
 ## What I found while looking
 
 These are the facts the ideas below are built on.
@@ -35,13 +47,13 @@ These are the facts the ideas below are built on.
 
 | # | Idea | Kind | Size | Why |
 | --- | --- | --- | --- | --- |
-| 1 | **RT1 Check every pull request** | Reliability | S | Build + mod tests + website tests on every PR, and a check that the version is higher than `main` and not taken by another open PR. Would have caught finding 2 today. Since a merge is a release, this is the cheapest safety there is |
+| 1 | ~~**RT1 Check every pull request**~~ **Done** | Reliability | S | Build + mod tests + website tests on every PR, and a check that the version is higher than `main` and not taken by another open PR. Would have caught finding 2 today. Since a merge is a release, this is the cheapest safety there is |
 | 2 | **RT2 What's new + "check it" list** | Testing / UX | S to M | Turns the unconfirmed pile into a short in-game checklist: after an update, the dashboard lists what changed and how to check each item, with Works / Broken buttons. Your answers are saved where the next thread can read them |
 | 3 | **RT3 + RT4 Safety net for bad releases** | Reliability | S | Loader: if the new build didn't reach the title screen, start the previous one next time and say so. Mod: guard the remaining tick steps, and pause a feature that keeps throwing instead of crashing the game |
-| 4 | **UX1 First-run setup** | Onboarding | M | Friends can install now. Three short steps (which skills you play, HUD style and place, how items are priced) instead of every card and notice on by default. Skills you don't play are hidden from the sidebar, HUD and notices |
-| 5 | **CH1 One table per skill** | Code health | M | One `SkillDef` entry drives the activity key, colours, sidebar group, HUD layout key, compare/recap labels and the website list, with a test that fails if a part is missing. Makes the next tracker (Hunting, Kuudra) cheaper and harder to get wrong |
+| 4 | ~~**UX1 First-run setup**~~ **Done 3.111.0** | Onboarding | M | Friends can install now. Three short steps (which skills you play, HUD style and place, how items are priced) instead of every card and notice on by default. Skills you don't play are hidden from the sidebar, HUD and notices |
+| 5 | ~~**CH1 One table per skill**~~ **Done 3.100.0** | Code health | M | One `SkillDef` entry drives the activity key, colours, sidebar group, HUD layout key, compare/recap labels and the website list, with a test that fails if a part is missing. Makes the next tracker (Hunting, Kuudra) cheaper and harder to get wrong |
 
-**Quick wins** (S, no capture needed): RT1, PF1, DS2, UX3, UX6, CH3.
+**Quick wins** (S, no capture needed): ~~RT1~~, PF1, DS2, UX3, UX6, ~~CH3~~.
 
 ## Challenges before you pick
 
@@ -54,7 +66,7 @@ These are the facts the ideas below are built on.
 
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
-| RT1 | Check every pull request (top pick) | New workflow on every PR: `./gradlew build` (mod + loader, all JUnit tests), `npm test` + build for `website/`, and a version check: `version` must be higher than `main`'s and not used by another open PR (or must be unchanged for docs-only PRs). Shows a red X on the PR before merge | S |
+| ~~RT1~~ | ~~Check every pull request (top pick)~~ **Done (PR checks workflow, PR 22). Making it required before merge is a GitHub branch setting, not switched on** | New workflow on every PR: `./gradlew build` (mod + loader, all JUnit tests), `npm test` + build for `website/`, and a version check: `version` must be higher than `main`'s and not used by another open PR (or must be unchanged for docs-only PRs). Shows a red X on the PR before merge | S |
 | RT2 | What's new + "check it" (top pick, revives G28) | Each PR adds its lines to a `whatsnew.json` (CI checks it, like `CommandDocsTest`): what changed and one sentence on how to check it. After the loader installs a new build, the dashboard opens a "What's new" page with Works / Broken / Skip per line. Answers go to `config/coaltracker/checks.json` and the Feature Health report, so a thread can mark features confirmed in `FEATURE_STATUS.md` without asking you | S to M |
 | RT3 | Crash guard in the loader | The mod writes a "reached the title screen" mark per build. If the loader starts and the last launch of a new build never wrote it, it starts the previous cached build and shows "3.93.0 didn't start, using 3.92.0". Needs a new loader version (one manual install) | S |
 | RT4 | Guard every tick step | Wrap the steps still running bare (HUD tick, debug capture, Coleweight, Spotify, cooldown overlay and others) the same way as the readers. Count errors per feature on Feature Health; a feature that throws 3 times in a minute is paused until restart with one toast, instead of crashing the game or spamming the log | S |
@@ -81,7 +93,7 @@ These are the facts the ideas below are built on.
 
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
-| UX1 | First-run setup (top pick) | Shown once on the first dashboard open (and from Settings later): 1) skills you play, 2) HUD style and where cards go, 3) how items are priced. Unchosen skills are hidden from the sidebar, HUD, notices and the skill switch (still tracked if you do them). Also answers audit U7 "too many HUD cards on by default" | M |
+| ~~UX1~~ | ~~First-run setup (top pick)~~ **Done 3.111.0 (also hides skills you don't play)** | Shown once on the first dashboard open (and from Settings later): 1) skills you play, 2) HUD style and where cards go, 3) how items are priced. Unchosen skills are hidden from the sidebar, HUD, notices and the skill switch (still tracked if you do them). Also answers audit U7 "too many HUD cards on by default" | M |
 | UX2 | Empty pages that say what to do | Every page fed by a menu shows "Open your Accessory Bag once to fill this page" with the reader's state from Feature Health, instead of zeros or a blank list. One shared empty-state row | S to M |
 | UX3 | "Read 3 days ago" stamps | Pages built from menus you opened (sacks, storage, accessories, minions, skills, collections, HotM, pets) show when that data was read, in the same place on every page, greyed out when old | S |
 | UX4 | Ctrl+K quick jump (revives G30) | One search box for pages, every settings row in all six tabs, and commands. Enter opens it | S to M |
@@ -100,9 +112,9 @@ These are the facts the ideas below are built on.
 
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
-| CH1 | One table per skill (top pick) | `SkillDef` holds key, name, colours, icon, sidebar group, HUD layout key, compare/recap labels; everything else reads it. A test checks every skill is complete, and the website list is generated from it. Replaces the "add it in these ten places" lists in CLAUDE.md | M |
-| CH2 | Finish splitting the big files | `DashboardScreen` (drawing vs input vs dropdowns), `Commands` (one file per command group), `CoalTrackerClient` (registration vs tick). No behaviour change; only worth it together with CH1 | M |
-| CH3 | Slim CLAUDE.md | Keep only rules, build steps and "how to add X" checklists (target under 8 KB). Move the one-paragraph-per-feature history to `docs/FEATURES.md`. Every future session starts faster and is less likely to miss a rule | S |
+| ~~CH1~~ | ~~One table per skill (top pick)~~ **Done 3.100.0** | `SkillDef` holds key, name, colours, icon, sidebar group, HUD layout key, compare/recap labels; everything else reads it. A test checks every skill is complete, and the website list is generated from it. Replaces the "add it in these ten places" lists in CLAUDE.md | M |
+| ~~CH2~~ | ~~Finish splitting the big files~~ **Done 3.100.0 (commands) + 3.115.0 (dashboard, client tick)** | `DashboardScreen` (drawing vs input vs dropdowns), `Commands` (one file per command group), `CoalTrackerClient` (registration vs tick). No behaviour change; only worth it together with CH1 | M |
+| ~~CH3~~ | ~~Slim CLAUDE.md~~ **Done 3.100.0 (39 KB to 14 KB, feature map in docs/FEATURES.md)** | Keep only rules, build steps and "how to add X" checklists (target under 8 KB). Move the one-paragraph-per-feature history to `docs/FEATURES.md`. Every future session starts faster and is less likely to miss a rule | S |
 
 ## New SkyBlock and game ideas
 
@@ -143,3 +155,4 @@ These are the facts the ideas below are built on.
 
 ## Log
 - 2026-12-07: first version written (no code changed), against mod 3.92.0.
+- 2026-12-07: shipped ideas struck through, status table added (mod 3.116.0).

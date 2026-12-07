@@ -24,8 +24,7 @@ Shipped items are struck through in the tables below.
 
 | State | Ideas |
 | --- | --- |
-| **Done** (merged and released) | H pack part 1: H1 mostly, H2 (0.27.3 strengths), H4, H6 (3.69.0). E20 Accessory Power per coin (3.72.0, then "AP to max" 3.75.0). G35 Loadout awareness (3.84.0), which also covers V26 (loadout on the tracker card) and the old M1 gear log. V25 Hypixel skill colours (3.87.0) |
-| **Built, not merged** (each waits for your answers in its own thread) | G33 reader broke alert (PR 8), V28 sparklines on every card (PR 6) |
+| **Done** (merged and released) | H pack part 1: H1 mostly, H2 (0.27.3 strengths), H4, H6 (3.69.0). E20 Accessory Power per coin (3.72.0, then "AP to max" 3.75.0). G35 Loadout awareness (3.84.0), which also covers V26 (loadout on the tracker card) and the old M1 gear log. V25 Hypixel skill colours (3.87.0). G33 reader broke alert (3.106.0), V28 sparklines on every card (3.107.0) |
 | **Waiting for Hypixel** | H1 rest (Accessory Bag tab widget, Jacobus cost: need a capture), H3 Mining Remastered (0.28), H5 Pet Growth. Neither was live on the wiki changelog as of 2026-12-05 |
 | **Not started** | M25, M26, M27, E19, A16, A17, S19, S20, S21, S22, G34, G36, V27 |
 
@@ -39,7 +38,7 @@ The next round is `FEATURE_IDEAS_7.md`.
 | --- | --- | --- | --- | --- | --- |
 | 1 | ~~**H1 to H6 "Ready for 0.27.3 and 0.28" pack**~~ **Part 1 done 3.69.0** | Maintenance | M | 0.27.3 (Nov 17) rebuilt the Accessory Bag, renamed Magical Power, changed gem block strengths, moved compacting into sacks and reworked Magic Find. 0.28 "Mining Remastered" (on Alpha Dec 1-2, "bumped to 0.28") changes coal and pure ores, adds Copper, and makes mining speed use fractional ticks. Several of our readers and tables are now wrong or soon will be | Each mod patches its own |
 | 2 | ~~**G35 Loadout awareness**~~ **Done 3.84.0** | Functional | S to M | Loadouts (0.26) bundle armor, equipment, pet, HotM tree, power and tuning in one named slot. Tagging sessions with the loadout gives "coins/hr per loadout" (the long-wanted M1 gear log, almost free) and lets Wrong Gear check one name instead of every piece | None |
-| 3 | **G33 "A reader broke" alert** (built, PR 8 open) | Functional | S | Feature Health already counts matches per reader. After a Hypixel patch, a reader that matched every day and then stops is a strong sign. One toast ("Accessory Bag reader has not matched since Nov 17") turns silent breakage into a to-do | None |
+| 3 | ~~**G33 "A reader broke" alert**~~ **Done 3.106.0** | Functional | S | Feature Health already counts matches per reader. After a Hypixel patch, a reader that matched every day and then stops is a strong sign. One toast ("Accessory Bag reader has not matched since Nov 17") turns silent breakage into a to-do | None |
 | 4 | **G36 Reset clock card** | Functional + visual | S | Real-time resets are scattered: midnight ET (dailies, commission bonus), Experimentation bonus 00:00 GMT, free Rift infusion every 4 h, next Bits payout (30 min), Agatha/Miria contest every SkyBlock day, election end. One card with the next few | SkyHanni has some timers, not one list |
 | 5 | **A16 Patch impact report** | Analytics | S | We now know the dates of every 2026 patch. Coins/hr before and after each patch from your own sessions, per activity. 0.28 nerfs pure ores and Hypixel says Dwarven/Hollows are next, so this will matter for coal mining | None |
 
@@ -98,7 +97,7 @@ The next round is `FEATURE_IDEAS_7.md`.
 
 | ID | Idea | What it does | Size | Risk | Others |
 | --- | --- | --- | --- | --- | --- |
-| G33 | "A reader broke" alert (top pick) **Built, PR 8, not merged (waiting for your answers)** | Feature Health keeps a daily match count per reader. When a reader that matched on most play days has 0 matches on 2 play days while its activity ran, toast once and mark it red, with the date of the last match. Website mirror optional | S | None | None |
+| ~~G33~~ | ~~"A reader broke" alert (top pick)~~ **Done 3.106.0** | Feature Health keeps a daily match count per reader. When a reader that matched on most play days has 0 matches on 2 play days while its activity ran, toast once and mark it red, with the date of the last match. Website mirror optional | S | None | None |
 | G34 | Pity board | One page for every pity counter Hypixel shows (Crimson Isle, Garden, End, Glacite Tunnels, Hoppity) read from the Pity menu when you open it, with "to guaranteed" and history | S | None | None in one place |
 | ~~G35~~ | ~~Loadout awareness (top pick)~~ **Done 3.84.0 (needs a /loadout capture)** | Read the active loadout name and contents when you open /loadout or swap (chat line), tag sessions with it, show coins/hr per loadout in History, and let Wrong Gear compare against a saved loadout name. Never switches anything | S to M | None | None |
 | G36 | Reset clock card (top pick) | Home card + Calendar block with the next real-time resets: daily (midnight ET), Experimentation (00:00 GMT), free Rift infusion (every 4 h, max 3 stored), next Bits payout (every 30 min with a cookie), next Agatha/Miria contest, election end, cookie expiry | S | None | Partly in SkyHanni |
@@ -110,7 +109,7 @@ The next round is `FEATURE_IDEAS_7.md`.
 | ~~V25~~ | ~~Hypixel's skill colours~~ **Done 3.87.0** | 0.28 standardises skill colours (Mining gold, Fishing aqua, Foraging dark green, Hunting yellow, Combat red, Farming green, Dungeoneering dark red). Use them for each activity's chip and graph line, so it matches the game. Answers round 5's V18 question with Hypixel's own palette | S | None | None |
 | ~~V26~~ | ~~Loadout chip on the tracker card~~ **Done 3.84.0 (loadout in the tracker card subtitle + recap, part of G35)** | Small pill with the active loadout name (G35) on the HUD card and in the recap | S | None | None |
 | V27 | Patch markers on graphs | Thin vertical line on History/Analytics graphs at each patch date (A16), hover says which patch | S | None | None |
-| V28 | Sparklines on every card **Built, PR 6, not merged (waiting for your answers)** | Finish V17: the tracker card has one, the fishing, foraging, slayer and Diana cards do not | S | None | None |
+| ~~V28~~ | ~~Sparklines on every card~~ **Done 3.107.0** | Finish V17: the tracker card has one, the fishing, foraging, slayer and Diana cards do not | S | None | None |
 
 ## Still open from earlier rounds (unbuilt, short)
 
@@ -146,3 +145,4 @@ The next round is `FEATURE_IDEAS_7.md`.
 ## Log
 - 2026-12-05: first version written (no code changed), against mod 3.68.0 / app 1.34.0.
 - 2026-12-07: shipped ideas struck through, status table added (mod 3.92.0).
+- 2026-12-07: G33 and V28 merged (3.106.0, 3.107.0).
