@@ -560,7 +560,7 @@ Built: Account History (General), Fishing History + Fishing Analytics (Fishing),
 - Kept on purpose: mod id `coaltracker`, `/coaltracker` command, jar name, all save and config files and folders (`coaltracker-lifetime.json`, `config/coaltracker/`, `coaltracker-debug/`). The mining HUD card is still titled "Coal Tracker" (it is the coal tracker feature, next to "Fishing Tracker" / "Foraging Tracker").
 - Built on 3.23.0; all unit tests pass. Awaiting Tige's in-game check.
 
-## Storage pages in a fixed grid, mod 3.111.0 (2026-12-07)
+## Storage pages in a fixed grid, mod 3.112.0 (2026-12-07)
 
 - Tige asked for the backpacks in the Storage preview to line up in a grid. Pages now fill left to right, row by row, in page order, and every card is the same size (made for the tallest page shown); a small backpack sits at the top of its cell. The dashboard Storage page gives its cards the same tallest height too. Decision ST10.
 - Built and unit tests pass; checked in a dev world (screenshots/storage-grid-3.99.0.png). Awaiting Tige's in-game check.
