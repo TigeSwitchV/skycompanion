@@ -1,0 +1,89 @@
+# Checks every pull request before merge (idea RT1). A merge to main is a release to every PC
+# running the SkyCompanion Loader, so a red X here means "do not merge yet".
+#   mod      ./gradlew build: compiles the mod and the loader and runs every JUnit test
+#   website  npm ci, npm test (backend + web) and npm run build in website/
+#   version  version higher than main's when the mod changed, and not claimed by another open PR
+# Runs on pull_request (never pull_request_target) with a read-only token, so code from a PR
+# cannot reach any secret. Nothing here writes to the repo.
+name: PR checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mod:
+    name: Mod build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Build and test
+        run: ./gradlew build --no-daemon
+      - name: Test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: build/reports/tests/
+          retention-days: 7
+      - name: Jar for trying the PR
+        uses: actions/upload-artifact@v4
+        with:
+          name: skycompanion-pr-${{ github.event.pull_request.number || 'manual' }}
+          path: build/libs/skycompanion-*+26.2.jar
+          retention-days: 7
+
+  website:
+    name: Website tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+
+  version:
+    name: Version check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch main
+        run: git fetch --no-tags origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+      - name: Self-test
+        run: node .github/scripts/version-check.mjs --self-test
+      - name: Check version
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.base_ref }}
+        run: node .github/scripts/version-check.mjs

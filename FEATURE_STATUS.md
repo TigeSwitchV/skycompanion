@@ -946,3 +946,7 @@ Status: built, compiles, unit tests pass, checked in the cloud client (title, pa
 - Options: category list + quick video settings; screens behind it unchanged.
 - Loading screen: SkyCompanion logo and accent bar (second Mixin).
 - Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.
+
+## Check every pull request, idea RT1 (CI only, 2026-12-07)
+
+- Status: built. Version rule self-tested and dry-run against the 8 open PRs (flags #15 and #16 for re-using #8's 3.93.0). Website tests (143 backend + 13 web) and build pass locally; mod build is confirmed by the workflow's first run on its own PR. Decisions RT1-1 to RT1-6.
