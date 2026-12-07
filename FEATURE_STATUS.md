@@ -954,6 +954,14 @@ Status: built, compiles, unit tests pass, checked in the cloud client (title, pa
 - Loading screen: SkyCompanion logo and accent bar (second Mixin).
 - Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.
 
+## First-run setup, idea UX1 (mod 3.111.0, 2026-12-07)
+
+Status: **Unit tested** (`FirstRunTest`, `PagesTest.skillsHiddenInTheSetupLeaveTheSidebar`), setup page seen in the preview client. Not yet confirmed in game by Tige.
+- Three steps on a dashboard page that is never in the sidebar: skills you play, HUD (style, which cards, HUD editor button), selling method.
+- Shown once to everyone (Tige's choice, 2026-12-07): every dashboard open goes to it until Finish or Skip. Again from Settings > General or `/skycompanion setup`.
+- Unticked skills: pages, skill switch entry, HUD cards (also in the HUD editor), notices and their Settings rows are hidden; still tracked. Forge follows Mining. Home cards are not filtered.
+- One chat line on the first SkyBlock join until the setup is done. Preview: `-Dcoaltracker.preview=SETUP`.
+
 ## One skill table, idea CH1 (mod 3.100.0, 2026-12-07)
 Status: built, compiles, unit tests pass. Refactor only, nothing to see in game. Decisions CHS1 to CHS4.
 - `Activity` holds each skill's name, colours, emoji, icon and rate label; skill lists are built from it; `SkillTableTest` fails the build if a new skill is missing anywhere (mod and website).
@@ -968,3 +976,7 @@ Built on the suggested answers while Tige's answers are pending; compiles, 637 u
 - Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
 - Settings > HUD > Look of the HUD > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
 - Checked in the cloud client with `-Dcoaltracker.preview=HUD` (example Fishing card).
+
+## Check every pull request, idea RT1 (CI only, 2026-12-07)
+
+- Status: built. Version rule self-tested and dry-run against the 8 open PRs (flags #15 and #16 for re-using #8's 3.93.0). Website tests (143 backend + 13 web) and build pass locally; mod build is confirmed by the workflow's first run on its own PR. Decisions RT1-1 to RT1-6.

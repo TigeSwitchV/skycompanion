@@ -1133,6 +1133,15 @@ Tige asked whether the mod could reskin Minecraft "like a client" (a Polar Clien
 - CM7: `Config.customMenus` (Settings > General > Look, on by default) off gives the game's own menus from the next time one opens; the loading screen follows it too. Cosmetic only: nothing is sent, clicked or changed in the game. Not done on purpose: account switcher (Microsoft login tokens), proxy manager, version selector.
 - CM8 (Tige, 2026-12-06: "everything premium"): the backdrop is a 2560x1440 PNG painted offline by `tools/art/backdrop.py` (nebula, faceted glowing crystals, bloom, rim-lit floor, dithered). `Backdrop` reads it and scales it to the window's exact pixel size (`MenuLayout.cover`, cut from the top on ultrawide so the crystals stay) on the IO thread, uploads it on the render thread and draws it 1:1 with one blit; plain `Theme.NAV` for the few frames before. Fixed colours (no longer follows the theme). The pause menu is only its buttons over the game's blur (no panel, cards or pills, Tige's wish). Buttons and cards are glass: see-through fill, faint white edge and top light, accent glow on hover and under the main button.
 
+## First-run setup, idea UX1 (mod 3.111.0, 2026-12-07)
+
+Tige's top pick of round 7 (`docs/FEATURE_IDEAS_7.md`). Pure logic in `setup/FirstRun`, page in `gui/SetupPages`.
+
+- FR1: `Config.hiddenSkills` (set of `Pages.Group` names) instead of a "played" list: empty means everything shows, so old files and any skill added later show by default. It travels in the settings file (Look). The last shown skill cannot be hidden.
+- FR2: Hidden is not off. Trackers, sessions and lifetime totals keep running; only the sidebar, skill switch, HUD cards, notices (`FirstRun.skillOf(ToastKind)`) and that skill's Settings rows are hidden. A hidden skill picked in the switch counts as All. The Forge section follows Mining.
+- FR3: `Config.setupDone` loads false from old files, so the setup shows once to existing players too (Tige's choice of 2026-12-07); Skip changes nothing because every switch starts as it is. `setupDone` and `setupHintShown` are PC-only (`SettingsFile.NEVER`).
+- FR4: The setup is a dashboard page (`Page.SETUP`, not in the sidebar or settings search) built from existing rows, and every control writes the same setting as its Settings tab, so there is one source of truth.
+- FR5: One chat line, once, on the first SkyBlock join while the setup is not done ("Press M or /skycompanion setup"). Help text, so chat, not a toast.
 ## One skill table, idea CH1 (mod 3.100.0, 2026-12-07)
 
 Tige picked the CH list of round 7 on 2026-12-07. Refactor only: no behaviour, colour, text or save file changes.
@@ -1160,3 +1169,13 @@ Tige's pick of V28 from `docs/FEATURE_IDEAS_6.md`. Built on suggested answers; T
 - SPK2. `hud/CountSeries` (pure, tested) keeps (active ms, count) points in memory only, one every 15 s of active time like the session samples, halving past 480 points; a count or time going backwards starts it over (new session). Nothing is saved; the session format is unchanged.
 - SPK3. Fed from each card's text builder (`HudText.fishing()` etc., a few times a second, not per frame). The line array only changes when a point is added, so `Paint.sparkline` reuses its cached texture.
 - SPK4. `Config.cardSparklines` (Settings > HUD, default on, travels in the settings file's HUD part) hides every card line, the Tracker card's included. Lifetime view shows no activity lines.
+
+## Check every pull request, idea RT1 (CI only, no mod version, 2026-12-07)
+
+Tige's pick from round 7. Workflow `.github/workflows/pr-checks.yml`, script `.github/scripts/version-check.mjs`.
+- RT1-1: Three jobs on every PR to `main`: mod (`./gradlew build`, mod + loader + all JUnit tests; jar kept 7 days as an artifact, test report on failure), website (`npm ci`, `npm test`, `npm run build` in `website/`), version check. Runs on `pull_request`, never `pull_request_target`, with a read-only token: PR code never sees a secret, and nothing is written to the repo.
+- RT1-2: Version rule. If any mod file changed (everything except `docs/`, `website/`, `.github/`, `tools/` and markdown outside `src/`), `version` must be higher than main's. Docs-only and website-only PRs may keep main's version (nothing is released). A version lower than main's always fails.
+- RT1-3: Clash rule. Two open PRs may not claim the same version. The older PR (lower number) keeps it and only gets a warning; the newer one fails. Other PRs' versions are read from their head commit through the public API.
+- RT1-4: `loader/` changed without a higher `updater_version` is a warning, not a failure (the loader may change only in build files).
+- RT1-5: Checks run on each push to a PR, not when main or another PR moves, so a result can go stale. The workflow rule "rebase onto main before merge" reruns them. Making the checks required before merge is a branch protection setting only Tige can turn on.
+- RT1-6: CI-only changes take no mod version: they do not change the jar, and the release workflow skips a version that is already released.

@@ -289,11 +289,39 @@ class PagesTest {
 	}
 
 	@Test
+	void skillsHiddenInTheSetupLeaveTheSidebar() {
+		Mod.cfg.menuSkill = "ALL";
+		Mod.cfg.hiddenSkills.clear();
+		int all = Pages.visiblePages().size();
+		assertFalse(Pages.visible(Pages.Page.SETUP));
+		try {
+			Mod.cfg.hiddenSkills.add("FISHING");
+			assertFalse(Pages.visible(Pages.Page.TROPHY_FISH));
+			assertFalse(Pages.visible(Pages.Page.FISHING_LUCK));
+			assertTrue(Pages.visible(Pages.Page.ROUTES));
+			assertTrue(Pages.visible(Pages.Page.SETTINGS));
+			assertEquals(all - 2, Pages.visiblePages().size());
+			// A hidden skill picked in the switch counts as All skills.
+			Mod.cfg.menuSkill = "FISHING";
+			assertNull(Pages.skillFilter());
+			Mod.cfg.menuSkill = "ALL";
+			Mod.cfg.hiddenSkills.add("MINING");
+			assertFalse(Pages.visible(Pages.Page.BREAK_TICKS));
+			assertFalse(Pages.visible(Pages.Page.FORGE_LEDGER), "the Forge follows Mining");
+			assertTrue(Pages.visible(Pages.Page.PROFIT));
+		} finally {
+			Mod.cfg.hiddenSkills.clear();
+			Mod.cfg.menuSkill = "ALL";
+		}
+	}
+
+	@Test
 	void skillSwitchShowsGeneralPagesPlusTheChosenSkill() {
 		Mod.cfg.menuSkill = "ALL";
 		// Overview is folded into the Profit Tracker (3.77.0).
 		// Overview is folded into the Profit Tracker (3.77.0); Mining Settings and Spotify live in Settings tabs (3.78.0).
-		assertEquals(Pages.Page.values().length - Pages.MERGED.size() - 3, Pages.visiblePages().size());
+		// ... and the first-run setup (3.111.0) is never in the sidebar.
+		assertEquals(Pages.Page.values().length - Pages.MERGED.size() - 4, Pages.visiblePages().size());
 		Mod.cfg.menuSkill = "FISHING";
 		assertFalse(Pages.visible(Pages.Page.OVERVIEW));
 		assertTrue(Pages.visible(Pages.Page.PROFIT));
