@@ -79,7 +79,7 @@ class PagesTest {
 		assertEquals(0.2, pie.slices().get(1).fraction(), 1e-9);
 		assertEquals("§fCoal", pie.slices().get(0).label());
 		assertTrue(of(rows, Row.Bar.class).isEmpty());
-		Row.Dropdown method = of(rows, Row.Dropdown.class).get(0); // 3.93.0: the mining method filter comes first
+		Row.Dropdown method = of(rows, Row.Dropdown.class).get(0); // 3.104.0: the mining method filter comes first
 		assertEquals("All mining sessions", method.value());
 		Row.Dropdown chart = of(rows, Row.Dropdown.class).get(1);
 		assertEquals("Pie chart", chart.value());
@@ -328,7 +328,8 @@ class PagesTest {
 		int firstFishing = order.indexOf(Pages.Page.FISHING_HISTORY);
 		for (int i = 0; i < firstFishing; i++) assertEquals(Pages.Group.LIVE, order.get(i).group, order.get(i) + " comes before the picked skill");
 		assertEquals(Pages.Page.FISHING_ANALYTICS, order.get(firstFishing + 1));
-		for (String skill : new String[]{"FISHING", "MINING", "SLAYER", "DIANA", "FORAGING", "DUNGEONS"}) {
+		for (dev.tige.coaltracker.data.Activity skillA : dev.tige.coaltracker.data.Activity.values()) {
+			String skill = skillA.name();
 			Mod.cfg.menuSkill = skill;
 			java.util.Set<Pages.Group> groups = new java.util.HashSet<>();
 			Pages.Group prev = null;

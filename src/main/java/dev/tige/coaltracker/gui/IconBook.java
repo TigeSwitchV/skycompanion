@@ -190,11 +190,6 @@ public final class IconBook {
 			Map.entry("coleweight", "diamond_pickaxe"),
 			Map.entry("ability", "iron_pickaxe"),
 			Map.entry("cooldown", "iron_pickaxe"),
-			Map.entry("fishing", "fishing_rod"),
-			Map.entry("foraging", "oak_log"),
-			Map.entry("slayer", "iron_sword"),
-			Map.entry("dungeons", "skeleton_skull"),
-			Map.entry("diana", "golden_shovel"),
 			Map.entry("luck", "heart_of_the_sea"),
 			Map.entry("chests", "trapped_chest"),
 			Map.entry("dailies", "paper"),
@@ -207,6 +202,11 @@ public final class IconBook {
 
 	public static String hud(String id, String title) {
 		String s = HUD.get(id);
+		if (s == null) {
+			// A skill's own card (id = the skill's key) shows the skill's icon from the skill table (CH1).
+			dev.tige.coaltracker.data.Activity a = dev.tige.coaltracker.data.Activity.find(id);
+			if (a != null) return a.icon;
+		}
 		return s != null ? s : title(title, "paper");
 	}
 
