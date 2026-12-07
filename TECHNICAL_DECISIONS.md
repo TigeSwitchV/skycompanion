@@ -1168,3 +1168,13 @@ Tige's pick of V28 from `docs/FEATURE_IDEAS_6.md`. Built on suggested answers; T
 - SPK2. `hud/CountSeries` (pure, tested) keeps (active ms, count) points in memory only, one every 15 s of active time like the session samples, halving past 480 points; a count or time going backwards starts it over (new session). Nothing is saved; the session format is unchanged.
 - SPK3. Fed from each card's text builder (`HudText.fishing()` etc., a few times a second, not per frame). The line array only changes when a point is added, so `Paint.sparkline` reuses its cached texture.
 - SPK4. `Config.cardSparklines` (Settings > HUD, default on, travels in the settings file's HUD part) hides every card line, the Tracker card's included. Lifetime view shows no activity lines.
+
+## Check every pull request, idea RT1 (CI only, no mod version, 2026-12-07)
+
+Tige's pick from round 7. Workflow `.github/workflows/pr-checks.yml`, script `.github/scripts/version-check.mjs`.
+- RT1-1: Three jobs on every PR to `main`: mod (`./gradlew build`, mod + loader + all JUnit tests; jar kept 7 days as an artifact, test report on failure), website (`npm ci`, `npm test`, `npm run build` in `website/`), version check. Runs on `pull_request`, never `pull_request_target`, with a read-only token: PR code never sees a secret, and nothing is written to the repo.
+- RT1-2: Version rule. If any mod file changed (everything except `docs/`, `website/`, `.github/`, `tools/` and markdown outside `src/`), `version` must be higher than main's. Docs-only and website-only PRs may keep main's version (nothing is released). A version lower than main's always fails.
+- RT1-3: Clash rule. Two open PRs may not claim the same version. The older PR (lower number) keeps it and only gets a warning; the newer one fails. Other PRs' versions are read from their head commit through the public API.
+- RT1-4: `loader/` changed without a higher `updater_version` is a warning, not a failure (the loader may change only in build files).
+- RT1-5: Checks run on each push to a PR, not when main or another PR moves, so a result can go stale. The workflow rule "rebase onto main before merge" reruns them. Making the checks required before merge is a branch protection setting only Tige can turn on.
+- RT1-6: CI-only changes take no mod version: they do not change the jar, and the release workflow skips a version that is already released.

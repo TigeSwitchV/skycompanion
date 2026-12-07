@@ -971,3 +971,7 @@ Built on the suggested answers while Tige's answers are pending; compiles, 637 u
 - Fishing, Foraging, Slayer and Diana HUD cards draw a per-hour line under their text: sea creatures, logs, bosses, burrows. The Tracker card keeps its coins/hr line.
 - Settings > HUD > Look of the HUD > "Card sparklines" (on by default) turns all of them off, the Tracker card's line included.
 - Checked in the cloud client with `-Dcoaltracker.preview=HUD` (example Fishing card).
+
+## Check every pull request, idea RT1 (CI only, 2026-12-07)
+
+- Status: built. Version rule self-tested and dry-run against the 8 open PRs (flags #15 and #16 for re-using #8's 3.93.0). Website tests (143 backend + 13 web) and build pass locally; mod build is confirmed by the workflow's first run on its own PR. Decisions RT1-1 to RT1-6.
