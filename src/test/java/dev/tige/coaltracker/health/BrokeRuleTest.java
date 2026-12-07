@@ -64,7 +64,7 @@ class BrokeRuleTest {
 	void bookFindsQuietReaderAndAlertsOncePerBreak() {
 		HealthBook b = new HealthBook(ZoneOffset.UTC);
 		for (String d : days("2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05")) b.markActive("mining", d);
-		for (String d : days("2026-12-01", "2026-12-02", "2026-12-03")) b.hit("chat.sacks", at(d), "3.93.0");
+		for (String d : days("2026-12-01", "2026-12-02", "2026-12-03")) b.hit("chat.sacks", at(d), "3.105.0");
 		// A menu reader that was never opened is not judged by silence.
 		var broken = BrokeRule.find(b, "2026-12-06");
 		assertEquals(1, broken.size());
@@ -74,7 +74,7 @@ class BrokeRuleTest {
 		b.alerted("chat.sacks", broken.get(0).lastMatch());
 		assertTrue(BrokeRule.fresh(b, BrokeRule.find(b, "2026-12-06")).isEmpty(), "reported once");
 		// It matches again: fixed, and a later break is reported again.
-		b.hit("chat.sacks", at("2026-12-06"), "3.93.0");
+		b.hit("chat.sacks", at("2026-12-06"), "3.105.0");
 		assertTrue(BrokeRule.find(b, "2026-12-07").isEmpty());
 	}
 
@@ -98,12 +98,12 @@ class BrokeRuleTest {
 	@Test
 	void daysSurviveSaveAndLoad() {
 		HealthBook a = new HealthBook(ZoneOffset.UTC);
-		a.hit("chat.sacks", at("2026-12-01"), "3.93.0");
+		a.hit("chat.sacks", at("2026-12-01"), "3.105.0");
 		a.odd("menu.hotm", at("2026-12-02"), "x");
 		a.markActive("mining", "2026-12-01");
 		a.alerted("chat.sacks", 42);
 		HealthBook b = new HealthBook(ZoneOffset.UTC);
-		b.hit("chat.sacks", at("2026-12-03"), "3.93.0");
+		b.hit("chat.sacks", at("2026-12-03"), "3.105.0");
 		b.load(a.toJson(), id -> true);
 		assertEquals(List.of("2026-12-01", "2026-12-03"), b.get("chat.sacks").days);
 		assertEquals(List.of("2026-12-02"), b.get("menu.hotm").oddDays);

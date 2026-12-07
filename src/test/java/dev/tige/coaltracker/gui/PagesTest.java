@@ -326,7 +326,8 @@ class PagesTest {
 		int firstFishing = order.indexOf(Pages.Page.FISHING_HISTORY);
 		for (int i = 0; i < firstFishing; i++) assertEquals(Pages.Group.LIVE, order.get(i).group, order.get(i) + " comes before the picked skill");
 		assertEquals(Pages.Page.FISHING_ANALYTICS, order.get(firstFishing + 1));
-		for (String skill : new String[]{"FISHING", "MINING", "SLAYER", "DIANA", "FORAGING", "DUNGEONS"}) {
+		for (dev.tige.coaltracker.data.Activity skillA : dev.tige.coaltracker.data.Activity.values()) {
+			String skill = skillA.name();
 			Mod.cfg.menuSkill = skill;
 			java.util.Set<Pages.Group> groups = new java.util.HashSet<>();
 			Pages.Group prev = null;

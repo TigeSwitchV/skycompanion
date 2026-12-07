@@ -33,12 +33,6 @@ public final class DiscordText {
 	private static final Pattern WEBHOOK = Pattern.compile(
 			"^https://(?:(?:canary|ptb)\\.)?(?:discord|discordapp)\\.com/api/(?:v\\d+/)?webhooks/\\d{5,25}/[A-Za-z0-9_\\-]{20,120}$");
 
-	public static final int COLOR_MINING = 0xF5A524;
-	public static final int COLOR_FISHING = 0x3B9EFF;
-	public static final int COLOR_FORAGING = 0x4CC38A;
-	public static final int COLOR_SLAYER = 0xD64545;
-	public static final int COLOR_DUNGEONS = 0x8A5CD6;
-	public static final int COLOR_DIANA = 0xE0B040;
 	public static final int COLOR_WEEK = 0x9B7BFF;
 	public static final int COLOR_BEST = 0xFFD54A;
 
@@ -80,14 +74,7 @@ public final class DiscordText {
 	}
 
 	public static int color(Activity a) {
-		return switch (a) {
-			case MINING -> COLOR_MINING;
-			case FISHING -> COLOR_FISHING;
-			case FORAGING -> COLOR_FORAGING;
-			case SLAYER -> COLOR_SLAYER;
-			case DUNGEONS -> COLOR_DUNGEONS;
-			case DIANA -> COLOR_DIANA;
-		};
+		return a.discordColor;
 	}
 
 	/**
@@ -110,14 +97,7 @@ public final class DiscordText {
 
 	/** Emoji before the activity name in titles and weekly fields. */
 	public static String icon(Activity a) {
-		return switch (a) {
-			case MINING -> "⛏️";
-			case FISHING -> "🎣";
-			case FORAGING -> "🪓";
-			case SLAYER -> "⚔️";
-			case DUNGEONS -> "🏰";
-			case DIANA -> "🏺";
-		};
+		return a.emoji;
 	}
 
 	/** Duration as "2h 05m" / "14m". */

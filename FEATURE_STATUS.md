@@ -946,6 +946,12 @@ Status: built, compiles, unit tests pass, checked in the cloud client (title, pa
 - Options: category list + quick video settings; screens behind it unchanged.
 - Loading screen: SkyCompanion logo and accent bar (second Mixin).
 - Settings > General > Look "SkyCompanion menus" switch. Previews: `-Dcoaltracker.preview=MENU_TITLE|MENU_OPTIONS|W_PAUSE`.
-## "A reader broke" alert (G33), mod 3.93.0 (2026-12-05)
+
+## One skill table, idea CH1 (mod 3.100.0, 2026-12-07)
+Status: built, compiles, unit tests pass. Refactor only, nothing to see in game. Decisions CHS1 to CHS4.
+- `Activity` holds each skill's name, colours, emoji, icon and rate label; skill lists are built from it; `SkillTableTest` fails the build if a new skill is missing anywhere (mod and website).
+- CH2 part 1: `/skycompanion` commands split from one 1,290-line file into `Commands` + five group files, code moved verbatim. CH3: CLAUDE.md slimmed to rules and checklists; feature map in `docs/FEATURES.md`. DashboardScreen / CoalTrackerClient split waits for open PRs.
+
+## "A reader broke" alert (G33), mod 3.105.0 (2026-12-05)
 Status: built, compiles, unit tests pass (`BrokeRuleTest`). Not yet checked in game; needs about a week of play before it can fire. Decisions BR1 to BR6.
 - Feature Health keeps the days each reader matched and the days each activity ran 10+ minutes; a regular reader that goes quiet for 2 active days, or any reader that cannot read its text on 2 days, shows under "Look broken" on the Feature Health page and in the report, with one toast per break.

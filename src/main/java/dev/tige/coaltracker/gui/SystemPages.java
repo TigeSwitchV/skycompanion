@@ -70,7 +70,7 @@ public final class SystemPages {
 				new Row.Card("Never seen", String.valueOf(c[1]), c[1] > 0 ? Theme.TEXT : Theme.MUTED),
 				new Row.Card("Errors", String.valueOf(c[2]), c[2] > 0 ? Theme.BAD : Theme.MUTED),
 				new Row.Card("Couldn't read", String.valueOf(unread), unread > 0 ? Theme.WARN : Theme.MUTED))));
-		// "A reader broke" alert (3.93.0, idea G33)
+		// "A reader broke" alert (3.105.0, idea G33)
 		List<dev.tige.coaltracker.health.BrokeRule.Broken> broken = dev.tige.coaltracker.health.Health.broken();
 		if (!broken.isEmpty()) {
 			rows.add(new Row.Title("Look broken (" + broken.size() + ")"));
