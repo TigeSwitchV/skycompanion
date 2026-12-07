@@ -679,6 +679,7 @@ Status: built, compiles, mod 468 unit tests pass (new `HudLayoutsTest`). Not yet
 
 ## Discord summary (A3), mod 3.35.0 (2026-11-29)
 Status: built, compiles, all mod unit tests pass (new `DiscordTextTest`). Not yet confirmed with a real webhook.
+- 3.116.0 (2026-12-07): weekly chart legend no longer covers the "Coins per day" title (wraps under it), Diana's colour is pink instead of near-Mining amber (DS15). Compiles, tests pass, preview checked; awaiting Tige's next weekly post.
 - Off by default. `/skycompanion discord set` (reads the copied link, or `set <url>`), `test`, `clear`, `on|off`, `min <minutes>`, `weekly on|off|now`; Settings > Discord summary has the same switches, Paste link / Send test / Remove link.
 - Each finished session of any activity with at least 5 min active time (setting) posts its recap as one embed (same lines as the chat recap). "New best coins/hr" line when it beats every earlier session of the same activity (mining: same method). No pings.
 - Weekly summary: after Monday 00:00 on this PC's clock, last week's totals per activity, coins/hr vs the week before, best session. Each PC posts its own.

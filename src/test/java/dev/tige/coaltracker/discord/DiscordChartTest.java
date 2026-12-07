@@ -50,6 +50,46 @@ class DiscordChartTest {
 	}
 
 	@Test
+	void weeklyLegendNeverCoversTheTitle() throws Exception {
+		// Every skill played: the legend is too wide for the title row and wraps under the title.
+		List<DiscordChart.DayBars> bars = new java.util.ArrayList<>();
+		int k = 0;
+		for (dev.tige.coaltracker.data.Activity a : dev.tige.coaltracker.data.Activity.values()) {
+			double[] d = new double[7];
+			for (int i = 0; i < 7; i++) d[i] = ((i * 7 + k * 3) % 5) * 15e6;
+			bars.add(new DiscordChart.DayBars(a.label, d, new java.awt.Color(a.discordColor)));
+			k++;
+		}
+		double[] ph = {30e6, 70e6, 62e6, 50e6, 30e6, 42e6, 118e6};
+		byte[] png = DiscordChart.weekly(bars, ph, new double[]{60e6, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, 66e6});
+		assertEquals(DiscordChart.W, read(png).getWidth());
+		keep("weekly-all-skills.png", png);
+		// The five-skill legend from Tige's screenshot also wraps (it overlapped the title before 3.116.0).
+		keep("weekly-five-skills.png", DiscordChart.weekly(bars.stream().filter(b -> !b.label().equals("Dungeons")).toList(), ph, ph));
+	}
+
+	@Test
+	void legendWraps() {
+		assertEquals(0, DiscordChart.legendRows(new int[0], 500));
+		assertEquals(1, DiscordChart.legendRows(new int[]{100, 100}, 500));
+		assertEquals(2, DiscordChart.legendRows(new int[]{200, 200, 200}, 500));
+		assertEquals(1, DiscordChart.legendRows(new int[]{600}, 500), "one wide item still takes one row");
+	}
+
+	@Test
+	void skillColoursAreDistinct() {
+		// Diana's amber was nearly Mining's before 3.116.0; keep every pair of Discord colours apart.
+		var all = dev.tige.coaltracker.data.Activity.values();
+		for (int i = 0; i < all.length; i++)
+			for (int j = i + 1; j < all.length; j++) {
+				int a = all[i].discordColor, b = all[j].discordColor;
+				double d = Math.sqrt(Math.pow((a >> 16 & 255) - (b >> 16 & 255), 2)
+						+ Math.pow((a >> 8 & 255) - (b >> 8 & 255), 2) + Math.pow((a & 255) - (b & 255), 2));
+				assertTrue(d > 80, all[i] + " and " + all[j] + " Discord colours are too close (" + Math.round(d) + ")");
+			}
+	}
+
+	@Test
 	void axisLabelsDropZeros() {
 		java.util.Locale.setDefault(java.util.Locale.US);
 		assertEquals("15M", DiscordChart.axis(15_000_000));

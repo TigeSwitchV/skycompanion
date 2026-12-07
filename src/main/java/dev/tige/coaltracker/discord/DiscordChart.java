@@ -107,7 +107,9 @@ public final class DiscordChart {
 		Graphics2D g = canvas(img);
 		int gap = 16, lw = 620;
 		card(g, gap, gap, lw - gap, H - 2 * gap, "Coins per day");
-		stackedBars(g, gap + 24, gap + 84, lw - gap - 48, H - 2 * gap - 130, bars);
+		g.setFont(font(true, 30f));
+		int titleEnd = gap + 24 + g.getFontMetrics().stringWidth("Coins per day") + 24;
+		stackedBars(g, gap + 24, gap + 84, lw - gap - 48, H - 2 * gap - 130, bars, titleEnd);
 		card(g, lw + gap, gap, W - lw - 2 * gap, H - 2 * gap, "Coins/hr");
 		dayLines(g, lw + gap + 24, gap + 84, W - lw - 2 * gap - 48, H - 2 * gap - 130, perHour, lastWeekPerHour);
 		g.dispose();
@@ -242,14 +244,40 @@ public final class DiscordChart {
 		}
 	}
 
-	private static void stackedBars(Graphics2D g, int x, int y, int w, int h, List<DayBars> bars) {
+	private static void stackedBars(Graphics2D g, int x, int y, int w, int h, List<DayBars> bars, int titleEnd) {
 		double[] tot = new double[7];
 		for (DayBars b : bars) for (int i = 0; i < 7; i++) tot[i] += Math.max(0, b.coins()[i]);
 		double max = 0;
 		for (double t : tot) max = Math.max(max, t);
 		max = niceMax(max * 1.05);
-		int legendH = bars.size() > 1 ? 0 : 0;
-		int inset = yAxis(g, x, y, w, h - legendH, max);
+		// Legend: beside the title when it fits there, else in rows under the title (never over it).
+		g.setFont(font(false, 21f));
+		FontMetrics lfm = g.getFontMetrics();
+		int[] itemW = new int[bars.size()];
+		int total = 0;
+		for (int i = 0; i < bars.size(); i++) {
+			itemW[i] = LEGEND_SWATCH + lfm.stringWidth(bars.get(i).label());
+			total += itemW[i] + (i > 0 ? LEGEND_GAP : 0);
+		}
+		if (total <= x + w - titleEnd) {
+			int lx = x + w - total;
+			for (int i = 0; i < bars.size(); i++) {
+				legendItem(g, lx, y - 30, bars.get(i));
+				lx += itemW[i] + LEGEND_GAP;
+			}
+		} else {
+			int rows = legendRows(itemW, w);
+			int lx = x, ly = y + 4, rowH = 30;
+			for (int i = 0; i < bars.size(); i++) {
+				if (lx > x && lx + itemW[i] > x + w) { lx = x; ly += rowH; }
+				legendItem(g, lx, ly, bars.get(i));
+				lx += itemW[i] + LEGEND_GAP;
+			}
+			int shift = rows * rowH + 10;
+			y += shift;
+			h -= shift;
+		}
+		int inset = yAxis(g, x, y, w, h, max);
 		int px = x + inset, pw = w - inset;
 		double slot = pw / 7.0, bw = slot * 0.58;
 		g.setFont(font(false, 21f));
@@ -275,20 +303,26 @@ public final class DiscordChart {
 			g.setColor(MUTED);
 			g.drawString(DAYS[i], (int) (px + slot * i + slot / 2 - fm.stringWidth(DAYS[i]) / 2.0), y + h + 32);
 		}
-		// legend top right
-		int lx = x + w;
-		g.setFont(font(false, 21f));
-		for (int i = bars.size() - 1; i >= 0; i--) {
-			DayBars b = bars.get(i);
-			int sw = g.getFontMetrics().stringWidth(b.label());
-			lx -= sw;
-			g.setColor(TEXT);
-			g.drawString(b.label(), lx, y - 30);
-			lx -= 20;
-			g.setColor(b.color());
-			g.fill(new RoundRectangle2D.Double(lx, y - 46, 16, 16, 4, 4));
-			lx -= 18;
+	}
+
+	private static final int LEGEND_SWATCH = 24, LEGEND_GAP = 18;
+
+	/** Rows the legend needs when it wraps inside width {@code w}. */
+	static int legendRows(int[] itemW, int w) {
+		int rows = itemW.length == 0 ? 0 : 1, used = 0;
+		for (int iw : itemW) {
+			if (used > 0 && used + iw > w) { rows++; used = 0; }
+			used += iw + LEGEND_GAP;
 		}
+		return rows;
+	}
+
+	/** Swatch and label; {@code baseline} is the text baseline. */
+	private static void legendItem(Graphics2D g, int x, int baseline, DayBars b) {
+		g.setColor(b.color());
+		g.fill(new RoundRectangle2D.Double(x, baseline - 16, 16, 16, 4, 4));
+		g.setColor(TEXT);
+		g.drawString(b.label(), x + LEGEND_SWATCH, baseline);
 	}
 
 	private static void dayLines(Graphics2D g, int x, int y, int w, int h, double[] now, double[] before) {
