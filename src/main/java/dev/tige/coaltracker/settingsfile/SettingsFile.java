@@ -61,14 +61,16 @@ public final class SettingsFile {
 			"legacyProfileId", "lastProfile", "knownProfiles", "account", "affordPurse",
 			"slayerLevels", "slayerMeters", "dianaSince", "fiestaConfirmedTerm",
 			"abilityCooldownMs", "cooldownItemId", "forgeQuickPct", "configVersion",
+			// UX1 (3.111.0): whether this PC has been through the first-run setup.
+			"setupDone", "setupHintShown",
 			// Goals are moved by profile in their own way (see goalsByProfile).
 			"goals", "profileGoals", "goalsProfile");
 
-	private static final Set<String> HUD_KEYS = Set.of("hud", "hudLayouts", "hudPerActivity", "hudStyle", "hudOpacity", "hudX", "hudY",
+	private static final Set<String> HUD_KEYS = Set.of("hud", "cardSparklines", "hudLayouts", "hudPerActivity", "hudStyle", "hudOpacity", "hudX", "hudY",
 			"showLifetime", "effHudLines", "cooldownHotbar", "cooldownEverywhere", "dailiesEverywhere", "mayorEverywhere",
 			"spotifyOnlyPickedIslands", "spotifyIslands");
 	private static final Set<String> LOOK_KEYS = Set.of("themeBase", "accentColor", "smoothFont", "animations", "icons", "homeCards",
-			"chartStyle", "showMiscItems", "menuSkill", "toasts", "toastSeconds", "toastMax", "toastAlsoChat");
+			"chartStyle", "showMiscItems", "menuSkill", "hiddenSkills", "toasts", "toastSeconds", "toastMax", "toastAlsoChat");
 	private static final Set<String> GOAL_KEYS = Set.of("goalsSoonestFirst", "affordList", "affordTooltip");
 	private static final Set<String> ALERT_KEYS = Set.of("priceAlerts", "priceAlertsAuctions", "eventLeads", "luckChat", "luckCreatures",
 			"dailiesReminder", "dailiesOff", "recapInChat", "gearWarnTitle", "rareDropToastMin", "rareDropScreenshot", "rareDropScreenshotMin");

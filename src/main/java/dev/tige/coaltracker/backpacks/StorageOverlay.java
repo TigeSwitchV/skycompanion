@@ -56,7 +56,7 @@ final class StorageOverlay {
 
 	// ---- layout ----------------------------------------------------------------------------------
 
-	private record Card(String key, StorageStore.Page page, int x, int y, int h) {}
+	private record Card(String key, StorageStore.Page page, int x, int y, int h, int rows) {}
 
 	/** Pages to show: every remembered page plus pages the menu lists that were never opened. */
 	private static List<String> keys(AbstractContainerScreen<?> acs, String profile) {
@@ -76,13 +76,20 @@ final class StorageOverlay {
 		return out;
 	}
 
+	/**
+	 * Fixed grid (Tige, 2026-12-07): pages fill left to right, row by row, in page order, and every
+	 * card has the same size, made for the tallest page shown. A small backpack sits at the top of
+	 * its cell, so cards line up in rows and columns whatever their sizes.
+	 */
 	private static List<Card> layout(AbstractContainerScreen<?> acs, int width) {
 		String profile = Mod.PROFILE.currentId();
 		String q = StorageMemory.query.trim();
 		int cols = Math.max(1, (width - 2 * MARGIN + GAP) / (CARD_W + GAP));
 		int x0 = (width - (cols * CARD_W + (cols - 1) * GAP)) / 2;
-		int[] colY = new int[cols];
-		List<Card> cards = new ArrayList<>();
+		List<String> shown = new ArrayList<>();
+		List<StorageStore.Page> pages = new ArrayList<>();
+		List<Integer> rowsOf = new ArrayList<>();
+		int maxRows = 1;
 		for (String k : keys(acs, profile)) {
 			StorageStore.Page p = StorageMemory.STORE.get(profile, k);
 			if (!q.isEmpty()) {
@@ -92,16 +99,23 @@ final class StorageOverlay {
 			}
 			int rows = p == null ? 1 : Math.max(1, p.rows());
 			if (p != null) for (StorageStore.Slot s : p.slots()) rows = Math.max(rows, s.index() / 9 + 1);
-			int h = 24 + rows * 18 + 6;
-			int c = 0;
-			for (int i = 1; i < cols; i++) if (colY[i] < colY[c]) c = i;
-			cards.add(new Card(k, p, x0 + c * (CARD_W + GAP), colY[c], h));
-			colY[c] += h + GAP;
+			shown.add(k);
+			pages.add(p);
+			rowsOf.add(rows);
+			maxRows = Math.max(maxRows, rows);
 		}
-		int max = 0;
-		for (int y : colY) max = Math.max(max, y);
-		contentH = max;
+		int cellH = cellHeight(maxRows);
+		List<Card> cards = new ArrayList<>();
+		for (int i = 0; i < shown.size(); i++)
+			cards.add(new Card(shown.get(i), pages.get(i), x0 + (i % cols) * (CARD_W + GAP), (i / cols) * (cellH + GAP), cellH, rowsOf.get(i)));
+		int gridRows = (shown.size() + cols - 1) / cols;
+		contentH = gridRows == 0 ? 0 : gridRows * (cellH + GAP);
 		return cards;
+	}
+
+	/** Height of one grid cell for pages of up to {@code rows} rows of slots. */
+	static int cellHeight(int rows) {
+		return 24 + Math.max(1, rows) * 18 + 6;
 	}
 
 	private static int[] hypixelButton(Screen s) {
@@ -173,7 +187,7 @@ final class StorageOverlay {
 			StorageMemory.Value v = StorageMemory.value(p);
 			String right = (v.coins() > 0 ? TextUtil.fmt(v.coins()) : "–") + " · " + ago(now - p.seen());
 			Ui.right(g, right, x + CARD_W - 6, y + 6, Theme.MUTED, Ui.Weight.REGULAR, Ui.Size.SMALL);
-			int rows = (c.h() - 30) / 18;
+			int rows = c.rows();
 			for (int r = 0; r < rows; r++)
 				for (int col = 0; col < 9; col++) g.fill(sx + col * 18, sy + r * 18, sx + col * 18 + 17, sy + r * 18 + 17, Theme.PANEL_2);
 			for (StorageStore.Slot s : p.slots()) {

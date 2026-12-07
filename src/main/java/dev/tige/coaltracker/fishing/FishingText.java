@@ -61,6 +61,13 @@ public final class FishingText {
 			{"Phew! It's only an Agarimoo.", "Agarimoo"},
 	};
 
+	/** Every sea creature name this reader knows (hitbox "special mobs", 3.114.0). */
+	public static java.util.List<String> creatureNames() {
+		java.util.List<String> out = new java.util.ArrayList<>();
+		for (String[] sp : SPAWNS) if (!out.contains(sp[1])) out.add(sp[1]);
+		return out;
+	}
+
 	private static final Pattern TROPHY = Pattern.compile("^TROPHY FISH! You caught (?:an? )?(.+?) (BRONZE|SILVER|GOLD|DIAMOND)[!.]?$");
 	private static final Pattern TREASURE = Pattern.compile("^(GOOD|GREAT|OUTSTANDING) CATCH! You (?:caught|found) (?:an? )?(.+?)(?: x([\\d,]+))?!?$");
 	private static final Pattern RARE = Pattern.compile("^(?:RARE|VERY RARE|CRAZY RARE|INSANE|PRAY TO RNGESUS) DROP! (.+?)(?: \\(\\+\\d+(?:\\.\\d+)? ?[^\\w\\s()]* ?Magic Find\\))?$");

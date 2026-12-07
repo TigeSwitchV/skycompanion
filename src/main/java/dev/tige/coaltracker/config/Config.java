@@ -51,8 +51,18 @@ public class Config {
 	public java.util.List<String> foragingAreas = new java.util.ArrayList<>(java.util.List.of("Galatea", "Moonglade Marsh", "Torrhus Canyon"));
 	/** HUD shows lifetime totals instead of this session. */
 	public boolean showLifetime = false;
-	/** Skill picked with the switch at the top of the dashboard sidebar: "ALL", "MINING", "FISHING" or "FORAGING" (3.12.0, foraging 3.14.0). */
+	/** Skill picked with the switch at the top of the dashboard sidebar: "ALL" or an Activity name such as "MINING" (3.12.0). */
 	public String menuSkill = "ALL";
+	/**
+	 * First-run setup (UX1, 3.111.0): skills the player said they do not play ("FISHING", "DIANA", ...,
+	 * {@code Pages.Group} names). Their pages, skill-switch entry, HUD cards and notices are hidden;
+	 * they are still tracked. Empty = every skill shown (old files, and a skill added later shows by itself).
+	 */
+	public java.util.Set<String> hiddenSkills = new java.util.LinkedHashSet<>();
+	/** UX1: the first-run setup was finished or skipped. Old files load this as false, so it shows once to everyone. */
+	public boolean setupDone = false;
+	/** UX1: the one chat line pointing at the setup was shown (first SkyBlock join before the setup was done). */
+	public boolean setupHintShown = false;
 	public PriceMode priceMode = PriceMode.INSTASELL;
 	public int hudX = 4;
 	public int hudY = 4;
@@ -144,6 +154,20 @@ public class Config {
 			waypointColorLine = 0, waypointColorSaved = 0xFF55FFFF;
 	/** Beam of light up from each saved waypoint (the group not in a route, 3.4.1; Tige mainly wants it there). */
 	public boolean waypointBeaconSaved = true;
+	// Hitbox outlines (3.114.0, Tige's request of 2026-12-06). Never through walls; invisible entities never shown.
+	public boolean hitboxes = false;
+	/** Which entities get a box: mobs, players, dropped items or all. */
+	public dev.tige.coaltracker.hitbox.HitboxRules.Show hitboxShow = dev.tige.coaltracker.hitbox.HitboxRules.Show.MOBS;
+	/** Tige (2026-12-06): box only slayer bosses, sea creatures and Diana mobs (by nametag), each group switchable. */
+	public boolean hitboxSpecialOnly = false, hitboxSpecialSlayer = true, hitboxSpecialSea = true, hitboxSpecialDiana = true;
+	/** Only entities within this many blocks (8 to 128). */
+	public int hitboxRange = 24;
+	/** Accent colour, the custom colour below, or rainbow. */
+	public dev.tige.coaltracker.hitbox.HitboxRules.ColorMode hitboxColorMode = dev.tige.coaltracker.hitbox.HitboxRules.ColorMode.ACCENT;
+	/** Custom outline colour (RGB). */
+	public int hitboxColor = 0xFFFFFF;
+	/** Light see-through fill inside the box, 0 = outline only. */
+	public int hitboxFillPercent = 0;
 	/** Coleweight tracker may download the cost table and your official Coleweight from ninjune.dev (approved by Tige 2026-11-18). */
 	public boolean coleweightOnline = true;
 	/** Collection and coin targets set by the player, for the profile in {@link #goalsProfile} (2.21.0). */
@@ -263,6 +287,8 @@ public class Config {
 	public boolean skillColors = true;
 	/** SkyCompanion title screen, pause menu, main Options screen and loading screen (3.92.0, Tige's pick of 2026-12-06). Off: the game's own menus. */
 	public boolean customMenus = true;
+	/** V28 (3.107.0): per-hour sparklines on HUD cards (Tracker coins/hr, Fishing, Foraging, Slayer, Diana). Off: no lines. */
+	public boolean cardSparklines = true;
 	/** Cards on the dashboard Home page, in order (V9, 3.49.0). Null = the starting six ({@code HomeLayout.DEFAULT}). Names of {@code gui.HomeCard}. */
 	public java.util.List<String> homeCards = null;
 	public enum HudStyle { CARDS, CLASSIC }
@@ -498,6 +524,8 @@ public class Config {
 		if (this.priceAlerts == null) this.priceAlerts = new java.util.ArrayList<>();
 		this.priceAlerts.removeIf(java.util.Objects::isNull);
 		if (this.menuSkill == null) this.menuSkill = "ALL";
+		if (this.hiddenSkills == null) this.hiddenSkills = new java.util.LinkedHashSet<>();
+		this.hiddenSkills.removeIf(java.util.Objects::isNull);
 		if (this.forgeBuy == null) this.forgeBuy = "BUY_ORDER";
 		if (this.craftBuy == null) this.craftBuy = "BUY_ORDER";
 		if (this.itemListSort == null) this.itemListSort = "NAME";

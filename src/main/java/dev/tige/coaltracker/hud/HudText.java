@@ -88,7 +88,7 @@ public final class HudText {
 	public static List<String> summary() {
 		List<String> lines = new ArrayList<>();
 		Stats st = stats();
-		lines.add((Mod.miningSession() ? "§6§lCoal Tracker " : "§6§l" + activity().label + " Tracker ") + view() + status());
+		lines.add("§6§l" + trackerTitle() + " " + view() + status());
 		materialLines(lines, st);
 		lines.add("§7Coins/hr: §6" + TextUtil.fmt(st.perHour(st.coins)));
 		lines.add("§7Coins: §6" + TextUtil.fmt(st.coins) + " §8| §7Time: §f" + TextUtil.time(st.activeMs));
@@ -256,6 +256,7 @@ public final class HudText {
 		dev.tige.coaltracker.fishing.FishingTracker f = Mod.FISHING;
 		Stats st = Mod.TRACKER.session;
 		List<String> lines = new ArrayList<>();
+		FISH_LINE.observe(st.activeMs, f.seaCreatures());
 		lines.add("§3§lFishing" + status());
 		lines.add("§7Sea creatures/hr: §b" + TextUtil.fmt(st.perHour(f.seaCreatures())) + " §8(" + TextUtil.fmt(f.seaCreatures()) + ")");
 		if (f.doubleHooks() > 0) lines.add("§7Double hooks: §f" + TextUtil.fmt(f.doubleHooks()));
@@ -272,6 +273,7 @@ public final class HudText {
 		Stats st = Mod.TRACKER.session;
 		long logs = 0;
 		for (Material m : MaterialRegistry.ALL) if (m.activity == dev.tige.coaltracker.data.Activity.FORAGING && m.key.endsWith("_LOG")) logs += st.units[m.index];
+		FORAGE_LINE.observe(st.activeMs, logs);
 		List<String> lines = new ArrayList<>();
 		lines.add("§2§lForaging" + status());
 		lines.add("§7Logs/hr: §a" + TextUtil.fmt(st.perHour(logs)) + " §8(" + TextUtil.fmt(logs) + ")");
@@ -292,6 +294,7 @@ public final class HudText {
 		Stats st = Mod.TRACKER.session;
 		long now = System.currentTimeMillis();
 		List<String> lines = new ArrayList<>();
+		SLAYER_LINE.observe(st.activeMs, t.slain());
 		dev.tige.coaltracker.slayer.SlayerText.Quest q = t.currentOrLast();
 		lines.add("§4§lSlayer" + (q != null ? " §7" + q.label() : "") + status());
 		if (t.questActive(now)) lines.add(t.bossUp() ? "§cBoss up §7" + TextUtil.time(now - t.bossUpAt()) : "§7Spawning boss...");
@@ -313,6 +316,7 @@ public final class HudText {
 		dev.tige.coaltracker.diana.DianaTracker t = Mod.DIANA;
 		Stats st = Mod.TRACKER.session;
 		List<String> lines = new ArrayList<>();
+		DIANA_LINE.observe(st.activeMs, t.burrows());
 		lines.add("§6§lDiana" + status());
 		lines.add("§7Profit/hr: §6" + TextUtil.fmt(st.perHour(st.profit())) + " §8(" + TextUtil.fmt(st.profit()) + ")");
 		lines.add("§7Burrows/hr: §e" + TextUtil.fmt(st.perHour(t.burrows())) + " §8(" + TextUtil.fmt(t.burrows()) + ", " + TextUtil.fmt(t.chains()) + " chains)");
@@ -371,6 +375,33 @@ public final class HudText {
 
 	// ---- card style (3.0.0) --------------------------------------------------------------------
 
+	// V28 (3.107.0): each activity card's own per-hour line, fed by the card's text builder above (a few times a second).
+	static final CountSeries FISH_LINE = new CountSeries();
+	static final CountSeries FORAGE_LINE = new CountSeries();
+	static final CountSeries SLAYER_LINE = new CountSeries();
+	static final CountSeries DIANA_LINE = new CountSeries();
+
+	/** Whether cards draw sparklines (V28, {@code Config.cardSparklines}). */
+	public static boolean sparklinesOn() {
+		return Mod.cfg == null || Mod.cfg.cardSparklines;
+	}
+
+	/**
+	 * V28: the per-hour line for HUD element {@code id}'s card: sea creatures (fishing), logs (foraging), bosses
+	 * (slayer), burrows (Diana). Null for other elements, with the switch off or in the lifetime view.
+	 */
+	public static double[] cardSpark(String id) {
+		if (!sparklinesOn() || Mod.cfg.showLifetime) return null;
+		CountSeries s = switch (id) {
+			case "fishing" -> FISH_LINE;
+			case "foraging" -> FORAGE_LINE;
+			case "slayer" -> SLAYER_LINE;
+			case "diana" -> DIANA_LINE;
+			default -> null;
+		};
+		return s == null ? null : s.perHour();
+	}
+
 	private static int sparkKey = -1;
 	private static double[] sparkCache = new double[0];
 
@@ -410,12 +441,24 @@ public final class HudText {
 		return (pct > 0 ? "▲ " : "▼ ") + Math.abs(pct) + "% last 10 min vs average";
 	}
 
+	/**
+	 * The tracker's title. A mining session is named after what earned it the most coins (3.108.0, Tige's
+	 * request of 2026-12-06: "Gemstone Session", "Coal Session"...); the Lifetime view is "Mining Tracker".
+	 */
+	static String trackerTitle() {
+		if (!Mod.miningSession()) return activity().label + " Tracker";
+		if (Mod.cfg.showLifetime) return "Mining Tracker";
+		if (Mod.sessions != null) return Mod.sessions.method().sessionTitle();
+		Stats s = Mod.TRACKER.session;
+		return dev.tige.coaltracker.data.MiningMethod.classify(s.coinsByMaterial, s.units).sessionTitle();
+	}
+
 	/** The tracker element as a card: headline rate, graph, stat row, top drops plus Misc, profit, goal. */
 	public static CardModel.Tracker trackerCard() {
 		Stats st = stats();
 		boolean session = !Mod.cfg.showLifetime;
 		dev.tige.coaltracker.data.Activity act = activity();
-		String title = Mod.miningSession() ? "Coal Tracker" : act.label + " Tracker";
+		String title = trackerTitle();
 		String area = Mod.LOCATION.area() == null ? "" : Mod.LOCATION.area();
 		String sub = (area.isEmpty() ? "" : area + " · ") + dev.tige.coaltracker.gui.Pages.viewName();
 		if (Mod.cfg.loadoutChip && Mod.sessions != null && !Mod.sessions.loadoutNow().isEmpty()) {
@@ -437,7 +480,7 @@ public final class HudText {
 			double recent = recentRate();
 			trend = trend(recent, avg);
 			if (recent >= 0 && recent < avg) trendColor = 0xFFF0A050;
-			spark = spark();
+			if (sparklinesOn()) spark = spark();
 		}
 
 		List<Material> top = topDrops(st);

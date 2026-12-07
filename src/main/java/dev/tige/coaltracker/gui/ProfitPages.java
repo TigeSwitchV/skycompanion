@@ -24,16 +24,7 @@ public final class ProfitPages {
 
 	/** The activity of a skill section; null for All skills or a section that is not a skill. */
 	public static Activity activityOf(Group g) {
-		if (g == null) return null;
-		return switch (g) {
-			case MINING -> Activity.MINING;
-			case FISHING -> Activity.FISHING;
-			case FORAGING -> Activity.FORAGING;
-			case SLAYER -> Activity.SLAYER;
-			case DUNGEONS -> Activity.DUNGEONS;
-			case DIANA -> Activity.DIANA;
-			default -> null;
-		};
+		return g == null ? null : g.activity;
 	}
 
 	/** The colour that stands for a skill: its chip in the page heading and its slice under All. */
@@ -53,6 +44,16 @@ public final class ProfitPages {
 	/** What the Profit Tracker and Collection pages count right now. */
 	static ProfitScope.Result scope() {
 		Activity skill = activityOf(skillFilter());
+		dev.tige.coaltracker.data.MiningMethod mm = miningMethod();
+		if (mm != null) {
+			boolean started = Mod.sessions == null || Mod.sessions.startedAt() > 0;
+			boolean runMining = (Mod.sessions == null ? Mod.TRACKER.activity : Mod.sessions.activity()) == Activity.MINING;
+			dev.tige.coaltracker.data.MiningMethod runMethod = Mod.sessions == null ? null : Mod.sessions.method();
+			String runId = Mod.sessions == null ? null : Mod.sessions.id();
+			return Mod.cfg.showLifetime
+					? ProfitScope.methodLifetime(mm, Mod.TRACKER.session, runMethod, runMining, started, Mod.HISTORY.sessions(), runId)
+					: ProfitScope.methodSession(mm, Mod.TRACKER.session, runMethod, runMining, started, Mod.HISTORY.sessions(), runId);
+		}
 		if (Mod.cfg.showLifetime) {
 			return skill == null ? ProfitScope.lifetime(Mod.lifetimeView(), Mod.TRACKER.activityLifetime)
 					: ProfitScope.skillLifetime(skill, Mod.lifetimeView(), Mod.TRACKER.activityLifetime);
@@ -67,10 +68,33 @@ public final class ProfitPages {
 		return ProfitScope.skillSession(skill, Mod.TRACKER.session, runAct, started, Mod.HISTORY.sessions(), runId);
 	}
 
+	/**
+	 * The mining method the Profit Tracker, Collection and Session History pages show (3.108.0, Tige's request of
+	 * 2026-12-06), or null for every mining session. Only applies with Mining picked in the sidebar.
+	 */
+	static dev.tige.coaltracker.data.MiningMethod miningMethod() {
+		return skillFilter() == Group.MINING ? MiningHistoryPages.historyMethod : null;
+	}
+
+	/** The "Mining method" drop-down: All mining sessions, or one method. One choice shared by every mining page. */
+	static Row.Dropdown methodDropdown() {
+		var methods = dev.tige.coaltracker.data.MiningMethod.values();
+		List<String> names = new ArrayList<>();
+		names.add("All mining sessions");
+		for (var m : methods) if (m != dev.tige.coaltracker.data.MiningMethod.UNLABELED) names.add(m.label);
+		var h = MiningHistoryPages.historyMethod;
+		return new Row.Dropdown("Mining method", names, h == null || h == dev.tige.coaltracker.data.MiningMethod.UNLABELED ? 0 : h.ordinal() + 1,
+				i -> MiningHistoryPages.historyMethod = i == 0 ? null : methods[i - 1]);
+	}
+
 	/** One line under the heading saying exactly what is counted. */
 	static String scopeText(ProfitScope.Result r, long now) {
 		Group g = skillFilter();
-		String skill = g == null ? "All skills" : g.title;
+		dev.tige.coaltracker.data.MiningMethod mm = miningMethod();
+		String skill = g == null ? "All skills" : g.title + (mm == null ? "" : ", " + mm.label + " sessions");
+		if (mm != null && r.kind() == ProfitScope.Kind.LIFETIME)
+			return skill + ", all time: every saved " + mm.label + " session added up, plus the running one if it is " + mm.label + "."
+					+ (Mod.HISTORY.loaded() ? "" : " Reading saved sessions...");
 		return switch (r.kind()) {
 			case RUNNING -> skill + ": the session running now.";
 			case LAST -> skill + ": your last session, ended " + ago(r.endedAt(), now) + ". Nothing of this skill is running now.";

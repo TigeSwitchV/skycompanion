@@ -55,6 +55,7 @@ public final class Toasts {
 			case FISHING -> Items.FISHING_ROD;
 			case PROFILE -> Items.NAME_TAG;
 			case DROP -> Items.DIAMOND;
+			case READER -> Items.SPYGLASS;
 		}));
 	}
 
@@ -114,6 +115,8 @@ public final class Toasts {
 	public static void notify(Minecraft mc, ToastKind kind, String text) {
 		if (text == null || text.isBlank()) return;
 		if (Mod.cfg != null && Mod.cfg.noticesOff.contains(kind.name())) return;
+		// A skill hidden in the first-run setup (UX1, 3.111.0) sends no notices.
+		if (Mod.cfg != null && !dev.tige.coaltracker.setup.FirstRun.noticeShown(Mod.cfg.hiddenSkills, kind)) return;
 		boolean toasts = (Mod.cfg == null || Mod.cfg.toasts) && dev.tige.coaltracker.hud.HudManager.placement(dev.tige.coaltracker.hud.HudManager.TOASTS).visible;
 		if (toasts) {
 			long ms = Math.max(2, Math.min(30, Mod.cfg == null ? 5 : Mod.cfg.toastSeconds)) * 1000L;
