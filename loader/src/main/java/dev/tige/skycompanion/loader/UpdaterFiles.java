@@ -33,6 +33,10 @@ public final class UpdaterFiles {
 		if (!o.has("repo")) o.addProperty("repo", DEFAULT_REPO);
 		if (!o.has("pin")) o.addProperty("pin", "");
 		if (!o.has("maxWaitSeconds")) o.addProperty("maxWaitSeconds", 5);
+		// Crash guard (1.2.0): go back a build after this many starts that never reached the title screen
+		// (0 = off), or at once when such a start wrote a crash report.
+		if (!o.has("rollbackAfterStarts")) o.addProperty("rollbackAfterStarts", CrashGuard.DEFAULT_STARTS);
+		if (!o.has("rollbackOnCrashReport")) o.addProperty("rollbackOnCrashReport", true);
 		return o;
 	}
 
@@ -69,6 +73,15 @@ public final class UpdaterFiles {
 		JsonElement e = o.get(k);
 		try {
 			return e == null || e.isJsonNull() ? def : e.getAsBoolean();
+		} catch (Exception ex) {
+			return def;
+		}
+	}
+
+	public static long longValue(JsonObject o, String k, long def) {
+		JsonElement e = o.get(k);
+		try {
+			return e == null || e.isJsonNull() ? def : e.getAsLong();
 		} catch (Exception ex) {
 			return def;
 		}

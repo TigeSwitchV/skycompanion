@@ -50,6 +50,13 @@ public final class UpdaterInfo {
 				+ (str(st, "previous").isEmpty() ? "" : " Previous build: " + str(st, "previous") + "."));
 		String token = str(s, "token").trim();
 		if (!token.isEmpty()) out.add("GitHub token set (ends ..." + token.substring(Math.max(0, token.length() - 4)) + "); not needed since the repo is public.");
+		// Crash guard (loader 1.2.0, RT3): a build that never reached the title screen was given up.
+		String bad = str(st, "badVersion");
+		if (!bad.isEmpty() && !bad.equals(clean(runningVersion))) {
+			long rb = num(st, "rolledBackAt");
+			out.add("Crash guard: " + bad + " didn't start" + (rb > 0 ? " (" + ago(now - rb) + ")" : "") + ", so the previous build was used. "
+					+ bad + " is skipped until a newer build; /skycompanion update pin " + bad + " tries it again.");
+		}
 		if (!str(st, "injectBrokenFor").isEmpty())
 			out.add("Fallback mode: this Fabric Loader needs one restart per update.");
 		return out;

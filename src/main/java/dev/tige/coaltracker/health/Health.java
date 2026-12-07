@@ -257,7 +257,7 @@ public final class Health {
 
 	/** Writes the report into coaltracker-debug/ on the IO thread; the callback gets the path or null. */
 	public static void export(Path gameDir, java.util.function.Consumer<Path> done) {
-		String text = report(rows(), version, System.currentTimeMillis());
+		String text = report(rows(), version, System.currentTimeMillis()) + TickGuard.report();
 		IoThread.run(() -> {
 			try {
 				Path dir = gameDir.resolve("coaltracker-debug");
