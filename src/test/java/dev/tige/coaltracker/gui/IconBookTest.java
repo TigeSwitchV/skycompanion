@@ -14,6 +14,7 @@ class IconBookTest {
 		for (Pages.Page p : Pages.Page.values()) ids.add(IconBook.page(p));
 		for (String[] w : IconBook.WORDS) ids.add(w[1]);
 		ids.addAll(IconBook.HUD.values());
+		for (dev.tige.coaltracker.data.Activity a : dev.tige.coaltracker.data.Activity.values()) ids.add(a.icon); // skill table (CH1)
 		ids.add("paper");
 		ids.add("coal_ore");
 		for (HomeCard c : HomeCard.values()) ids.add(c.icon); // Home page cards (V9, 3.49.0)

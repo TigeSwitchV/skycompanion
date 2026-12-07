@@ -15,8 +15,26 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** G25: every command word in Commands must be in the cheat sheet, so the chat help never goes stale. */
 class CommandDocsTest {
+	private static final Path DIR = Path.of("src/main/java/dev/tige/coaltracker/command");
+	/** The command groups split out of Commands in 3.100.0 (CH2); each adds its top-level words in attach(). */
+	private static final List<String> GROUPS = List.of("SessionCommands", "HudCommands", "MoneyCommands", "GoalCommands", "FeatureCommands");
+
 	private static String source() throws Exception {
-		return Files.readString(Path.of("src/main/java/dev/tige/coaltracker/command/Commands.java"));
+		StringBuilder b = new StringBuilder(Files.readString(DIR.resolve("Commands.java")));
+		for (String g : GROUPS) b.append('\n').append(Files.readString(DIR.resolve(g + ".java")));
+		return b.toString();
+	}
+
+	/** Top-level sub-commands: in Commands at six tabs, in the group files at three (right under "root"). */
+	private static String topLevel() throws Exception {
+		StringBuilder b = new StringBuilder();
+		Matcher core = Pattern.compile("(?m)^\\t{6}\\.then\\(literal\\(\"([a-z_]+)\"\\)").matcher(Files.readString(DIR.resolve("Commands.java")));
+		while (core.find()) b.append(core.group(1)).append(' ');
+		for (String g : GROUPS) {
+			Matcher m = Pattern.compile("(?m)^\\t{3}\\.then\\(literal\\(\"([a-z_]+)\"\\)").matcher(Files.readString(DIR.resolve(g + ".java")));
+			while (m.find()) b.append(m.group(1)).append(' ');
+		}
+		return b.toString();
 	}
 
 	private static String allUsage() {
@@ -27,7 +45,7 @@ class CommandDocsTest {
 
 	@Test
 	void everyTopLevelSubcommandHasAnEntry() throws Exception {
-		Matcher m = Pattern.compile("(?m)^\\t{6}\\.then\\(literal\\(\"([a-z_]+)\"\\)").matcher(source());
+		Matcher m = Pattern.compile("([a-z_]+) ").matcher(topLevel());
 		List<String> missing = new ArrayList<>();
 		int found = 0;
 		while (m.find()) {
