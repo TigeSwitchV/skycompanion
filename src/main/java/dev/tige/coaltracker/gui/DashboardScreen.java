@@ -538,7 +538,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		int y = 0;
 		int col = 0, flowTop = 0, flowH = 0;
 		int listTop = -1;
-		int gcol = 0, gTop = 0, gH = 0;
+		int gcol = 0, gTop = 0, gH = 0, gCell = 0;
 		int gcols = Math.max(1, (width + GAP) / (GRID_W + GAP));
 		int gw = (width - GAP * (gcols - 1)) / gcols;
 		for (int i = 0; i < rows.size(); i++) {
@@ -659,7 +659,13 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 						gTop = y;
 						gH = 0;
 					}
-					int h = gr.height();
+					// Every storage page in a run gets the same cell, sized for the tallest, so
+					// smaller backpacks never break the grid (Tige, 2026-12-07).
+					if (i == 0 || !(rows.get(i - 1) instanceof Row.Grid)) {
+						gCell = 0;
+						for (int j = i; j < rows.size() && rows.get(j) instanceof Row.Grid g2; j++) gCell = Math.max(gCell, g2.height());
+					}
+					int h = gCell;
 					items.add(new Item(r, Kind.GRID, gcol * (gw + GAP), gTop, gw, h, List.of(), List.of()));
 					gH = Math.max(gH, h);
 					if (++gcol == gcols) {
