@@ -82,7 +82,7 @@ final class DashboardChrome {
 		// Logo (3.40.0, Tige's pick): an amber hexagon with a pickaxe cut out.
 		Paint.logo(g, lx, ly, 19, Theme.ACCENT);
 		Ui.text(g, "SkyCompanion", lx + 24, ly, Theme.TEXT, Weight.SEMIBOLD);
-		String v = "v" + Ui.version();
+		String v = "v" + Ui.versionLabel();
 		int vw = Ui.width(v, Weight.SEMIBOLD);
 		Paint.box(g, lx + 24, ly + 11, lx + 24 + vw + 8, ly + 21, 3f, Theme.ACCENT_SOFT);
 		Ui.text(g, v, lx + 28, ly + 12, Theme.ACCENT, Weight.SEMIBOLD);

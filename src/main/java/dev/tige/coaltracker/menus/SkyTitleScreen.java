@@ -47,7 +47,7 @@ public class SkyTitleScreen extends TitleScreen {
 	private long cardsAt;
 	private String[] lastLines = new String[0];
 	private String accountName = "";
-	private static final String VERSION = "v" + Ui.version();
+	private static final String VERSION = "v" + Ui.versionLabel();
 
 	public SkyTitleScreen() {
 		super(false);

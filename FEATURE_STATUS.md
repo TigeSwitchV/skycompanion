@@ -992,3 +992,9 @@ Status: built, compiles, unit tests pass, checked in the cloud test client (prev
 - Box around each visible entity of the chosen kind (Mobs / Players / Dropped items / All) within range, anywhere, vanilla gizmos like the waypoints, never through walls. Invisible entities never boxed.
 - "Special mobs only" switch: slayer bosses / sea creatures / Diana mobs by nametag, each group switchable.
 - Settings > General > Hitboxes (off by default): range up to 128, Accent / Custom / Rainbow colour, fill; toggle key unbound in Controls.
+
+## Beta version numbers (mod 4.0.0-beta.1, 2026-12-07)
+
+Status: built, compiles, unit tests and version-check self-test pass, checked in the cloud test client (dashboard pill "v4.0.0 Beta 1", title screen and footer). Not yet seen on Tige's PCs. Decisions BV1 to BV3.
+- Version 4.0.0-beta.1; next mod PRs take beta.2, beta.3, ...
+- PR version check understands pre-releases; releases stay marked Latest so loader 1.2.0 picks them up.
