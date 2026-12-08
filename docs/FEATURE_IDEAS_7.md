@@ -25,7 +25,7 @@ Shipped items are struck through in the tables below.
 | --- | --- |
 | **Done** | RT1 PR checks (PR 22), UX1 first-run setup (3.111.0), CH1 skill table + CH3 slim CLAUDE.md + CH2 part 1 commands split (3.100.0), CH2 rest: dashboard and client tick split (3.115.0) |
 | **Left from the top 5** | RT2 what's new + check list (RT3 + RT4 done in 3.117.0 + loader 1.2.0) |
-| **Not started** | RT2 to RT6, DS1 to DS3, PF1 to PF3 (the jar is still 4.6 MB: `backdrop.png` unchanged), UX2 to UX6, CS1 to CS3, G37, E21, A18, S23, S24, V29 |
+| **Not started** | RT2 to RT6, DS1 to DS3, PF2, PF3, UX2 to UX6, CS1 to CS3, G37, E21, A18, S23, S24, V29 |
 
 Also merged since this list, not from it: storage pages in a fixed grid (3.113.0), hitbox outlines (3.114.0), real ping on the Server card (3.110.0), mining session names (3.108.0), Discord weekly chart fix (3.116.0). From round 6: G33 reader alert (3.106.0) and V28 sparklines (3.107.0).
 
@@ -85,7 +85,7 @@ These are the facts the ideas below are built on.
 
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
-| PF1 | Shrink the jar | Re-encode `backdrop.png` (2.7 MB, 2560x1440) with fewer colours or at 1920x1080, and check the fonts (470 KB). Target back near 2.5 MB, so updates download inside the loader's 5 s | S |
+| ~~PF1~~ | ~~Shrink the jar~~ **Done 4.0.0-beta.2 + loader 1.3.0: pictures moved to a cached art pack, jar 4.9 MB to 2.2 MB** | Re-encode `backdrop.png` (2.7 MB, 2560x1440) with fewer colours or at 1920x1080, and check the fonts (470 KB). Target back near 2.5 MB, so updates download inside the loader's 5 s | S |
 | PF2 | Cost per feature (revives G31) | Time each named tick step and each HUD card over the last minute; show them on Feature Health and flag anything over 1 ms. You can see which feature costs FPS without a profiler | S |
 | PF3 | Measure start-up first | Log how long each package takes in `onInitializeClient`. Only if something is slow: load the item repo, storage memory and catalogs the first time they're needed. No change without numbers | S |
 

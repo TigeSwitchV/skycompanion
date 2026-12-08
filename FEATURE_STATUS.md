@@ -998,3 +998,9 @@ Status: built, compiles, unit tests pass, checked in the cloud test client (prev
 Status: built, compiles, unit tests and version-check self-test pass, checked in the cloud test client (dashboard pill "v4.0.0 Beta 1", title screen and footer). Not yet seen on Tige's PCs. Decisions BV1 to BV3.
 - Version 4.0.0-beta.1; next mod PRs take beta.2, beta.3, ...
 - PR version check understands pre-releases; releases stay marked Latest so loader 1.2.0 picks them up.
+
+## Art pack, smaller updates, PF1 (loader 1.3.0, mod 4.0.0-beta.2, 2026-12-08)
+
+Status: built, compiles, unit tests pass (`ArtTest`, `ArtFilesTest`). Backdrop re-encoded losslessly, every pixel checked identical. Not yet checked on Tige's PCs: needs loader 1.3.0 installed by hand on both PCs. Decisions PF1-1 to PF1-6.
+- Mod jar 4.9 MB to 2.2 MB; the menu picture ships once as `skycompanion-art.zip` and is downloaded again only when it changes.
+- Without loader 1.3.0 (or with the jar copied into mods by hand) the title and Options screens show the plain background colour.
