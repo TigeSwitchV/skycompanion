@@ -1015,4 +1015,4 @@ Status: built, compiles, unit tests pass (`CostBookTest`). Not yet checked in ga
 Status: built, compiles, unit tests pass (`OddSessionsTest`, 730 tests in all). Not yet checked in game. Decisions DS3-1 to DS3-6.
 - Sessions with impossible numbers, or coins/hr over 5x your usual for that kind of session, are marked "!" on every skill's History and left out of averages, records, goal ETAs, the Coach, What to Mine, Hours to Afford and Compare Skills. Totals still count them; nothing is deleted.
 - The session's details say why and have "It's fine, count it" (and "Leave it out again"). Settings > Tracking has the on/off switch.
-- Mod only; the website still counts every session.
+- Website (app 1.39.0, decisions DS3-7, DS3-8): same rules from the shared golden file; odd sessions marked ! in Sessions, explained on the session page, left out of rates, records, goal ETAs, the Coach and Compare Skills; Overview says how many. Marking fine stays in the mod. Mod 4.0.0-beta.5 only adds the golden test.

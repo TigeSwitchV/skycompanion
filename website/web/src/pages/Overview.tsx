@@ -49,6 +49,7 @@ export default function Overview() {
 			<Card title="Recent sessions" action={<a href="#/sessions" className="text-xs text-accent hover:underline">All sessions →</a>}>
 				<SessionTable sessions={data.recent} labels={labels} />
 			</Card>
+			{t.oddSessions > 0 && <Note>{count(t.oddSessions)} odd session{t.oddSessions === 1 ? ' is' : 's are'} counted in the totals but left out of the per-hour rates and records. They are marked ! in Sessions.</Note>}
 			{t.unresolvedStash > 0 && <Note tone="warn">{count(t.unresolvedStash)} Material Stash items in this range were never read from the View Stash menu, so they have no material and are not in the totals above. Opening /viewstash material during a session resolves them.</Note>}
 		</div>
 	);

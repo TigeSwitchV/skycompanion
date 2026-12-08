@@ -58,7 +58,8 @@ function totals(list: Session[]) {
 export function compareSkills(analytics: Analytics, f: Filter, w: Window, at = Date.now()) {
 	const { start, prevStart } = windowStart(w, at);
 	// Every activity, whatever the menu's activity switch says: this page is the one place they sit side by side.
-	const all = analytics.sessions({ source: f.source, profile: f.profile });
+	// Idea DS3: odd sessions are left out of the side-by-side rates.
+	const all = analytics.sessions({ source: f.source, profile: f.profile }).filter((s) => !s.oddLeft);
 	const activities = [...new Set(['mining', 'fishing', 'foraging', 'slayer', 'dungeons', 'diana', ...all.map((s) => s.activity)])];
 	let best: string | null = null, bestRate = -1;
 	const lines = [];

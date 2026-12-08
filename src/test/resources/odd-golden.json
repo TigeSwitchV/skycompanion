@@ -1,0 +1,623 @@
+{
+	"note": "Shared by the mod (OddSessionsTest) and the website (oddSessions.test.ts). Regenerate both sides together.",
+	"cases": [
+		{
+			"name": "normal",
+			"sessions": [
+				{
+					"id": "c0",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 900000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c1",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 950000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c2",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c3",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1050000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c4",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1100000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c5",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1150000,
+					"negative": false,
+					"inProgress": false
+				}
+			],
+			"expected": {}
+		},
+		{
+			"name": "rate 6x",
+			"sessions": [
+				{
+					"id": "c0",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 900000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c1",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 950000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c2",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c3",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1050000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c4",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1100000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c5",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1150000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "big",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 6500000,
+					"negative": false,
+					"inProgress": false
+				}
+			],
+			"expected": {
+				"big": "Its coins/hr is 6x your usual for this kind of session. A tracking error or a very lucky drop."
+			}
+		},
+		{
+			"name": "rate exactly 5x median is fine",
+			"sessions": [
+				{
+					"id": "c0",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c1",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c2",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c3",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c4",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "edge",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 5000000,
+					"negative": false,
+					"inProgress": false
+				}
+			],
+			"expected": {}
+		},
+		{
+			"name": "four peers only",
+			"sessions": [
+				{
+					"id": "c0",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 900000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c1",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 950000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c2",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c3",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1050000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "big",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 9000000,
+					"negative": false,
+					"inProgress": false
+				}
+			],
+			"expected": {}
+		},
+		{
+			"name": "groups separate",
+			"sessions": [
+				{
+					"id": "c0",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 900000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c1",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 950000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c2",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c3",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1050000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c4",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1100000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "c5",
+					"group": "mining/Coal",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 1150000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "g0",
+					"group": "mining/Gemstones",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 9000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "g1",
+					"group": "mining/Gemstones",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 9000001,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "g2",
+					"group": "mining/Gemstones",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 9000002,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "g3",
+					"group": "mining/Gemstones",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 9000003,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "g4",
+					"group": "mining/Gemstones",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 9000004,
+					"negative": false,
+					"inProgress": false
+				}
+			],
+			"expected": {}
+		},
+		{
+			"name": "short peers",
+			"sessions": [
+				{
+					"id": "s0",
+					"group": "fishing",
+					"startedAt": 1000000,
+					"endedAt": 1360000,
+					"activeMs": 300000,
+					"coins": 100000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "s1",
+					"group": "fishing",
+					"startedAt": 1000000,
+					"endedAt": 1360000,
+					"activeMs": 300000,
+					"coins": 100000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "s2",
+					"group": "fishing",
+					"startedAt": 1000000,
+					"endedAt": 1360000,
+					"activeMs": 300000,
+					"coins": 100000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "s3",
+					"group": "fishing",
+					"startedAt": 1000000,
+					"endedAt": 1360000,
+					"activeMs": 300000,
+					"coins": 100000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "s4",
+					"group": "fishing",
+					"startedAt": 1000000,
+					"endedAt": 1360000,
+					"activeMs": 300000,
+					"coins": 100000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "s5",
+					"group": "fishing",
+					"startedAt": 1000000,
+					"endedAt": 1360000,
+					"activeMs": 300000,
+					"coins": 100000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "x",
+					"group": "fishing",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 10000000,
+					"negative": false,
+					"inProgress": false
+				}
+			],
+			"expected": {}
+		},
+		{
+			"name": "self rules",
+			"sessions": [
+				{
+					"id": "wall",
+					"group": "slayer",
+					"startedAt": 1000000,
+					"endedAt": 2800000,
+					"activeMs": 3600000,
+					"coins": 1,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "slack",
+					"group": "slayer",
+					"startedAt": 1000000,
+					"endedAt": 4570000,
+					"activeMs": 3600000,
+					"coins": 1,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "backwards",
+					"group": "slayer",
+					"startedAt": 4600000,
+					"endedAt": 1000000,
+					"activeMs": 1000,
+					"coins": 1,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "day",
+					"group": "slayer",
+					"startedAt": 1000000,
+					"endedAt": 109000000,
+					"activeMs": 90000000,
+					"coins": 1,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "neg",
+					"group": "slayer",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": -5,
+					"negative": true,
+					"inProgress": false
+				},
+				{
+					"id": "running",
+					"group": "slayer",
+					"startedAt": 1000000,
+					"endedAt": 4600000,
+					"activeMs": 7200000,
+					"coins": 1,
+					"negative": false,
+					"inProgress": true
+				},
+				{
+					"id": "notimes",
+					"group": "slayer",
+					"startedAt": 0,
+					"endedAt": 0,
+					"activeMs": 3600000,
+					"coins": 1,
+					"negative": false,
+					"inProgress": false
+				}
+			],
+			"expected": {
+				"wall": "Its active time is longer than the time between its start and end.",
+				"backwards": "It ends before it starts.",
+				"day": "It has more than 24 hours of active time.",
+				"neg": "It has negative numbers."
+			}
+		},
+		{
+			"name": "flagged sessions do not set the median",
+			"sessions": [
+				{
+					"id": "d0",
+					"group": "diana",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 2000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "d1",
+					"group": "diana",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 2000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "d2",
+					"group": "diana",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 2000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "d3",
+					"group": "diana",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 2000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "d4",
+					"group": "diana",
+					"startedAt": 1000000,
+					"endedAt": 4660000,
+					"activeMs": 3600000,
+					"coins": 2000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "broken",
+					"group": "diana",
+					"startedAt": 1000000,
+					"endedAt": 4600000,
+					"activeMs": 10800000,
+					"coins": 1000000000,
+					"negative": false,
+					"inProgress": false
+				},
+				{
+					"id": "lucky",
+					"group": "diana",
+					"startedAt": 1000000,
+					"endedAt": 2260000,
+					"activeMs": 1200000,
+					"coins": 4000000,
+					"negative": false,
+					"inProgress": false
+				}
+			],
+			"expected": {
+				"broken": "Its active time is longer than the time between its start and end.",
+				"lucky": "Its coins/hr is 6x your usual for this kind of session. A tracking error or a very lucky drop."
+			}
+		}
+	]
+}

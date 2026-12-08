@@ -247,9 +247,9 @@ export function weeklyReport(db: DatabaseSync, analytics: Analytics, f: Filter, 
 		return { t: ds, label: new Date(ds).toLocaleDateString('en-US', { weekday: 'short' }), sessions: a.sessions, profit: a.profit, activeHours: a.activeMs / 3_600_000, profitPerHour: a.profitPerHour };
 	});
 	const bestDay = days.reduce<(typeof days)[number] | null>((b, d) => (d.sessions > 0 && (!b || d.profit > b.profit) ? d : b), null);
-	const ranked = list.filter((s) => s.activeMs >= MIN_RATE_ACTIVE_MS);
+	const ranked = list.filter((s) => s.activeMs >= MIN_RATE_ACTIVE_MS && !s.oddLeft);
 	const bestRate = ranked.reduce<Session | null>((b, s) => (!b || perHour(s.profit, s.activeMs)! > perHour(b.profit, b.activeMs)! ? s : b), null);
-	const bestProfit = list.reduce<Session | null>((b, s) => (!b || s.profit > b.profit ? s : b), null);
+	const bestProfit = list.filter((s) => !s.oddLeft).reduce<Session | null>((b, s) => (!b || s.profit > b.profit ? s : b), null);
 
 	const methods = new Map<string, Session[]>();
 	for (const s of list) methods.set(s.method, [...(methods.get(s.method) ?? []), s]);

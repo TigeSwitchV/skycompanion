@@ -364,7 +364,7 @@ export class Coach {
 				const base: CoachFacts[] = [];
 				for (let j = i - 1; j >= 0 && base.length < LIMITS.baselineSessions; j--) {
 					const o = list[j];
-					if (o.method !== s.method || o.profileId !== s.profileId || o.activeMs < LIMITS.minSessionMs) continue;
+					if (o.method !== s.method || o.profileId !== s.profileId || o.activeMs < LIMITS.minSessionMs || o.oddLeft) continue;
 					const of = facts.get(o.uuid);
 					if (of) base.push(of);
 				}
