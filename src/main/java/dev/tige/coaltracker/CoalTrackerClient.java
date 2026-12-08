@@ -72,6 +72,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		dev.tige.coaltracker.itemlist.ItemPanel.init();
 		dev.tige.coaltracker.spotify.Spotify.init(dataDir);
 		dev.tige.coaltracker.gear.Gear.init(dataDir);
+		dev.tige.coaltracker.analytics.OddSessionFile.init(dataDir);
 		dev.tige.coaltracker.loadout.Loadouts.init(dataDir);
 		dev.tige.coaltracker.progression.Progression.init(dataDir);
 		dev.tige.coaltracker.dailies.Dailies.init(dataDir);

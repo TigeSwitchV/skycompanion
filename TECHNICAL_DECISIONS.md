@@ -1229,3 +1229,13 @@ Tige's pick of PF2 (revives G31) on 2026-12-08. Built on the recommended answers
 - PF2-4: A feature is flagged red when its average run is over 1 ms. Flagged on Feature Health only, no toast.
 - PF2-5: Feature Health shows the total ms per second and share of time, the top 12 (all flagged ones always) with a Show all button. The report file (`/skycompanion health export`) adds the full cost table.
 - PF2-6: Vanilla's own rendering, other mods and chat events are not measured; this answers "which SkyCompanion feature costs FPS", not total frame time. Spark remains the tool for that.
+
+## Odd session flag, idea DS3 (mod 4.0.0-beta.4, 2026-12-08)
+
+Tige's pick of DS3 on 2026-12-08. Built on the recommended defaults below; change here if Tige answers differently.
+- DS3-1: A session is odd on its own when it has negative numbers, ends before it starts, has over 24 h of active time, or more active time than the time between its start and end plus 1 minute. Running and unfinished sessions are never judged.
+- DS3-2: Rate rule: coins/hr over 5x the median of the other normal sessions of the same kind (same skill; for mining the same mining method), counting only peers of 10+ minutes, and only when there are 5 or more of them. A median, not the best, so one record does not move the line. A very lucky drop can trip it; the player marks it fine.
+- DS3-3: Left out of: averages and records (`Analytics.average`, `bests`, so the recap "vs average", Discord's average and every History/Analytics page), the Coach baseline, goal ETAs and What to Mine (`Goals.forProfile`), Hours to Afford and Compare Skills. Not left out of totals (lifetime, Profit Tracker today/all time, weekly totals): the coins were earned or at least recorded, and rule 3 says never drop quantities.
+- DS3-4: Session files never change. "It's fine, count it" adds the id to `session-flags.json` (`{"formatVersion":1,"fine":[...]}`); "Leave it out again" removes it. Backed up with every other save.
+- DS3-5: Judged over the newest 200 sessions History holds. Older sessions (only in Compare Skills' all-time view) are not judged.
+- DS3-6: Settings > Tracking switch "Leave odd sessions out of averages", on by default; off = every session counts as before. Mod only: the website keeps counting every session until Tige asks for it there.

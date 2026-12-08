@@ -326,7 +326,7 @@ public final class Coach {
 		String profile = dev.tige.coaltracker.profile.ProfileInfo.idOf(pick.raw(), "");
 		List<SessionSummary> earlier = new ArrayList<>();
 		for (SessionSummary s : all) {
-			if (s == pick || s.raw() == null || s.startedAt() >= pick.startedAt() || s.activeMs() < MIN_SESSION_MS) continue;
+			if (s == pick || s.raw() == null || OddSessions.left(s.id()) || s.startedAt() >= pick.startedAt() || s.activeMs() < MIN_SESSION_MS) continue;
 			if (s.method() != m || !dev.tige.coaltracker.profile.ProfileInfo.idOf(s.raw(), "").equals(profile)) continue;
 			earlier.add(s);
 		}

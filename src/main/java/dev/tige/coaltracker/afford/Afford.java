@@ -106,7 +106,7 @@ public final class Afford {
 	/** Every skill's rate, fastest first; asks for the saved sessions to be (re)read in the background. */
 	public static List<AffordMath.Rate> rates() {
 		if (Mod.sessionSink instanceof SessionStorage st) Mod.COMPARE.reload(st.dir(), false);
-		return AffordMath.rates(Mod.COMPARE.sessions());
+		return AffordMath.rates(dev.tige.coaltracker.analytics.OddSessions.countedLite(Mod.COMPARE.sessions()));
 	}
 
 	public static AffordItem find(String id) {

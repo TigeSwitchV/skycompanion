@@ -357,7 +357,7 @@ public final class MoneyPages {
 		static synchronized List<dev.tige.coaltracker.analytics.MineNow.Entry> get() {
 			Config cfg = Mod.cfg;
 			long now = System.currentTimeMillis();
-			String k = Mod.HISTORY.version() + "|" + Mod.PRICES.bazaar.fetchedAt() + "|" + cfg.mineNowSessions + "|" + cfg.mineNowMinMinutes + "|"
+			String k = Mod.HISTORY.version() + "|" + dev.tige.coaltracker.analytics.OddSessions.stamp() + "|" + Mod.PRICES.bazaar.fetchedAt() + "|" + cfg.mineNowSessions + "|" + cfg.mineNowMinMinutes + "|"
 					+ cfg.mineNowByMethod + "|" + Mod.PROFILE.currentId() + "|" + cfg.priceMode + "|" + cfg.priceModeByMaterial + "|" + cfg.sellExactByMaterial
 					+ "|" + cfg.sellFromByMaterial + "|" + cfg.skipFlawedGems + "|" + cfg.bazaarTaxPercent;
 			if (k.equals(key) && now - at < 60_000) return list;

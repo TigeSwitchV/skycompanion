@@ -66,6 +66,7 @@ public final class Analytics {
 	public static Bests bests(List<SessionSummary> sessions) {
 		SessionSummary rate = null, coins = null, items = null, longest = null;
 		for (SessionSummary s : sessions) {
+			if (OddSessions.left(s.id())) continue; // idea DS3
 			if (s.activeMs() >= MIN_RECORD_MS && (rate == null || s.coinsPerHour() > rate.coinsPerHour())) rate = s;
 			if (s.coins() > 0 && (coins == null || s.coins() > coins.coins())) coins = s;
 			if (s.items() > 0 && (items == null || s.items() > items.items())) items = s;
@@ -82,7 +83,7 @@ public final class Analytics {
 		double coins = 0;
 		int n = 0;
 		for (SessionSummary s : sessions) {
-			if (s.activeMs() < 10_000) continue;
+			if (s.activeMs() < 10_000 || OddSessions.left(s.id())) continue; // idea DS3
 			n++;
 			active += s.activeMs();
 			elapsed += Math.max(s.activeMs(), s.endedAt() - s.startedAt());
