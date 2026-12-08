@@ -350,17 +350,17 @@ public class CoalTrackerClient implements ClientModInitializer {
 		});
 
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT,
-				Identifier.fromNamespaceAndPath("coaltracker", "hud"), HudManager::draw);
-		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(RouteRenderer::render);
-		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(dev.tige.coaltracker.hitbox.HitboxRenderer::render);
+				Identifier.fromNamespaceAndPath("coaltracker", "hud"), (g, d) -> dev.tige.coaltracker.health.Costs.draw("draw.hud", "HUD (outside cards)", () -> HudManager.draw(g, d)));
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(ctx -> dev.tige.coaltracker.health.Costs.draw("draw.routes", "Route lines", () -> RouteRenderer.render(ctx)));
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(ctx -> dev.tige.coaltracker.health.Costs.draw("draw.hitboxes", "Hitbox outlines", () -> dev.tige.coaltracker.hitbox.HitboxRenderer.render(ctx)));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
-				Identifier.fromNamespaceAndPath("coaltracker", "cooldown"), dev.tige.coaltracker.hud.CooldownOverlay::draw);
+				Identifier.fromNamespaceAndPath("coaltracker", "cooldown"), (g, d) -> dev.tige.coaltracker.health.Costs.draw("draw.cooldown", "Cooldown overlay", () -> dev.tige.coaltracker.hud.CooldownOverlay.draw(g, d)));
 		// Booster Cookie warning and Filet countdown (3.11.0): drawn over the HUD, under menus.
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT,
-				Identifier.fromNamespaceAndPath("coaltracker", "buffs"), dev.tige.coaltracker.buffs.Buffs::draw);
+				Identifier.fromNamespaceAndPath("coaltracker", "buffs"), (g, d) -> dev.tige.coaltracker.health.Costs.draw("draw.buffs", "Cookie and buff warnings", () -> dev.tige.coaltracker.buffs.Buffs.draw(g, d)));
 		// Wrong gear title (3.17.0).
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT,
-				Identifier.fromNamespaceAndPath("coaltracker", "gear"), dev.tige.coaltracker.gear.Gear::draw);
+				Identifier.fromNamespaceAndPath("coaltracker", "gear"), (g, d) -> dev.tige.coaltracker.health.Costs.draw("draw.gear", "Wrong gear warning", () -> dev.tige.coaltracker.gear.Gear.draw(g, d)));
 
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("coaltracker", "main"));
 		dashboardKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.dashboard", GLFW_KEY_M, keys));

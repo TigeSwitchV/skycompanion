@@ -1004,3 +1004,8 @@ Status: built, compiles, unit tests and version-check self-test pass, checked in
 Status: built, compiles, unit tests pass (`ArtTest`, `ArtFilesTest`). Backdrop re-encoded losslessly, every pixel checked identical. Not yet checked on Tige's PCs: needs loader 1.3.0 installed by hand on both PCs. Decisions PF1-1 to PF1-6.
 - Mod jar 4.9 MB to 2.2 MB; the menu picture ships once as `skycompanion-art.zip` and is downloaded again only when it changes.
 - Without loader 1.3.0 (or with the jar copied into mods by hand) the title and Options screens show the plain background colour.
+
+## Cost per feature, PF2 (mod 4.0.0-beta.3, 2026-12-08)
+
+Status: built, compiles, unit tests pass (`CostBookTest`). Not yet checked in game. Decisions PF2-1 to PF2-6.
+- Feature Health > "Cost per feature (last minute)": average, worst and per-second time of every tick step, HUD card and frame drawing; red over 1 ms a run. Also in the report file.

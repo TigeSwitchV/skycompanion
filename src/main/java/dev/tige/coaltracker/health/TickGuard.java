@@ -23,19 +23,25 @@ public final class TickGuard {
 	/** A side feature: skipped while paused. */
 	public static void run(String id, String label, Runnable step) {
 		if (BOOK.paused(id)) return;
+		long t0 = Costs.begin();
 		try {
 			step.run();
 		} catch (Throwable t) {
 			failed(id, label, false, t);
+		} finally {
+			Costs.end(t0, id, label, CostBook.Kind.TICK);
 		}
 	}
 
 	/** Tracking that must keep going: never paused. */
 	public static void core(String id, String label, Runnable step) {
+		long t0 = Costs.begin();
 		try {
 			step.run();
 		} catch (Throwable t) {
 			failed(id, label, true, t);
+		} finally {
+			Costs.end(t0, id, label, CostBook.Kind.TICK);
 		}
 	}
 
