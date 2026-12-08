@@ -99,6 +99,7 @@ public final class SystemPages {
 			}))));
 			rows.add(Pages.settingsLink(TAB_NOTICES, "Feature paused toast"));
 		}
+		costRows(rows);
 		rows.add(Pages.settingsLink(TAB_NOTICES, "Reader stopped working toast"));
 		rows.add(new Row.Note("A reader that matched on most days you did its activity, then not on the last 2, or that could not read its text on 2 days. Once per break, a minute after you join SkyBlock.", Theme.MUTED));
 		rows.add(new Row.Dropdown("Show", HEALTH_FILTERS, healthFilter, i -> healthFilter = i));
@@ -144,6 +145,38 @@ public final class SystemPages {
 		}
 		if (shown == 0) rows.add(new Row.Note("Nothing here.", Theme.MUTED));
 		return rows;
+	}
+
+	static boolean costShowAll = false;
+
+	/** Cost per feature (4.0.0-beta.3, idea PF2): time each tick step, HUD card and drawing took over the last minute. */
+	static void costRows(List<Row> rows) {
+		List<dev.tige.coaltracker.health.CostBook.Cost> costs = dev.tige.coaltracker.health.Costs.BOOK.snapshot(System.nanoTime());
+		rows.add(new Row.Title("Cost per feature (last minute)"));
+		if (costs.isEmpty()) {
+			rows.add(new Row.Note("Nothing measured yet. Join a world and come back in a few seconds.", Theme.MUTED));
+			return;
+		}
+		double total = dev.tige.coaltracker.health.CostBook.totalMsPerSecond(costs);
+		int flagged = 0;
+		for (var c : costs) if (c.flagged()) flagged++;
+		rows.add(new Row.Cards(List.of(
+				new Row.Card("SkyCompanion total", dev.tige.coaltracker.health.CostBook.ms(total) + "/s", total > 50 ? Theme.WARN : Theme.TEXT),
+				new Row.Card("Share of time", String.format(java.util.Locale.ROOT, "%.1f%%", total / 10), total > 50 ? Theme.WARN : Theme.TEXT),
+				new Row.Card("Over 1 ms a run", String.valueOf(flagged), flagged > 0 ? Theme.BAD : Theme.MUTED))));
+		rows.add(new Row.Note("Average and worst time per run, and the time per second of play (a cheap step that runs every frame can still add up). Red: over 1 ms a run on average.", Theme.MUTED));
+		float[] cols = {0.46f, 0.62f, 0.77f, 1.0f};
+		rows.add(new Row.Table(new String[]{"Feature", "Kind", "Average", "Worst", "Per second"}, cols, true));
+		int limit = costShowAll ? costs.size() : 12, shown = 0;
+		for (var c : costs) {
+			if (shown >= limit && !c.flagged()) continue;
+			shown++;
+			String color = c.flagged() ? "§c" : "§f";
+			rows.add(new Row.Table(new String[]{color + c.label(), "§7" + c.kind().label, color + dev.tige.coaltracker.health.CostBook.ms(c.avgMs()),
+					"§7" + dev.tige.coaltracker.health.CostBook.ms(c.maxMs()), dev.tige.coaltracker.health.CostBook.ms(c.msPerSecond())}, cols, false));
+		}
+		if (costs.size() > 12) rows.add(new Row.Buttons(List.of(new Row.Button(costShowAll ? "Show top 12" : "Show all " + costs.size(), () -> costShowAll = !costShowAll))));
+		rows.add(new Row.Note("Measured only while you play, kept in memory for one minute. Feature times don't include the features they run inside them.", Theme.DIM));
 	}
 
 	static String healthAgo(long ms) {

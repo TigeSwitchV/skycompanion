@@ -86,7 +86,7 @@ These are the facts the ideas below are built on.
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
 | ~~PF1~~ | ~~Shrink the jar~~ **Done 4.0.0-beta.2 + loader 1.3.0: pictures moved to a cached art pack, jar 4.9 MB to 2.2 MB** | Re-encode `backdrop.png` (2.7 MB, 2560x1440) with fewer colours or at 1920x1080, and check the fonts (470 KB). Target back near 2.5 MB, so updates download inside the loader's 5 s | S |
-| PF2 | Cost per feature (revives G31) | Time each named tick step and each HUD card over the last minute; show them on Feature Health and flag anything over 1 ms. You can see which feature costs FPS without a profiler | S |
+| ~~PF2~~ | ~~Cost per feature (revives G31)~~ **Built 4.0.0-beta.3** | Time each named tick step and each HUD card over the last minute; show them on Feature Health and flag anything over 1 ms. You can see which feature costs FPS without a profiler | S |
 | PF3 | Measure start-up first | Log how long each package takes in `onInitializeClient`. Only if something is slow: load the item repo, storage memory and catalogs the first time they're needed. No change without numbers | S |
 
 ## UX: Experience and onboarding

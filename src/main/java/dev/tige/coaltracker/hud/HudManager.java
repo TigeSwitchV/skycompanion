@@ -295,8 +295,20 @@ public final class HudManager {
 			} else if (e == MAYOR) {
 				if (!editing && !mayorOut) continue; // private island only unless "everywhere" is on (3.42.0)
 			} else if (!editing && !area && !(e == COOLDOWN && CooldownOverlay.inScope()) && !(e == DAILIES && dailiesOut) && !(e == BUFFS && onSb) && !(e == PETS && onSb)) continue; // outside the mining areas only the cooldown and dailies may show
+			long t0 = dev.tige.coaltracker.health.Costs.begin();
+			try {
+				drawCard(g, e, p, step);
+			} finally {
+				dev.tige.coaltracker.health.Costs.end(t0, e.id, e.title, dev.tige.coaltracker.health.CostBook.Kind.HUD);
+			}
+		}
+	}
+
+	/** One card (timed per card for Feature Health, idea PF2). */
+	private static void drawCard(GuiGraphicsExtractor g, HudElement e, HudPlacement p, int step) {
+		{
 			HudModel m = model(e);
-			if (m.lines().length == 0) continue;
+			if (m.lines().length == 0) return;
 			g.pose().pushMatrix();
 			g.pose().translate(p.x, p.y);
 			g.pose().scale(p.scale, p.scale);
