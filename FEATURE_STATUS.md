@@ -1016,3 +1016,9 @@ Status: built, compiles, unit tests pass (`OddSessionsTest`, 730 tests in all). 
 - Sessions with impossible numbers, or coins/hr over 5x your usual for that kind of session, are marked "!" on every skill's History and left out of averages, records, goal ETAs, the Coach, What to Mine, Hours to Afford and Compare Skills. Totals still count them; nothing is deleted.
 - The session's details say why and have "It's fine, count it" (and "Leave it out again"). Settings > Tracking has the on/off switch.
 - Website (app 1.39.0, decisions DS3-7, DS3-8): same rules from the shared golden file; odd sessions marked ! in Sessions, explained on the session page, left out of rates, records, goal ETAs, the Coach and Compare Skills; Overview says how many. Marking fine stays in the mod. Mod 4.0.0-beta.5 only adds the golden test.
+
+## Save doctor, DS1 (mod 4.0.0-beta.6, 2026-12-08)
+
+Status: built, compiles, unit tests pass (`SaveDoctorTest`, 738 tests in all). Not yet checked in game. Decisions DS1-1 to DS1-7.
+- At start, before saves load: empty or invalid save files are moved to `coaltracker-backups/broken/`, the newest backup with a good copy is kept from pruning, a toast says so, and the Backups page offers a one-file restore or Dismiss.
+- In-game check: put `{"broken` in a copy of a small save (for example `dailies.json`), start the game, and look for the toast and the Backups page entry; restore it and restart.

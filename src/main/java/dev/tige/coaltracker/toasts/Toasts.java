@@ -57,6 +57,7 @@ public final class Toasts {
 			case DROP -> Items.DIAMOND;
 			case READER -> Items.SPYGLASS;
 			case PAUSED -> Items.BARRIER;
+			case SAVES -> Items.PAPER;
 		}));
 	}
 
