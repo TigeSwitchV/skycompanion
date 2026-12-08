@@ -50,6 +50,7 @@ public final class History {
 	/** Replaces the list. Used by the loader and tests. */
 	public void set(List<SessionSummary> list) {
 		sessions = List.copyOf(list);
+		OddSessions.update(sessions);
 		loaded = true;
 		version++;
 	}

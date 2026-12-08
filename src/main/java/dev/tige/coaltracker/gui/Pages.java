@@ -668,16 +668,18 @@ public final class Pages {
 		for (SessionSummary s : all) {
 			boolean isSelected = s.id().equals(selectedSession);
 			if (isSelected) selected = s;
-			rows.add(new Row.Pick(new String[]{s.when() + (s.id().equals(current) ? " §a(now)" : ""), TextUtil.time(s.activeMs()), "§6" + TextUtil.fmt(s.coins()),
+			rows.add(new Row.Pick(new String[]{s.when() + OddRows.mark(s) + (s.id().equals(current) ? " §a(now)" : ""), TextUtil.time(s.activeMs()), "§6" + TextUtil.fmt(s.coins()),
 					"§6" + TextUtil.fmt(s.coinsPerHour()), "§a" + TextUtil.fmt(s.foragingPerHour("trees"))}, cols, isSelected, () -> selectedSession = s.id()));
 		}
 		rows.add(new Row.Note(all.size() + " foraging sessions. Click one for its details.", Theme.MUTED));
+		OddRows.listNote(rows, all);
 		if (selected == null) return rows;
 
 		SessionSummary s = selected;
 		com.google.gson.JsonObject part = s.foragingPart();
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Foraging session of " + s.when()));
+		OddRows.detail(rows, s);
 		long logs = logUnits(s.units());
 		rows.add(new Row.Cards(List.of(
 				new Row.Card("Coins", TextUtil.fmt(s.coins()), Theme.ACCENT),

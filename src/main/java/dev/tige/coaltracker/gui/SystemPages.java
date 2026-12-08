@@ -802,6 +802,12 @@ public final class SystemPages {
 		rows.add(new Row.Toggle("Mining after a stop starts a new session", cfg.autoStartAfterStop, saving(() -> cfg.autoStartAfterStop = !cfg.autoStartAfterStop)));
 		rows.add(slider("End the session after idle for", cfg.sessionIdleEndMinutes, 0, 120, 5,
 				cfg.sessionIdleEndMinutes == 0 ? "never" : cfg.sessionIdleEndMinutes + " min", v -> cfg.sessionIdleEndMinutes = (int) Math.round(v)));
+		// Idea DS3 (4.0.0-beta.4).
+		rows.add(new Row.Toggle("Leave odd sessions out of averages", cfg.oddSessions, saving(() -> cfg.oddSessions = !cfg.oddSessions)));
+		int odd = dev.tige.coaltracker.analytics.OddSessions.leftCount();
+		rows.add(new Row.Note("A session is odd when its numbers can't be right (active time longer than the session, negative numbers, over 24 hours)"
+				+ " or its coins/hr is over 5x your usual for that kind of session. Odd sessions stay saved and count in totals; History marks them with §e!§7"
+				+ " and has a button to count one anyway." + (odd > 0 ? " Left out now: " + odd + "." : ""), Theme.MUTED));
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("When a session ends"));

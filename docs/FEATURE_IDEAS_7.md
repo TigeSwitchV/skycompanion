@@ -25,7 +25,8 @@ Shipped items are struck through in the tables below.
 | --- | --- |
 | **Done** | RT1 PR checks (PR 22), UX1 first-run setup (3.111.0), CH1 skill table + CH3 slim CLAUDE.md + CH2 part 1 commands split (3.100.0), CH2 rest: dashboard and client tick split (3.115.0) |
 | **Left from the top 5** | RT2 what's new + check list (RT3 + RT4 done in 3.117.0 + loader 1.2.0) |
-| **Not started** | RT2 to RT6, DS1 to DS3, PF2, PF3, UX2 to UX6, CS1 to CS3, G37, E21, A18, S23, S24, V29 |
+| **Done since** | RT3 + RT4 (3.117.0, loader 1.2.0), PF1 art pack (4.0.0-beta.2), PF2 cost per feature (4.0.0-beta.3), DS3 odd session flag (4.0.0-beta.4) |
+| **Not started** | RT2, RT5, RT6, DS1, DS2, PF3, UX2 to UX6, CS1 to CS3, G37, E21, A18, S23, S24, V29 |
 
 Also merged since this list, not from it: storage pages in a fixed grid (3.113.0), hitbox outlines (3.114.0), real ping on the Server card (3.110.0), mining session names (3.108.0), Discord weekly chart fix (3.116.0). From round 6: G33 reader alert (3.106.0) and V28 sparklines (3.107.0).
 
@@ -53,7 +54,7 @@ These are the facts the ideas below are built on.
 | 4 | ~~**UX1 First-run setup**~~ **Done 3.111.0** | Onboarding | M | Friends can install now. Three short steps (which skills you play, HUD style and place, how items are priced) instead of every card and notice on by default. Skills you don't play are hidden from the sidebar, HUD and notices |
 | 5 | ~~**CH1 One table per skill**~~ **Done 3.100.0** | Code health | M | One `SkillDef` entry drives the activity key, colours, sidebar group, HUD layout key, compare/recap labels and the website list, with a test that fails if a part is missing. Makes the next tracker (Hunting, Kuudra) cheaper and harder to get wrong |
 
-**Quick wins** (S, no capture needed): ~~RT1~~, PF1, DS2, UX3, UX6, ~~CH3~~.
+**Quick wins** (S, no capture needed): ~~RT1~~, ~~PF1~~, DS2, UX3, UX6, ~~CH3~~.
 
 ## Challenges before you pick
 
@@ -79,7 +80,7 @@ These are the facts the ideas below are built on.
 | --- | --- | --- | --- |
 | DS1 | Save doctor | On start, check every save file under `config/coaltracker/`. A file that doesn't parse is moved to `coaltracker-backups/broken/` with the date and a toast says so, instead of quietly being replaced by an empty one. Finishes the part of audit A6 that was skipped, without the risky config/state split | S to M |
 | DS2 | Lifetime vs sessions check | Lifetime totals should equal the sum of the saved sessions (per skill and profile, after sessions you deleted). A line on Feature Health shows any gap and which item it is in. Both double counts found so far (sack compacting, Diana burrows) would have shown here | S |
-| DS3 | Odd session flag | Mark sessions with impossible numbers (coins/hr far above your best, active time longer than wall time, negative counts). They stay saved and visible but are left out of averages, ETAs, Coach and What to Mine until you say they're fine. Never deletes anything | S |
+| ~~DS3~~ | ~~Odd session flag~~ **Done 4.0.0-beta.4** | Mark sessions with impossible numbers (coins/hr far above your best, active time longer than wall time, negative counts). They stay saved and visible but are left out of averages, ETAs, Coach and What to Mine until you say they're fine. Never deletes anything | S |
 
 ## PF: Performance
 
@@ -156,3 +157,4 @@ These are the facts the ideas below are built on.
 ## Log
 - 2026-12-07: first version written (no code changed), against mod 3.92.0.
 - 2026-12-07: shipped ideas struck through, status table added (mod 3.116.0).
+- 2026-12-08: DS3 built (4.0.0-beta.4); status table brought up to date.

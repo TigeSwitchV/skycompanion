@@ -174,6 +174,8 @@ public class Config {
 	public java.util.List<dev.tige.coaltracker.goals.Goal> goals = new java.util.ArrayList<>();
 	/** Goals page order (3.29.0, idea A11): soonest first (default) or the order they were added. */
 	public boolean goalsSoonestFirst = true;
+	/** Idea DS3 (4.0.0-beta.4): leave odd sessions out of averages, records and ETAs until marked fine. */
+	public boolean oddSessions = true;
 	// Profile awareness (2.21.0, idea A2). Old config files load these as empty.
 	public enum LifetimeScope { ALL, PROFILE }
 	/** Lifetime totals on the HUD, dashboard and lifetime goals: every profile on this PC (default) or the current one. */

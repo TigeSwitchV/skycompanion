@@ -220,7 +220,7 @@ public final class MiningHistoryPages {
 	/** Up to three coach tips for a finished mining session, the same ones the website shows. */
 	static void coachRows(List<Row> rows, SessionSummary pick) {
 		if (pick.activeMs() < dev.tige.coaltracker.analytics.Coach.MIN_SESSION_MS) return;
-		String key = pick.id() + "#" + Mod.HISTORY.version();
+		String key = pick.id() + "#" + Mod.HISTORY.version() + "#" + dev.tige.coaltracker.analytics.OddSessions.stamp();
 		if (!key.equals(coachKey)) {
 			List<dev.tige.coaltracker.analytics.Coach.Tip> t;
 			try {
@@ -341,17 +341,19 @@ public final class MiningHistoryPages {
 		for (SessionSummary s : all) {
 			boolean isSelected = s.id().equals(selectedSession);
 			if (isSelected) selected = s;
-			rows.add(new Row.Pick(new String[]{s.when() + (s.id().equals(current) ? " §a(now)" : s.inProgress() ? (s.raw().has("status") && "interrupted".equals(s.raw().get("status").getAsString()) ? " §7(interrupted)" : " §7(unfinished)") : ""),
+			rows.add(new Row.Pick(new String[]{s.when() + OddRows.mark(s) + (s.id().equals(current) ? " §a(now)" : s.inProgress() ? (s.raw().has("status") && "interrupted".equals(s.raw().get("status").getAsString()) ? " §7(interrupted)" : " §7(unfinished)") : ""),
 					TextUtil.time(s.activeMs()), "§6" + TextUtil.fmt(s.coins()), "§6" + TextUtil.fmt(s.coinsPerHour()),
 					methodText(s.id().equals(current) && Mod.sessions != null ? Mod.sessions.method() : s.method())}, cols, isSelected, () -> selectedSession = s.id()));
 		}
 		rows.add(new Row.Note(all.size() + " sessions" + (all.size() >= dev.tige.coaltracker.analytics.History.LIMIT ? " (the newest " + all.size() + ")" : "")
 				+ ". Click one for its details.", Theme.MUTED));
+		OddRows.listNote(rows, all);
 		if (selected == null) return rows;
 
 		SessionSummary s = selected;
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Session of " + s.when()));
+		OddRows.detail(rows, s);
 		rows.add(new Row.Cards(List.of(
 				new Row.Card("Coins", TextUtil.fmt(s.coins()), Theme.ACCENT),
 				new Row.Card("Coins per hour", TextUtil.fmt(s.coinsPerHour()), Theme.ACCENT),

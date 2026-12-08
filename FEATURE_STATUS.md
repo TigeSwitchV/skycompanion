@@ -1009,3 +1009,10 @@ Status: built, compiles, unit tests pass (`ArtTest`, `ArtFilesTest`). Backdrop r
 
 Status: built, compiles, unit tests pass (`CostBookTest`). Not yet checked in game. Decisions PF2-1 to PF2-6.
 - Feature Health > "Cost per feature (last minute)": average, worst and per-second time of every tick step, HUD card and frame drawing; red over 1 ms a run. Also in the report file.
+
+## Odd session flag, DS3 (mod 4.0.0-beta.4, 2026-12-08)
+
+Status: built, compiles, unit tests pass (`OddSessionsTest`, 730 tests in all). Not yet checked in game. Decisions DS3-1 to DS3-6.
+- Sessions with impossible numbers, or coins/hr over 5x your usual for that kind of session, are marked "!" on every skill's History and left out of averages, records, goal ETAs, the Coach, What to Mine, Hours to Afford and Compare Skills. Totals still count them; nothing is deleted.
+- The session's details say why and have "It's fine, count it" (and "Leave it out again"). Settings > Tracking has the on/off switch.
+- Mod only; the website still counts every session.

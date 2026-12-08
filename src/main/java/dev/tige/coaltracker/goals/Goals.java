@@ -506,9 +506,10 @@ public final class Goals {
 	 * tracked count as the legacy profile's. With no profile known, all sessions are used.
 	 */
 	public static List<SessionSummary> forProfile(List<SessionSummary> all, String profileId, String legacyId) {
-		if (profileId == null) return all;
+		if (profileId == null) return dev.tige.coaltracker.analytics.OddSessions.counted(all);
 		List<SessionSummary> out = new ArrayList<>();
 		for (SessionSummary s : all) {
+			if (dev.tige.coaltracker.analytics.OddSessions.left(s.id())) continue; // idea DS3
 			if (profileId.equals(dev.tige.coaltracker.profile.ProfileInfo.idOf(s.raw(), legacyId))) out.add(s);
 		}
 		return out;

@@ -96,7 +96,7 @@ public final class HistoryPages {
 		String current = Mod.sessions == null ? null : Mod.sessions.id();
 		for (int i = 0; i < Math.min(30, all.size()); i++) {
 			SessionSummary s = all.get(i);
-			rows.add(new Row.Table(new String[]{s.when() + (s.id().equals(current) ? " §a(now)" : ""), s.activity().label, TextUtil.time(s.activeMs()),
+			rows.add(new Row.Table(new String[]{s.when() + OddRows.mark(s) + (s.id().equals(current) ? " §a(now)" : ""), s.activity().label, TextUtil.time(s.activeMs()),
 					"§6" + TextUtil.fmt(s.coins()), "§6" + TextUtil.fmt(s.coinsPerHour())}, rc, false));
 		}
 		rows.add(new Row.Note("Details for a session are on its skill's history page." + (all.size() >= dev.tige.coaltracker.analytics.History.LIMIT
@@ -146,7 +146,7 @@ public final class HistoryPages {
 		List<String> names = new ArrayList<>();
 		for (var w : W) names.add(w.label);
 		rows.add(new Row.Dropdown("Period", names, compareWindow.ordinal(), i -> compareWindow = W[i]));
-		List<dev.tige.coaltracker.analytics.SkillCompare.Lite> all = Mod.COMPARE.sessions();
+		List<dev.tige.coaltracker.analytics.SkillCompare.Lite> all = dev.tige.coaltracker.analytics.OddSessions.countedLite(Mod.COMPARE.sessions());
 		if (all.isEmpty()) {
 			rows.add(new Row.Note(Mod.COMPARE.loaded() ? "No saved sessions yet." : "Reading saved sessions...", Theme.MUTED));
 			return rows;
@@ -225,15 +225,17 @@ public final class HistoryPages {
 		for (SessionSummary s : all) {
 			boolean isSelected = s.id().equals(selectedSession);
 			if (isSelected) selected = s;
-			rows.add(new Row.Pick(new String[]{s.when() + (s.id().equals(current) ? " §a(now)" : ""), TextUtil.time(s.activeMs()), "§6" + TextUtil.fmt(s.coins()),
+			rows.add(new Row.Pick(new String[]{s.when() + OddRows.mark(s) + (s.id().equals(current) ? " §a(now)" : ""), TextUtil.time(s.activeMs()), "§6" + TextUtil.fmt(s.coins()),
 					"§6" + TextUtil.fmt(s.coinsPerHour()), "§b" + TextUtil.fmt(s.fishingPerHour("seaCreatures"))}, cols, isSelected, () -> selectedSession = s.id()));
 		}
 		rows.add(new Row.Note(all.size() + " fishing sessions. Click one for its details.", Theme.MUTED));
+		OddRows.listNote(rows, all);
 		if (selected == null) return rows;
 
 		SessionSummary s = selected;
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Fishing session of " + s.when()));
+		OddRows.detail(rows, s);
 		rows.add(new Row.Cards(List.of(
 				new Row.Card("Coins", TextUtil.fmt(s.coins()), Theme.ACCENT),
 				new Row.Card("Coins per hour", TextUtil.fmt(s.coinsPerHour()), Theme.ACCENT),

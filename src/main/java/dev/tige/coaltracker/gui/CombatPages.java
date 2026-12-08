@@ -71,17 +71,19 @@ public final class CombatPages {
 		for (SessionSummary s : all) {
 			boolean isSelected = s.id().equals(selectedSession);
 			if (isSelected) selected = s;
-			rows.add(new Row.Pick(new String[]{s.when() + (s.id().equals(current) ? " §a(now)" : ""), TextUtil.time(s.activeMs()), TextUtil.fmt(s.slayer("bosses")),
+			rows.add(new Row.Pick(new String[]{s.when() + OddRows.mark(s) + (s.id().equals(current) ? " §a(now)" : ""), TextUtil.time(s.activeMs()), TextUtil.fmt(s.slayer("bosses")),
 					"§6" + TextUtil.fmt(s.profit()), "§6" + TextUtil.fmt(s.hours() > 0 ? s.profit() / s.hours() : 0), "§c" + TextUtil.fmt(s.slayerPerHour("bosses"))},
 					cols, isSelected, () -> selectedSession = s.id()));
 		}
 		rows.add(new Row.Note(all.size() + " slayer sessions. Click one for its details.", Theme.MUTED));
+		OddRows.listNote(rows, all);
 		if (selected == null) return rows;
 
 		SessionSummary s = selected;
 		com.google.gson.JsonObject part = s.slayerPart();
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Slayer session of " + s.when() + (part != null && part.has("mainQuest") ? " · " + part.get("mainQuest").getAsString() : "")));
+		OddRows.detail(rows, s);
 		long bosses = s.slayer("bosses");
 		rows.add(new Row.Cards(List.of(
 				new Row.Card("Profit", TextUtil.fmt(s.profit()), Theme.ACCENT),
@@ -256,17 +258,19 @@ public final class CombatPages {
 		for (SessionSummary s : all) {
 			boolean isSelected = s.id().equals(selectedSession);
 			if (isSelected) selected = s;
-			rows.add(new Row.Pick(new String[]{s.when() + (s.id().equals(current) ? " §a(now)" : ""), TextUtil.time(s.activeMs()), TextUtil.fmt(s.diana("burrows")),
+			rows.add(new Row.Pick(new String[]{s.when() + OddRows.mark(s) + (s.id().equals(current) ? " §a(now)" : ""), TextUtil.time(s.activeMs()), TextUtil.fmt(s.diana("burrows")),
 					"§6" + TextUtil.fmt(s.profit()), "§6" + TextUtil.fmt(s.hours() > 0 ? s.profit() / s.hours() : 0), "§d" + TextUtil.fmt(s.diana("inquisitors"))},
 					cols, isSelected, () -> selectedSession = s.id()));
 		}
 		rows.add(new Row.Note(all.size() + " Diana sessions. Click one for its details.", Theme.MUTED));
+		OddRows.listNote(rows, all);
 		if (selected == null) return rows;
 
 		SessionSummary s = selected;
 		com.google.gson.JsonObject part = s.dianaPart();
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Diana session of " + s.when()));
+		OddRows.detail(rows, s);
 		long burrows = s.diana("burrows");
 		rows.add(new Row.Cards(List.of(
 				new Row.Card("Profit", TextUtil.fmt(s.profit()), Theme.ACCENT),
@@ -522,16 +526,18 @@ public final class CombatPages {
 			boolean isSelected = s.id().equals(selectedSession);
 			if (isSelected) selected = s;
 			com.google.gson.JsonObject p = s.dungeonsPart();
-			rows.add(new Row.Pick(new String[]{s.when() + (s.id().equals(current) ? " §a(now)" : "") + (p != null && p.has("mainFloor") ? " §7" + p.get("mainFloor").getAsString() : ""),
+			rows.add(new Row.Pick(new String[]{s.when() + OddRows.mark(s) + (s.id().equals(current) ? " §a(now)" : "") + (p != null && p.has("mainFloor") ? " §7" + p.get("mainFloor").getAsString() : ""),
 					TextUtil.time(s.activeMs()), TextUtil.fmt(s.dungeons("finished")), "§6" + TextUtil.fmt(s.profit()),
 					"§6" + TextUtil.fmt(s.hours() > 0 ? s.profit() / s.hours() : 0), "§d" + TextUtil.fmt(s.dungeonsPerHour("finished"))}, cols, isSelected, () -> selectedSession = s.id()));
 		}
 		rows.add(new Row.Note(all.size() + " dungeon sessions. Click one for its details.", Theme.MUTED));
+		OddRows.listNote(rows, all);
 		if (selected == null) return rows;
 		SessionSummary s = selected;
 		com.google.gson.JsonObject part = s.dungeonsPart();
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Dungeon session of " + s.when()));
+		OddRows.detail(rows, s);
 		long fin = s.dungeons("finished");
 		rows.add(new Row.Cards(List.of(
 				new Row.Card("Profit", TextUtil.fmt(s.profit()), Theme.ACCENT),
