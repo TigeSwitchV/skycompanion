@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { STALE_IN_PROGRESS_MS } from '../import/schema.js';
 import MATERIALS from '../materials.json' with { type: 'json' };
+import { judge, type OddFacts } from './oddSessions.js';
 import { addSessionProfiles, profileLabel, readProfiles, type ProfileDirectory } from '../profiles.js';
 
 /**
@@ -37,7 +38,13 @@ export interface MaterialAmount {
 
 export interface Session {
 	uuid: string;
+	/** The mod's own session id (its file's "id"), which session-flags.json names. */
+	fileId: string;
 	fileName: string;
+	/** Idea DS3: why the session looks odd, or null (also set when marked fine). */
+	odd: string | null;
+	/** Idea DS3: true when it is left out of averages, rates and records now. */
+	oddLeft: boolean;
 	/** Which PC (session source) the file came from; null only before the first scan by app 1.11.0. */
 	source: string | null;
 	/** SkyBlock profile id (app 1.16.0): the file's tag, or the legacy profile for files saved before mod 2.21.0. */
@@ -115,14 +122,18 @@ export interface Aggregate {
 	sessionsWithoutBlocks: number;
 	unresolvedStash: number;
 	incompleteSessions: number;
+	/** Idea DS3: sessions in the totals that are left out of the per-hour rates. */
+	oddSessions: number;
 }
 
 /** Totals over sessions. If `material` is given, coins and units are that material's only. */
 export function aggregate(list: Session[], material?: string): Aggregate {
 	const a: Aggregate = {
 		sessions: 0, activeMs: 0, durationMs: 0, coins: 0, expenses: 0, profit: 0, profitPerHour: null, units: 0, unitsPerHour: null,
-		blocksMined: 0, blocksActiveMs: 0, blocksPerHour: null, sessionsWithoutBlocks: 0, unresolvedStash: 0, incompleteSessions: 0,
+		blocksMined: 0, blocksActiveMs: 0, blocksPerHour: null, sessionsWithoutBlocks: 0, unresolvedStash: 0, incompleteSessions: 0, oddSessions: 0,
 	};
+	// Idea DS3: rates use only the sessions that count; totals use every session.
+	let rateMs = 0, rateProfit = 0, rateUnits = 0, rateBlocks = 0, rateBlocksMs = 0;
 	for (const s of list) {
 		a.sessions++;
 		a.activeMs += s.activeMs;
@@ -143,11 +154,23 @@ export function aggregate(list: Session[], material?: string): Aggregate {
 			a.blocksMined += s.blocksMined;
 			a.blocksActiveMs += s.activeMs;
 		}
+		if (s.oddLeft) {
+			a.oddSessions++;
+			continue;
+		}
+		rateMs += s.activeMs;
+		const m = material ? s.materials[material] : undefined;
+		rateProfit += material ? (m?.coins ?? 0) : s.coins - s.expenses;
+		rateUnits += material ? (m?.units ?? 0) : totalUnits(s);
+		if (s.blocksMined !== null) {
+			rateBlocks += s.blocksMined;
+			rateBlocksMs += s.activeMs;
+		}
 	}
 	a.profit = a.coins - a.expenses;
-	a.profitPerHour = perHour(a.profit, a.activeMs);
-	a.unitsPerHour = perHour(a.units, a.activeMs);
-	a.blocksPerHour = a.blocksActiveMs > 0 ? perHour(a.blocksMined, a.blocksActiveMs) : null;
+	a.profitPerHour = perHour(rateProfit, rateMs);
+	a.unitsPerHour = perHour(rateUnits, rateMs);
+	a.blocksPerHour = rateBlocksMs > 0 ? perHour(rateBlocks, rateBlocksMs) : null;
 	return a;
 }
 
@@ -219,6 +242,27 @@ export class Analytics {
 
 	constructor(private db: DatabaseSync) {}
 
+	/** Idea DS3: session ids marked fine in the mod, and the mod's on/off switch; set by the app. */
+	fineIds: () => Set<string> = () => new Set();
+	oddOn: () => boolean = () => true;
+
+	/** Idea DS3: every odd session over all sessions (uuid to reason), whatever the filter. */
+	oddFlags(): Map<string, string> {
+		return this.cached('odd', () => {
+			const facts: OddFacts[] = this.load({}).map((s) => ({
+				id: s.uuid,
+				group: s.activity === 'mining' ? 'mining/' + s.method : s.activity,
+				startedAt: s.startedAt,
+				endedAt: s.endedAt,
+				activeMs: s.activeMs,
+				coins: s.coins,
+				negative: s.coins < 0 || s.activeMs < 0 || s.expenses < 0 || Object.values(s.materials).some((m) => m.units < 0),
+				inProgress: s.status !== 'completed',
+			}));
+			return judge(facts);
+		});
+	}
+
 	/** Profiles from the mod configs (app 1.16.0); set by the app, which knows the session sources. */
 	profiles: () => ProfileDirectory = () => readProfiles([]);
 
@@ -255,7 +299,17 @@ export class Analytics {
 
 	/** Every session matching the filter, oldest first. */
 	sessions(f: Filter = {}): Session[] {
-		return this.cached('sessions:' + JSON.stringify(f), () => this.load(f));
+		return this.cached('sessions:' + JSON.stringify(f), () => {
+			const list = this.load(f);
+			const flags = this.oddFlags();
+			const fine = this.fineIds();
+			const on = this.oddOn();
+			for (const s of list) {
+				s.odd = flags.get(s.uuid) ?? null;
+				s.oddLeft = on && s.odd !== null && !fine.has(s.fileId);
+			}
+			return list;
+		});
 	}
 
 	private load(f: Filter): Session[] {
@@ -309,7 +363,10 @@ export class Analytics {
 			if (status === 'in_progress' && now - r.ended_at > STALE_IN_PROGRESS_MS) status = 'interrupted';
 			const s: Session = {
 				uuid: r.uuid,
+				fileId: r.file_id,
 				fileName: r.file_name,
+				odd: null,
+				oddLeft: false,
 				source: r.source ?? null,
 				profileId: r.profile_id ?? legacy,
 				profileTagged: !!r.profile_id,
@@ -388,6 +445,8 @@ export class Analytics {
 			topMaterial: top,
 			materials: Object.fromEntries(Object.entries(s.materials).map(([k, m]) => [k, { units: m.units, coins: m.coins }])),
 			unresolvedStash: s.unresolvedStash,
+			odd: s.odd,
+			oddLeft: s.oddLeft,
 			xp: null,
 		};
 	}
@@ -396,7 +455,7 @@ export class Analytics {
 		return this.cached('overview:' + JSON.stringify(f), () => {
 			const list = this.sessions(f);
 			const a = aggregate(list);
-			const ranked = list.filter((s) => s.activeMs >= MIN_RATE_ACTIVE_MS);
+			const ranked = list.filter((s) => s.activeMs >= MIN_RATE_ACTIVE_MS && !s.oddLeft);
 			const best = ranked.reduce<Session | null>((b, s) => (!b || perHour(s.profit, s.activeMs)! > perHour(b.profit, b.activeMs)! ? s : b), null);
 			return {
 				totals: a,
@@ -459,7 +518,7 @@ export class Analytics {
 			groups.get(k)!.push(s);
 		}
 		return [...groups.entries()]
-			.map(([name, g]) => ({ name, ...aggregate(g, material), rateSessions: g.filter((s) => s.activeMs >= MIN_RATE_ACTIVE_MS).length }))
+			.map(([name, g]) => ({ name, ...aggregate(g, material), rateSessions: g.filter((s) => s.activeMs >= MIN_RATE_ACTIVE_MS && !s.oddLeft).length }))
 			.sort((x, y) => y.profit - x.profit);
 	}
 
@@ -469,7 +528,7 @@ export class Analytics {
 		return this.cached('profit:' + JSON.stringify(f), () => {
 			const list = this.sessions(f);
 			const a = aggregate(list);
-			const byProfit = [...list].sort((x, y) => y.profit - x.profit);
+			const byProfit = list.filter((s) => !s.oddLeft).sort((x, y) => y.profit - x.profit);
 			const snapshot = list.filter((s) => s.hasPriceSnapshot).length;
 			return {
 				totals: a,
@@ -519,7 +578,7 @@ export class Analytics {
 		return this.cached('performance:' + JSON.stringify(f), () => {
 			const list = this.sessions(f);
 			const a = aggregate(list);
-			const ranked = list.filter((s) => s.activeMs >= MIN_RATE_ACTIVE_MS);
+			const ranked = list.filter((s) => s.activeMs >= MIN_RATE_ACTIVE_MS && !s.oddLeft);
 			const trend = ranked.map((s) => ({
 				t: s.startedAt,
 				uuid: s.uuid,
@@ -643,7 +702,8 @@ export class Analytics {
 
 	records() {
 		return this.cached('records', () => {
-			const all = this.sessions();
+			// Idea DS3: odd sessions set no records.
+			const all = this.sessions().filter((s) => !s.oddLeft);
 			const ranked = all.filter((s) => s.activeMs >= MIN_RATE_ACTIVE_MS);
 			const max = (list: Session[], v: (s: Session) => number | null) => {
 				let best: Session | null = null, bv = -Infinity;

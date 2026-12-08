@@ -30,6 +30,11 @@ export function SessionTable({ sessions, labels }: { sessions: any[]; labels: Re
 						<a href={`#/sessions/${s.uuid}`} className="text-ink hover:text-accent">
 							{dateTime(s.startedAt)}
 						</a>
+						{s.oddLeft && (
+							<span className="ml-1 text-warn" title={`Odd session: ${s.odd} Left out of rates, averages and records.`}>
+								!
+							</span>
+						)}
 					</Td>
 					<Td>{duration(s.activeMs)}</Td>
 					<Td className="text-ink-2">{s.area ?? '–'}</Td>

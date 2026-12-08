@@ -287,7 +287,7 @@ const DAY_MS = 86_400_000;
 /** Average per active hour over the last RATE_SESSIONS sessions that collected some of it. */
 export function recentRate(sessions: Session[], amountOf: (s: Session) => number): { perHour: number; sessions: number } | null {
 	const used = sessions
-		.filter((s) => s.activeMs >= MIN_RATE_SESSION_MS && amountOf(s) > 0)
+		.filter((s) => s.activeMs >= MIN_RATE_SESSION_MS && !s.oddLeft && amountOf(s) > 0)
 		.sort((a, b) => b.startedAt - a.startedAt)
 		.slice(0, RATE_SESSIONS);
 	let total = 0;

@@ -475,6 +475,13 @@ export default function SessionDetail({ uuid }: { uuid: string }) {
 					))}
 				</Table>
 			</Card>
+			{s.odd && (
+				<Note tone={s.oddLeft ? 'warn' : undefined}>
+					{s.oddLeft
+						? `Odd session: ${s.odd} It is left out of rates, averages, records, goal times, the Coach and Compare Skills; its coins still count in totals. If it's right, open it in the mod's History and press "It's fine, count it".`
+						: `Odd session, marked fine in the mod, so it counts. ${s.odd}`}
+				</Note>
+			)}
 			{s.status === 'interrupted' && <Note tone="warn">This session was cut off (the game closed or crashed before it ended). The numbers are what was saved at its last autosave, at most a minute before.</Note>}
 			{s.unresolvedStash > 0 && <Note tone="warn">{count(s.unresolvedStash)} Material Stash items were never read from the View Stash menu in this session and are not included above.</Note>}
 			{s.confidence?.notes?.map((n: string) => <Note key={n}>{n}</Note>)}

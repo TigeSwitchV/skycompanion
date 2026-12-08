@@ -1,3 +1,4 @@
+import { readFineIds, readOddSwitch } from './services/oddSessions.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
@@ -115,6 +116,8 @@ export async function buildApp(cfg: AppConfig, opts: { log?: Log; onShutdown?: (
 	let importer = new Importer(db, sources, log);
 	// SkyBlock profiles (app 1.16.0) come from each PC's mod config.
 	analytics.profiles = () => readProfiles(sources());
+	analytics.fineIds = () => readFineIds(sources().map((s) => s.sessionsDir));
+	analytics.oddOn = () => readOddSwitch(sources().map((s) => s.gameDir));
 	/** Which profile the per-profile files are read for: the one asked for, else the mod's current one, else the legacy one. */
 	const scope = (q: Record<string, unknown>): data.ProfileScope => {
 		const dir = analytics.profileDirectory();
@@ -492,6 +495,8 @@ export async function buildApp(cfg: AppConfig, opts: { log?: Log; onShutdown?: (
 		db = openDatabase(dbFile);
 		analytics = new Analytics(db);
 		analytics.profiles = () => readProfiles(sources());
+		analytics.fineIds = () => readFineIds(sources().map((s) => s.sessionsDir));
+		analytics.oddOn = () => readOddSwitch(sources().map((s) => s.gameDir));
 		importer = new Importer(db, sources, log);
 		wire();
 		log('info', `Restored database from ${path.basename(src)} (previous database saved as ${path.basename(safety)})`);

@@ -96,6 +96,29 @@ class OddSessionsTest {
 		assertEquals(0, OddSessions.leftCount());
 	}
 
+	/** The rules must give exactly what odd-golden.json says; the website's tests read the same file. */
+	@Test
+	void goldenFileSharedWithTheWebsite() throws Exception {
+		com.google.gson.JsonObject g;
+		try (java.io.InputStream in = OddSessionsTest.class.getResourceAsStream("/odd-golden.json")) {
+			assertNotNull(in, "odd-golden.json missing from test resources");
+			g = com.google.gson.JsonParser.parseString(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+		}
+		for (var ce : g.getAsJsonArray("cases")) {
+			var c = ce.getAsJsonObject();
+			List<OddSessions.Facts> facts = new ArrayList<>();
+			for (var se : c.getAsJsonArray("sessions")) {
+				var o = se.getAsJsonObject();
+				facts.add(new OddSessions.Facts(o.get("id").getAsString(), o.get("group").getAsString(), o.get("startedAt").getAsLong(),
+						o.get("endedAt").getAsLong(), o.get("activeMs").getAsLong(), o.get("coins").getAsDouble(),
+						o.get("negative").getAsBoolean(), o.get("inProgress").getAsBoolean()));
+			}
+			Map<String, String> expected = new java.util.HashMap<>();
+			for (var e : c.getAsJsonObject("expected").entrySet()) expected.put(e.getKey(), e.getValue().getAsString());
+			assertEquals(expected, new java.util.HashMap<>(OddSessions.judge(facts)), c.get("name").getAsString());
+		}
+	}
+
 	@Test
 	void fineFileRoundTrip() {
 		Set<String> s = OddSessionFile.parse(OddSessionFile.toJson(new java.util.LinkedHashSet<>(List.of("a", "b"))));
