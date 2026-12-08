@@ -207,11 +207,23 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 		int wait = Math.max(1, Math.min(60, UpdaterFiles.integer(settings, "maxWaitSeconds", 5)));
 		String bad = UpdaterFiles.str(state, "badVersion");
 		String[] out = new String[1];
-		Thread t = new Thread(() -> out[0] = update(new GitHub(repo, token), pin, bad, cache, mc), "SkyCompanion update check");
+		java.util.concurrent.CountDownLatch jarDone = new java.util.concurrent.CountDownLatch(1);
+		Thread t = new Thread(() -> {
+			GitHub gh = new GitHub(repo, token);
+			String[] json = new String[1];
+			try {
+				out[0] = update(gh, pin, bad, cache, mc, json);
+			} finally {
+				jarDone.countDown();
+			}
+			// The art pack (PF1) comes after the jar and does not hold up the launch: if it is still
+			// downloading when the game moves on, the menus show their plain colour until it lands.
+			if (json[0] != null) art(gh, json[0], cacheDir(cache));
+		}, "SkyCompanion update check");
 		t.setDaemon(true);
 		t.start();
 		try {
-			t.join(wait * 1000L);
+			jarDone.await(wait, java.util.concurrent.TimeUnit.SECONDS);
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		}
@@ -223,9 +235,11 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 	}
 
 	/** Runs on the check thread. Downloads to a .part file, checks size and SHA-256, then installs it. */
-	private static String update(GitHub gh, String pin, String bad, Cache cache, String mc) {
+	private static String update(GitHub gh, String pin, String bad, Cache cache, String mc, String[] jsonOut) {
 		try {
-			Releases.Build b = Releases.pick(gh.release(pin), mc);
+			String json = gh.release(pin);
+			jsonOut[0] = json;
+			Releases.Build b = Releases.pick(json, mc);
 			if (b == null) return "The release has no checked jar for Minecraft " + mc + ".";
 			if (b.version().equals(cache.currentVersion()) && cache.current() != null) return "Up to date (" + b.version() + ").";
 			if (CrashGuard.skip(bad, b.version(), pin)) return "Skipped " + b.version() + " (it didn't start); using " + cache.currentVersion() + ".";
@@ -252,6 +266,35 @@ public final class LoaderPreLaunch implements PreLaunchEntrypoint {
 			}
 		} catch (Exception e) {
 			return e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+		}
+	}
+
+	/**
+	 * Keeps the art pack (menu pictures) in step with the release: downloads it only when GitHub's
+	 * SHA-256 differs from the unpacked copy, checks it, then unpacks it. Runs on the check thread,
+	 * never throws; a failure keeps the old pack (or none: the menus then show a plain colour).
+	 */
+	private static void art(GitHub gh, String releaseJson, Path dir) {
+		try {
+			Releases.Build a = Art.pick(releaseJson);
+			if (a == null) return; // an older release with the art still inside its jar
+			if (Art.upToDate(dir, a.sha256())) {
+				Art.prune(dir);
+				return;
+			}
+			Path artDir = dir.resolve(Art.DIR);
+			Files.createDirectories(artDir);
+			Path part = artDir.resolve(Art.ASSET + ".part");
+			gh.download(a, part);
+			if (!Files2.matches(part, a.sha256()) || (a.size() >= 0 && Files.size(part) != a.size())) {
+				Files.deleteIfExists(part);
+				LOG.warn("The art pack download did not match GitHub's checksum; kept the old one");
+				return;
+			}
+			Art.install(dir, part, a.sha256());
+			LOG.info("Art pack updated ({} KB)", Math.max(1, a.size() / 1024));
+		} catch (Exception e) {
+			LOG.warn("Could not update the art pack: {}", e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
 		}
 	}
 

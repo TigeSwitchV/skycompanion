@@ -100,6 +100,7 @@ Package layout and what each class does: see "Structure as of 1.4.0" in `PROJECT
 - **Look:** draw every colour from `Theme` fields; skill colours through `ProfitPages.skillColor(activity)`. Check `Motion.on()` before animating; never glide HUD text. Never draw shapes as many 1-px fills (use `gui/Paint` / `Baked`). Every `Row.Graph` gets its points' times with `.at(...)`.
 - **Long job** (download, multi-page read, slow file work): `Jobs.start` or `Jobs.startQuiet`, then `progress` / `label`, and always `finish` or `fail`.
 - **Save file:** files under `config/coaltracker/` are backed up automatically; re-downloadable caches go in `BackupCore.SKIP_FILES` or `SKIP_DIRS`. `Backups.startup` stays first in `onInitializeClient`; a restore never replaces `coaltracker-lifetime.json` unless the player ticks its own box. Per-profile data is add-only and readable by older versions.
+- **Big picture or art:** in `src/art/` (the art pack the loader caches, PF1), never in `src/main/resources`; read it with `updater/ArtFiles.find` on the IO thread and draw a plain fallback while it is missing.
 - **Material:** at the end of `materials.json`; never reorder or change a `key`. Collection ids are Hypixel's (Lapis = INK_SACK:4).
 - **Time:** game times only from the SkyBlock clock (`calendar/SkyblockClock`); the Hypixel day starts at midnight US Eastern.
 - **Activity tracker:** feed its action count to `RareDrops.observeTotals`.

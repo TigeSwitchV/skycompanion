@@ -146,5 +146,5 @@ img *= (1 - np.clip(v - 0.35, 0, 1) * 0.9)[..., None]
 img = np.clip(img, 0, 1) ** (1 / 1.05)
 img = img * 255 + rng.uniform(-0.6, 0.6, img.shape)
 out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
-out.save(sys.argv[1], optimize=True)
+out.save(sys.argv[1], optimize=True)  # then: optipng -o7 -strip all (lossless, PF1); output goes to src/art/menus/backdrop.png
 out.resize((1280, 720), Image.LANCZOS).save(sys.argv[2])

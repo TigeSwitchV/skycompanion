@@ -17,6 +17,20 @@ processResources {
 	filesMatching("fabric.mod.json") { expand "version": version }
 }
 
+// Art pack (PF1): big pictures are not in the mod jar. They ship as their own release asset,
+// skycompanion-art.zip, which the SkyCompanion Loader caches and downloads again only when it changes.
+// Stored (not deflated: PNGs don't shrink) with fixed timestamps and order, so the same pictures always
+// give the same zip and the same SHA-256, and an update without new art downloads no art.
+def artZip = tasks.register("artZip", Zip) {
+	archiveFileName = "skycompanion-art.zip"
+	destinationDirectory = layout.buildDirectory.dir("libs")
+	from("src/art")
+	entryCompression = ZipEntryCompression.STORED
+	preserveFileTimestamps = false
+	reproducibleFileOrder = true
+}
+tasks.named("assemble") { dependsOn artZip }
+
 tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
 java {
 	sourceCompatibility = JavaVersion.VERSION_25
@@ -44,4 +58,6 @@ tasks.matching { it.name == "runClient" }.configureEach { t ->
 		def v = System.getProperty(k)
 		if (v) t.jvmArgs("-D${k}=${v}")
 	}
+	// The dev client has no loader, so it reads the art pack's pictures straight from src/art.
+	t.jvmArgs("-Dcoaltracker.artDir=${file('src/art').absolutePath}")
 }
