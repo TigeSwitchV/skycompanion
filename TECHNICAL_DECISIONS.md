@@ -1290,3 +1290,12 @@ Tige's pick of NV3 on 2026-12-09; "Log pages only" chosen on the scope card.
 - ND3: The open page clears its own dot (checked while the sidebar draws, int operations only, no allocation); a new entry while the page is open never shows a dot.
 - ND4: Dots survive a restart in `config/coaltracker/new-data.json` (page names and skill keys, written on the IO thread only when the marks change). Switch "New-data dots" in Settings > General > Look, on by default.
 - ND5: The dot is a 2.5 px circle in `Theme.ACCENT` at the right end of the row. No count, no dot on the skill drop-down or section titles.
+
+## Keyboard and Back, idea NV1 (mod 4.0.0-beta.11, 2026-12-09)
+
+Tige's pick of NV1 on 2026-12-09.
+- KB1: Back and Forward work like a web browser: opening a page or switching the sidebar skill records the place you left (page, skill, Settings tab, scroll) and clears Forward. At most 30 places each way, kept in memory until the game closes (not saved). Pages hidden since are skipped. The first-run setup never records and Back is off there.
+- KB2: Back is Alt+Left, Backspace (only when no search is typed), the mouse back side button and a small arrow left of the page title that shows only when there is somewhere to go back to. Forward is Alt+Right and the mouse forward button; no Forward arrow, to keep the header clean.
+- KB3: Up / Down scroll one wheel notch (18 px), Page Up / Page Down a window less two notches, Home / End to top and bottom. Ctrl+Up / Ctrl+Down open the previous / next page in the sidebar list (wrapping). Keys 1 to 6 pick the Settings tab on the Settings page.
+- KB4: Every key is ignored while the search box has focus, and an open drop-down or skill list closes on the key as before. Keys only move the dashboard; nothing reaches the game and no input is simulated.
+- KB5: Tab / Shift+Tab focus between controls was left out in this version (recommended on the scope card; it can be added on top later).
