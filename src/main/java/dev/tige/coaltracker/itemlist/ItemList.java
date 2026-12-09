@@ -9,7 +9,6 @@ import dev.tige.coaltracker.health.Health;
 
 import java.io.InputStream;
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
@@ -32,7 +31,6 @@ public final class ItemList {
 	static final String ZIP_URL = "https://github.com/" + REPO + "/archive/%s.zip";
 	public static final long CHECK_EVERY_MS = 24 * 3_600_000L;
 
-	private static final HttpClient HTTP = dev.tige.coaltracker.core.Net.HTTP;
 	private static final AtomicBoolean busy = new AtomicBoolean();
 
 	private static volatile ItemRepo repo = ItemRepo.EMPTY;
@@ -120,7 +118,7 @@ public final class ItemList {
 					HttpRequest req = HttpRequest.newBuilder(URI.create(String.format(ZIP_URL, ref))).timeout(Duration.ofMinutes(3))
 							.header("User-Agent", "coaltracker-mod").GET().build();
 					Jobs.label(Jobs.ITEM_REPO, "Downloading item list");
-					HttpResponse<InputStream> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofInputStream());
+					HttpResponse<InputStream> resp = dev.tige.coaltracker.core.Net.send(req, HttpResponse.BodyHandlers.ofInputStream());
 					if (resp.statusCode() != 200) {
 						resp.body().close();
 						throw new IllegalStateException("HTTP " + resp.statusCode() + " from github.com");
@@ -177,7 +175,7 @@ public final class ItemList {
 		try {
 			HttpRequest req = HttpRequest.newBuilder(URI.create(COMMIT_URL)).timeout(Duration.ofSeconds(20))
 					.header("User-Agent", "coaltracker-mod").header("Accept", "application/vnd.github.sha").GET().build();
-			HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+			HttpResponse<String> resp = dev.tige.coaltracker.core.Net.send(req, HttpResponse.BodyHandlers.ofString());
 			String body = resp.body() == null ? "" : resp.body().trim();
 			return resp.statusCode() == 200 && body.matches("[0-9a-f]{40}") ? body : null;
 		} catch (Exception e) {

@@ -7,7 +7,6 @@ import dev.tige.coaltracker.core.IoThread;
 import dev.tige.coaltracker.core.Mod;
 
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
@@ -30,7 +29,6 @@ public final class AuctionPrices {
 	public static final long MAX_AGE_MS = 60 * 60_000;
 	private static final int MAX_PAGES = 200;
 
-	private final HttpClient http = dev.tige.coaltracker.core.Net.HTTP;
 	private final AtomicBoolean running = new AtomicBoolean(false);
 	private volatile Map<String, Double> lowest = Map.of();
 	private volatile long fetchedAt = 0;
@@ -81,7 +79,7 @@ public final class AuctionPrices {
 					progress = "page " + (page + 1) + (pages > 1 ? " of " + pages : "");
 					HttpRequest req = HttpRequest.newBuilder(URI.create(URL + page)).timeout(Duration.ofSeconds(30))
 							.header("User-Agent", "coaltracker-mod").GET().build();
-					HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
+					HttpResponse<String> resp = dev.tige.coaltracker.core.Net.send(req, HttpResponse.BodyHandlers.ofString());
 					if (resp.statusCode() != 200) throw new IllegalStateException("HTTP " + resp.statusCode());
 					pages = parsePage(resp.body(), found);
 					dev.tige.coaltracker.jobs.Jobs.progress(dev.tige.coaltracker.jobs.Jobs.AUCTIONS, page + 1, Math.min(pages, MAX_PAGES));

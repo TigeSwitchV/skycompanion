@@ -1037,3 +1037,11 @@ Status: built, compiles, unit tests pass (`GemValueTest`, new `PricingTest` case
 - Fix: rough gem NPC prices in `materials.json` were from before Hypixel's 2026-10-29 raise; now Ruby 3, Amber/Amethyst/Jade/Opal/Sapphire 4, Topaz 5, Jasper and the Glacite gems 6. NPC prices now follow Hypixel's items list when it is downloaded.
 - Reader: the tab list Stats widget's "Gemstone Fortune" line is read (text unconfirmed; same format as Mining Fortune assumed).
 - In-game check: add Gemstone Fortune to the tab list Stats widget, hold the drill a few seconds, open Break Ticks and compare the fortune line with your stats; set Ruby to NPC and check the Profit Tracker value of a Rough Topaz is 5.
+
+## Rule guard, RL1 + RL2 (mod 4.0.0-beta.9, 2026-12-09)
+
+Status: built, compiles, unit tests pass (`RuleGuardTest`, checked by adding forbidden code and seeing it fail). Decisions RG1 to RG6.
+- Build check: a packet send, a third Mixin, slot clicks, chat/commands sent, simulated input, through-walls drawing, a new network client or a web host not on the list now fails the build and the PR checks. Existing approved exceptions (Server card ping, Storage page click, route waypoints through walls) are named in the test.
+- At run time: every web request goes through `Net`, which refuses hosts and Hypixel paths not on the list. Feature Health lists every host contacted this run and how often, and any refused.
+- In-game check: open Feature Health after a few minutes on SkyBlock; "Web hosts this run" should show api.hypixel.net (and others you use, such as ninjune.dev, Spotify, Discord) and nothing refused.
+

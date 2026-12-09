@@ -10,7 +10,6 @@ import dev.tige.coaltracker.core.Mod;
 import dev.tige.coaltracker.debug.DebugCapture;
 
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
@@ -42,7 +41,6 @@ public final class Mayors {
 	/** After a term or election ends, read again this soon (Hypixel updates the resource within minutes). */
 	static final long AFTER_CHANGE_MS = 3 * 60_000L;
 
-	private static final HttpClient HTTP = dev.tige.coaltracker.core.Net.HTTP;
 	private static final AtomicBoolean IN_FLIGHT = new AtomicBoolean(false);
 	private static volatile ElectionData.Election election = ElectionData.Election.NONE;
 	private static volatile long fetchedAt = 0, attemptAt = 0;
@@ -117,7 +115,7 @@ public final class Mayors {
 		if (!IN_FLIGHT.compareAndSet(false, true)) return;
 		attemptAt = now;
 		HttpRequest req = HttpRequest.newBuilder(URI.create(URL)).timeout(Duration.ofSeconds(20)).header("User-Agent", "coaltracker-mod").GET().build();
-		HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString()).whenComplete((resp, err) -> {
+		dev.tige.coaltracker.core.Net.sendAsync(req, HttpResponse.BodyHandlers.ofString()).whenComplete((resp, err) -> {
 			try {
 				if (err != null || resp.statusCode() != 200) {
 					lastError = err != null ? String.valueOf(err.getMessage()) : "HTTP " + resp.statusCode();

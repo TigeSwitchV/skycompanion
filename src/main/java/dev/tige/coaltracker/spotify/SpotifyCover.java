@@ -44,7 +44,7 @@ public final class SpotifyCover {
 			if (!url.equals(wantedUrl)) return;
 			try {
 				HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10)).GET().build();
-				HttpResponse<byte[]> r = Spotify.http().send(req, HttpResponse.BodyHandlers.ofByteArray());
+				HttpResponse<byte[]> r = dev.tige.coaltracker.core.Net.send(req, HttpResponse.BodyHandlers.ofByteArray());
 				if (r.statusCode() != 200 || r.body().length > 2_000_000) return;
 				BufferedImage img = ImageIO.read(new ByteArrayInputStream(r.body()));
 				if (img == null) return;
