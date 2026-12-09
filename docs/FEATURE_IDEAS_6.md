@@ -24,9 +24,9 @@ Shipped items are struck through in the tables below.
 
 | State | Ideas |
 | --- | --- |
-| **Done** (merged and released) | H pack part 1: H1 mostly, H2 (0.27.3 strengths), H4, H6 (3.69.0). E20 Accessory Power per coin (3.72.0, then "AP to max" 3.75.0). G35 Loadout awareness (3.84.0), which also covers V26 (loadout on the tracker card) and the old M1 gear log. V25 Hypixel skill colours (3.87.0). G33 reader broke alert (3.106.0), V28 sparklines on every card (3.107.0). M26 gem value per block (4.0.0-beta.8) |
-| **Waiting for Hypixel** | H1 rest (Accessory Bag tab widget, Jacobus cost: need a capture), H3 Mining Remastered (0.28), H5 Pet Growth. Neither was live on the wiki changelog as of 2026-12-05 |
-| **Not started** | M25, M27, E19, A16, A17, S19, S20, S21, S22, G34, V27 |
+| **Done** (merged and released) | H pack part 1: H1 mostly, H2 (0.27.3 strengths), H4, H6 (3.69.0). E20 Accessory Power per coin (3.72.0, then "AP to max" 3.75.0). G35 Loadout awareness (3.84.0), which also covers V26 (loadout on the tracker card) and the old M1 gear log. V25 Hypixel skill colours (3.87.0). G33 reader broke alert (3.106.0), V28 sparklines on every card (3.107.0). M26 gem value per block (4.0.0-beta.8). G36 reset clock card (4.0.0-beta.7) |
+| **Waiting for Hypixel** | H1 rest (Accessory Bag tab widget, Jacobus cost: need a capture). **H3 Mining Remastered and H5 Pet Growth went live in 0.28 on 2026-12-08** and are now round 8's top pick (`FEATURE_IDEAS_8.md`, U1 to U4) |
+| **Not started** | M25, M27, E19, A16, A17, S19, S20, S21, S22, G34, V27 (round 8 folds E19 into U3) |
 
 Also shipped since this list, not from it: Diana shards (3.70.0), Profit Tracker per skill + settings in six tabs + merged duplicate settings (3.77.0 to 3.81.0), SkyCompanion title/pause/options/loading screens (3.92.0). Open PRs not from this list: mining session names + method filter (PR 15), hitbox outlines (PR 16), real ping on the Server card (PR 18).
 
@@ -100,7 +100,7 @@ The next round is `FEATURE_IDEAS_7.md`.
 | ~~G33~~ | ~~"A reader broke" alert (top pick)~~ **Done 3.106.0** | Feature Health keeps a daily match count per reader. When a reader that matched on most play days has 0 matches on 2 play days while its activity ran, toast once and mark it red, with the date of the last match. Website mirror optional | S | None | None |
 | G34 | Pity board | One page for every pity counter Hypixel shows (Crimson Isle, Garden, End, Glacite Tunnels, Hoppity) read from the Pity menu when you open it, with "to guaranteed" and history | S | None | None in one place |
 | ~~G35~~ | ~~Loadout awareness (top pick)~~ **Done 3.84.0 (needs a /loadout capture)** | Read the active loadout name and contents when you open /loadout or swap (chat line), tag sessions with it, show coins/hr per loadout in History, and let Wrong Gear compare against a saved loadout name. Never switches anything | S to M | None | None |
-| G36 | Reset clock card (top pick) | Home card + Calendar block with the next real-time resets: daily (midnight ET), Experimentation (00:00 GMT), free Rift infusion (every 4 h, max 3 stored), next Bits payout (every 30 min with a cookie), next Agatha/Miria contest, election end, cookie expiry | S | None | Partly in SkyHanni |
+| ~~G36~~ | ~~Reset clock card (top pick)~~ **Done 4.0.0-beta.7 (fixed resets only; Experiments and Rift are per-player timers, wait for a capture)** | Home card + Calendar block with the next real-time resets: daily (midnight ET), Experimentation (00:00 GMT), free Rift infusion (every 4 h, max 3 stored), next Bits payout (every 30 min with a cookie), next Agatha/Miria contest, election end, cookie expiry | S | None | Partly in SkyHanni |
 
 ## Visual
 
@@ -146,3 +146,4 @@ The next round is `FEATURE_IDEAS_7.md`.
 - 2026-12-05: first version written (no code changed), against mod 3.68.0 / app 1.34.0.
 - 2026-12-07: shipped ideas struck through, status table added (mod 3.92.0).
 - 2026-12-07: G33 and V28 merged (3.106.0, 3.107.0).
+- 2026-12-09: G36 and M26 struck; H3 and H5 marked live (0.28, 2026-12-08), carried into round 8.
