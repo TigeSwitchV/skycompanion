@@ -232,4 +232,16 @@ class PricingTest {
 		assertEquals("Fine Ruby Gemstone", prices.bestSource(ruby));
 		assertEquals("Fine Ruby Gemstone", prices.automatic(ruby).source());
 	}
+
+	@Test
+	void itemsListNpcPriceWinsOverTheTableButNeverSellsUnsellables() {
+		Material topaz = MaterialRegistry.byKey("TOPAZ");
+		cfg.priceMode = PriceMode.NPC;
+		assertEquals(5.0, prices.perUnit(topaz), 1e-9); // table, raised 2026-10-29
+		// Flawless has no NPC price in the table, so a live one is ignored (NPCs never buy it).
+		prices.setLiveNpc(id -> id.equals("ROUGH_TOPAZ_GEM") ? 7.0 : id.equals("FLAWLESS_TOPAZ_GEM") ? 1e9 : 0);
+		assertEquals(7.0, prices.perUnit(topaz), 1e-9);
+		prices.setLiveNpc(id -> { throw new IllegalStateException(); });
+		assertEquals(5.0, prices.perUnit(topaz), 1e-9);
+	}
 }

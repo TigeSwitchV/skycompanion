@@ -24,9 +24,9 @@ Shipped items are struck through in the tables below.
 
 | State | Ideas |
 | --- | --- |
-| **Done** (merged and released) | H pack part 1: H1 mostly, H2 (0.27.3 strengths), H4, H6 (3.69.0). E20 Accessory Power per coin (3.72.0, then "AP to max" 3.75.0). G35 Loadout awareness (3.84.0), which also covers V26 (loadout on the tracker card) and the old M1 gear log. V25 Hypixel skill colours (3.87.0). G33 reader broke alert (3.106.0), V28 sparklines on every card (3.107.0) |
+| **Done** (merged and released) | H pack part 1: H1 mostly, H2 (0.27.3 strengths), H4, H6 (3.69.0). E20 Accessory Power per coin (3.72.0, then "AP to max" 3.75.0). G35 Loadout awareness (3.84.0), which also covers V26 (loadout on the tracker card) and the old M1 gear log. V25 Hypixel skill colours (3.87.0). G33 reader broke alert (3.106.0), V28 sparklines on every card (3.107.0). M26 gem value per block (4.0.0-beta.8) |
 | **Waiting for Hypixel** | H1 rest (Accessory Bag tab widget, Jacobus cost: need a capture), H3 Mining Remastered (0.28), H5 Pet Growth. Neither was live on the wiki changelog as of 2026-12-05 |
-| **Not started** | M25, M26, M27, E19, A16, A17, S19, S20, S21, S22, G34, V27 |
+| **Not started** | M25, M27, E19, A16, A17, S19, S20, S21, S22, G34, V27 |
 
 Also shipped since this list, not from it: Diana shards (3.70.0), Profit Tracker per skill + settings in six tabs + merged duplicate settings (3.77.0 to 3.81.0), SkyCompanion title/pause/options/loading screens (3.92.0). Open PRs not from this list: mining session names + method filter (PR 15), hitbox outlines (PR 16), real ping on the Server card (PR 18).
 
@@ -67,7 +67,7 @@ The next round is `FEATURE_IDEAS_7.md`.
 | ID | Idea | What it does | Size | Risk | Others |
 | --- | --- | --- | --- | --- | --- |
 | M25 | Mineshaft pity in our own log | Read the Glacite Tunnels pity counter (tab widget / Pity menu, 0 to 2,000), log portals per hour and pity used per portal, "about N minutes to a guaranteed portal" at your current rate. Display only, no portal finding | S | None | SkyHanni shows the live counter; nobody logs it over time |
-| M26 | Gem value per block after the economy change | Rough gem NPC prices went up (4 to 6) and block strengths down in 0.27.3. Re-rank gems by coins per second of mining (value / break time) using your speed, for What to Mine | S | None | None |
+| ~~M26~~ | ~~Gem value per block after the economy change~~ **Done 4.0.0-beta.8 (prices were 3 to 4/5/6 by gem, not 4 to 6)** | Rough gem NPC prices went up (4 to 6) and block strengths down in 0.27.3. Re-rank gems by coins per second of mining (value / break time) using your speed, for What to Mine | S | None | None |
 | M27 | Glacite cold cost | Log time spent with Cold below your resistance (mining speed -0.5% per point) per Glacite session, and coins/hr lost to it | S | None | None, but low value |
 
 ## Economy

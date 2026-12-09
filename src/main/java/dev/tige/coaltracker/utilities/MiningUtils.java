@@ -28,7 +28,7 @@ public final class MiningUtils {
 	private static final Pattern NO_MANA = Pattern.compile("^Not enough mana! \\(Costs ([\\d,]+) mana\\)$");
 	private static final Pattern ON_COOLDOWN = Pattern.compile("^Your Pickaxe ability is on cooldown for (\\d+)s\\.$");
 	private static final Pattern FUEL = Pattern.compile("([\\d,.]+[kKmM]?)/([\\d,.]+[kKmM]?) Drill Fuel");
-	private static final Pattern TAB_STAT = Pattern.compile("^(Mining Speed|Mining Fortune|Pristine): ([\\d,.]+)$");
+	private static final Pattern TAB_STAT = Pattern.compile("^(Mining Speed|Mining Fortune|Gemstone Fortune|Pristine): ([\\d,.]+)$");
 	private static final Pattern TAB_ABILITY = Pattern.compile("^(.+): (Available|\\d+s|\\d+m ?\\d*s?)$");
 	private static final Pattern TAB_FORGE_READY = Pattern.compile("^\\d+\\) (.+): Ready!$");
 	private static final Pattern TAB_TIMER = Pattern.compile("^(.+?): ((?:in )?\\d+[dhms](?: ?\\d+[dhms])*)\\s*$");

@@ -55,6 +55,8 @@ public final class SessionManager {
 	public java.util.function.DoubleSupplier bazaarTaxPercent = () -> 0;
 	/** When Bazaar prices were last fetched (epoch ms), 0 if never. */
 	public java.util.function.LongSupplier pricesFetchedAt = () -> 0;
+	/** NPC coins per base unit (items list first, then the table; M26). Defaults to the table. */
+	public java.util.function.ToDoubleFunction<Material> npcPerUnitOf = Material::npcPerUnit;
 	/** Name of the route being followed right now, or null. Used as the session's mining method. */
 	public java.util.function.Supplier<String> followingRoute = () -> null;
 	/** Random ids; replaceable in tests. */
@@ -422,7 +424,7 @@ public final class SessionManager {
 			mo.addProperty("unitsEstimated", 0);
 			mo.addProperty("pricePerUnit", s.coinsByMaterial[m.index] / s.units[m.index]);
 			mo.addProperty("priceSource", priceSourceOf.apply(m));
-			mo.addProperty("npcValue", s.units[m.index] * m.npcPerUnit());
+			mo.addProperty("npcValue", s.units[m.index] * npcPerUnitOf.applyAsDouble(m));
 			materials.add(m.key, mo);
 		}
 		o.add("materials", materials);

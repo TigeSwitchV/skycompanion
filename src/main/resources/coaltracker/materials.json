@@ -235,19 +235,19 @@
           "id": "ROUGH_AMBER_GEM",
           "name": "Rough Amber Gemstone",
           "units": 1,
-          "npc": 3
+          "npc": 4
         },
         {
           "id": "FLAWED_AMBER_GEM",
           "name": "Flawed Amber Gemstone",
           "units": 80,
-          "npc": 240
+          "npc": 320
         },
         {
           "id": "FINE_AMBER_GEM",
           "name": "Fine Amber Gemstone",
           "units": 6400,
-          "npc": 19200
+          "npc": 25600
         },
         {
           "id": "FLAWLESS_AMBER_GEM",
@@ -272,19 +272,19 @@
           "id": "ROUGH_SAPPHIRE_GEM",
           "name": "Rough Sapphire Gemstone",
           "units": 1,
-          "npc": 3
+          "npc": 4
         },
         {
           "id": "FLAWED_SAPPHIRE_GEM",
           "name": "Flawed Sapphire Gemstone",
           "units": 80,
-          "npc": 240
+          "npc": 320
         },
         {
           "id": "FINE_SAPPHIRE_GEM",
           "name": "Fine Sapphire Gemstone",
           "units": 6400,
-          "npc": 19200
+          "npc": 25600
         },
         {
           "id": "FLAWLESS_SAPPHIRE_GEM",
@@ -309,19 +309,19 @@
           "id": "ROUGH_JADE_GEM",
           "name": "Rough Jade Gemstone",
           "units": 1,
-          "npc": 3
+          "npc": 4
         },
         {
           "id": "FLAWED_JADE_GEM",
           "name": "Flawed Jade Gemstone",
           "units": 80,
-          "npc": 240
+          "npc": 320
         },
         {
           "id": "FINE_JADE_GEM",
           "name": "Fine Jade Gemstone",
           "units": 6400,
-          "npc": 19200
+          "npc": 25600
         },
         {
           "id": "FLAWLESS_JADE_GEM",
@@ -346,19 +346,19 @@
           "id": "ROUGH_AMETHYST_GEM",
           "name": "Rough Amethyst Gemstone",
           "units": 1,
-          "npc": 3
+          "npc": 4
         },
         {
           "id": "FLAWED_AMETHYST_GEM",
           "name": "Flawed Amethyst Gemstone",
           "units": 80,
-          "npc": 240
+          "npc": 320
         },
         {
           "id": "FINE_AMETHYST_GEM",
           "name": "Fine Amethyst Gemstone",
           "units": 6400,
-          "npc": 19200
+          "npc": 25600
         },
         {
           "id": "FLAWLESS_AMETHYST_GEM",
@@ -383,19 +383,19 @@
           "id": "ROUGH_TOPAZ_GEM",
           "name": "Rough Topaz Gemstone",
           "units": 1,
-          "npc": 3
+          "npc": 5
         },
         {
           "id": "FLAWED_TOPAZ_GEM",
           "name": "Flawed Topaz Gemstone",
           "units": 80,
-          "npc": 240
+          "npc": 400
         },
         {
           "id": "FINE_TOPAZ_GEM",
           "name": "Fine Topaz Gemstone",
           "units": 6400,
-          "npc": 19200
+          "npc": 32000
         },
         {
           "id": "FLAWLESS_TOPAZ_GEM",
@@ -420,19 +420,19 @@
           "id": "ROUGH_JASPER_GEM",
           "name": "Rough Jasper Gemstone",
           "units": 1,
-          "npc": 4
+          "npc": 6
         },
         {
           "id": "FLAWED_JASPER_GEM",
           "name": "Flawed Jasper Gemstone",
           "units": 80,
-          "npc": 320
+          "npc": 480
         },
         {
           "id": "FINE_JASPER_GEM",
           "name": "Fine Jasper Gemstone",
           "units": 6400,
-          "npc": 25600
+          "npc": 38400
         },
         {
           "id": "FLAWLESS_JASPER_GEM",
@@ -457,19 +457,19 @@
           "id": "ROUGH_OPAL_GEM",
           "name": "Rough Opal Gemstone",
           "units": 1,
-          "npc": 3
+          "npc": 4
         },
         {
           "id": "FLAWED_OPAL_GEM",
           "name": "Flawed Opal Gemstone",
           "units": 80,
-          "npc": 240
+          "npc": 320
         },
         {
           "id": "FINE_OPAL_GEM",
           "name": "Fine Opal Gemstone",
           "units": 6400,
-          "npc": 19200
+          "npc": 25600
         },
         {
           "id": "FLAWLESS_OPAL_GEM",
@@ -494,19 +494,19 @@
           "id": "ROUGH_AQUAMARINE_GEM",
           "name": "Rough Aquamarine Gemstone",
           "units": 1,
-          "npc": 4
+          "npc": 6
         },
         {
           "id": "FLAWED_AQUAMARINE_GEM",
           "name": "Flawed Aquamarine Gemstone",
           "units": 80,
-          "npc": 320
+          "npc": 480
         },
         {
           "id": "FINE_AQUAMARINE_GEM",
           "name": "Fine Aquamarine Gemstone",
           "units": 6400,
-          "npc": 25600
+          "npc": 38400
         },
         {
           "id": "FLAWLESS_AQUAMARINE_GEM",
@@ -531,19 +531,19 @@
           "id": "ROUGH_CITRINE_GEM",
           "name": "Rough Citrine Gemstone",
           "units": 1,
-          "npc": 4
+          "npc": 6
         },
         {
           "id": "FLAWED_CITRINE_GEM",
           "name": "Flawed Citrine Gemstone",
           "units": 80,
-          "npc": 320
+          "npc": 480
         },
         {
           "id": "FINE_CITRINE_GEM",
           "name": "Fine Citrine Gemstone",
           "units": 6400,
-          "npc": 25600
+          "npc": 38400
         },
         {
           "id": "FLAWLESS_CITRINE_GEM",
@@ -568,19 +568,19 @@
           "id": "ROUGH_ONYX_GEM",
           "name": "Rough Onyx Gemstone",
           "units": 1,
-          "npc": 4
+          "npc": 6
         },
         {
           "id": "FLAWED_ONYX_GEM",
           "name": "Flawed Onyx Gemstone",
           "units": 80,
-          "npc": 320
+          "npc": 480
         },
         {
           "id": "FINE_ONYX_GEM",
           "name": "Fine Onyx Gemstone",
           "units": 6400,
-          "npc": 25600
+          "npc": 38400
         },
         {
           "id": "FLAWLESS_ONYX_GEM",
@@ -605,19 +605,19 @@
           "id": "ROUGH_PERIDOT_GEM",
           "name": "Rough Peridot Gemstone",
           "units": 1,
-          "npc": 4
+          "npc": 6
         },
         {
           "id": "FLAWED_PERIDOT_GEM",
           "name": "Flawed Peridot Gemstone",
           "units": 80,
-          "npc": 320
+          "npc": 480
         },
         {
           "id": "FINE_PERIDOT_GEM",
           "name": "Fine Peridot Gemstone",
           "units": 6400,
-          "npc": 25600
+          "npc": 38400
         },
         {
           "id": "FLAWLESS_PERIDOT_GEM",

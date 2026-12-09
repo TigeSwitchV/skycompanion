@@ -405,13 +405,17 @@ public final class Preview {
 					"SLUDGE_JUICE", new dev.tige.coaltracker.economy.BazaarPrices.Quote(1_500, 1_700), "JUNGLE_HEART", new dev.tige.coaltracker.economy.BazaarPrices.Quote(9_000, 9_500),
 					"GOBLIN_EGG", new dev.tige.coaltracker.economy.BazaarPrices.Quote(2_000, 2_300)), now);
 		}
-		if (page == Pages.Page.BREAK_TICKS) { // example readings (not saved: the preview never closes the dashboard normally)
+		if (page == Pages.Page.BREAK_TICKS || page == Pages.Page.MINE_NOW) { // example readings (not saved: the preview never closes the dashboard normally)
 			dev.tige.coaltracker.profile.AccountSnapshot s = new dev.tige.coaltracker.profile.AccountSnapshot();
 			long now = System.currentTimeMillis();
 			s.tickSpeed = 8444; s.tickSpeedAt = now - 120_000; s.tickSpeedTool = "Gemstone Drill";
 			s.professionalLevel = 140; s.professionalSpeed = 750; s.strongArmLevel = 100; s.strongArmSpeed = 500; s.hotmAt = now - 3_600_000;
 			s.flowStateLevel = 3; s.flowStateAt = now;
 			dev.tige.coaltracker.core.Mod.cfg.account.put(dev.tige.coaltracker.core.Mod.PROFILE.currentId() == null ? "" : dev.tige.coaltracker.core.Mod.PROFILE.currentId(), s);
+			// M26 gem value: example tab stats (made up) and NPC prices only.
+			dev.tige.coaltracker.core.Mod.UTILS.onTabLines(java.util.List.of("Mining Speed: 8,444", "Mining Fortune: 412", "Gemstone Fortune: 180", "Pristine: 9.4"), now);
+			dev.tige.coaltracker.core.Mod.cfg.priceMode = dev.tige.coaltracker.config.Config.PriceMode.NPC;
+			if (dev.tige.coaltracker.core.Mod.PRICES.bazaar.fetchedAt() == 0) dev.tige.coaltracker.core.Mod.PRICES.bazaar.set(java.util.Map.of(), now);
 		}
 		final Pages.Page start = page;
 		mc.gui.setScreen(new DashboardScreen(start) {

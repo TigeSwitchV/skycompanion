@@ -45,7 +45,7 @@ public final class GearSampler {
 		if (tool != null && !tool.isBlank()) heldTool = tool;
 	}
 
-	static double read(Map<String, String> tab, String key) {
+	public static double read(Map<String, String> tab, String key) {
 		String v = tab == null ? null : tab.get(key);
 		if (v == null) return Double.NaN;
 		try {

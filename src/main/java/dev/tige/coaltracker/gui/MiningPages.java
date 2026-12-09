@@ -203,8 +203,8 @@ public final class MiningPages {
 			names.add(f.name() + ", sell offer (" + String.format("%.2f", q.buy() * keep / f.units()) + ")");
 			keys.add(PriceManager.choiceKey(PriceMode.SELL_OFFER, f));
 		}
-		if (m.npcPerUnit() > 0) {
-			names.add("NPC (" + String.format("%.2f", m.npcPerUnit()) + ")");
+		if (Mod.PRICES.npcPerUnit(m) > 0) {
+			names.add("NPC (" + String.format("%.2f", Mod.PRICES.npcPerUnit(m)) + ")");
 			keys.add("NPC");
 		}
 		String cur = Mod.PRICES.fixedChoice(m);
@@ -401,11 +401,57 @@ public final class MiningPages {
 			}
 		}
 		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Gem value per block"));
+		gemValueRows(rows, snap, Integer.MAX_VALUE);
+		rows.add(new Row.Gap());
 		rows.add(new Row.Note("Speed: tab list + Professional (gems) + Strong Arm (metals) + full Flow State.", Theme.MUTED));
 		rows.add(new Row.Note("Next tick: extra speed for one tick less. 4 ticks is the minimum before instant.", Theme.MUTED));
 		rows.add(new Row.Note("Not added: Front Loaded, pets, Mining Speed Boost.", Theme.MUTED));
 		rows.add(new Row.Note("Block strengths: SkyHanni repo, matching the wiki.", Theme.MUTED));
 		return rows;
+	}
+
+	/**
+	 * Gem value per block (idea M26, 4.0.0-beta.8, decisions GV1 to GV6): every gem ranked by coins
+	 * per hour of nothing but breaking, with the Break Ticks speed, the tab list's fortune and
+	 * Pristine, and today's price under the player's selling methods. An estimate: it is shown
+	 * beside What to Mine's measured ranking, never inside it.
+	 */
+	static void gemValueRows(List<Row> rows, dev.tige.coaltracker.profile.AccountSnapshot snap, int limit) {
+		double speed = snap == null ? -1 : snap.tickSpeed;
+		double prof = snap == null ? -1 : snap.professionalSpeed;
+		double arm = snap == null ? -1 : snap.strongArmSpeed;
+		int flowLevel = snap == null ? -1 : snap.flowStateLevel;
+		dev.tige.coaltracker.ticks.BreakTicks.Bonus bonus = new dev.tige.coaltracker.ticks.BreakTicks.Bonus(prof, arm,
+				dev.tige.coaltracker.ticks.BreakTicks.flowStateMax(flowLevel));
+		java.util.Map<String, String> tab = Mod.UTILS.tabStats();
+		double mf = dev.tige.coaltracker.upgrade.GearSampler.read(tab, "Mining Fortune");
+		double gf = dev.tige.coaltracker.upgrade.GearSampler.read(tab, "Gemstone Fortune");
+		double pristine = dev.tige.coaltracker.upgrade.GearSampler.read(tab, "Pristine");
+		double fortune = Double.isNaN(mf) && Double.isNaN(gf) ? Double.NaN : (Double.isNaN(mf) ? 0 : mf) + (Double.isNaN(gf) ? 0 : gf);
+		List<dev.tige.coaltracker.ticks.GemValue.Line> lines = dev.tige.coaltracker.ticks.GemValue.ranked(speed, bonus, fortune, pristine, key -> {
+			dev.tige.coaltracker.data.Material m = dev.tige.coaltracker.data.MaterialRegistry.byKey(key);
+			return m == null ? 0 : Mod.PRICES.perUnit(m);
+		});
+
+		float[] edges = {0.42f, 0.60f, 0.78f, 1f}; // cell i is right-aligned at edges[i-1]
+		rows.add(new Row.Table(new String[]{"Gem", "Per Rough", "Per block", "Break", "Coins/hr"}, edges, true));
+		int shown = 0;
+		for (dev.tige.coaltracker.ticks.GemValue.Line l : lines) {
+			if (shown++ >= limit) break;
+			int t = l.ticks().ticks();
+			String brk = t < 0 ? "§7?" : t == 1 ? "§ainstant" : String.format("%.2fs", l.ticks().seconds());
+			String perHour = Double.isNaN(l.perHour()) ? "§7?" : (shown == 1 ? "§a" : "§f") + TextUtil.fmt(l.perHour());
+			rows.add(new Row.Table(new String[]{"§f" + shown + ". " + l.name(), l.price() > 0 ? String.format("%.2f", l.price()) : "§7?",
+					Double.isNaN(l.perBlock()) ? "§7?" : TextUtil.fmt(l.perBlock()), brk, perHour}, edges, false));
+		}
+		String fortuneText = Double.isNaN(fortune) ? "no fortune in the tab list (counted as 0)"
+				: "fortune " + whole(fortune) + (Double.isNaN(gf) ? " (Mining Fortune only; add Gemstone Fortune to the tab list Stats widget)" : " (Mining + Gemstone Fortune)");
+		String pristineText = Double.isNaN(pristine) ? "no Pristine in the tab list (counted as 0)" : "Pristine " + String.format("%.1f", pristine);
+		rows.add(new Row.Note("Per block: 4 Rough (3 to 5) x fortune x Pristine, " + fortuneText + ", " + pristineText + ".", Theme.MUTED));
+		rows.add(new Row.Note("Only breaking time counts: walking, finding a vein and regrowth are not, so real rates are lower. Fortune and Pristine never change the order.", Theme.MUTED));
+		rows.add(new Row.Note("Prices: today's, with your selling methods (" + Mod.priceLabel() + " unless a gem has its own). NPC prices follow Hypixel's items list.", Theme.MUTED));
+		if (speed <= 0) rows.add(new Row.Note("No Mining Speed read yet: hold your drill for a few seconds without mining to rank by time.", Theme.BAD));
 	}
 
 	static void upgradeMethodRows(List<Row> rows, dev.tige.coaltracker.upgrade.UpgradeMath.Baseline b, boolean gems) {

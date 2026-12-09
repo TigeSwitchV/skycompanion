@@ -1029,3 +1029,11 @@ Status: built, compiles, unit tests pass (`ResetsTest`). Not yet checked in game
 - Home card "Resets" (add it from the Home page's card list) and a Resets block on the Calendar page: daily reset (midnight US Eastern), Booster Cookie end (when the tab list gives its time), election over (Late Spring 27), soonest first.
 - Not included: free Rift infusion and Experimentation Table charges (per-player timers, need a capture), Bits payouts (dropped).
 - In-game check: add the Resets card on Home, compare the daily reset with the Dailies card and the cookie time with the Cookie card.
+
+## Gem value per block, M26 (mod 4.0.0-beta.8, 2026-12-09)
+
+Status: built, compiles, unit tests pass (`GemValueTest`, new `PricingTest` case, 749 tests in all). Checked in the preview client (Break Ticks, What to Mine). Not yet checked in game. Decisions GV1 to GV6.
+- Break Ticks page: new "Gem value per block" table, all 12 gems ranked by coins per hour of pure breaking (price per Rough, coins per block, break time). What to Mine: the top 5 under "Gems by breaking speed (estimate, not your sessions)", below the measured ranking.
+- Fix: rough gem NPC prices in `materials.json` were from before Hypixel's 2026-10-29 raise; now Ruby 3, Amber/Amethyst/Jade/Opal/Sapphire 4, Topaz 5, Jasper and the Glacite gems 6. NPC prices now follow Hypixel's items list when it is downloaded.
+- Reader: the tab list Stats widget's "Gemstone Fortune" line is read (text unconfirmed; same format as Mining Fortune assumed).
+- In-game check: add Gemstone Fortune to the tab list Stats widget, hold the drill a few seconds, open Break Ticks and compare the fortune line with your stats; set Ruby to NPC and check the Profit Tracker value of a Rough Topaz is 5.
