@@ -12,7 +12,6 @@ import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -39,7 +38,6 @@ public final class Spotify {
 	private Spotify() {}
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final HttpClient HTTP = dev.tige.coaltracker.core.Net.HTTP;
 	private static final ScheduledExecutorService EXEC = Executors.newSingleThreadScheduledExecutor(r -> {
 		Thread t = new Thread(r, "coaltracker-spotify");
 		t.setDaemon(true);
@@ -280,7 +278,7 @@ public final class Spotify {
 				.header("Content-Type", "application/x-www-form-urlencoded")
 				.POST(HttpRequest.BodyPublishers.ofString(Pkce.form(form)))
 				.build();
-		return HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+		return dev.tige.coaltracker.core.Net.send(req, HttpResponse.BodyHandlers.ofString());
 	}
 
 	private static void takeTokens(String body) {
@@ -333,7 +331,7 @@ public final class Spotify {
 				.timeout(Duration.ofSeconds(10))
 				.header("Authorization", "Bearer " + accessToken)
 				.GET().build();
-		return HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+		return dev.tige.coaltracker.core.Net.send(req, HttpResponse.BodyHandlers.ofString());
 	}
 
 	private static void loop() {
@@ -427,8 +425,6 @@ public final class Spotify {
 			}
 		});
 	}
-
-	static HttpClient http() { return HTTP; }
 
 	/** Development preview only (-Dcoaltracker.preview=SPOTIFY): an example song, nothing is fetched. */
 	public static void preview(NowPlaying np) { current = np; }

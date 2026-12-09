@@ -8,7 +8,6 @@ import dev.tige.coaltracker.core.Mod;
 
 import java.net.URI;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -33,7 +32,6 @@ public final class CwService {
 	static final long RETRY_MS = 10 * 60_000L;
 	public static final long AUTO_SYNC_MS = 6 * 3_600_000L;
 
-	private final HttpClient http = dev.tige.coaltracker.core.Net.HTTP;
 	private final AtomicBoolean ratesInFlight = new AtomicBoolean(false), syncInFlight = new AtomicBoolean(false);
 	private final java.util.Queue<Runnable> onGameThread = new java.util.concurrent.ConcurrentLinkedQueue<>();
 	private final PowderWatch powder = new PowderWatch();
@@ -205,7 +203,7 @@ public final class CwService {
 	private void get(String url, Result result) {
 		HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20))
 				.header("User-Agent", "coaltracker-mod").GET().build();
-		http.sendAsync(req, HttpResponse.BodyHandlers.ofString()).whenComplete((resp, err) -> {
+		dev.tige.coaltracker.core.Net.sendAsync(req, HttpResponse.BodyHandlers.ofString()).whenComplete((resp, err) -> {
 			if (err != null) result.accept(null, "site not reachable");
 			else if (resp.statusCode() != 200) result.accept(null, "site answered " + resp.statusCode());
 			else result.accept(resp.body(), null);

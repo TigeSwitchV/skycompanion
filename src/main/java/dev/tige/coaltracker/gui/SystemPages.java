@@ -81,6 +81,17 @@ public final class SystemPages {
 			}
 			rows.add(new Row.Note("Usually a Hypixel update changed the text. It clears by itself once the reader matches again.", Theme.MUTED));
 		}
+		// Web hosts this run (4.0.0-beta.9, RL2): everything the mod talked to, and anything it refused.
+		List<dev.tige.coaltracker.core.NetLog.Entry> hosts = dev.tige.coaltracker.core.Net.LOG.entries();
+		rows.add(new Row.Title("Web hosts this run (" + hosts.size() + ")"));
+		if (hosts.isEmpty()) rows.add(new Row.Note("Nothing contacted yet this run.", Theme.DIM));
+		for (var h : hosts) {
+			if (h.refused > 0) rows.add(new Row.Note(h.host + "  §crefused " + h.refused + "x§r  ·  " + h.reason + ", last "
+					+ dev.tige.coaltracker.health.Health.when(h.lastAt), Theme.BAD));
+			else rows.add(new Row.Note(h.host + "  ·  " + h.sent + (h.sent == 1 ? " request" : " requests") + ", last "
+					+ dev.tige.coaltracker.health.Health.when(h.lastAt), Theme.TEXT));
+		}
+		rows.add(new Row.Note("The mod only contacts hosts on its built-in list (Hypixel public data, NEU/SkyHanni repos, Coleweight, Spotify and Discord when set up) and refuses anything else.", Theme.MUTED));
 		// Tick steps (3.117.0, RT4): side features paused after repeated errors, core steps that keep failing.
 		List<dev.tige.coaltracker.health.StepBook.Step> steps = dev.tige.coaltracker.health.TickGuard.BOOK.steps();
 		if (!steps.isEmpty()) {

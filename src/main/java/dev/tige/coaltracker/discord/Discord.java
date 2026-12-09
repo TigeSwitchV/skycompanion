@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -44,7 +43,6 @@ public final class Discord {
 	private static final Gson GSON = new GsonBuilder().create();
 	private static final int MAX_PENDING = 25;
 	private static final long BOOT = System.currentTimeMillis();
-	private static final HttpClient HTTP = dev.tige.coaltracker.core.Net.HTTP;
 	private static final ExecutorService NET = Executors.newSingleThreadExecutor(r -> {
 		Thread t = new Thread(r, "coaltracker-discord");
 		t.setDaemon(true);
@@ -306,7 +304,7 @@ public final class Discord {
 				b.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(msg), StandardCharsets.UTF_8));
 			}
 			HttpRequest req = b.build();
-			HttpResponse<String> res = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+			HttpResponse<String> res = dev.tige.coaltracker.core.Net.send(req, HttpResponse.BodyHandlers.ofString());
 			int code = res.statusCode();
 			if (code >= 200 && code < 300) return new Sent(Result.OK, code, 0);
 			if (code == 429) {

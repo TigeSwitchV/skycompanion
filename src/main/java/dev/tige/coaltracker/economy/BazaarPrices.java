@@ -9,7 +9,6 @@ import dev.tige.coaltracker.data.Material;
 import dev.tige.coaltracker.data.MaterialRegistry;
 
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
@@ -44,7 +43,6 @@ public final class BazaarPrices {
 	 */
 	public record Volume(long sellWeek, long buyWeek) {}
 
-	private final HttpClient http = dev.tige.coaltracker.core.Net.HTTP;
 	private final AtomicBoolean inFlight = new AtomicBoolean(false);
 	private volatile long lastAttemptAt = 0;
 	private volatile boolean lastAttemptOk = false;
@@ -95,7 +93,7 @@ public final class BazaarPrices {
 				.timeout(Duration.ofSeconds(15))
 				.header("User-Agent", "coaltracker-mod")
 				.GET().build();
-		http.sendAsync(req, HttpResponse.BodyHandlers.ofString()).whenComplete((resp, err) -> {
+		dev.tige.coaltracker.core.Net.sendAsync(req, HttpResponse.BodyHandlers.ofString()).whenComplete((resp, err) -> {
 			try {
 				if (err != null || resp.statusCode() != 200) {
 					lastAttemptOk = false;

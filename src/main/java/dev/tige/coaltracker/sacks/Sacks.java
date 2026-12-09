@@ -25,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
@@ -58,7 +57,6 @@ public final class Sacks {
 	private static final AtomicBoolean fetching = new AtomicBoolean(false);
 	private static volatile String lastError = "";
 	private static Path indexFile, storeFile;
-	private static final HttpClient HTTP = dev.tige.coaltracker.core.Net.HTTP;
 
 	private static Screen lastScreen;
 	private static int ticksOpen;
@@ -233,7 +231,7 @@ public final class Sacks {
 			try {
 				HttpRequest req = HttpRequest.newBuilder(URI.create(ITEMS_URL)).timeout(Duration.ofSeconds(30))
 						.header("User-Agent", "coaltracker-mod").GET().build();
-				HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+				HttpResponse<String> resp = dev.tige.coaltracker.core.Net.send(req, HttpResponse.BodyHandlers.ofString());
 				if (resp.statusCode() != 200) throw new IllegalStateException("HTTP " + resp.statusCode());
 				ItemIndex fresh = ItemIndex.fromHypixel(resp.body(), System.currentTimeMillis());
 				index = fresh;
