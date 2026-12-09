@@ -105,6 +105,9 @@ final class DashboardChrome {
 		boolean clip = s.navMax() > 0;
 		if (clip) g.enableScissor(s.x0 + 1, s.navTop(), s.x0 + Theme.NAV_WIDTH, s.navBottom());
 		boolean overNav = my >= s.navTop() && my < s.navBottom();
+		Pages.Group skillGroup = Pages.skillFilter();
+		dev.tige.coaltracker.data.Activity skill = skillGroup == null ? null : skillGroup.activity;
+		boolean dots = NewDots.on();
 		Pages.Group group = null;
 		for (Pages.Page p : Pages.visiblePages()) {
 			if (p.group != group) {
@@ -127,6 +130,9 @@ final class DashboardChrome {
 				tx += box + 4;
 			}
 			Ui.text(g, p.title, tx, ny + (s.navRow - 9) / 2f, on || hover ? Theme.TEXT : Theme.MUTED, on ? Weight.SEMIBOLD : Weight.REGULAR);
+			// NV3: the open page clears its dot; others show one at the row's end while they have new entries.
+			if (on) NewDots.seen(p, skill);
+			else if (dots && NewDots.BOOK.shows(p, skill)) Paint.circle(g, s.x0 + Theme.NAV_WIDTH - 15, ny + (s.navRow - 1) / 2f, 2.5f, Theme.ACCENT);
 			ny += s.navRow;
 		}
 		if (clip) {

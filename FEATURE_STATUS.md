@@ -1045,3 +1045,8 @@ Status: built, compiles, unit tests pass (`RuleGuardTest`, checked by adding for
 - At run time: every web request goes through `Net`, which refuses hosts and Hypixel paths not on the list. Feature Health lists every host contacted this run and how often, and any refused.
 - In-game check: open Feature Health after a few minutes on SkyBlock; "Web hosts this run" should show api.hypixel.net (and others you use, such as ninjune.dev, Spotify, Discord) and nothing refused.
 
+
+## New-data dots, NV3 (mod 4.0.0-beta.10, 2026-12-09)
+
+Status: built, compiles, unit tests pass (`NewDotsTest`, 6 tests). Decisions ND1 to ND5. Not yet seen in game.
+- In-game check: get a rare drop, finish a session, collect a forge or catch a trophy fish with the dashboard closed; open the dashboard and the page's sidebar row should have a small accent dot that goes when you open the page. Restart the game in between to check the dot stays.

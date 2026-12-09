@@ -167,6 +167,7 @@ public final class RareDrops {
 		DebugCapture.log("drops", d.rarity() + " " + d.count() + "x " + d.item() + " mf " + d.magicFind() + " act " + e.activity
 				+ " value " + e.value + " since " + e.since + " " + DropLog.unit(e.activity));
 		save();
+		dev.tige.coaltracker.gui.NewDots.mark(dev.tige.coaltracker.gui.Pages.Page.RARE_DROPS, e.activity); // NV3
 		notice(e);
 		if (Mod.cfg.rareDropScreenshot && e.value >= Mod.cfg.rareDropScreenshotMin) screenshotPending = true;
 		return true;

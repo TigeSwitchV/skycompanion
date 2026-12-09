@@ -123,6 +123,7 @@ public final class Forge {
 			DebugCapture.log("forge", "slots " + slots);
 			save();
 		}
+		if (!done.isEmpty()) dev.tige.coaltracker.gui.NewDots.mark(dev.tige.coaltracker.gui.Pages.Page.FORGE_LEDGER, (dev.tige.coaltracker.data.Activity) null); // NV3
 		if (Mod.cfg.forgeChat) for (ForgeBook.Entry e : done) notices.add(collectLine(e));
 	}
 

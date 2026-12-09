@@ -103,6 +103,7 @@ public final class FishingLuck {
 				synchronized (BOOK) {
 					first = BOOK.onTrophy(p, t.fish(), TrophyFish.Tier.of(t.tier()), now);
 				}
+				dev.tige.coaltracker.gui.NewDots.mark(dev.tige.coaltracker.gui.Pages.Page.TROPHY_FISH, (dev.tige.coaltracker.data.Activity) null); // NV3
 				if (first && Mod.cfg.luckChat) {
 					String f = TrophyFish.canonical(t.fish());
 					TrophyFish.Tier tier = TrophyFish.Tier.of(t.tier());
