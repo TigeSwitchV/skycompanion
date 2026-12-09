@@ -1050,3 +1050,8 @@ Status: built, compiles, unit tests pass (`RuleGuardTest`, checked by adding for
 
 Status: built, compiles, unit tests pass (`NewDotsTest`, 6 tests). Decisions ND1 to ND5. Not yet seen in game.
 - In-game check: get a rare drop, finish a session, collect a forge or catch a trophy fish with the dashboard closed; open the dashboard and the page's sidebar row should have a small accent dot that goes when you open the page. Restart the game in between to check the dot stays.
+
+## Keyboard and Back, NV1 (mod 4.0.0-beta.11, 2026-12-09)
+
+Status: built, compiles, unit tests pass (`NavHistoryTest`, 4 tests). Decisions KB1 to KB5. Not yet seen in game.
+- In-game check: open two or three pages, then Alt+Left, Backspace and the mouse back button should step back (with the skill and scroll you had), Alt+Right / mouse forward step forward again, the arrow left of the page title goes back. Arrows, Page Up / Down, Home / End scroll; Ctrl+Up / Down change page; 1 to 6 change Settings tabs. Typing in search must not trigger any of it.

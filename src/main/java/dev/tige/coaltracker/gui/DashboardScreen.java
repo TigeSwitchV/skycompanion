@@ -450,9 +450,74 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		};
 	}
 
+	// ---- Back and Forward (NV1, 4.0.0-beta.11) -----------------------------------------------------
+
+	/** One place in the dashboard: page, sidebar skill, Settings tab and how far it was scrolled. */
+	record Place(Pages.Page page, String skill, int tab, int scroll) {}
+
+	/** Kept while the game runs, so Back still works after closing and reopening the dashboard. */
+	static final NavHistory<Place> history = new NavHistory<>();
+
+	Place here() {
+		return new Place(page, Mod.cfg.menuSkill, SystemPages.settingsTab, scroll);
+	}
+
+	/** True when Back has somewhere to go (never during the first-run setup). */
+	boolean canBack() {
+		return page != Pages.Page.SETUP && history.canBack();
+	}
+
+	/** Alt+Left, the mouse back button, Backspace or the header arrow. */
+	void goBack() {
+		if (page == Pages.Page.SETUP) return;
+		// A page hidden since (a skill switched off) is skipped; only the first step records where you are.
+		Place to = history.back(here());
+		while (to != null && !Pages.visible(to.page())) to = history.back(null);
+		if (to != null) show(to);
+	}
+
+	/** Alt+Right or the mouse forward button. */
+	void goForward() {
+		if (page == Pages.Page.SETUP) return;
+		// A page hidden since (a skill switched off) is skipped; only the first step records where you are.
+		Place to = history.forward(here());
+		while (to != null && !Pages.visible(to.page())) to = history.forward(null);
+		if (to != null) show(to);
+	}
+
+	private void show(Place to) {
+		boolean skillChanged = !java.util.Objects.equals(to.skill(), Mod.cfg.menuSkill);
+		if (skillChanged) {
+			Mod.cfg.menuSkill = to.skill();
+			Mod.cfg.save();
+		}
+		SystemPages.settingsTab = to.tab();
+		pageShown();
+		page = to.page();
+		lastPage = page;
+		query = "";
+		searchFocused = false;
+		skillOpen = false;
+		drops.closeDrop();
+		Pages.opened(page);
+		if (skillChanged) init(); // the sidebar lists another skill's pages
+		else refresh();
+		scroll = Math.max(0, Math.min(to.scroll(), maxScroll()));
+	}
+
+	/** Ctrl+Down / Ctrl+Up: the next or previous page in the sidebar. */
+	private void stepPage(int dir) {
+		List<Pages.Page> list = Pages.visiblePages();
+		if (list.isEmpty() || page == Pages.Page.SETUP) return;
+		int i = list.indexOf(page);
+		int next = i < 0 ? 0 : Math.floorMod(i + dir, list.size());
+		openPage(list.get(next));
+	}
+
 	@Override
 	public void openPage(Pages.Page p) {
 		p = normalize(p);
+		if (p != page && page != Pages.Page.SETUP && p != Pages.Page.SETUP) history.visit(here());
 		if (p != page || searching()) pageShown();
 		page = p;
 		lastPage = p;
@@ -731,6 +796,12 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		return new int[]{sx, y0 + 6, ex, y0 + 22};
 	}
 
+	/** The Back arrow left of the page title (NV1): {x0, y0, x1, y1}. */
+	int[] backButton() {
+		int hx = contentX0(), hy = y0 + TOP_BAR;
+		return new int[]{hx - 3, hy + 3, hx + 13, hy + 19};
+	}
+
 	int[] closeButton() {
 		return new int[]{x1 - Theme.PAD - 16, y0 + 6, x1 - Theme.PAD, y0 + 22};
 	}
@@ -809,6 +880,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	private void pickSkill(int i) {
 		skillOpen = false;
 		if (i == skillIndex()) return;
+		if (page != Pages.Page.SETUP) history.visit(here());
 		Mod.cfg.menuSkill = skillValues[i];
 		Mod.cfg.save();
 		pageShown();
@@ -858,11 +930,23 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		g.fill(mainX + 1, hy, x1 - 1, hy + 1, Theme.LINE);
 		String title = searching() ? "Search" : headTitle;
 		String desc = searching() ? "Settings and pages matching your search." : headDesc;
-		Ui.text(g, title, hx, hy + 6, Theme.TEXT, Weight.SEMIBOLD, Ui.Size.MEDIUM);
+		// Back arrow (NV1): only while there is somewhere to go back to; the title moves right to make room.
+		int tx = hx;
+		if (canBack() && !searching()) {
+			int[] bk = backButton();
+			boolean hover = in(mx, my, bk[0], bk[1], bk[2], bk[3]);
+			if (hover) Paint.box(g, bk[0], bk[1], bk[2], bk[3], 3f, Theme.PANEL_HOVER);
+			int col = hover ? Theme.TEXT : Theme.MUTED;
+			float ax = bk[0] + 7.5f, ay = (bk[1] + bk[3]) / 2f;
+			Paint.line(g, ax + 2.5f, ay - 3.5f, ax - 1f, ay, 0.8f, col);
+			Paint.line(g, ax - 1f, ay, ax + 2.5f, ay + 3.5f, 0.8f, col);
+			tx = bk[2] + 4;
+		}
+		Ui.text(g, title, tx, hy + 6, Theme.TEXT, Weight.SEMIBOLD, Ui.Size.MEDIUM);
 		Ui.text(g, desc, hx, hy + 21, Theme.MUTED, Weight.REGULAR);
 		// Skill chip (3.77.0): which skill the page shows, in that skill's colour.
 		if (!searching() && headChip != null) {
-			int cx0 = hx + headTitleW + 8, cw = headChipW + 10;
+			int cx0 = tx + headTitleW + 8, cw = headChipW + 10;
 			Paint.box(g, cx0, hy + 6, cx0 + cw, hy + 17, 3f, Theme.alpha(headChipColor, 0x30));
 			Ui.text(g, headChip, cx0 + 5, hy + 7.5f, headChipColor, Weight.SEMIBOLD, Ui.Size.SMALL);
 		}
@@ -985,6 +1069,13 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
+		// Mouse back / forward side buttons (NV1).
+		if (e.button() == MOUSE_BACK || e.button() == MOUSE_FORWARD) {
+			if (drops.dropItem >= 0 || skillOpen || home.homePress != null || draggingIndex >= 0) return true;
+			if (e.button() == MOUSE_BACK) goBack();
+			else goForward();
+			return true;
+		}
 		if (e.button() != 0) return super.mouseClicked(e, doubleClick);
 		double mx = e.x(), my = e.y();
 		if (drops.dropItem >= 0) return drops.clickDrop(mx, my);
@@ -1001,6 +1092,12 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		int[] s = searchBox();
 		searchFocused = in(mx, my, s[0], s[1], s[2], s[3]);
 		if (searchFocused) return true;
+
+		int[] bk = backButton();
+		if (canBack() && !searching() && in(mx, my, bk[0], bk[1], bk[2], bk[3])) {
+			goBack();
+			return true;
+		}
 
 		int[] c = closeButton();
 		if (in(mx, my, c[0], c[1], c[2], c[3])) {
@@ -1182,7 +1279,59 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	}
 
 	static final int KEY_ESCAPE = 256, KEY_BACKSPACE = 259, KEY_F = 70;
-	static final int MOD_CONTROL = 2;
+	static final int KEY_RIGHT = 262, KEY_LEFT = 263, KEY_DOWN = 264, KEY_UP = 265;
+	static final int KEY_PAGE_UP = 266, KEY_PAGE_DOWN = 267, KEY_HOME = 268, KEY_END = 269, KEY_1 = 49;
+	static final int MOD_CONTROL = 2, MOD_ALT = 4;
+	/** GLFW mouse buttons 4 and 5, the side buttons most mice have. */
+	static final int MOUSE_BACK = 3, MOUSE_FORWARD = 4;
+	/** Pixels one arrow press scrolls, the same as one mouse wheel notch. */
+	static final int ARROW_STEP = 18;
+
+	/**
+	 * NV1 keys while nothing is typed into the search box and no list is open: Back / Forward, scrolling, the
+	 * next page and Settings tabs. Returns false for any other key. Only moves the dashboard; nothing reaches the game.
+	 */
+	private boolean navKey(int key, int mods) {
+		boolean ctrl = (mods & MOD_CONTROL) != 0, alt = (mods & MOD_ALT) != 0;
+		if (alt && key == KEY_LEFT || key == KEY_BACKSPACE && mods == 0 && !searching()) {
+			goBack();
+			return true;
+		}
+		if (alt && key == KEY_RIGHT) {
+			goForward();
+			return true;
+		}
+		if (ctrl && (key == KEY_UP || key == KEY_DOWN)) {
+			stepPage(key == KEY_DOWN ? 1 : -1);
+			return true;
+		}
+		if (ctrl || alt) return false;
+		int view = Math.max(ARROW_STEP, contentY1() - contentY0() - 2 * ARROW_STEP);
+		int to = switch (key) {
+			case KEY_UP -> scroll - ARROW_STEP;
+			case KEY_DOWN -> scroll + ARROW_STEP;
+			case KEY_PAGE_UP -> scroll - view;
+			case KEY_PAGE_DOWN -> scroll + view;
+			case KEY_HOME -> 0;
+			case KEY_END -> maxScroll();
+			default -> Integer.MIN_VALUE;
+		};
+		if (to != Integer.MIN_VALUE) {
+			scroll = Math.max(0, Math.min(maxScroll(), to));
+			return true;
+		}
+		int tab = key - KEY_1;
+		if (page == Pages.Page.SETTINGS && !searching() && tab >= 0 && tab < SystemPages.SETTINGS_TABS.size()) {
+			if (tab != SystemPages.settingsTab) {
+				SystemPages.settingsTab = tab;
+				scroll = 0;
+				pageShown();
+				refresh();
+			}
+			return true;
+		}
+		return false;
+	}
 
 	@Override
 	public boolean keyPressed(KeyEvent e) {
@@ -1221,6 +1370,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 				return true;
 			}
 		}
+		if (!searchFocused && navKey(e.key(), e.modifiers())) return true;
 		return super.keyPressed(e);
 	}
 

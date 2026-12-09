@@ -92,7 +92,7 @@ Replaces round 6's H3 and H5 (now live). Readers and tables only; nothing new is
 
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
-| NV1 | Keyboard and Back (top pick) | Back history (Alt+Left, mouse button 4, a Back arrow in the header), arrows / Page Up / Page Down to scroll and move in lists, Tab and Shift+Tab between controls, Enter to open, number keys 1-6 for Settings tabs | S |
+| ~~NV1~~ | ~~Keyboard and Back (top pick)~~ Done in 4.0.0-beta.11 | Back history (Alt+Left, mouse button 4, a Back arrow in the header), arrows / Page Up / Page Down to scroll and move in lists, Tab and Shift+Tab between controls, Enter to open, number keys 1-6 for Settings tabs | S |
 | NV2 | Pin pages to the top of the sidebar | Right-click a page to pin it; pinned pages sit above the skill sections. With over 50 pages most people use five | S |
 | NV3 | New-data dots | A small dot on a sidebar page when its data changed since you last opened it (new rare drop, new session, menu re-read). Clears when opened | S |
 | NV4 | Remember scroll and filters per page | Coming back to a page keeps its scroll, sort and filter instead of starting at the top | S |
