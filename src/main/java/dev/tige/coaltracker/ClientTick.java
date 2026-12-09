@@ -98,6 +98,9 @@ final class ClientTick {
 		TickGuard.core("tick.guard", "Paused feature notice", () -> {
 			if (mc.player == null) return;
 			for (String line : TickGuard.drainNotices()) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.PAUSED, line);
+			// DS1: once per start, after joining a world, if the save doctor moved a broken file aside.
+			String saves = dev.tige.coaltracker.backup.Backups.takeDoctorNotice();
+			if (saves != null) dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.SAVES, saves);
 		});
 	}
 

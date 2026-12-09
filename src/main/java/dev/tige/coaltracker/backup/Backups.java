@@ -28,6 +28,8 @@ public final class Backups {
 	private static volatile BackupCore.Result result;
 	private static volatile long refreshedAt;
 	private static volatile boolean busy;
+	private static volatile SaveDoctor.State doctor;
+	private static volatile boolean doctorNotice;
 
 	/** Called first thing in client init. */
 	public static void startup(Path gameDir, Path configDir, String modVersion) {
@@ -40,9 +42,26 @@ public final class Backups {
 			if (r != null) {
 				if (r.ok()) Mod.LOG.info("Backup restore: {}", r.message());
 				else Mod.LOG.warn("Backup restore: {}", r.message());
+				// A save doctor restore closes its findings.
+				if (r.ok() && r.only() != null) SaveDoctor.resolve(dirs.backups(), r.only());
 			}
 		} catch (Exception e) {
 			Mod.LOG.warn("Backup restore failed; the game continues without it", e);
+		}
+		// DS1: check every save before anything loads, and move broken ones aside instead of letting their
+		// owners write an empty file over them. Startup thread on purpose, like the restore above.
+		try {
+			SaveDoctor.State s = SaveDoctor.run(dirs, System.currentTimeMillis(), zone);
+			doctor = s;
+			if (s.newThisStart() > 0) {
+				doctorNotice = true;
+				for (SaveDoctor.Finding f : s.findings()) {
+					if (f.at() == s.checkedAt()) Mod.LOG.warn("Save doctor: {} was {}; moved it to {}/{}", f.file(), f.problem(), BackupCore.DIR_NAME, f.movedTo());
+				}
+			}
+			Mod.LOG.info("Save doctor checked {} files in {} ms, {} broken", s.checked(), s.tookMs(), s.newThisStart());
+		} catch (Exception e) {
+			Mod.LOG.warn("Save doctor failed; the game continues without it", e);
 		}
 		// Audit A9 (3.62.0): the zip is made on the IO thread, not during game start. It is queued before
 		// any save, so it still holds the files exactly as they were when the game started.
@@ -63,6 +82,49 @@ public final class Backups {
 			}
 		});
 		refresh();
+	}
+
+	/** What the save doctor found at this start (null before it ran). Open findings include earlier starts'. */
+	public static SaveDoctor.State doctor() {
+		return doctor;
+	}
+
+	/** The toast text for files found broken at this start, once; null when there is nothing to say. */
+	public static String takeDoctorNotice() {
+		if (!doctorNotice) return null;
+		doctorNotice = false;
+		SaveDoctor.State s = doctor;
+		if (s == null || s.newThisStart() == 0) return null;
+		return s.newThisStart() == 1 ? "A save file was broken and moved aside. See Backups." : s.newThisStart() + " save files were broken and moved aside. See Backups.";
+	}
+
+	/** Restores one broken file from its pinned backup on the next game start. */
+	public static void restoreFinding(SaveDoctor.Finding f, java.util.function.Consumer<String> done) {
+		if (dirs == null || f.goodBackup() == null) return;
+		IoThread.run(() -> {
+			try {
+				BackupCore.stageFileRestore(dirs.backups(), dirs.backups().resolve(f.goodBackup()), List.of(f.file()), System.currentTimeMillis());
+				done.accept("Restore set. Close the game and start it again to apply it.");
+			} catch (Exception e) {
+				done.accept("Could not set the restore: " + e.getMessage());
+			} finally {
+				reload();
+			}
+		});
+	}
+
+	/** Forgets a finding: the broken copy stays in the broken folder, its backup is no longer pinned. */
+	public static void dismissFinding(SaveDoctor.Finding f, java.util.function.Consumer<String> done) {
+		if (dirs == null) return;
+		IoThread.run(() -> {
+			try {
+				SaveDoctor.resolve(dirs.backups(), List.of(f.file()));
+				doctor = SaveDoctor.read(dirs.backups());
+				done.accept("Dismissed. The broken copy is still in the broken folder.");
+			} catch (Exception e) {
+				done.accept("Could not dismiss it: " + e.getMessage());
+			}
+		});
 	}
 
 	public static Path folder() {

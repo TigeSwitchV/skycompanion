@@ -26,7 +26,7 @@ Shipped items are struck through in the tables below.
 | **Done** | RT1 PR checks (PR 22), UX1 first-run setup (3.111.0), CH1 skill table + CH3 slim CLAUDE.md + CH2 part 1 commands split (3.100.0), CH2 rest: dashboard and client tick split (3.115.0) |
 | **Left from the top 5** | RT2 what's new + check list (RT3 + RT4 done in 3.117.0 + loader 1.2.0) |
 | **Done since** | RT3 + RT4 (3.117.0, loader 1.2.0), PF1 art pack (4.0.0-beta.2), PF2 cost per feature (4.0.0-beta.3), DS3 odd session flag (4.0.0-beta.4) |
-| **Not started** | RT2, RT5, RT6, DS1, DS2, PF3, UX2 to UX6, CS1 to CS3, G37, E21, A18, S23, S24, V29 |
+| **Not started** | RT2, RT5, RT6, DS2, PF3, UX2 to UX6, CS1 to CS3, G37, E21, A18, S23, S24, V29 |
 
 Also merged since this list, not from it: storage pages in a fixed grid (3.113.0), hitbox outlines (3.114.0), real ping on the Server card (3.110.0), mining session names (3.108.0), Discord weekly chart fix (3.116.0). From round 6: G33 reader alert (3.106.0) and V28 sparklines (3.107.0).
 
@@ -78,7 +78,7 @@ These are the facts the ideas below are built on.
 
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
-| DS1 | Save doctor | On start, check every save file under `config/coaltracker/`. A file that doesn't parse is moved to `coaltracker-backups/broken/` with the date and a toast says so, instead of quietly being replaced by an empty one. Finishes the part of audit A6 that was skipped, without the risky config/state split | S to M |
+| ~~DS1~~ | ~~Save doctor~~ **Built 4.0.0-beta.6** | On start, check every save file under `config/coaltracker/`. A file that doesn't parse is moved to `coaltracker-backups/broken/` with the date and a toast says so, instead of quietly being replaced by an empty one. Finishes the part of audit A6 that was skipped, without the risky config/state split | S to M |
 | DS2 | Lifetime vs sessions check | Lifetime totals should equal the sum of the saved sessions (per skill and profile, after sessions you deleted). A line on Feature Health shows any gap and which item it is in. Both double counts found so far (sack compacting, Diana burrows) would have shown here | S |
 | ~~DS3~~ | ~~Odd session flag~~ **Done 4.0.0-beta.4** | Mark sessions with impossible numbers (coins/hr far above your best, active time longer than wall time, negative counts). They stay saved and visible but are left out of averages, ETAs, Coach and What to Mine until you say they're fine. Never deletes anything | S |
 

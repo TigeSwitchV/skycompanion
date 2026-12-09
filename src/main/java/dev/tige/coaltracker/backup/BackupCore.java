@@ -242,7 +242,10 @@ public final class BackupCore {
 	/** Deletes the oldest backups beyond the limits; returns how many were deleted. */
 	public static int prune(Path dir) {
 		int regular = 0, update = 0, restore = 0, imported = 0, deleted = 0;
+		// DS1: a backup holding the last good copy of a file the save doctor found broken is kept.
+		Set<String> pinned = SaveDoctor.pinned(dir);
 		for (Entry e : list(dir)) {
+			if (pinned.contains(e.name())) continue;
 			int n = e.reason().regular() ? ++regular : e.reason() == Reason.UPDATE ? ++update : e.reason() == Reason.IMPORT ? ++imported : ++restore;
 			int keep = e.reason().regular() ? KEEP_REGULAR : KEEP_SPECIAL;
 			if (n > keep) {
@@ -291,14 +294,37 @@ public final class BackupCore {
 
 	// ---- Restore ---------------------------------------------------------------------------------
 
-	public record Pending(String file, boolean lifetime, long requestedAt) {}
+	/**
+	 * A staged restore. {@code only} (DS1, 4.0.0-beta.6) limits it to these backup entries, for the save
+	 * doctor's "restore this file"; null restores the whole backup as before. Older versions ignore
+	 * {@code only}; {@code lifetime} is then true only when the lifetime file is in the list.
+	 */
+	public record Pending(String file, boolean lifetime, long requestedAt, List<String> only) {
+		public Pending(String file, boolean lifetime, long requestedAt) {
+			this(file, lifetime, requestedAt, null);
+		}
+	}
 
 	public static void stageRestore(Path dir, Path backup, boolean lifetime, long now) throws IOException {
+		stageRestore(dir, backup, lifetime, now, null);
+	}
+
+	/** Stages a restore of only these entries of a backup (the save doctor's restore). */
+	public static void stageFileRestore(Path dir, Path backup, List<String> entries, long now) throws IOException {
+		stageRestore(dir, backup, entries.contains(LIFETIME), now, List.copyOf(entries));
+	}
+
+	private static void stageRestore(Path dir, Path backup, boolean lifetime, long now, List<String> only) throws IOException {
 		if (read(backup) == null) throw new IOException("Not a readable backup: " + backup.getFileName());
 		JsonObject o = new JsonObject();
 		o.addProperty("file", backup.getFileName().toString());
 		o.addProperty("lifetime", lifetime);
 		o.addProperty("requestedAt", now);
+		if (only != null) {
+			com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+			for (String s : only) a.add(s);
+			o.add("only", a);
+		}
 		writeAtomic(dir.resolve(PENDING), GSON.toJson(o));
 	}
 
@@ -307,8 +333,13 @@ public final class BackupCore {
 			Path f = dir.resolve(PENDING);
 			if (!Files.exists(f)) return null;
 			JsonObject o = JsonParser.parseString(Files.readString(f)).getAsJsonObject();
+			List<String> only = null;
+			if (o.has("only") && o.get("only").isJsonArray()) {
+				only = new ArrayList<>();
+				for (var e : o.getAsJsonArray("only")) only.add(e.getAsString());
+			}
 			return new Pending(o.get("file").getAsString(), o.has("lifetime") && o.get("lifetime").getAsBoolean(),
-					o.has("requestedAt") ? o.get("requestedAt").getAsLong() : 0);
+					o.has("requestedAt") ? o.get("requestedAt").getAsLong() : 0, only);
 		} catch (Exception e) {
 			return null;
 		}
@@ -318,8 +349,12 @@ public final class BackupCore {
 		Files.deleteIfExists(dir.resolve(PENDING));
 	}
 
-	/** The outcome of a restore, shown on the Backups page after the restart. */
-	public record Result(boolean ok, String message, long at) {}
+	/** The outcome of a restore, shown on the Backups page after the restart. {@code only} echoes a file restore's entries. */
+	public record Result(boolean ok, String message, long at, List<String> only) {
+		public Result(boolean ok, String message, long at) {
+			this(ok, message, at, null);
+		}
+	}
 
 	/**
 	 * Applies a staged restore. Called at the very start of the game, before anything is loaded, so no
@@ -349,6 +384,7 @@ public final class BackupCore {
 					while (en.hasMoreElements()) {
 						ZipEntry e = en.nextElement();
 						if (e.isDirectory()) continue;
+						if (p.only() != null && !p.only().contains(e.getName())) continue;
 						Path target = target(d, e.getName(), p.lifetime());
 						if (target == null) continue;
 						Files.createDirectories(target.getParent());
@@ -368,8 +404,9 @@ public final class BackupCore {
 					if (m[1].equals(d.lifetime())) lifeDone = true;
 				}
 			}
-			r = new Result(true, "Restored " + restored + " files from " + p.file() + (lifeDone ? ", including lifetime totals" : ", lifetime totals left as they were")
-					+ ". Your saves from before the restore are in " + safety.getFileName() + ".", now);
+			r = new Result(true, "Restored " + restored + (restored == 1 ? " file" : " files") + " from " + p.file()
+					+ (lifeDone ? ", including lifetime totals" : ", lifetime totals left as they were")
+					+ ". Your saves from before the restore are in " + safety.getFileName() + ".", now, p.only());
 		} catch (Exception e) {
 			r = new Result(false, "Restore failed, nothing was changed: " + e.getMessage(), now);
 		}

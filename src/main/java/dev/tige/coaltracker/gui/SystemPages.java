@@ -195,6 +195,63 @@ public final class SystemPages {
 	static long restoreArmedAt = 0;
 	static volatile String backupMessage = "";
 
+	static String doctorArmed = null;
+	static long doctorArmedAt = 0;
+
+	/** Save doctor (DS1, 4.0.0-beta.6): what the start-up check found, with restore and dismiss per file. */
+	static void saveDoctorRows(List<Row> rows, long now) {
+		var doc = dev.tige.coaltracker.backup.Backups.doctor();
+		if (doc == null) return;
+		if (doc.findings().isEmpty()) {
+			rows.add(new Row.Note("Save doctor: all " + doc.checked() + " save files read fine at this start.", Theme.GOOD));
+			return;
+		}
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Broken save files"));
+		rows.add(new Row.Note("These files could not be read at game start. They were moved to the broken folder, not deleted, and the mod started those saves fresh.", Theme.BAD));
+		java.time.format.DateTimeFormatter f = java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm");
+		java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+		for (var x : doc.findings()) {
+			String name = dev.tige.coaltracker.backup.SaveDoctor.shortName(x.file());
+			rows.add(new Row.KeyValue(name.length() > 40 ? name.substring(0, 37) + "..." : name,
+					"found " + java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(x.at()), zone).format(f)));
+			rows.add(new Row.Note("Problem: " + x.problem(), Theme.MUTED));
+			List<Row.Button> b = new ArrayList<>();
+			if (x.goodBackup() != null) {
+				String when = java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(x.goodBackupAt()), zone).format(f);
+				boolean lifetime = x.file().equals(dev.tige.coaltracker.backup.BackupCore.LIFETIME);
+				rows.add(new Row.Note("A readable copy is in the backup of " + when + "; that backup is kept until you restore or dismiss this. Restoring puts that copy back"
+						+ (lifetime ? ", so lifetime totals go back to that backup's numbers (what you gained since is not added)." : " and replaces what was saved since."), Theme.MUTED));
+				boolean armed = x.file().equals(doctorArmed) && now - doctorArmedAt < 5000;
+				b.add(new Row.Button(armed ? "Click again to confirm" : "Restore from " + when, () -> {
+					if (x.file().equals(doctorArmed) && System.currentTimeMillis() - doctorArmedAt < 5000) {
+						doctorArmed = null;
+						backupMessage = "Setting the restore...";
+						dev.tige.coaltracker.backup.Backups.restoreFinding(x, m -> backupMessage = m);
+					} else {
+						doctorArmed = x.file();
+						doctorArmedAt = System.currentTimeMillis();
+					}
+				}));
+			} else {
+				rows.add(new Row.Note("No backup has a readable copy of this file.", Theme.MUTED));
+			}
+			b.add(new Row.Button("Dismiss", () -> dev.tige.coaltracker.backup.Backups.dismissFinding(x, m -> backupMessage = m)));
+			rows.add(new Row.Buttons(b));
+		}
+		java.nio.file.Path folder = dev.tige.coaltracker.backup.Backups.folder();
+		if (folder != null) rows.add(new Row.Buttons(List.of(new Row.Button("Open broken folder", () -> {
+			java.nio.file.Path broken = folder.resolve(dev.tige.coaltracker.backup.SaveDoctor.BROKEN_DIR);
+			try {
+				java.nio.file.Files.createDirectories(broken);
+				net.minecraft.util.Util.getPlatform().openUri(broken.toUri());
+			} catch (Exception e) {
+				backupMessage = "Could not open the folder: " + broken;
+			}
+		}))));
+		rows.add(new Row.Gap());
+	}
+
 	static List<Row> backups(long now) {
 		List<Row> rows = new ArrayList<>();
 		List<dev.tige.coaltracker.backup.BackupCore.Entry> all = dev.tige.coaltracker.backup.Backups.entries();
@@ -210,12 +267,15 @@ public final class SystemPages {
 				new Row.Card("Backups", String.valueOf(all.size()), Theme.TEXT),
 				new Row.Card("Disk space", backupSize(total), Theme.TEXT),
 				new Row.Card("Newest", all.isEmpty() ? "none" : backupAgo(now - all.get(0).createdAt()), all.isEmpty() ? Theme.WARN : Theme.GOOD))));
+		saveDoctorRows(rows, now);
 		if (result != null) {
 			rows.add(new Row.Note((result.ok() ? "Last restore: " : "") + result.message(), result.ok() ? Theme.GOOD : Theme.BAD));
 			rows.add(new Row.Buttons(List.of(new Row.Button("Dismiss", dev.tige.coaltracker.backup.Backups::dismissResult))));
 		}
 		if (pending != null) {
-			rows.add(new Row.Note("Restore waiting for the next game start: " + pending.file() + (pending.lifetime() ? " (including lifetime totals)" : " (lifetime totals kept)")
+			rows.add(new Row.Note("Restore waiting for the next game start: " + pending.file()
+					+ (pending.only() != null ? " (only " + String.join(", ", pending.only().stream().map(dev.tige.coaltracker.backup.SaveDoctor::shortName).toList()) + ")"
+					: pending.lifetime() ? " (including lifetime totals)" : " (lifetime totals kept)")
 					+ ". Close the game and start it again to apply it.", Theme.WARN));
 			rows.add(new Row.Buttons(List.of(new Row.Button("Cancel restore", () -> dev.tige.coaltracker.backup.Backups.cancelRestore(m -> backupMessage = m)))));
 		}
