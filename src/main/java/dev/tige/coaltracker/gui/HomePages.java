@@ -238,6 +238,14 @@ public final class HomePages {
 					var top = rank.get(0);
 					yield simple(c, top.label(), Theme.ACCENT, TextUtil.fmt(top.todayPerHour()) + "/h at today's prices");
 				}
+				case RESETS -> {
+					var list = dev.tige.coaltracker.calendar.Resets.upcoming(now, dev.tige.coaltracker.buffs.Buffs.BOOK.cookieLeft(now));
+					var first = list.get(0);
+					String sub = first.kind().label;
+					if (list.size() > 1) sub += " · then " + list.get(1).kind().label + " in " + dev.tige.coaltracker.calendar.EventCalendar.shortTime(list.get(1).at() - now);
+					long left = first.at() - now;
+					yield simple(c, dev.tige.coaltracker.calendar.EventCalendar.shortTime(left), left <= 3_600_000L ? Theme.WARN : Theme.TEXT, sub);
+				}
 			};
 		} catch (RuntimeException e) {
 			// A card must never break the page: show it empty instead.
@@ -264,6 +272,7 @@ public final class HomePages {
 			case SACKS -> simple(c, "212M", Theme.ACCENT, "14 sacks read");
 			case MINIONS -> simple(c, "5h 20m", Theme.TEXT, "Snow XI");
 			case MINE_NOW -> simple(c, "Ruby", Theme.ACCENT, "8.42M/h at today's prices");
+			case RESETS -> simple(c, "6h 48m", Theme.TEXT, "Daily reset · then Election over in 1d 2h");
 		};
 	}
 

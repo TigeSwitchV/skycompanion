@@ -1252,3 +1252,11 @@ Tige's pick of DS1 on 2026-12-08. Built on the recommended answers below; change
 - DS1-5: Each finding records the newest backup with a readable copy. That backup is pinned: `BackupCore.prune` skips it until the finding is restored or dismissed, so the good copy cannot age out of the 7-day rotation.
 - DS1-6: Restore from the Backups page stages a file-only restore (`restore-pending.json` gains `only`; older versions ignore it and would restore the whole backup, with `lifetime` true only when the lifetime file is listed). It applies on the next start with the usual pre-restore backup; the result's `only` closes the finding. Restoring puts that backup's copy back, so lifetime totals return to the backup's numbers (nothing is added; rule 3).
 - DS1-7: One toast per start (`ToastKind.SAVES`, at the end of the enum, its own Off / Toast / Toast + chat row) after joining a world, and a log line per file. Findings are kept in `coaltracker-backups/save-doctor.json` (not backed up, not a save).
+
+## Reset clock, idea G36 (mod 4.0.0-beta.7, 2026-12-09)
+
+Tige's pick of G36 on 2026-12-09. Built on the recommended scope; change here if Tige answers differently.
+- RC1: Only resets on a known clock time are listed: daily reset (midnight US Eastern, the same `DailyText.nextReset` the Dailies use), Booster Cookie end (`BuffBook.cookieLeft`, only when known) and Election over (the `SbEvent.ELECTION_OVER` day, Late Spring 27). Never an invented time (rule 3).
+- RC2: Not listed, unlike the idea text: the Experimentation Table has no 00:00 GMT reset (the wiki, read 2026-12-09, says each of its 3 charges comes back 24 h after use), the free Rift infusion is every 4 h on the player's own timer (up to 3 stored), and Bits payouts also depend on the player. These need a capture of their text before they can be shown; Bits are dropped.
+- RC3: Events on the SkyBlock calendar (Starlyn contest, Dark Auction, Jacob) stay on the Next event card and Coming up list; the reset list does not repeat them.
+- RC4: `calendar/Resets` is pure (`ResetsTest`). Shown as Home card `RESETS` (not in the default card set; added from the Home card list) and a Resets block on the Calendar page. No HUD card, no reminders, no setting.
