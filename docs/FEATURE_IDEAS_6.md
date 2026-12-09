@@ -26,7 +26,7 @@ Shipped items are struck through in the tables below.
 | --- | --- |
 | **Done** (merged and released) | H pack part 1: H1 mostly, H2 (0.27.3 strengths), H4, H6 (3.69.0). E20 Accessory Power per coin (3.72.0, then "AP to max" 3.75.0). G35 Loadout awareness (3.84.0), which also covers V26 (loadout on the tracker card) and the old M1 gear log. V25 Hypixel skill colours (3.87.0). G33 reader broke alert (3.106.0), V28 sparklines on every card (3.107.0) |
 | **Waiting for Hypixel** | H1 rest (Accessory Bag tab widget, Jacobus cost: need a capture), H3 Mining Remastered (0.28), H5 Pet Growth. Neither was live on the wiki changelog as of 2026-12-05 |
-| **Not started** | M25, M26, M27, E19, A16, A17, S19, S20, S21, S22, G34, G36, V27 |
+| **Not started** | M25, M26, M27, E19, A16, A17, S19, S20, S21, S22, G34, V27 |
 
 Also shipped since this list, not from it: Diana shards (3.70.0), Profit Tracker per skill + settings in six tabs + merged duplicate settings (3.77.0 to 3.81.0), SkyCompanion title/pause/options/loading screens (3.92.0). Open PRs not from this list: mining session names + method filter (PR 15), hitbox outlines (PR 16), real ping on the Server card (PR 18).
 
@@ -39,7 +39,7 @@ The next round is `FEATURE_IDEAS_7.md`.
 | 1 | ~~**H1 to H6 "Ready for 0.27.3 and 0.28" pack**~~ **Part 1 done 3.69.0** | Maintenance | M | 0.27.3 (Nov 17) rebuilt the Accessory Bag, renamed Magical Power, changed gem block strengths, moved compacting into sacks and reworked Magic Find. 0.28 "Mining Remastered" (on Alpha Dec 1-2, "bumped to 0.28") changes coal and pure ores, adds Copper, and makes mining speed use fractional ticks. Several of our readers and tables are now wrong or soon will be | Each mod patches its own |
 | 2 | ~~**G35 Loadout awareness**~~ **Done 3.84.0** | Functional | S to M | Loadouts (0.26) bundle armor, equipment, pet, HotM tree, power and tuning in one named slot. Tagging sessions with the loadout gives "coins/hr per loadout" (the long-wanted M1 gear log, almost free) and lets Wrong Gear check one name instead of every piece | None |
 | 3 | ~~**G33 "A reader broke" alert**~~ **Done 3.106.0** | Functional | S | Feature Health already counts matches per reader. After a Hypixel patch, a reader that matched every day and then stops is a strong sign. One toast ("Accessory Bag reader has not matched since Nov 17") turns silent breakage into a to-do | None |
-| 4 | **G36 Reset clock card** | Functional + visual | S | Real-time resets are scattered: midnight ET (dailies, commission bonus), Experimentation bonus 00:00 GMT, free Rift infusion every 4 h, next Bits payout (30 min), Agatha/Miria contest every SkyBlock day, election end. One card with the next few | SkyHanni has some timers, not one list |
+| 4 | ~~**G36 Reset clock card**~~ **Done 4.0.0-beta.7 (daily, cookie, election; Rift + Experiments wait for a capture)** | Functional + visual | S | Real-time resets are scattered: midnight ET (dailies, commission bonus), Experimentation bonus 00:00 GMT, free Rift infusion every 4 h, next Bits payout (30 min), Agatha/Miria contest every SkyBlock day, election end. One card with the next few | SkyHanni has some timers, not one list |
 | 5 | **A16 Patch impact report** | Analytics | S | We now know the dates of every 2026 patch. Coins/hr before and after each patch from your own sessions, per activity. 0.28 nerfs pure ores and Hypixel says Dwarven/Hollows are next, so this will matter for coal mining | None |
 
 **Quick wins** (S, no capture needed): H2, H3a, G36, A16, V25, E19.

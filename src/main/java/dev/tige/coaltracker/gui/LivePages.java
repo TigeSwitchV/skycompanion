@@ -401,6 +401,7 @@ public final class LivePages {
 				new Row.Card("Minister", known ? (office.minister() == null ? "?" : office.minister()) : "–", Theme.TEXT),
 				new Row.Card("Next reminder", nextFire == Long.MAX_VALUE ? "–" : dev.tige.coaltracker.calendar.EventCalendar.shortTime(nextFire - now), Theme.TEXT))));
 		if (!known) rows.add(new Row.Note("Mayor not read this term yet: join SkyBlock and the tab list shows it.", Theme.MUTED));
+		rows.addAll(resets(now));
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Coming up"));
 		float[] edges = {1f};
@@ -434,6 +435,20 @@ public final class LivePages {
 		}
 		rows.add(new Row.Note("Mining Fiesta, Mythological Ritual and Carnival run the whole term of their mayor, so they are listed above but have no reminder.", Theme.MUTED));
 		rows.add(new Row.Note("Times come from the SkyBlock clock, nothing is fetched. Mayor events count only while the tab list showed that mayor (or minister) this term; a \"?\" means it has not been read yet. Reminders show only while you are on SkyBlock.", Theme.MUTED));
+		return rows;
+	}
+
+	/** Reset clock block on the Calendar page (4.0.0-beta.7, idea G36). */
+	static List<Row> resets(long now) {
+		List<Row> rows = new ArrayList<>();
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Resets"));
+		float[] edges = {0.45f, 1f};
+		rows.add(new Row.Table(new String[]{"Reset", "What", "When"}, edges, true));
+		for (dev.tige.coaltracker.calendar.Resets.Reset r : dev.tige.coaltracker.calendar.Resets.upcoming(now, dev.tige.coaltracker.buffs.Buffs.BOOK.cookieLeft(now)))
+			rows.add(new Row.Table(new String[]{"§f" + r.kind().label, "§7" + r.kind().note,
+					"§7in " + dev.tige.coaltracker.calendar.EventCalendar.shortTime(r.at() - now) + " §8" + dev.tige.coaltracker.calendar.EventCalendar.localTime(r.at(), now)}, edges, false));
+		rows.add(new Row.Note("The daily reset is midnight US Eastern. The cookie line shows once the tab list gives its time left. The free Rift infusion and Experimentation Table charges run on your own timers, so they are not listed yet.", Theme.MUTED));
 		return rows;
 	}
 

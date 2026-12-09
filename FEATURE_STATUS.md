@@ -1022,3 +1022,10 @@ Status: built, compiles, unit tests pass (`OddSessionsTest`, 730 tests in all). 
 Status: built, compiles, unit tests pass (`SaveDoctorTest`, 738 tests in all). Not yet checked in game. Decisions DS1-1 to DS1-7.
 - At start, before saves load: empty or invalid save files are moved to `coaltracker-backups/broken/`, the newest backup with a good copy is kept from pruning, a toast says so, and the Backups page offers a one-file restore or Dismiss.
 - In-game check: put `{"broken` in a copy of a small save (for example `dailies.json`), start the game, and look for the toast and the Backups page entry; restore it and restart.
+
+## Reset clock, G36 (mod 4.0.0-beta.7, 2026-12-09)
+
+Status: built, compiles, unit tests pass (`ResetsTest`). Not yet checked in game. Decisions RC1 to RC4.
+- Home card "Resets" (add it from the Home page's card list) and a Resets block on the Calendar page: daily reset (midnight US Eastern), Booster Cookie end (when the tab list gives its time), election over (Late Spring 27), soonest first.
+- Not included: free Rift infusion and Experimentation Table charges (per-player timers, need a capture), Bits payouts (dropped).
+- In-game check: add the Resets card on Home, compare the daily reset with the Dailies card and the cookie time with the Cookie card.

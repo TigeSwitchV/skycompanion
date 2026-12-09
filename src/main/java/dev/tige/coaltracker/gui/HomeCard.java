@@ -20,7 +20,8 @@ public enum HomeCard {
 	MAYOR("Mayor", Pages.Page.CALENDAR, "bell", "The mayor and minister in office."),
 	SACKS("Sacks worth", Pages.Page.SACKS, "bundle", "What your sacks are worth, from the last time you opened each one."),
 	MINIONS("Next minion full", Pages.Page.MINIONS, "hopper", "Which minion fills up first, and when."),
-	MINE_NOW("Best to mine", Pages.Page.MINE_NOW, "amethyst_shard", "What you have mined that pays most per hour at today's prices.");
+	MINE_NOW("Best to mine", Pages.Page.MINE_NOW, "amethyst_shard", "What you have mined that pays most per hour at today's prices."),
+	RESETS("Resets", Pages.Page.CALENDAR, "daylight_detector", "The next daily reset, Booster Cookie end and election, soonest first.");
 
 	public final String title;
 	public final Pages.Page page;
