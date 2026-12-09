@@ -190,6 +190,9 @@ public class CoalTrackerClient implements ClientModInitializer {
 		Mod.sessions.priceSourceOf = m -> Mod.PRICES.modeFor(m).name();
 		Mod.sessions.bazaarTaxPercent = () -> Mod.cfg.bazaarTaxPercent;
 		Mod.sessions.pricesFetchedAt = Mod.PRICES.bazaar::fetchedAt;
+		// M26: NPC prices from the items list already downloaded for sacks (no new request).
+		Mod.PRICES.setLiveNpc(id -> dev.tige.coaltracker.sacks.Sacks.index().npc(id));
+		Mod.sessions.npcPerUnitOf = Mod.PRICES::npcPerUnit;
 		Mod.sessions.followingRoute = () -> Mod.ROUTES.following() == null ? null : Mod.ROUTES.following().name;
 		// Sessions left "in progress" by a crash are marked interrupted before anything new is saved.
 		((SessionStorage) Mod.sessionSink).recoverInterrupted();

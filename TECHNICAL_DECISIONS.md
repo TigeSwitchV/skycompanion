@@ -1260,3 +1260,13 @@ Tige's pick of G36 on 2026-12-09. Built on the recommended scope; change here if
 - RC2: Not listed, unlike the idea text: the Experimentation Table has no 00:00 GMT reset (the wiki, read 2026-12-09, says each of its 3 charges comes back 24 h after use), the free Rift infusion is every 4 h on the player's own timer (up to 3 stored), and Bits payouts also depend on the player. These need a capture of their text before they can be shown; Bits are dropped.
 - RC3: Events on the SkyBlock calendar (Starlyn contest, Dark Auction, Jacob) stay on the Next event card and Coming up list; the reset list does not repeat them.
 - RC4: `calendar/Resets` is pure (`ResetsTest`). Shown as Home card `RESETS` (not in the default card set; added from the Home card list) and a Resets block on the Calendar page. No HUD card, no reminders, no setting.
+
+## Gem value per block, idea M26 (mod 4.0.0-beta.8, 2026-12-09)
+
+Tige's pick of M26 on 2026-12-09. Built on the recommended scope; change here if Tige answers differently. Facts from the wiki Gemstone, Gemstone Fortune and Mining Fortune pages, read 2026-12-09.
+- GV1: Breaking-time value is an estimate (no walking, vein finding or the 5-minute regrowth), so it is never mixed into What to Mine's measured ranking: it is its own table on Break Ticks (all gems) and a separate, labelled top-5 block under What to Mine.
+- GV2: NPC prices per form come from Hypixel's public items list the mod already downloads for sacks (`Sacks.index().npc`, no new request), falling back to `materials.json`. Only forms with a table NPC price above 0 can use it, so nothing the table never sells to an NPC starts selling. `PriceManager.npcPerUnit(Material)` is the one place; the session file's `npcValue` uses it too.
+- GV3: The table's rough gem NPC prices are corrected to the 2026-10-29 values (Ruby 3; Amber, Amethyst, Jade, Opal, Sapphire 4; Topaz 5; Jasper, Aquamarine, Citrine, Onyx, Peridot 6), Flawed x80 and Fine x6400 as before. The idea text's "4 to 6" was only the Glacite gems.
+- GV4: Rough per block = 4 (3 to 5) x (1 + (Mining Fortune + Gemstone Fortune) / 100) x (1 + Pristine% x 79), priced per Rough with `PriceManager.perUnit` (selling methods, sells-as and the Rough/Flawed skip all apply). Missing stats count as 0 and the page says so.
+- GV5: Fortune and Pristine scale every gem alike, so they never change the order; the ranking is price per Rough divided by break ticks from `BreakTicks` (tab speed + Professional + full Flow State). Without a speed the gems rank by coins per block; unpriced gems go last.
+- GV6: `ticks/GemValue` is pure (`GemValueTest`). No HUD card, no setting, no Home card, no website page in this version.

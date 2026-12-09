@@ -53,6 +53,32 @@ public final class PriceManager {
 		return own != null ? own : cfg.priceMode;
 	}
 
+	/**
+	 * NPC sell price per item id from Hypixel's public items list that the mod already downloads
+	 * (M26, decision GV2), 0 when unknown. Set at client start; tests leave it empty.
+	 */
+	private volatile java.util.function.ToDoubleFunction<String> liveNpc = id -> 0;
+
+	public void setLiveNpc(java.util.function.ToDoubleFunction<String> source) {
+		liveNpc = source == null ? id -> 0 : source;
+	}
+
+	/**
+	 * Best NPC coins per base unit: the items list's price for each form when it has one, else
+	 * the bundled table (so Hypixel's NPC price changes, such as the gem raise of 2026-10-29, apply
+	 * without a mod update). Forms the table never sells to an NPC (price 0, e.g. Hard Stone) stay unsold.
+	 */
+	public double npcPerUnit(Material m) {
+		double best = 0;
+		for (ItemForm f : m.forms) {
+			if (f.npc() <= 0) continue;
+			double live = 0;
+			try { live = liveNpc.applyAsDouble(f.id()); } catch (RuntimeException ignored) {}
+			best = Math.max(best, (live > 0 ? live : f.npc()) / f.units());
+		}
+		return best;
+	}
+
 	/** Coins per base unit under the material's selling method. */
 	public double perUnit(Material m) {
 		return chosen(m).perUnit();
@@ -95,7 +121,7 @@ public final class PriceManager {
 	public Valuation fixed(Material m) {
 		String key = fixedChoice(m);
 		if (key == null || key.isBlank()) return null;
-		if (key.equals("NPC")) return new Valuation(m.npcPerUnit(), "NPC", PriceMode.NPC);
+		if (key.equals("NPC")) return new Valuation(npcPerUnit(m), "NPC", PriceMode.NPC);
 		int colon = key.indexOf(':');
 		if (colon < 0) return null;
 		PriceMode mode;
@@ -139,7 +165,7 @@ public final class PriceManager {
 				if (v.source() != null) return v;
 			}
 		}
-		double npc = m.npcPerUnit();
+		double npc = npcPerUnit(m);
 		if (mode == PriceMode.NPC) return new Valuation(npc, "NPC", mode);
 		return bazaarBest(m, mode, 0, npc, "NPC");
 	}

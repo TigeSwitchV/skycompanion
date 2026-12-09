@@ -295,6 +295,7 @@ public final class MoneyPages {
 		rows.add(new Row.Gap());
 		if (rank.isEmpty()) {
 			rows.add(new Row.Note("No mining sessions of " + cfg.mineNowMinMinutes + " minutes or more saved on this profile yet.", Theme.MUTED));
+			gemEstimate(rows);
 			return rows;
 		}
 		var top = rank.get(0);
@@ -334,7 +335,16 @@ public final class MoneyPages {
 		if (few) rows.add(new Row.Note("* fewer than 3 sessions: one lucky or bad session moves this a lot.", Theme.MUTED));
 		if (unpriced) rows.add(new Row.Note("! something it drops has no price today, so it counts at the value it had when mined.", Theme.MUTED));
 		rows.add(new Row.Note("Your rates come from your gear and buffs when you mined it, so an upgrade since then is not counted. Events (Mining Fiesta, Sky Mall) in those sessions are, so a group mined mostly during an event can look better than it usually is.", Theme.MUTED));
+		gemEstimate(rows);
 		return rows;
+	}
+
+	/** M26 (decision GV1): gems by breaking speed, kept apart from the measured ranking above and labelled an estimate. */
+	private static void gemEstimate(List<Row> rows) {
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Gems by breaking speed (estimate, not your sessions)"));
+		MiningPages.gemValueRows(rows, dev.tige.coaltracker.profile.AccountReader.peek(Mod.cfg, Mod.PROFILE.currentId()), 5);
+		rows.add(new Row.Note("All 12 gems are on the Break Ticks page.", Theme.MUTED));
 	}
 
 	static List<String> labelsOf(List<Integer> values, java.util.function.IntFunction<String> label) {
