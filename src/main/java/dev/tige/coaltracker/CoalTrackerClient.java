@@ -78,6 +78,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		dev.tige.coaltracker.dailies.Dailies.init(dataDir);
 		dev.tige.coaltracker.pets.Pets.init(dataDir);
 		dev.tige.coaltracker.drops.RareDrops.init(dataDir);
+		dev.tige.coaltracker.gui.NewDots.init(dataDir);
 		dev.tige.coaltracker.forge.Forge.init(dataDir);
 		dev.tige.coaltracker.calendar.EventCalendar.init(dataDir);
 		dev.tige.coaltracker.mayor.Mayors.init(dataDir);
@@ -200,6 +201,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		// Session recap (2.17.0): straight to chat when you stopped the session or it idled out while you
 		// were there; a session ended by leaving is shown as "Last session" the next time you join.
 		Mod.sessions.onFinished = (record, seen) -> {
+			dev.tige.coaltracker.gui.NewDots.mark(dev.tige.coaltracker.gui.Pages.Page.HISTORY, record.has("activity") ? record.get("activity").getAsString() : null); // NV3
 			dev.tige.coaltracker.discord.Discord.onSessionFinished(record); // Discord summary (3.35.0)
 			if (!seen || !Mod.cfg.recapInChat) return;
 			net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();

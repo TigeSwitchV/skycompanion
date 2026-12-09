@@ -1281,3 +1281,12 @@ Tige's pick of RL1 + RL2 on 2026-12-09. Tige kept route waypoints' "Show through
 - RG5: `Net`'s client is private; every request goes through `Net.send` / `Net.sendAsync`, which refuse an address `NetRules` does not allow (a `Net.Refused` IOException, a log line) before anything is sent. Redirects followed by the client are not re-checked (GitHub archive downloads redirect to codeload.github.com).
 - RG6: `core/NetLog` counts requests and refusals per host for this run (memory only, never saved or sent; host names only, never full addresses, since a webhook link is a secret). Feature Health shows "Web hosts this run": refused hosts first in red with the reason, then each host with its request count and last time.
 
+
+## New-data dots, idea NV3 (mod 4.0.0-beta.10, 2026-12-09)
+
+Tige's pick of NV3 on 2026-12-09; "Log pages only" chosen on the scope card.
+- ND1: Only log pages get a dot: Rare Drops (a new drop), History (a session saved as finished), Dungeon Runs (a run started), Forge Ledger (a forge collected), Trophy Fish (a trophy fish caught). Live pages change every second and menu pages (Storage, Sacks, Accessories, Minions) change right after the player saw the menu, so a dot there would say nothing.
+- ND2: Rare Drops and History follow the sidebar skill, so their dots are per skill: a fishing drop shows a dot under All and Fishing, not under Mining. Opening the page under a skill clears that skill only; under All it clears every skill. Drops outside a skill ("other") show only under All.
+- ND3: The open page clears its own dot (checked while the sidebar draws, int operations only, no allocation); a new entry while the page is open never shows a dot.
+- ND4: Dots survive a restart in `config/coaltracker/new-data.json` (page names and skill keys, written on the IO thread only when the marks change). Switch "New-data dots" in Settings > General > Look, on by default.
+- ND5: The dot is a 2.5 px circle in `Theme.ACCENT` at the right end of the row. No count, no dot on the skill drop-down or section titles.

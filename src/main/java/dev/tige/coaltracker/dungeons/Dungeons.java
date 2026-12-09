@@ -192,6 +192,7 @@ public final class Dungeons {
 		Minecraft mc = Minecraft.getInstance();
 		invAtStart = mc.player == null ? null : inventory(mc.player.getInventory());
 		sackUsed.clear();
+		dev.tige.coaltracker.gui.NewDots.mark(dev.tige.coaltracker.gui.Pages.Page.DUNGEON_RUNS, (dev.tige.coaltracker.data.Activity) null); // NV3: the run is on the page from its start
 		DungeonRun r = Mod.DUNGEONS.current();
 		DebugCapture.log("dungeons", "entered " + (r == null || r.floor == null ? "?" : r.floor.key()));
 	}
