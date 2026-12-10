@@ -87,15 +87,19 @@ public final class MiningPages {
 		if (scope.kind() == ProfitScope.Kind.NONE) return rows;
 		String sign = st.profit() < 0 ? "-" : "";
 		int pc = st.profit() < 0 ? Theme.BAD : Theme.GOOD;
+		// AC2: Shift over a coin number shows where it comes from.
+		String said = ProfitPages.scopeText(scope, System.currentTimeMillis());
+		boolean live = scope.kind() == ProfitScope.Kind.RUNNING;
+		Row.Source total = Sources.coins(st, said, false, live), rate = Sources.coins(st, said, true, live);
 		rows.add(new Row.Cards(List.of(
-				new Row.Card("Coins earned", TextUtil.fmt(st.coins), Theme.ACCENT),
+				new Row.Card("Coins earned", TextUtil.fmt(st.coins), Theme.ACCENT).from(total),
 				new Row.Card("Expenses", TextUtil.fmt(st.expenses), st.expenses > 0 ? Theme.BAD : Theme.MUTED),
-				new Row.Card("Profit", sign + TextUtil.fmt(Math.abs(st.profit())), pc),
-				new Row.Card("Profit per hour", sign + TextUtil.fmt(st.perHour(Math.abs(st.profit()))), pc))));
+				new Row.Card("Profit", sign + TextUtil.fmt(Math.abs(st.profit())), pc).from(total),
+				new Row.Card("Profit per hour", sign + TextUtil.fmt(st.perHour(Math.abs(st.profit()))), pc).from(rate))));
 		long items = 0;
 		for (long u : st.units) items += u;
 		rows.add(new Row.Cards(List.of(
-				new Row.Card("Coins per hour", TextUtil.fmt(st.perHour(st.coins)), Theme.ACCENT),
+				new Row.Card("Coins per hour", TextUtil.fmt(st.perHour(st.coins)), Theme.ACCENT).from(rate),
 				new Row.Card("Items per hour", TextUtil.fmt(st.perHour(items)), Theme.TEXT),
 				new Row.Card("Active time", TextUtil.time(st.activeMs), Theme.TEXT))));
 		boolean running = scope.kind() == ProfitScope.Kind.RUNNING;
@@ -157,7 +161,7 @@ public final class MiningPages {
 					String.format("%.2f", Mod.PRICES.value(m, PriceMode.INSTASELL).perUnit()),
 					String.format("%.2f", Mod.PRICES.value(m, PriceMode.SELL_OFFER).perUnit()),
 					String.format("%.2f", Mod.PRICES.value(m, PriceMode.NPC).perUnit()),
-					(best.mode() == Mod.PRICES.modeFor(m) ? "§a" : "§e") + modeName(best.mode())}, cols, false));
+					(best.mode() == Mod.PRICES.modeFor(m) ? "§a" : "§e") + modeName(best.mode())}, cols, false).from(Sources.price(m)));
 		}
 		for (Material m : priced) rows.add(sellAsDropdown(m));
 		for (Material m : priced) {
@@ -167,7 +171,7 @@ public final class MiningPages {
 					+ "), never NPC. /skycompanion sellas any " + m.label + " to undo.", Theme.MUTED));
 		}
 		rows.add(new Row.Note(priceNote(), priceNoteColor()));
-		rows.add(new Row.Note("Coins are valued when collected. Yellow in the Best column means another method pays more than yours.", Theme.MUTED));
+		rows.add(new Row.Note("Coins are valued when collected. Yellow in the Best column means another method pays more than yours. Hold Shift over a number to see where it comes from.", Theme.MUTED));
 		rows.add(new Row.Gap());
 		ProfitPages.expenseRows(rows);
 		return rows;

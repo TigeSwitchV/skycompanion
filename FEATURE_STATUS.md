@@ -1055,3 +1055,8 @@ Status: built, compiles, unit tests pass (`NewDotsTest`, 6 tests). Decisions ND1
 
 Status: built, compiles, unit tests pass (`NavHistoryTest`, 4 tests). Decisions KB1 to KB5. Not yet seen in game.
 - In-game check: open two or three pages, then Alt+Left, Backspace and the mouse back button should step back (with the skill and scroll you had), Alt+Right / mouse forward step forward again, the arrow left of the page title goes back. Arrows, Page Up / Down, Home / End scroll; Ctrl+Up / Down change page; 1 to 6 change Settings tabs. Typing in search must not trigger any of it.
+
+## Where does this number come from, AC2 (mod 4.0.0-beta.12, 2026-12-10)
+
+Status: built, compiles, unit tests pass (`NumberSourceTest`, 8 tests; `PagesTest.coinNumbersExplainWhereTheyComeFrom`). Decisions NS1 to NS6. Built on the recommended scope answers; not yet seen in game.
+- In-game check: on the Profit Tracker, hold Shift over "Coins earned", "Coins per hour" and a row of the by-skill or selling-methods table: a tooltip should list what is counted, the price age, items by inventory / sacks / stash and the top 5 items with earned-each and today-each prices. Also try Home "Coins per hour" and "Coins today", Mining Analytics "Average of last N" and a History row, and a What to Mine row. Without Shift nothing new should appear.

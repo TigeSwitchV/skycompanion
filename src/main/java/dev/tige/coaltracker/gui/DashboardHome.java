@@ -89,6 +89,7 @@ final class DashboardHome {
 			}
 			boolean hover = !dragging && inContent && in(mx, my, x, ty, x + homeTileW, ty + HOME_TILE_H);
 			drawTile(g, t, x, ty, hover, hover && in(mx, my, x + homeTileW - 17, ty + 3, x + homeTileW - 3, ty + 17), false);
+			if (hover && t.source() != null) s.tipSource = t.source();
 		}
 		if (held != null) {
 			float fx = mx - grabX, fy = my - grabY;

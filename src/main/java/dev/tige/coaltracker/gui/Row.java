@@ -16,7 +16,19 @@ public sealed interface Row {
 		public int height() { return 16; }
 	}
 
-	record Card(String label, String value, int color) {}
+	/**
+	 * Where a number comes from (AC2, 4.0.0-beta.12): tooltip lines, built only while the player holds Shift
+	 * over the number, so a page that is merely shown builds nothing extra. Null: the number has none yet.
+	 */
+	@FunctionalInterface
+	interface Source extends java.util.function.Supplier<List<String>> {}
+
+	record Card(String label, String value, int color, Source source) {
+		public Card(String label, String value, int color) { this(label, value, color, null); }
+
+		/** This card with a "where does this number come from" tooltip (AC2). */
+		public Card from(Source s) { return new Card(label, value, color, s); }
+	}
 
 	/** A strip of up to four big-number tiles. */
 	record Cards(List<Card> cards) implements Row {
@@ -24,13 +36,21 @@ public sealed interface Row {
 	}
 
 	/** Label on the left, value on the right. */
-	record KeyValue(String key, String value) implements Row {
+	record KeyValue(String key, String value, Source source) implements Row {
+		public KeyValue(String key, String value) { this(key, value, null); }
+
 		public int height() { return 12; }
+
+		public KeyValue from(Source s) { return new KeyValue(key, value, s); }
 	}
 
 	/** A table line. The first cell is left-aligned, the others right-aligned at the given fractions of the width. */
-	record Table(String[] cells, float[] rightEdges, boolean header) implements Row {
+	record Table(String[] cells, float[] rightEdges, boolean header, Source source) implements Row {
+		public Table(String[] cells, float[] rightEdges, boolean header) { this(cells, rightEdges, header, null); }
+
 		public int height() { return 12; }
+
+		public Table from(Source s) { return new Table(cells, rightEdges, header, s); }
 	}
 
 	/** A labelled bar made of coloured parts (fractions of the full width, summing to at most 1). */
@@ -103,8 +123,12 @@ public sealed interface Row {
 	}
 
 	/** A table line that can be clicked, shown highlighted when it is the chosen one. */
-	record Pick(String[] cells, float[] rightEdges, boolean selected, Runnable click) implements Row {
+	record Pick(String[] cells, float[] rightEdges, boolean selected, Runnable click, Source source) implements Row {
+		public Pick(String[] cells, float[] rightEdges, boolean selected, Runnable click) { this(cells, rightEdges, selected, click, null); }
+
 		public int height() { return 13; }
+
+		public Pick from(Source s) { return new Pick(cells, rightEdges, selected, click, s); }
 	}
 
 	record Slice(String label, String value, double fraction, int color) {}
@@ -128,7 +152,13 @@ public sealed interface Row {
 	 * it. {@code ring} is 0..1 for a progress ring on the right (NaN: none); {@code spark} is a
 	 * small graph instead (null: none).
 	 */
-	record Tile(HomeCard card, String value, int color, String sub, double ring, String ringText, double[] spark) {}
+	record Tile(HomeCard card, String value, int color, String sub, double ring, String ringText, double[] spark, Source source) {
+		public Tile(HomeCard card, String value, int color, String sub, double ring, String ringText, double[] spark) {
+			this(card, value, color, sub, ring, ringText, spark, null);
+		}
+
+		public Tile from(Source s) { return new Tile(card, value, color, sub, ring, ringText, spark, s); }
+	}
 
 	/** The Home page grid: cards the player picked, in their order; drag to move, click to open (V9, 3.49.0). */
 	record Home(List<Tile> tiles) implements Row {

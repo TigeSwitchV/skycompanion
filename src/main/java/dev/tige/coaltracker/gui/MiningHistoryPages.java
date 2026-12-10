@@ -100,9 +100,9 @@ public final class MiningHistoryPages {
 
 		rows.add(new Row.Cards(List.of(
 				new Row.Card("Coins/hr, last 2 min", TextUtil.fmt(rate.length == 0 ? 0 : rate[rate.length - 1]), Theme.ACCENT),
-				new Row.Card("Coins/hr, session", TextUtil.fmt(st.perHour(st.coins)), Theme.ACCENT),
+				new Row.Card("Coins/hr, session", TextUtil.fmt(st.perHour(st.coins)), Theme.ACCENT).from(Sources.coins(st, "The session running now.", true, true)),
 				new Row.Card("Uptime", pct(uptime), uptime >= 0.8 ? Theme.GOOD : Theme.TEXT),
-				new Row.Card("Best coins/hr", bests.coinsPerHour() == null ? "none yet" : TextUtil.fmt(bests.coinsPerHour().coinsPerHour()), Theme.GOOD))));
+				bestCard(bests.coinsPerHour()))));
 		rows.add(new Row.Note("This page always shows the current session. Uptime is time spent mining out of time since the session started.", Theme.MUTED));
 		rows.add(new Row.Gap());
 		double top = 0;
@@ -116,14 +116,17 @@ public final class MiningHistoryPages {
 		rows.add(new Row.Title("Compared with earlier sessions"));
 		float[] cols = {0.5f, 0.75f, 1f};
 		rows.add(new Row.Table(new String[]{"", "Coins/hr", "Items/hr", "Uptime"}, cols, true));
-		rows.add(new Row.Table(new String[]{"This session", "§6" + TextUtil.fmt(st.perHour(st.coins)), TextUtil.fmt(st.perHour(items)), pct(uptime)}, cols, false));
+		rows.add(new Row.Table(new String[]{"This session", "§6" + TextUtil.fmt(st.perHour(st.coins)), TextUtil.fmt(st.perHour(items)), pct(uptime)}, cols, false)
+				.from(Sources.coins(st, "The session running now.", true, true)));
 		if (!past.isEmpty()) {
 			SessionSummary prev = past.get(0);
 			rows.add(new Row.Table(new String[]{"Previous (" + prev.when() + ")", "§6" + TextUtil.fmt(prev.coinsPerHour()),
-					TextUtil.fmt(prev.itemsPerHour()), pct(prev.uptime())}, cols, false));
-			Analytics.Average avg = Analytics.average(past.subList(0, Math.min(10, past.size())));
+					TextUtil.fmt(prev.itemsPerHour()), pct(prev.uptime())}, cols, false).from(Sources.session(prev)));
+			List<SessionSummary> last = past.subList(0, Math.min(10, past.size()));
+			Analytics.Average avg = Analytics.average(last);
 			rows.add(new Row.Table(new String[]{"Average of last " + avg.sessions(), "§6" + TextUtil.fmt(avg.coinsPerHour()),
-					TextUtil.fmt(avg.itemsPerHour()), pct(avg.uptime())}, cols, false));
+					TextUtil.fmt(avg.itemsPerHour()), pct(avg.uptime())}, cols, false)
+					.from(Sources.average("Coins/hr: all coins ÷ all active time of your last " + last.size() + " saved mining sessions.", last)));
 		} else {
 			rows.add(new Row.Note(Mod.HISTORY.loaded() ? "No earlier sessions saved yet." : "Reading saved sessions...", Theme.MUTED));
 		}
@@ -183,7 +186,14 @@ public final class MiningHistoryPages {
 	}
 
 	static void addBest(List<Row> rows, String label, SessionSummary s, java.util.function.Function<SessionSummary, String> value) {
-		rows.add(new Row.KeyValue(label, s == null ? "§7none yet" : "§6" + value.apply(s) + " §7on " + s.when()));
+		Row.KeyValue kv = new Row.KeyValue(label, s == null ? "§7none yet" : "§6" + value.apply(s) + " §7on " + s.when());
+		rows.add(s == null ? kv : kv.from(Sources.session(s)));
+	}
+
+	/** The "Best coins/hr" card, with the session behind it on Shift (AC2). */
+	static Row.Card bestCard(SessionSummary best) {
+		Row.Card c = new Row.Card("Best coins/hr", best == null ? "none yet" : TextUtil.fmt(best.coinsPerHour()), Theme.GOOD);
+		return best == null ? c : c.from(Sources.session(best));
 	}
 
 	// ---- Session history -----------------------------------------------------------------------
@@ -343,7 +353,8 @@ public final class MiningHistoryPages {
 			if (isSelected) selected = s;
 			rows.add(new Row.Pick(new String[]{s.when() + OddRows.mark(s) + (s.id().equals(current) ? " §a(now)" : s.inProgress() ? (s.raw().has("status") && "interrupted".equals(s.raw().get("status").getAsString()) ? " §7(interrupted)" : " §7(unfinished)") : ""),
 					TextUtil.time(s.activeMs()), "§6" + TextUtil.fmt(s.coins()), "§6" + TextUtil.fmt(s.coinsPerHour()),
-					methodText(s.id().equals(current) && Mod.sessions != null ? Mod.sessions.method() : s.method())}, cols, isSelected, () -> selectedSession = s.id()));
+					methodText(s.id().equals(current) && Mod.sessions != null ? Mod.sessions.method() : s.method())}, cols, isSelected, () -> selectedSession = s.id())
+					.from(Sources.session(s)));
 		}
 		rows.add(new Row.Note(all.size() + " sessions" + (all.size() >= dev.tige.coaltracker.analytics.History.LIMIT ? " (the newest " + all.size() + ")" : "")
 				+ ". Click one for its details.", Theme.MUTED));
@@ -355,8 +366,8 @@ public final class MiningHistoryPages {
 		rows.add(new Row.Title("Session of " + s.when()));
 		OddRows.detail(rows, s);
 		rows.add(new Row.Cards(List.of(
-				new Row.Card("Coins", TextUtil.fmt(s.coins()), Theme.ACCENT),
-				new Row.Card("Coins per hour", TextUtil.fmt(s.coinsPerHour()), Theme.ACCENT),
+				new Row.Card("Coins", TextUtil.fmt(s.coins()), Theme.ACCENT).from(Sources.session(s)),
+				new Row.Card("Coins per hour", TextUtil.fmt(s.coinsPerHour()), Theme.ACCENT).from(Sources.session(s)),
 				new Row.Card("Mining time", TextUtil.time(s.activeMs()), Theme.TEXT),
 				new Row.Card("Uptime", pct(s.uptime()), Theme.TEXT))));
 		if (s.expenses() > 0) rows.add(new Row.KeyValue("Expenses and profit", "§c" + TextUtil.fmt(s.expenses()) + " §7spent, §a" + TextUtil.fmt(s.profit()) + " §7profit"));

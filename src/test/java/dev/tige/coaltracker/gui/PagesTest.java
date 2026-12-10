@@ -473,4 +473,21 @@ class PagesTest {
 		sells.choose().accept(0);
 		assertFalse(Mod.cfg.priceModeByMaterial.containsKey(coal.key));
 	}
+
+	@Test
+	void coinNumbersExplainWhereTheyComeFrom() {
+		// AC2: Shift over a coin card or table row shows its source; cards that are not coins have none.
+		List<Row> rows = MiningPages.profit();
+		Row.Cards first = of(rows, Row.Cards.class).get(0);
+		assertTrue(first.cards().get(0).source() != null);
+		assertNull(first.cards().get(1).source()); // expenses: typed in by the player
+		List<String> lines = first.cards().get(0).source().get();
+		assertEquals(dev.tige.coaltracker.analytics.NumberSource.HEAD, lines.get(0));
+		assertTrue(String.join("\n", lines).contains("Coal"));
+		Row.Cards second = of(rows, Row.Cards.class).get(1);
+		assertTrue(String.join("\n", second.cards().get(0).source().get()).contains("Per hour"));
+		assertNull(second.cards().get(2).source());
+		assertTrue(of(rows, Row.Table.class).stream().anyMatch(t -> t.source() != null && !t.header()));
+		assertEquals(second.cards().get(0).source(), DashboardScreen.sourceOf(new Row.KeyValue("a", "b").from(second.cards().get(0).source())));
+	}
 }

@@ -114,6 +114,11 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	static final int GRID_W = 9 * 18 + 16;
 	/** The remembered item under the mouse this frame, shown as a tooltip after the page is drawn. */
 	net.minecraft.world.item.ItemStack tipStack = null;
+	/** The "where does this number come from" lines of the number under the mouse this frame (AC2), shown while Shift is held. */
+	Row.Source tipSource = null;
+	/** The last source built and its lines, so holding Shift does not rebuild them every frame. */
+	private Row.Source shownSource = null;
+	private List<net.minecraft.network.chat.Component> shownLines = List.of();
 
 	/** One laid-out row: where it sits in the page (before scrolling) and its wrapped text. */
 	record Item(Row row, Kind kind, int x, int y, int w, int h, List<String> label, List<String> desc) {}
@@ -559,6 +564,32 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		return lines;
 	}
 
+	/** The tooltip lines of a number's source (AC2), built once per source and kept while it stays under the mouse. */
+	private List<net.minecraft.network.chat.Component> sourceLines(Row.Source src) {
+		if (src != shownSource) {
+			shownSource = src;
+			List<net.minecraft.network.chat.Component> out = new ArrayList<>();
+			try {
+				List<String> lines = src.get();
+				if (lines != null) for (String l : lines) out.add(net.minecraft.network.chat.Component.literal(l));
+			} catch (RuntimeException e) {
+				out.clear(); // a source that cannot be built shows nothing rather than a broken box
+			}
+			shownLines = out;
+		}
+		return shownLines;
+	}
+
+	/** The source of a list row, if it has one (AC2). */
+	static Row.Source sourceOf(Row r) {
+		return switch (r) {
+			case Row.KeyValue kv -> kv.source();
+			case Row.Table t -> t.source();
+			case Row.Pick p -> p.source();
+			default -> null;
+		};
+	}
+
 	static boolean isListRow(Row r) {
 		return r instanceof Row.KeyValue || r instanceof Row.Table || r instanceof Row.Pick || r instanceof Row.Bar || r instanceof Row.Note;
 	}
@@ -960,6 +991,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		float shown = Motion.on() ? Motion.easeOut(Motion.progress(pageShownAt, now, Motion.SHORT_MS)) : 1f;
 		int cx = contentX0(), cy = contentY0() - scroll + Math.round((1f - shown) * 8f);
 		tipStack = null;
+		tipSource = null;
 		hits.clear();
 		g.enableScissor(mainX + 1, contentY0() - 3, x1 - 1, contentY1() + 3);
 		for (Rect p : panels) {
@@ -976,6 +1008,10 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		if (shown < 1f) g.fill(mainX + 1, contentY0() - 3, x1 - 1, contentY1() + 3, Theme.alpha(opaqueWindow, Math.round((1f - shown) * 255)));
 		g.disableScissor();
 		if (tipStack != null && !tipStack.isEmpty() && dl == null) g.setTooltipForNextFrame(font, tipStack, mx, my);
+		else if (tipSource != null && dl == null && minecraft != null && minecraft.hasShiftDown()) {
+			List<net.minecraft.network.chat.Component> lines = sourceLines(tipSource);
+			if (!lines.isEmpty()) g.setComponentTooltipForNextFrame(font, lines, mx, my);
+		}
 
 		// Scroll bar
 		int max = maxScroll();
