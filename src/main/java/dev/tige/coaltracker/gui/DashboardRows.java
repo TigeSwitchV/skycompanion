@@ -43,6 +43,7 @@ final class DashboardRows {
 				for (int i = 0; i < n; i++) {
 					int cx = ax + i * (cw + GAP);
 					Row.Card card = cards.get(i);
+					if (card.source() != null && hover && in(mx, my, cx, y, cx + cw, y + it.h())) s.tipSource = card.source();
 					Paint.panel(g, cx, y, cx + cw, y + it.h(), Theme.CARD_RADIUS, Theme.PANEL, Theme.BORDER);
 					Ui.text(g, card.label(), cx + 8, y + 7, Theme.MUTED, Weight.REGULAR);
 					String value = card.value();
@@ -85,7 +86,13 @@ final class DashboardRows {
 					bxs += w + 6;
 				}
 			}
-			case LIST -> drawListRow(g, it, ax, y, bx, hover);
+			case LIST -> {
+				drawListRow(g, it, ax, y, bx, hover);
+				if (hover) {
+					Row.Source src = sourceOf(it.row());
+					if (src != null) s.tipSource = src;
+				}
+			}
 			case GRID -> s.widgets.drawGrid(g, (Row.Grid) it.row(), ax, y, bx, it.h(), mx, my);
 			case HOME -> s.home.drawHome(g, (Row.Home) it.row(), ax, y, mx, my);
 			case LOADOUT -> s.widgets.drawLoadout(g, (Row.Loadout) it.row(), ax, y, bx, it.h(), mx, my);

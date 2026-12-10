@@ -110,13 +110,14 @@ public final class HomePages {
 				case COINS_TODAY -> {
 					String live = Mod.sessions == null ? null : Mod.sessions.id();
 					double coins = HomeLayout.coinsToday(Mod.COMPARE.sessions(), live, live == null ? 0 : Mod.TRACKER.session.coins, now, java.time.ZoneId.systemDefault());
-					yield simple(c, TextUtil.fmt(coins), Theme.ACCENT, Mod.COMPARE.loaded() ? "Since midnight, every skill" : "Reading saved sessions...");
+					yield simple(c, TextUtil.fmt(coins), Theme.ACCENT, Mod.COMPARE.loaded() ? "Since midnight, every skill" : "Reading saved sessions...")
+							.from(() -> dev.tige.coaltracker.analytics.NumberSource.today(Mod.PRICES.bazaar.fetchedAt(), now));
 				}
 				case COINS_HOUR -> {
 					Stats st = Mod.TRACKER.session;
 					String act = Mod.sessions == null ? "" : Mod.sessions.activity().label + " · ";
 					yield new Row.Tile(c, TextUtil.fmt(st.perHour(st.coins)), Theme.ACCENT, act + TextUtil.time(st.activeMs) + " tracked",
-							Double.NaN, "", dev.tige.coaltracker.hud.HudText.spark());
+							Double.NaN, "", dev.tige.coaltracker.hud.HudText.spark()).from(Sources.coins(st, "The session running now.", true, true));
 				}
 				case GOAL -> {
 					Goal g = Goals.pinned(Mod.cfg.goals);

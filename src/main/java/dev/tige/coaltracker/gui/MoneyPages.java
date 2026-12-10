@@ -301,7 +301,7 @@ public final class MoneyPages {
 		var top = rank.get(0);
 		rows.add(new Row.Cards(List.of(
 				new Row.Card("Best right now", top.label(), Theme.ACCENT),
-				new Row.Card("Today per hour", TextUtil.fmt(top.todayPerHour()), Theme.GOOD),
+				new Row.Card("Today per hour", TextUtil.fmt(top.todayPerHour()), Theme.GOOD).from(Sources.mineNow(top)),
 				new Row.Card(rank.size() > 1 ? "Ahead of " + rank.get(1).label() : "Only one ranked", rank.size() > 1 ? "+" + TextUtil.fmt(top.todayPerHour() - rank.get(1).todayPerHour()) + "/h" : "–", Theme.TEXT))));
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Ranked by coins per hour today (click for what each one drops)"));
@@ -318,7 +318,7 @@ public final class MoneyPages {
 			rows.add(new Row.Pick(new String[]{name, profitText(e.todayPerHour()), "§7" + TextUtil.fmt(e.thenPerHour()), changeText(e.change()),
 					e.sessions() + " §7(" + petHours(e.activeMs()) + ")", e.island() == null ? "§7–" : e.island()}, edges, open, () -> {
 				if (!mineNowOpen.remove(e.key())) mineNowOpen.add(e.key());
-			}));
+			}).from(Sources.mineNow(e)));
 			if (!open) continue;
 			int shown = 0;
 			for (var p : e.parts()) {

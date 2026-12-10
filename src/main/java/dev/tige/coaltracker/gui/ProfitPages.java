@@ -133,9 +133,10 @@ public final class ProfitPages {
 			Stats s = e.getValue();
 			if (s.coins <= 0 && s.activeMs <= 0) continue;
 			rows.add(new Row.Table(new String[]{e.getKey().label, TextUtil.time(s.activeMs), "§6" + TextUtil.fmt(s.coins), "§6" + TextUtil.fmt(s.perHour(s.coins)),
-					(s.profit() < 0 ? "§c-" : "§a") + TextUtil.fmt(Math.abs(s.profit()))}, cols, false));
+					(s.profit() < 0 ? "§c-" : "§a") + TextUtil.fmt(Math.abs(s.profit()))}, cols, false)
+					.from(Sources.coins(s, e.getKey().label + ", same period as above.", true, false)));
 		}
-		rows.add(new Row.Note("Each skill's coins per hour uses only its own time. Pick a skill at the top of the sidebar to see what it earned item by item.", Theme.MUTED));
+		rows.add(new Row.Note("Each skill's coins per hour uses only its own time. Pick a skill at the top of the sidebar to see what it earned item by item. Hold Shift over a number to see where it comes from.", Theme.MUTED));
 	}
 
 	/** Things only one skill has, below its items. */

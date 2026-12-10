@@ -1299,3 +1299,13 @@ Tige's pick of NV1 on 2026-12-09.
 - KB3: Up / Down scroll one wheel notch (18 px), Page Up / Page Down a window less two notches, Home / End to top and bottom. Ctrl+Up / Ctrl+Down open the previous / next page in the sidebar list (wrapping). Keys 1 to 6 pick the Settings tab on the Settings page.
 - KB4: Every key is ignored while the search box has focus, and an open drop-down or skill list closes on the key as before. Keys only move the dashboard; nothing reaches the game and no input is simulated.
 - KB5: Tab / Shift+Tab focus between controls was left out in this version (recommended on the scope card; it can be added on top later).
+
+## Where does this number come from, idea AC2 (mod 4.0.0-beta.12, 2026-12-10)
+
+Tige's pick of AC2 on 2026-12-10. Scope questions asked in the thread; built on the recommended answers while waiting.
+- NS1: Dashboard only. HUD cards can only be hovered with chat open, so they get no tooltip (can be added later).
+- NS2: The box shows while Shift is held over a number; a plain hover shows nothing new. Item tooltips keep priority over it.
+- NS3: Coin numbers first: Profit Tracker cards and tables (by skill, selling methods), Home "Coins per hour" and "Coins today", Mining Analytics (session rate, best rate, previous, average, personal bests), Mining History (list rows and session cards), What to Mine (top card and ranked rows). Other numbers have no source yet; a page adds one with `.from(...)` on a `Row.Card`, `KeyValue`, `Table`, `Pick` or `Tile`.
+- NS4: The lines are text from data the page already has (`analytics/NumberSource`, pure and tested; `gui/Sources` glue). It never calculates a number of its own, so it can only explain, never disagree. Built lazily: a page build adds one lambda per number, the lines are built only while Shift is held and kept until the mouse moves to another number.
+- NS5: A coin box lists the page's scope line, the per-hour rule (active time only), that items are valued when picked up and never revalued, today's Bazaar age (yellow past `PriceManager.STALE_MS`, red when never loaded), items by inventory / sacks / stash, unresolved stash items (running session only, rule 3), the top 5 items with earned-each and today-each price and rule, other drops and typed-in expenses. An average lists sessions and active hours behind it and the odd (DS3) and under-10-second sessions left out, counted the same way `Analytics.average` does.
+- NS6: Mod only, no website change.
