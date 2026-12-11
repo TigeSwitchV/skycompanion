@@ -158,4 +158,27 @@ class MissingListTest {
 		assertNull(Accessories.parseTitle("Your Bags"));
 		assertNull(Accessories.parseTitle("Accessory Bag Thaumaturgy"));
 	}
+
+	/** 4.0.0-beta.13: gaps in NEU's upgrade list filled by the name ladder and transitive links (Tige's max-tier bug, 2026-12-11). */
+	@Test
+	void fillsGapsInTheUpgradeList() throws Exception {
+		JsonObject l = golden().getAsJsonObject("ladder");
+		AccessoryCatalog cat = AccessoryCatalog.parse(l.getAsJsonObject("catalog"));
+		assertFalse(cat.contains("TEST_BUCKET_PLEASE_IGNORE"));
+		for (String id : cat.all().keySet()) {
+			Set<String> want = new java.util.TreeSet<>();
+			if (l.getAsJsonObject("expectHigher").has(id)) for (JsonElement e : l.getAsJsonObject("expectHigher").getAsJsonArray(id)) want.add(e.getAsString());
+			assertEquals(want, new java.util.TreeSet<>(cat.higher(id)), id);
+		}
+		assertEquals(cat.family("FISH_AFFINITY_TALISMAN"), cat.family("FISH_AFFINITY_HEIRLOOM"));
+		assertNotEquals(cat.family("ODD_TALISMAN"), cat.family("ODD_RING"));
+		Set<String> owned = new HashSet<>();
+		for (JsonElement e : l.getAsJsonArray("owned")) owned.add(e.getAsString());
+		MissingList.Options opt = new MissingList.Options(MissingList.Sort.CHEAPEST, true, false, false, false, false, false);
+		Set<String> got = new java.util.TreeSet<>();
+		for (MissingList.Entry e : MissingList.compute(cat, owned, Set.of(), id -> null, null, opt).entries()) got.add(e.acc().id());
+		Set<String> want = new java.util.TreeSet<>();
+		for (JsonElement e : l.getAsJsonArray("maxTierIds")) want.add(e.getAsString());
+		assertEquals(want, got);
+	}
 }

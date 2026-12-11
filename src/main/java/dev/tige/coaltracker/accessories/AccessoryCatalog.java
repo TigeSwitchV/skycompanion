@@ -120,7 +120,7 @@ public final class AccessoryCatalog {
 		for (JsonElement e : items) {
 			JsonObject o = e.getAsJsonObject();
 			String id = str(o, "id");
-			if (id == null || id.isEmpty()) continue;
+			if (id == null || id.isEmpty() || id.contains("PLEASE_IGNORE")) continue; // Hypixel's TEST_BUCKET_PLEASE_IGNORE test item
 			String tier = str(o, "tier");
 			if (tier == null) tier = "COMMON"; // Hypixel leaves the field out for Common items
 			byId.put(id, new Accessory(id, TextFormat.strip(nz(str(o, "name"), id)), tier, str(o, "soulbound"), how(o, names),
@@ -133,6 +133,7 @@ public final class AccessoryCatalog {
 			for (JsonElement u : e.getValue().getAsJsonArray()) up.add(u.getAsString());
 			upgrades.put(e.getKey(), up);
 		}
+		upgrades = complete(byId, upgrades);
 		Set<String> ignored = new HashSet<>();
 		if (root.has("ignored")) for (JsonElement e : root.getAsJsonArray("ignored")) ignored.add(e.getAsString());
 		return new AccessoryCatalog(byId, upgrades, ignored, lng(root, "hypixelLastUpdated"), lng(root, "fetchedAt"), root);
@@ -232,6 +233,52 @@ public final class AccessoryCatalog {
 			}
 		}
 		return sb.toString().replaceAll("\\s+", " ").trim();
+	}
+
+	// ---- filling gaps in NEU's upgrade list (4.0.0-beta.13) -----------------------------------------
+
+	/** Name ladder of the usual tiers: X_TALISMAN, X_RING, X_ARTIFACT, X_RELIC, X_HEIRLOOM. */
+	private static final Pattern LADDER = Pattern.compile("(.+)_(TALISMAN|RING|ARTIFACT|RELIC|HEIRLOOM)");
+	private static final List<String> LADDER_STEPS = List.of("TALISMAN", "RING", "ARTIFACT", "RELIC", "HEIRLOOM");
+
+	/**
+	 * NEU's talisman_upgrades misses newer families (Fish Affinity, Haste Talisman, Wolf Artifact, Bingo, Pesthunter Artifact to Relic)
+	 * and does not always list every higher tier (A to B and B to C but not A to C). Without the links each tier looked like its own
+	 * accessory: "Max tier only" listed several tiers, and lower tiers of an owned one showed as missing (Tige, 2026-12-11).
+	 * Adds: (1) links between ids that share a stem along the name ladder, only when Hypixel's rarity rises at every step;
+	 * (2) every tier reachable through the links (transitive closure). Mirrored by the website's {@code completeUpgrades}.
+	 */
+	static Map<String, Set<String>> complete(Map<String, Accessory> byId, Map<String, Set<String>> upgrades) {
+		Map<String, Set<String>> out = new HashMap<>();
+		for (Map.Entry<String, Set<String>> e : upgrades.entrySet()) out.put(e.getKey(), new HashSet<>(e.getValue()));
+		Map<String, String[]> stems = new HashMap<>();
+		for (String id : byId.keySet()) {
+			Matcher m = LADDER.matcher(id);
+			if (!m.matches()) continue;
+			stems.computeIfAbsent(m.group(1), k -> new String[LADDER_STEPS.size()])[LADDER_STEPS.indexOf(m.group(2))] = id;
+		}
+		for (String[] row : stems.values()) {
+			List<String> ids = new ArrayList<>();
+			for (String id : row) if (id != null) ids.add(id);
+			if (ids.size() < 2) continue;
+			boolean rising = true;
+			for (int i = 1; i < ids.size(); i++) if (byId.get(ids.get(i)).mp() <= byId.get(ids.get(i - 1)).mp()) rising = false;
+			if (!rising) continue;
+			for (int i = 0; i < ids.size() - 1; i++) out.computeIfAbsent(ids.get(i), k -> new HashSet<>()).addAll(ids.subList(i + 1, ids.size()));
+		}
+		Map<String, Set<String>> closed = new HashMap<>();
+		for (String id : out.keySet()) {
+			Set<String> seen = new HashSet<>();
+			List<String> todo = new ArrayList<>(out.get(id));
+			while (!todo.isEmpty()) {
+				String x = todo.remove(todo.size() - 1);
+				if (!seen.add(x)) continue;
+				todo.addAll(out.getOrDefault(x, Set.of()));
+			}
+			seen.remove(id);
+			if (!seen.isEmpty()) closed.put(id, seen);
+		}
+		return closed;
 	}
 
 	// ---- families ----------------------------------------------------------------------------------

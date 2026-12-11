@@ -363,6 +363,7 @@ Tige chose a map per session plus a cross-session zone and height chart (Crystal
 | Website page Accessories | Built, tested, checked in a browser |
 | Family-based Owned / total, Recombobulate rows (3.1.1 / 1.19.1) | Built, golden-tested, checked in the test client; bag reading and recombobulated detection confirmed by Tige's capture-20261128-111146 (6 pages, 119 accessories, 38 recombobulated) |
 | Magical Power target (3.30.0 / 1.29.0): target box, typed MP, cheapest coins-per-MP path with recombs and tier jumps, not-counted line | Built, golden-tested in mod and website (`plans` in accessories-golden.json), checked in the test client with Tige's real bag. Not yet run in game |
+| Gaps in NEU's upgrade list filled (4.0.0-beta.13 / 1.40.0, AP10): Max tier only shows one tier per family, lower tiers of owned ones no longer listed | Built, golden-tested in mod and website, checked against Tige's real bag and catalog (capture-20261210-234718): duplicate Fish Affinity / Haste / Pesthunter / Bingo rows gone. Awaiting in-game check |
 | In-game check by Tige | Waiting |
 
 ## Break Ticks page (Tige's request of 2026-11-22, mod 3.2.0 + app 1.20.0)
