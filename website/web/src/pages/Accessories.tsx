@@ -80,7 +80,6 @@ function NumberBox({ label, value, placeholder, onCommit }: { label: string; val
 }
 
 interface PlanSwitches {
-	topTierOnly: boolean; setTopTierOnly: (v: boolean) => void;
 	sellOldTier: boolean; setSellOldTier: (v: boolean) => void;
 	slotsText: string; onSlots: (v: string) => void;
 	slotPriceText: string; onSlotPrice: (v: string) => void;
@@ -103,12 +102,11 @@ function TargetCard({ mp, onTarget, onTyped, targetText, typedText, sw }: { mp: 
 			<div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2">
 				<NumberBox label="Bag slots" value={sw.slotsText} placeholder={mp.savedBagSlots ? String(mp.savedBagSlots) : 'e.g. 121'} onCommit={sw.onSlots} />
 				<NumberBox label="Jacobus +2 slots" value={sw.slotPriceText} placeholder={mp.savedSlotPrice ? short(mp.savedSlotPrice) : '10m'} onCommit={sw.onSlotPrice} />
-				<Toggle label="Highest tier only" value={sw.topTierOnly} onChange={sw.setTopTierOnly} />
 				<Toggle label="Sell the old tier" value={sw.sellOldTier} onChange={sw.setSellOldTier} />
 			</div>
 			<p className="mb-3 text-xs text-ink-3">
 				Bag slots: your total (121 in 119/121). When the bag is full, a new accessory also pays for +2 slots at Jacobus (10m at most); a higher tier uses its old slot.
-				Highest tier only buys each accessory's top tier straight away. Sell the old tier takes off what the replaced tier sells for (lowest BIN after AH fees).
+				Tiers set to Max tier only (on the missing list below) makes the plan buy each accessory's top tier straight away. Sell the old tier takes off what the replaced tier sells for (lowest BIN after AH fees).
 			</p>
 			{!p ? (
 				<p className="text-sm text-ink-2">Set a target, like 1500, to see the cheapest way to reach it. A target set on the mod's Accessories page shows here too.</p>
@@ -189,12 +187,11 @@ export default function Accessories() {
 	const [typedText, setTypedText] = useState(() => store.get('accessories.typedMp'));
 	const [slotsText, setSlotsText] = useState(() => store.get('accessories.bagSlots'));
 	const [slotPriceText, setSlotPriceText] = useState(() => store.get('accessories.slotPrice'));
-	const [topTierOnly, setTopTierOnly] = useState(() => store.get('accessories.topTierOnly') === '1');
 	const [sellOldTier, setSellOldTier] = useState(() => store.get('accessories.sellOldTier') === '1');
 	const b = (v: boolean) => (v ? 1 : 0);
 	const num = (t: string) => { const v = parseMp(t); return t.trim() === '' || v === null ? undefined : v; };
 	const { data, error, reload } = useApi<Report>(
-		`/api/accessories${qs({ profile, sort, maxTierOnly: b(tiers === 'max'), soulboundFree: b(soulboundFree), hideSoulbound: b(hideSoulbound), hideRift: b(hideRift), showDiscontinued: b(showDiscontinued), showRecombs: b(showRecombs), target: num(targetText), typedMp: num(typedText), topTierOnly: b(topTierOnly), sellOldTier: b(sellOldTier), bagSlots: num(slotsText), slotPrice: num(slotPriceText) })}`,
+		`/api/accessories${qs({ profile, sort, maxTierOnly: b(tiers === 'max'), soulboundFree: b(soulboundFree), hideSoulbound: b(hideSoulbound), hideRift: b(hideRift), showDiscontinued: b(showDiscontinued), showRecombs: b(showRecombs), target: num(targetText), typedMp: num(typedText), sellOldTier: b(sellOldTier), bagSlots: num(slotsText), slotPrice: num(slotPriceText) })}`,
 		dataVersion,
 	);
 	if (error && !data) return <ErrorBox message={error} onRetry={reload} />;
@@ -232,7 +229,6 @@ export default function Accessories() {
 					onTarget={(v) => { setTargetText(v); store.set('accessories.mpTarget', v); }}
 					onTyped={(v) => { setTypedText(v); store.set('accessories.typedMp', v); }}
 					sw={{
-						topTierOnly, setTopTierOnly: (v) => { setTopTierOnly(v); store.set('accessories.topTierOnly', v ? '1' : ''); },
 						sellOldTier, setSellOldTier: (v) => { setSellOldTier(v); store.set('accessories.sellOldTier', v ? '1' : ''); },
 						slotsText, onSlots: (v) => { setSlotsText(v); store.set('accessories.bagSlots', v); },
 						slotPriceText, onSlotPrice: (v) => { setSlotPriceText(v); store.set('accessories.slotPrice', v); },

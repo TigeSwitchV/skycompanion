@@ -682,16 +682,16 @@ export function recombPrice(dirs: string[]): number | null {
 
 /** Everything the Accessories page shows. {@code profile}: the app's profile filter ('' = the newest bag read).
  * {@code target}/{@code typedMp}: from the page; null = use what the mod saved for that profile (0 = none). */
-export interface PlanQuery { topTierOnly: boolean; sellOldTier: boolean; bagSlots: number | null; slotPrice: number | null }
+export interface PlanQuery { sellOldTier: boolean; bagSlots: number | null; slotPrice: number | null }
 
 export function planQueryFrom(q: Record<string, unknown>): PlanQuery {
 	const n = (v: unknown) => (typeof v === 'string' && /^\d{1,10}$/.test(v) ? Number(v) : null);
-	return { topTierOnly: bool(q.topTierOnly), sellOldTier: bool(q.sellOldTier), bagSlots: n(q.bagSlots), slotPrice: n(q.slotPrice) };
+	return { sellOldTier: bool(q.sellOldTier), bagSlots: n(q.bagSlots), slotPrice: n(q.slotPrice) };
 }
 
 /** {@code pq}: app 1.37.0 plan switches; bagSlots/slotPrice null = what the mod saved for the profile. */
 export function report(dirs: string[], profile: string, opt: Options, target: number | null = null, typedMp: number | null = null,
-	pq: PlanQuery = { topTierOnly: false, sellOldTier: false, bagSlots: null, slotPrice: null }) {
+	pq: PlanQuery = { sellOldTier: false, bagSlots: null, slotPrice: null }) {
 	const catalog = loadCatalog(dirs);
 	const bags = loadBags(dirs);
 	const ah = loadLowestBin(dirs);
@@ -706,7 +706,8 @@ export function report(dirs: string[], profile: string, opt: Options, target: nu
 	const start = typed > 0 ? typed : bagMp;
 	const bagSlots = pq.bagSlots ?? bag?.bagSlots ?? 0;
 	const slotPrice = (pq.slotPrice ?? bag?.slotPrice ?? 0) || DEFAULT_SLOT_PRICE;
-	const ex: Extras = { topTierOnly: pq.topTierOnly, sellOldTier: pq.sellOldTier, bagSlots, slotPrice };
+	// mod 4.0.0-beta.14 / app 1.41.0 (Tige, 2026-12-11): the Tiers choice drives the plan too
+	const ex: Extras = { topTierOnly: opt.maxTierOnly, sellOldTier: pq.sellOldTier, bagSlots, slotPrice };
 	const plan = tgt > 0 ? planToTarget(catalog, owned, recombed, (id) => ah.prices[id], rp, opt, start, tgt, ex) : null;
 	const endAp = Math.max(start, plan?.endMp ?? start);
 	const mp = { bagMp, typedMp: typed, target: tgt, savedTarget: bag?.mpTarget ?? 0, savedTypedMp: bag?.mpOverride ?? 0,

@@ -369,7 +369,7 @@ public final class YouPages {
 		Config c = Mod.cfg;
 		int slots = bag == null ? 0 : bag.bagSlots;
 		double slotPrice = bag == null || bag.slotPrice <= 0 ? dev.tige.coaltracker.accessories.MpPlan.DEFAULT_SLOT_PRICE : bag.slotPrice;
-		var ex = new dev.tige.coaltracker.accessories.MpPlan.Extras(c.accessoryPlanTopTierOnly, c.accessoryPlanSellOldTier, slots, slotPrice);
+		var ex = new dev.tige.coaltracker.accessories.MpPlan.Extras(c.accessoryMaxTierOnly, c.accessoryPlanSellOldTier, slots, slotPrice);
 		var plan = dev.tige.coaltracker.accessories.MpPlan.plan(cat, owned, recombed, ah::lowestBin, recombPrice, opt, start, target, ex);
 		rows.add(new Row.Cards(List.of(
 				new Row.Card(typed > 0 ? "Your AP (typed)" : "Your AP", bag == null && typed <= 0 ? "–" : String.valueOf(start), Theme.TEXT),
@@ -395,9 +395,9 @@ public final class YouPages {
 					store.bagOrNew(profile).slotPrice = v;
 					dev.tige.coaltracker.accessories.Accessories.saveSoon();
 				})))));
-		rows.add(new Row.Toggle("Plan: highest tier only", c.accessoryPlanTopTierOnly, saving(() -> c.accessoryPlanTopTierOnly = !c.accessoryPlanTopTierOnly)));
 		rows.add(new Row.Toggle("Plan: sell the old tier", c.accessoryPlanSellOldTier, saving(() -> c.accessoryPlanSellOldTier = !c.accessoryPlanSellOldTier)));
-		rows.add(new Row.Note("Highest tier only: buy each accessory's top tier straight away instead of a lower one you would upgrade later. "
+		rows.add(new Row.Note((c.accessoryMaxTierOnly ? "Tiers is Max tier only (under Show below), so the plan buys each accessory's top tier straight away. "
+				: "Set Tiers to Max tier only (under Show below) to buy each accessory's top tier straight away. ")
 				+ "Sell the old tier: a new tier costs its price minus what the tier it replaces sells for on the AH (lowest BIN after AH fees).", Theme.MUTED));
 		if (typed <= 0) rows.add(new Row.Note("Your AP is added up from your bag (best tier of each accessory, recombs counted). Abicase contacts aren't in it: use Type my AP if it differs from the game.", Theme.MUTED));
 		if (start >= target) {
