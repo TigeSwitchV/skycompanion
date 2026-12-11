@@ -114,3 +114,19 @@ describe('missing accessories (must match the mod MissingList)', () => {
 		expect(report([a, b], '', optionsFrom({ maxTierOnly: '1' })).bag!.profile).toBe('p2');
 	});
 });
+
+describe('gaps in the upgrade list (must match the mod AccessoryCatalog.complete)', () => {
+	const l = golden.ladder;
+	const cat = parseCatalog(l.catalog);
+	it('links name ladders and closes links', () => {
+		expect(cat.items.has('TEST_BUCKET_PLEASE_IGNORE')).toBe(false);
+		for (const id of cat.items.keys()) expect([...(cat.higher.get(id) ?? [])].sort(), id).toEqual(((l.expectHigher[id] ?? []) as string[]).slice().sort());
+		expect(cat.family.get('FISH_AFFINITY_TALISMAN')).toBe(cat.family.get('FISH_AFFINITY_HEIRLOOM'));
+		expect(cat.family.get('ODD_TALISMAN')).not.toBe(cat.family.get('ODD_RING'));
+	});
+	it('max tier only lists one tier per family', () => {
+		const opt: Options = { sort: 'CHEAPEST', maxTierOnly: true, soulboundFree: false, hideSoulbound: false, hideRift: false, showDiscontinued: false, showRecombs: false };
+		const r = compute(cat, new Set<string>(l.owned), new Set<string>(), () => undefined, null, opt);
+		expect(r.entries.map((e) => e.id).sort()).toEqual((l.maxTierIds as string[]).slice().sort());
+	});
+});

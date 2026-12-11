@@ -988,5 +988,184 @@
    "notCountedCount": 2,
    "dropped": 1
   }
- ]
+ ],
+ "ladder": {
+  "comment": "4.0.0-beta.13 / app 1.40.0: NEU misses newer families and some indirect tiers. Ids sharing a stem along TALISMAN, RING, ARTIFACT, RELIC, HEIRLOOM are linked when rarity rises at every step (ODD_* falls, so it stays apart); links are closed transitively (CHAIN_A reaches CHAIN_C); the Hypixel test item is dropped. maxTierIds: new rows (no recombs) with Max tier only and the owned list below.",
+  "catalog": {
+   "formatVersion": 1,
+   "hypixelLastUpdated": 1,
+   "fetchedAt": 0,
+   "items": [
+    {
+     "id": "FISH_AFFINITY_TALISMAN",
+     "name": "Fish Affinity Talisman",
+     "tier": "COMMON"
+    },
+    {
+     "id": "FISH_AFFINITY_RING",
+     "name": "Fish Affinity Ring",
+     "tier": "UNCOMMON"
+    },
+    {
+     "id": "FISH_AFFINITY_ARTIFACT",
+     "name": "Fish Affinity Artifact",
+     "tier": "RARE"
+    },
+    {
+     "id": "FISH_AFFINITY_RELIC",
+     "name": "Fish Affinity Relic",
+     "tier": "EPIC"
+    },
+    {
+     "id": "FISH_AFFINITY_HEIRLOOM",
+     "name": "Fish Affinity Heirloom",
+     "tier": "LEGENDARY"
+    },
+    {
+     "id": "HASTE_TALISMAN",
+     "name": "Haste Talisman",
+     "tier": "UNCOMMON"
+    },
+    {
+     "id": "HASTE_RING",
+     "name": "Haste Ring",
+     "tier": "RARE"
+    },
+    {
+     "id": "HASTE_ARTIFACT",
+     "name": "Haste Artifact",
+     "tier": "EPIC"
+    },
+    {
+     "id": "PESTHUNTER_BADGE",
+     "name": "Pesthunter Badge",
+     "tier": "UNCOMMON"
+    },
+    {
+     "id": "PESTHUNTER_RING",
+     "name": "Pesthunter Ring",
+     "tier": "RARE"
+    },
+    {
+     "id": "PESTHUNTER_ARTIFACT",
+     "name": "Pesthunter Artifact",
+     "tier": "EPIC"
+    },
+    {
+     "id": "PESTHUNTER_RELIC",
+     "name": "Pesthunter Relic",
+     "tier": "LEGENDARY"
+    },
+    {
+     "id": "ODD_TALISMAN",
+     "name": "Odd Talisman",
+     "tier": "RARE"
+    },
+    {
+     "id": "ODD_RING",
+     "name": "Odd Ring",
+     "tier": "COMMON"
+    },
+    {
+     "id": "CHAIN_A",
+     "name": "Chain A",
+     "tier": "COMMON"
+    },
+    {
+     "id": "CHAIN_B",
+     "name": "Chain B",
+     "tier": "UNCOMMON"
+    },
+    {
+     "id": "CHAIN_C",
+     "name": "Chain C",
+     "tier": "RARE"
+    },
+    {
+     "id": "TEST_BUCKET_PLEASE_IGNORE",
+     "name": "Test Bucket Please Ignore",
+     "tier": "COMMON"
+    }
+   ],
+   "names": {},
+   "upgrades": {
+    "HASTE_RING": [
+     "HASTE_ARTIFACT"
+    ],
+    "PESTHUNTER_BADGE": [
+     "PESTHUNTER_RING",
+     "PESTHUNTER_ARTIFACT",
+     "PESTHUNTER_RELIC"
+    ],
+    "PESTHUNTER_RING": [
+     "PESTHUNTER_ARTIFACT",
+     "PESTHUNTER_RELIC"
+    ],
+    "CHAIN_A": [
+     "CHAIN_B"
+    ],
+    "CHAIN_B": [
+     "CHAIN_C"
+    ]
+   },
+   "ignored": []
+  },
+  "owned": [
+   "FISH_AFFINITY_HEIRLOOM",
+   "HASTE_ARTIFACT",
+   "PESTHUNTER_ARTIFACT"
+  ],
+  "expectHigher": {
+   "FISH_AFFINITY_TALISMAN": [
+    "FISH_AFFINITY_ARTIFACT",
+    "FISH_AFFINITY_HEIRLOOM",
+    "FISH_AFFINITY_RELIC",
+    "FISH_AFFINITY_RING"
+   ],
+   "FISH_AFFINITY_RING": [
+    "FISH_AFFINITY_ARTIFACT",
+    "FISH_AFFINITY_HEIRLOOM",
+    "FISH_AFFINITY_RELIC"
+   ],
+   "FISH_AFFINITY_ARTIFACT": [
+    "FISH_AFFINITY_HEIRLOOM",
+    "FISH_AFFINITY_RELIC"
+   ],
+   "FISH_AFFINITY_RELIC": [
+    "FISH_AFFINITY_HEIRLOOM"
+   ],
+   "HASTE_TALISMAN": [
+    "HASTE_ARTIFACT",
+    "HASTE_RING"
+   ],
+   "HASTE_RING": [
+    "HASTE_ARTIFACT"
+   ],
+   "PESTHUNTER_BADGE": [
+    "PESTHUNTER_ARTIFACT",
+    "PESTHUNTER_RELIC",
+    "PESTHUNTER_RING"
+   ],
+   "PESTHUNTER_RING": [
+    "PESTHUNTER_ARTIFACT",
+    "PESTHUNTER_RELIC"
+   ],
+   "PESTHUNTER_ARTIFACT": [
+    "PESTHUNTER_RELIC"
+   ],
+   "CHAIN_A": [
+    "CHAIN_B",
+    "CHAIN_C"
+   ],
+   "CHAIN_B": [
+    "CHAIN_C"
+   ]
+  },
+  "maxTierIds": [
+   "CHAIN_C",
+   "ODD_RING",
+   "ODD_TALISMAN",
+   "PESTHUNTER_RELIC"
+  ]
+ }
 }

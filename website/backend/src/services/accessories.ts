@@ -97,7 +97,7 @@ const stripColors = (s: string) => s.replace(/%%[a-z_]+%%/g, '').replace(/§./g,
 export function parseCatalog(raw: any): Catalog {
 	const items = new Map<string, Accessory>();
 	for (const o of raw?.items ?? []) {
-		if (!o?.id) continue;
+		if (!o?.id || String(o.id).includes('PLEASE_IGNORE')) continue; // Hypixel's TEST_BUCKET_PLEASE_IGNORE test item
 		items.set(o.id, {
 			id: o.id,
 			name: stripColors(String(o.name ?? o.id)),
@@ -109,10 +109,56 @@ export function parseCatalog(raw: any): Catalog {
 			canRecomb: o.can_recombobulate !== false,
 		});
 	}
-	const higher = new Map<string, Set<string>>();
-	for (const [k, v] of Object.entries(raw?.upgrades ?? {})) higher.set(k, new Set(v as string[]));
+	const links = new Map<string, Set<string>>();
+	for (const [k, v] of Object.entries(raw?.upgrades ?? {})) links.set(k, new Set(v as string[]));
+	const higher = completeUpgrades(items, links);
 	const ignored = new Set<string>((raw?.ignored ?? []) as string[]);
 	return { items, higher, ignored, family: families([...items.keys()], higher), fetchedAt: raw?.fetchedAt ?? 0, hypixelLastUpdated: raw?.hypixelLastUpdated ?? 0 };
+}
+
+const LADDER = /^(.+)_(TALISMAN|RING|ARTIFACT|RELIC|HEIRLOOM)$/;
+const LADDER_STEPS = ['TALISMAN', 'RING', 'ARTIFACT', 'RELIC', 'HEIRLOOM'];
+
+/**
+ * Mirror of the mod's AccessoryCatalog.complete (mod 4.0.0-beta.13, app 1.40.0): NEU's talisman_upgrades misses newer families and
+ * some indirect tiers. Adds links between ids sharing a stem along TALISMAN, RING, ARTIFACT, RELIC, HEIRLOOM when the rarity rises
+ * at every step, then every tier reachable through the links.
+ */
+export function completeUpgrades(items: Map<string, Accessory>, upgrades: Map<string, Set<string>>): Map<string, Set<string>> {
+	const out = new Map<string, Set<string>>();
+	for (const [k, v] of upgrades) out.set(k, new Set(v));
+	const stems = new Map<string, (string | undefined)[]>();
+	for (const id of items.keys()) {
+		const m = LADDER.exec(id);
+		if (!m) continue;
+		if (!stems.has(m[1])) stems.set(m[1], new Array(LADDER_STEPS.length).fill(undefined));
+		stems.get(m[1])![LADDER_STEPS.indexOf(m[2])] = id;
+	}
+	for (const row of stems.values()) {
+		const ids = row.filter((x): x is string => x !== undefined);
+		if (ids.length < 2) continue;
+		let rising = true;
+		for (let i = 1; i < ids.length; i++) if (items.get(ids[i])!.mp <= items.get(ids[i - 1])!.mp) rising = false;
+		if (!rising) continue;
+		for (let i = 0; i < ids.length - 1; i++) {
+			if (!out.has(ids[i])) out.set(ids[i], new Set());
+			for (const h of ids.slice(i + 1)) out.get(ids[i])!.add(h);
+		}
+	}
+	const closed = new Map<string, Set<string>>();
+	for (const [id, ups] of out) {
+		const seen = new Set<string>();
+		const todo = [...ups];
+		while (todo.length) {
+			const x = todo.pop()!;
+			if (seen.has(x)) continue;
+			seen.add(x);
+			for (const y of out.get(x) ?? []) todo.push(y);
+		}
+		seen.delete(id);
+		if (seen.size) closed.set(id, seen);
+	}
+	return closed;
 }
 
 function families(ids: string[], higher: Map<string, Set<string>>): Map<string, string> {
