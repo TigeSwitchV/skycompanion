@@ -99,6 +99,21 @@ class DianaTest {
 	}
 
 	@Test
+	void chimeraBookLineBothForms() {
+		// SBO's tests use "RARE DROP! Enchanted Book (Chimera 1) (+566 ✯ Magic Find)"; other mods match "RARE DROP! Chimera I".
+		DianaTracker t = tracker();
+		t.priceOf = name -> dev.tige.coaltracker.slayer.SlayerText.bookIds(name).contains("ENCHANTMENT_ULTIMATE_CHIMERA_1") ? 30_000_000 : 0;
+		t.onChat("Good Grief! You dug out a Minos Inquisitor!", 1_000);
+		t.startSession(1_010);
+		assertTrue(t.onChat("RARE DROP! Enchanted Book (Chimera I) (+566 ✯ Magic Find)", 30_000));
+		assertTrue(t.onChat("RARE DROP! Enchanted Book (Chimera 1) (+566 Magic Find)", 40_000));
+		assertTrue(t.onChat("RARE DROP! Chimera I (+250% ✯ Magic Find)", 50_000));
+		assertEquals(90_000_000, t.dropCoins(), 0.5);
+		assertEquals(3, t.rareDrops().size());
+		assertEquals("Enchanted Book (Chimera I)", t.rareDrops().get(0));
+	}
+
+	@Test
 	void dropLinesOnlyWhileDigging() {
 		DianaTracker t = tracker();
 		t.startSession(0);

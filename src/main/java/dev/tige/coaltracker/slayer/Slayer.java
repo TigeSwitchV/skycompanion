@@ -148,9 +148,16 @@ public final class Slayer {
 
 	/** Coins one item is worth now, by its chat name: Bazaar (by the price setting), else lowest BIN, else NPC. */
 	public static double price(String name) {
+		if (name == null) return 0;
 		String id = idOf(name);
-		if (id == null) return 0;
-		return priceOfId(id);
+		double v = id == null ? 0 : priceOfId(id);
+		if (v > 0) return v;
+		// Enchanted book drops ("Enchanted Book (Chimera I)", "Chimera I"): priced by their book id (beta.15).
+		for (String book : SlayerText.bookIds(name)) {
+			v = priceOfId(book);
+			if (v > 0) return v;
+		}
+		return 0;
 	}
 
 	/** Coins one item is worth now, by its SkyBlock id: Bazaar (by the price setting), else lowest BIN, else NPC (3.37.0). */

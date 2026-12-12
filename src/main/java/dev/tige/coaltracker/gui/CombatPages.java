@@ -102,7 +102,8 @@ public final class CombatPages {
 			java.util.Map<String, Long> value = jsonCounts(part, "dropValue");
 			rows.add(new Row.Table(new String[]{"Drop line", "Count", "Coins"}, new float[]{0.65f, 0.82f}, true));
 			for (var e : drops.entrySet()) rows.add(new Row.Table(new String[]{"§d" + e.getKey(), TextUtil.fmt(e.getValue()),
-					value.containsKey(e.getKey()) ? "§6" + TextUtil.fmt(value.get(e.getKey())) : "§8counted below"}, new float[]{0.65f, 0.82f}, false));
+					value.containsKey(e.getKey()) ? "§6" + TextUtil.fmt(value.get(e.getKey()))
+						: dev.tige.coaltracker.diana.Diana.isTrackedItem(e.getKey()) ? "§8counted below" : "§8no price"}, new float[]{0.65f, 0.82f}, false));
 		}
 		float[] mc = {0.55f, 0.78f, 1f};
 		rows.add(new Row.Table(new String[]{"Item", "Collected", "Per hour", "Coins"}, mc, true));
@@ -317,7 +318,8 @@ public final class CombatPages {
 		java.util.Map<String, Long> value = jsonCounts(part, "dropValue");
 		rows.add(new Row.Table(new String[]{"Treasure / drop line", "Count", "Coins"}, new float[]{0.65f, 0.82f}, true));
 		for (var e : drops.entrySet()) rows.add(new Row.Table(new String[]{"§d" + e.getKey(), TextUtil.fmt(e.getValue()),
-				value.containsKey(e.getKey()) ? "§6" + TextUtil.fmt(value.get(e.getKey())) : "§8counted below"}, new float[]{0.65f, 0.82f}, false));
+				value.containsKey(e.getKey()) ? "§6" + TextUtil.fmt(value.get(e.getKey()))
+						: dev.tige.coaltracker.diana.Diana.isTrackedItem(e.getKey()) ? "§8counted below" : "§8no price"}, new float[]{0.65f, 0.82f}, false));
 	}
 
 	/** Shards charmed, loot-shared or caught while digging (3.70.0), with their coins. */
