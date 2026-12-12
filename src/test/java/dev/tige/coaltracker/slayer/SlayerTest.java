@@ -181,4 +181,16 @@ class SlayerTest {
 		assertTrue(line.contains("1.0k bosses") && line.contains("2.1 days"), line);
 		assertEquals("LVL 9 (max)", SlayerView.level(new SlayerText.Level(SlayerText.Type.ZOMBIE, 9, 0, true)));
 	}
+
+	@Test
+	void bookIdsFromDropNames() {
+		assertEquals(java.util.List.of("ENCHANTMENT_CHIMERA_1", "ENCHANTMENT_ULTIMATE_CHIMERA_1"), SlayerText.bookIds("Enchanted Book (Chimera I)"));
+		assertEquals(java.util.List.of("ENCHANTMENT_CHIMERA_1", "ENCHANTMENT_ULTIMATE_CHIMERA_1"), SlayerText.bookIds("Chimera 1"));
+		assertEquals(java.util.List.of("ENCHANTMENT_LOOTING_7", "ENCHANTMENT_ULTIMATE_LOOTING_7"), SlayerText.bookIds("Enchanted Book (Looting VII)"));
+		assertEquals(java.util.List.of("ENCHANTMENT_ULTIMATE_WISE_5"), SlayerText.bookIds("Ultimate Wise V"));
+		assertEquals(java.util.List.of("ENCHANTMENT_BANE_OF_ARTHROPODS_6", "ENCHANTMENT_ULTIMATE_BANE_OF_ARTHROPODS_6"), SlayerText.bookIds("Enchanted Book (Bane of Arthropods VI)"));
+		assertTrue(SlayerText.bookIds("Enchanted Book").isEmpty());
+		assertTrue(SlayerText.bookIds("Daedalus Stick").isEmpty());
+		assertTrue(SlayerText.bookIds(null).isEmpty());
+	}
 }

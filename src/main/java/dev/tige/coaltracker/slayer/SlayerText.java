@@ -74,6 +74,9 @@ public final class SlayerText {
 	private static final Pattern MAGIC_FIND = Pattern.compile("\\s*\\(\\+[\\d.,]+%? ?[^\\w\\s()]* ?Magic Find\\)\\s*$");
 	private static final Pattern COUNT_PREFIX = Pattern.compile("^(\\d+)x (.+)$");
 	private static final Pattern COUNT_SUFFIX = Pattern.compile("^(.+?) x(\\d+)$");
+	/** A book drop: "Enchanted Book (Chimera I)", "Chimera I" or "Chimera 1" (beta.15). */
+	private static final Pattern BOOK = Pattern.compile("^(?:Enchanted Book \\()?([A-Za-z' ]+?) (\\d{1,2}|[IVX]{1,4})\\)?$");
+	private static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
 	private static final Pattern QUEST = Pattern.compile("(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend) (I|II|III|IV|V)\\b");
 
 	/** Leading spaces, arrows and bullets removed; Hypixel indents most slayer lines. */
@@ -123,6 +126,27 @@ public final class SlayerText {
 		}
 		if (item.isEmpty() || item.length() > 60) return null;
 		return new Drop(item, Math.max(1, count), m.group(1));
+	}
+
+	/**
+	 * The Bazaar / Auction House ids an enchanted book drop line may mean, normal id first, then the
+	 * ULTIMATE_ one: "Enchanted Book (Chimera I)" gives ENCHANTMENT_CHIMERA_1 and ENCHANTMENT_ULTIMATE_CHIMERA_1
+	 * (beta.15: Diana's Chimera was valued at 0 because the item list has no book by that name). Empty when the
+	 * text is not a book with a level.
+	 */
+	public static java.util.List<String> bookIds(String name) {
+		if (name == null) return java.util.List.of();
+		Matcher m = BOOK.matcher(name.trim());
+		if (!m.matches()) return java.util.List.of();
+		String lvl = m.group(2);
+		int n = 0;
+		if (Character.isDigit(lvl.charAt(0))) n = Integer.parseInt(lvl);
+		else for (int i = 0; i < ROMAN.length; i++) if (ROMAN[i].equals(lvl)) n = i + 1;
+		if (n < 1 || n > 10) return java.util.List.of();
+		String base = m.group(1).trim().toUpperCase(java.util.Locale.ROOT).replace("'", "").replace(' ', '_');
+		if (base.isEmpty() || base.startsWith("ENCHANTMENT")) return java.util.List.of();
+		if (base.startsWith("ULTIMATE_")) return java.util.List.of("ENCHANTMENT_" + base + "_" + n);
+		return java.util.List.of("ENCHANTMENT_" + base + "_" + n, "ENCHANTMENT_ULTIMATE_" + base + "_" + n);
 	}
 
 	/** A quest named in a sidebar or tab line ("Revenant Horror V"), or null. */

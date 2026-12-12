@@ -54,7 +54,7 @@ public final class Diana {
 	}
 
 	/** True for an item the sack / inventory reader counts in Diana sessions (its chat line is not valued again). */
-	static boolean isTrackedItem(String name) {
+	public static boolean isTrackedItem(String name) {
 		for (Material m : MaterialRegistry.ALL) {
 			if (!m.countsIn(Activity.DIANA)) continue;
 			for (ItemForm f : m.forms) if (f.name().equalsIgnoreCase(name)) return true;
