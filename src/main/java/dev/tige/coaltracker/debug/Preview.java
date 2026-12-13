@@ -148,6 +148,13 @@ public final class Preview {
 				String rest = PAGE.substring(2);
 				if (rest.equals("PROGRESSION")) dev.tige.coaltracker.progression.Progression.preview(); // 3.58.0: made-up guide and gear
 				if (rest.equals("HOME")) HomePages.homePreview = true; // V9 (3.49.0): made-up card values
+				if (rest.equals("ACCOUNT")) { // PM1 (4.0.0-beta.17): example armor on the preview player, preview world only
+					mc.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_HELMET));
+					mc.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE));
+					mc.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_LEGGINGS));
+					mc.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
+					mc.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+				}
 				if (rest.equals("PAUSE")) { // SkyCompanion pause menu (3.92.0), with made-up card values
 					HomePages.homePreview = true;
 					mc.pauseGame(false);
