@@ -128,7 +128,7 @@ public final class Pages {
 		WHAT_TO_FORGE("What to Forge", Group.FORGE, "Every forge recipe ranked by profit per slot-hour at today's prices."),
 		WRONG_GEAR("Wrong Gear", Group.TOOLS, "A warning when your armor, pet, equipment or tool belongs to another skill."),
 		SPOTIFY("Spotify", Group.TOOLS, "The song playing on your Spotify, as a card on your screen."),
-		SETTINGS("Settings", Group.SYSTEM, "What the mod does, in six tabs. Changes save right away."),
+		SETTINGS("Settings", Group.SYSTEM, "Changes save right away. " + SettingHelp.HINT),
 		HEALTH("Feature Health", Group.SYSTEM, "Which readers have seen real Hypixel text, and any that failed."),
 		BACKUPS("Backups", Group.SYSTEM, "Daily backups of your saves, restoring one, and the settings file for your other PC."),
 		/** First-run setup (UX1, 3.111.0): never in the sidebar; opened on the first dashboard open, from Settings > General and /skycompanion setup. */

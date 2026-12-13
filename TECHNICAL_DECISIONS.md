@@ -1312,3 +1312,11 @@ Tige's pick of AC2 on 2026-12-10. Scope questions asked in the thread; built on 
 - NS4: The lines are text from data the page already has (`analytics/NumberSource`, pure and tested; `gui/Sources` glue). It never calculates a number of its own, so it can only explain, never disagree. Built lazily: a page build adds one lambda per number, the lines are built only while Shift is held and kept until the mouse moves to another number.
 - NS5: A coin box lists the page's scope line, the per-hour rule (active time only), that items are valued when picked up and never revalued, today's Bazaar age (yellow past `PriceManager.STALE_MS`, red when never loaded), items by inventory / sacks / stash, unresolved stash items (running session only, rule 3), the top 5 items with earned-each and today-each price and rule, other drops and typed-in expenses. An average lists sessions and active hours behind it and the odd (DS3) and under-10-second sessions left out, counted the same way `Analytics.average` does.
 - NS6: Mod only, no website change.
+
+## Setting descriptions behind Shift (mod 4.0.0-beta.16, 2026-12-13)
+
+Tige's request of 2026-12-13: small settings took lots of room because of their description. Scope questions asked in the thread; built on the recommended answers while waiting.
+- SH1: Every control card (switch, drop-down, slider, colour picker) on every page shows only its name; the grey explanation shows as a tooltip while Shift is held over the card. One layout for all controls keeps them consistent.
+- SH2: Only grey notes (`Theme.MUTED`, `Theme.DIM`) are hidden. Warnings and live status in any other colour (for example "No webhook yet", "Your lifetime totals will be replaced") stay on the card, so nothing that needs attention needs Shift.
+- SH3: A small outlined Shift-key arrow after the name marks cards that have more (dim, brighter on hover, accent while Shift is held); cards without a description show none. The Settings page header (and search header) says "Hold Shift over a setting for more."
+- SH4: The first-run setup page keeps every description shown, since it is the walkthrough for new players. Search still finds settings by words in the hidden text. Tooltip lines are built at layout, not per frame.
