@@ -108,6 +108,12 @@ final class DashboardRows {
 			Ui.text(g, l, tx, ty, Theme.TEXT, Weight.SEMIBOLD);
 			ty += 10;
 		}
+		if (!it.more().isEmpty() && !it.label().isEmpty()) {
+			// SH1: a small Shift-key arrow after the name; the description shows while Shift is held over the card.
+			boolean shift = hover && s.shiftDown();
+			if (hover && !open) s.tipHelp = it.more();
+			shiftMark(g, tx + Ui.width(it.label().get(it.label().size() - 1), Weight.SEMIBOLD) + 4, ty - 10 + 1, shift ? Theme.ACCENT : hover ? Theme.MUTED : Theme.DIM);
+		}
 		for (String l : it.desc()) {
 			Ui.text(g, l, tx, ty, Theme.MUTED, Weight.REGULAR);
 			ty += 9;
@@ -159,6 +165,18 @@ final class DashboardRows {
 			}
 			default -> { }
 		}
+	}
+
+	/** An outlined up arrow, the Shift key's symbol, 7 px wide and 7 px tall from (x, y). */
+	static void shiftMark(GuiGraphicsExtractor g, float x, float y, int color) {
+		float c = x + 3.5f, t = 0.6f;
+		Paint.line(g, c, y, x + 7f, y + 3.5f, t, color);
+		Paint.line(g, x + 7f, y + 3.5f, c + 1.5f, y + 3.5f, t, color);
+		Paint.line(g, c + 1.5f, y + 3.5f, c + 1.5f, y + 7f, t, color);
+		Paint.line(g, c + 1.5f, y + 7f, c - 1.5f, y + 7f, t, color);
+		Paint.line(g, c - 1.5f, y + 7f, c - 1.5f, y + 3.5f, t, color);
+		Paint.line(g, c - 1.5f, y + 3.5f, x, y + 3.5f, t, color);
+		Paint.line(g, x, y + 3.5f, c, y, t, color);
 	}
 
 	/** Eased knob position 0 (off) .. 1 (on) of a toggle; it slides when the setting flips (V5). */

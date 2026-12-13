@@ -121,7 +121,24 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	private List<net.minecraft.network.chat.Component> shownLines = List.of();
 
 	/** One laid-out row: where it sits in the page (before scrolling) and its wrapped text. */
-	record Item(Row row, Kind kind, int x, int y, int w, int h, List<String> label, List<String> desc) {}
+	record Item(Row row, Kind kind, int x, int y, int w, int h, List<String> label, List<String> desc,
+			List<net.minecraft.network.chat.Component> more) {
+		Item(Row row, Kind kind, int x, int y, int w, int h, List<String> label, List<String> desc) {
+			this(row, kind, x, y, w, h, label, desc, List.of());
+		}
+	}
+
+	/** True while either Shift key is held. */
+	boolean shiftDown() {
+		return minecraft != null && minecraft.hasShiftDown();
+	}
+
+	/** Width of the Shift tooltip of a setting's description (SH1). */
+	static final int HELP_W = 220;
+	/** Room kept after a control's name for the small Shift mark (SH1). */
+	static final int HELP_MARK_W = 10;
+	/** The description of the setting under the mouse this frame (SH1), shown while Shift is held. */
+	List<net.minecraft.network.chat.Component> tipHelp = null;
 
 	record Rect(int x, int y, int w, int h) {}
 
@@ -655,22 +672,29 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 				listTop = -1;
 			}
 			if (control) {
-				StringBuilder desc = new StringBuilder();
+				List<Row.Note> notes = new ArrayList<>();
 				int j = i + 1;
-				for (; j < rows.size() && rows.get(j) instanceof Row.Note n; j++) {
-					if (!desc.isEmpty()) desc.append(' ');
-					desc.append(n.text());
-				}
+				for (; j < rows.size() && rows.get(j) instanceof Row.Note n; j++) notes.add(n);
+				// SH1: grey explanations go behind Shift; warnings and status stay. The first-run setup shows everything.
+				SettingHelp.Split split = SettingHelp.split(notes, page == Pages.Page.SETUP && !searching());
 				int cw = controlWidth(r, cardW);
 				int textW = cardW - 2 * CARD_PAD - (r instanceof Row.Slider ? 0 : cw + 8);
-				List<String> label = wrap(controlLabel(r), Weight.SEMIBOLD, cardW - 2 * CARD_PAD - cw - 8);
-				List<String> lines = wrap(desc.toString(), Weight.REGULAR, textW);
+				List<String> label = wrap(controlLabel(r), Weight.SEMIBOLD, cardW - 2 * CARD_PAD - cw - 8 - (split.hasMore() ? HELP_MARK_W : 0));
+				List<String> lines = wrap(split.shown(), Weight.REGULAR, textW);
+				List<net.minecraft.network.chat.Component> more = List.of();
+				if (split.hasMore()) {
+					List<net.minecraft.network.chat.Component> tip = new ArrayList<>();
+					tip.add(net.minecraft.network.chat.Component.literal(controlLabel(r)));
+					for (String l : wrap(split.hidden(), Weight.REGULAR, HELP_W))
+						tip.add(net.minecraft.network.chat.Component.literal(l).withStyle(net.minecraft.ChatFormatting.GRAY));
+					more = List.copyOf(tip);
+				}
 				int h = Math.max(28, CARD_PAD + label.size() * 10 + lines.size() * 9 + (r instanceof Row.Slider ? 14 : 0) + CARD_PAD - 1);
 				if (col == 0) {
 					flowTop = y;
 					flowH = 0;
 				}
-				items.add(new Item(r, Kind.CONTROL, col * (cardW + GAP), flowTop, cardW, h, label, lines));
+				items.add(new Item(r, Kind.CONTROL, col * (cardW + GAP), flowTop, cardW, h, label, lines, more));
 				flowH = Math.max(flowH, h);
 				if (++col == cols) {
 					y = flowTop + flowH + GAP;
@@ -960,7 +984,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		int hx = contentX0(), hy = y0 + TOP_BAR;
 		g.fill(mainX + 1, hy, x1 - 1, hy + 1, Theme.LINE);
 		String title = searching() ? "Search" : headTitle;
-		String desc = searching() ? "Settings and pages matching your search." : headDesc;
+		String desc = searching() ? "Matching settings and pages. " + SettingHelp.HINT : headDesc;
 		// Back arrow (NV1): only while there is somewhere to go back to; the title moves right to make room.
 		int tx = hx;
 		if (canBack() && !searching()) {
@@ -992,6 +1016,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		int cx = contentX0(), cy = contentY0() - scroll + Math.round((1f - shown) * 8f);
 		tipStack = null;
 		tipSource = null;
+		tipHelp = null;
 		hits.clear();
 		g.enableScissor(mainX + 1, contentY0() - 3, x1 - 1, contentY1() + 3);
 		for (Rect p : panels) {
@@ -1012,6 +1037,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 			List<net.minecraft.network.chat.Component> lines = sourceLines(tipSource);
 			if (!lines.isEmpty()) g.setComponentTooltipForNextFrame(font, lines, mx, my);
 		}
+		else if (tipHelp != null && dl == null && minecraft != null && minecraft.hasShiftDown()) g.setComponentTooltipForNextFrame(font, tipHelp, mx, my);
 
 		// Scroll bar
 		int max = maxScroll();

@@ -1063,3 +1063,8 @@ Status: built, compiles, unit tests pass (`NavHistoryTest`, 4 tests). Decisions 
 
 Status: built, compiles, unit tests pass (`NumberSourceTest`, 8 tests; `PagesTest.coinNumbersExplainWhereTheyComeFrom`). Decisions NS1 to NS6. Built on the recommended scope answers; not yet seen in game.
 - In-game check: on the Profit Tracker, hold Shift over "Coins earned", "Coins per hour" and a row of the by-skill or selling-methods table: a tooltip should list what is counted, the price age, items by inventory / sacks / stash and the top 5 items with earned-each and today-each prices. Also try Home "Coins per hour" and "Coins today", Mining Analytics "Average of last N" and a History row, and a What to Mine row. Without Shift nothing new should appear.
+
+## Setting descriptions behind Shift (mod 4.0.0-beta.16, 2026-12-13)
+
+Status: built, compiles, unit tests pass (`SettingHelpTest`, 4 tests). Decisions SH1 to SH4. Built on the recommended scope answers; not yet seen in game.
+- In-game check: open Settings > General. "Smooth font", "Animations" and the others should be short cards with only the name and a small arrow after it. Hold Shift over one: a tooltip with the description. Settings > Connections with no Discord webhook: the yellow "No webhook yet" line should still show on the card. The first-run setup (Settings > General > Run the first-run setup again) should still show its descriptions.

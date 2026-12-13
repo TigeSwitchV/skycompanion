@@ -793,7 +793,7 @@ public final class SystemPages {
 			boolean first = true;
 			for (HudElement e : HudManager.ELEMENTS) {
 				if (hudSkill(e.id) != g) continue;
-				if (first) rows.add(new Row.Note(g.title + " HUD elements", Theme.ACCENT));
+				if (first) rows.add(new Row.Title(g.title + " HUD elements")); // a title, not a note: a note would become the card above's description (SH1)
 				first = false;
 				HudPlacement p = HudManager.placement(e);
 				rows.add(new Row.Toggle("Element: " + e.title, p.visible, saving(() -> p.visible = !p.visible)));
