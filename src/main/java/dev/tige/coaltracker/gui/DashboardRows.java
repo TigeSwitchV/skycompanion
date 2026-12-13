@@ -98,6 +98,7 @@ final class DashboardRows {
 			case LOADOUT -> s.widgets.drawLoadout(g, (Row.Loadout) it.row(), ax, y, bx, it.h(), mx, my);
 			case STEPPER -> s.widgets.drawStepper(g, (Row.Stepper) it.row(), ax, y, bx, mx, my);
 			case TABS -> s.widgets.drawTabs(g, (Row.Tabs) it.row(), ax, y, bx, mx, my);
+			case AVATAR -> s.widgets.drawAvatar(g, (Row.Avatar) it.row(), ax, y, bx, mx, my);
 		}
 	}
 

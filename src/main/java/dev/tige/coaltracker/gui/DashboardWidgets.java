@@ -195,6 +195,40 @@ final class DashboardWidgets {
 		s.hits.add(new Hit(x, y, x + LO_SLOT, y + LO_SLOT, () -> lo.pick().accept(key)));
 	}
 
+	/** Height of the Account page header: two rows of account cards (PM1). */
+	static final int AVATAR_H = 2 * 38 + GAP;
+	static final int AVATAR_W = 68;
+
+	/**
+	 * The Account page header (PM1, 4.0.0-beta.17): the local player drawn by the game's own inventory
+	 * preview call (head and body follow the mouse, armor and held item as worn), cards in a 2 x 2 grid
+	 * beside it. One entity per frame, only while this page shows; no packets, nothing tracked.
+	 */
+	void drawAvatar(GuiGraphicsExtractor g, Row.Avatar av, int ax, int y, int bx, int mx, int my) {
+		int h = AVATAR_H, px1 = ax + AVATAR_W;
+		Paint.panel(g, ax, y, px1, y + h, Theme.CARD_RADIUS, Theme.PANEL, Theme.BORDER);
+		var player = net.minecraft.client.Minecraft.getInstance().player;
+		if (player != null) {
+			// Same box shape and figure size ratio as the inventory , a little bigger.
+			int size = (h - 4) * 9 / 20;
+			net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(
+					g, ax + 2, y + 2, px1 - 2, y + h - 2, size, 0.0625F, mx, my, player);
+		} else {
+			Ui.centered(g, "Join a", (ax + px1) / 2f, y + h / 2f - 9, Theme.MUTED, Weight.REGULAR);
+			Ui.centered(g, "world", (ax + px1) / 2f, y + h / 2f + 1, Theme.MUTED, Weight.REGULAR);
+		}
+		List<Row.Card> cards = av.cards();
+		int cx0 = px1 + GAP, cols = 2, rows = Math.max(1, (cards.size() + cols - 1) / cols);
+		int cw = (bx - cx0 - GAP * (cols - 1)) / cols, ch = (h - GAP * (rows - 1)) / rows;
+		for (int i = 0; i < cards.size(); i++) {
+			int cx = cx0 + (i % cols) * (cw + GAP), cy = y + (i / cols) * (ch + GAP);
+			Row.Card card = cards.get(i);
+			Paint.panel(g, cx, cy, cx + cw, cy + ch, Theme.CARD_RADIUS, Theme.PANEL, Theme.BORDER);
+			Ui.text(g, card.label(), cx + 8, cy + 7, Theme.MUTED, Weight.REGULAR);
+			Ui.text(g, card.value(), cx + 8, cy + 18, card.color(), Weight.SEMIBOLD, Ui.Size.MEDIUM);
+		}
+	}
+
 	/** Tabs across the page (3.78.0): one rounded strip, the picked tab filled with the soft accent. */
 	void drawTabs(GuiGraphicsExtractor g, Row.Tabs tb, int ax, int y, int bx, int mx, int my) {
 		int n = Math.max(1, tb.names().size());

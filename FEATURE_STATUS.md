@@ -1068,3 +1068,8 @@ Status: built, compiles, unit tests pass (`NumberSourceTest`, 8 tests; `PagesTes
 
 Status: built, compiles, unit tests pass (`SettingHelpTest`, 4 tests). Decisions SH1 to SH4. Built on the recommended scope answers; not yet seen in game.
 - In-game check: open Settings > General. "Smooth font", "Animations" and the others should be short cards with only the name and a small arrow after it. Hold Shift over one: a tooltip with the description. Settings > Connections with no Discord webhook: the yellow "No webhook yet" line should still show on the card. The first-run setup (Settings > General > Run the first-run setup again) should still show its descriptions.
+
+## Player model on the Account page (mod 4.0.0-beta.17, 2026-12-13)
+
+Status: built, compiles, checked in a cloud preview (`-Dcoaltracker.preview=W_ACCOUNT`, example diamond armor). Decisions PM1 to PM3. Not yet seen in game.
+- In-game check: open the dashboard's Account page while on SkyBlock. Your character should stand in the top-left panel wearing your current armor and holding your held item, turning to follow the mouse; the four account cards sit beside it.

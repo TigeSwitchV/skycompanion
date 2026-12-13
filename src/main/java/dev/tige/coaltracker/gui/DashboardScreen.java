@@ -108,7 +108,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	private int draggingIndex = -1;
 	int ticks = 0;
 
-	enum Kind { TITLE, CONTROL, TILES, LIST, GRAPH, PIE, BUTTONS, GRID, HOME, LOADOUT, STEPPER, TABS }
+	enum Kind { TITLE, CONTROL, TILES, LIST, GRAPH, PIE, BUTTONS, GRID, HOME, LOADOUT, STEPPER, TABS, AVATAR }
 
 	/** Width of a storage chest card (3.20.0): nine 18 px slots and padding. */
 	static final int GRID_W = 9 * 18 + 16;
@@ -759,6 +759,11 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 					int n = hm.tiles().size(), lines = (n + home.homeCols - 1) / home.homeCols;
 					int h = lines * DashboardHome.HOME_TILE_H + Math.max(0, lines - 1) * GAP;
 					items.add(new Item(r, Kind.HOME, 0, y, width, h, List.of(), List.of()));
+					y += h + GAP;
+				}
+				case Row.Avatar av -> {
+					int h = DashboardWidgets.AVATAR_H;
+					items.add(new Item(r, Kind.AVATAR, 0, y, width, h, List.of(), List.of()));
 					y += h + GAP;
 				}
 				case Row.Loadout lo -> {
