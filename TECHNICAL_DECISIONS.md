@@ -1321,6 +1321,12 @@ Tige's request of 2026-12-13: small settings took lots of room because of their 
 - SH3: A small outlined Shift-key arrow after the name marks cards that have more (dim, brighter on hover, accent while Shift is held); cards without a description show none. The Settings page header (and search header) says "Hold Shift over a setting for more."
 - SH4: The first-run setup page keeps every description shown, since it is the walkthrough for new players. Search still finds settings by words in the hidden text. Tooltip lines are built at layout, not per frame.
 
+## Player model on the Account page (mod 4.0.0-beta.17, 2026-12-13)
+
+Tige's request of 2026-12-13: a render of their own character, wearing their current armor, on the Account page, if it does not cost too much performance. Scope questions asked in the thread; built on the recommended answers while waiting.
+- PM1: Drawn with the game's own inventory preview call (`InventoryScreen.extractEntityInInventoryFollowsMouse`) on the local player, so armor, held item, skin and cape show exactly as worn. One extra entity per frame, only while the Account page is on screen; no tick work, no Mixin, nothing read beyond the local player, no packets.
+- PM2: Head and body follow the mouse like the inventory. The figure sits in a panel at the top left of the page; the four account cards (account, profile, SkyBlock level, skill average) move into a 2 x 2 grid beside it (`Row.Avatar`, drawn by `DashboardWidgets.drawAvatar`). Held item shown, as in the inventory.
+- PM3: Outside a world (no player) the panel says "Join a world". Account page only; no setting, since it costs nothing anywhere else.
 ## Dashboard reorganization (mod 4.0.0-beta.18, 2026-12-13)
 
 Tige asked what the skipped "bigger dashboard redesign" (round 8) would mean, then picked option A plus pins and the search jump from option C of the mockups (https://claude.ai/artifact/1H9DP18qSMuKyDStvRRU4w). The look is unchanged.

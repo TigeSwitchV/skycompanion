@@ -160,6 +160,15 @@ public sealed interface Row {
 		public Tile from(Source s) { return new Tile(card, value, color, sub, ring, ringText, spark, s); }
 	}
 
+	/**
+	 * The Account page header (PM1, 4.0.0-beta.17): the player's own character, as the inventory draws it,
+	 * wearing what they wear now, with the account cards in a 2 x 2 grid beside it. Drawn only while the
+	 * page is on screen; nothing is read or sent beyond the local player the game already has.
+	 */
+	record Avatar(List<Card> cards) implements Row {
+		public int height() { return 2 * 38 + 8; }
+	}
+
 	/** The Home page grid: cards the player picked, in their order; drag to move, click to open (V9, 3.49.0). */
 	record Home(List<Tile> tiles) implements Row {
 		public int height() { return 64; }

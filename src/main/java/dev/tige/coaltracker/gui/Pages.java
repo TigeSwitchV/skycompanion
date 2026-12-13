@@ -910,7 +910,7 @@ public final class Pages {
 		String name = actions.accountName() != null ? actions.accountName() : profile != null && profile.accountName != null ? profile.accountName : "unknown";
 		String level = snap == null || snap.sbLevel < 0 ? "–" : String.valueOf(snap.sbLevel);
 		String avg = snap == null || snap.skillAverage < 0 ? "–" : String.format("%.1f", snap.skillAverage);
-		rows.add(new Row.Cards(List.of(
+		rows.add(new Row.Avatar(List.of(
 				new Row.Card("Account", name, Theme.TEXT),
 				new Row.Card("SkyBlock profile", profile == null ? "–" : profile.name + (profile.coop ? " (co-op)" : ""), Theme.TEXT),
 				new Row.Card("SkyBlock level", level, Theme.ACCENT),
