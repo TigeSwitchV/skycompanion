@@ -93,7 +93,7 @@ Replaces round 6's H3 and H5 (now live). Readers and tables only; nothing new is
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
 | ~~NV1~~ | ~~Keyboard and Back (top pick)~~ Done in 4.0.0-beta.11 | Back history (Alt+Left, mouse button 4, a Back arrow in the header), arrows / Page Up / Page Down to scroll and move in lists, Tab and Shift+Tab between controls, Enter to open, number keys 1-6 for Settings tabs | S |
-| NV2 | Pin pages to the top of the sidebar | Right-click a page to pin it; pinned pages sit above the skill sections. With over 50 pages most people use five | S |
+| ~~NV2~~ | ~~Pin pages to the top of the sidebar~~ Done in 4.0.0-beta.18 with the dashboard reorganization (decisions DR1 to DR5) | Right-click a page to pin it; pinned pages sit above the skill sections. With over 50 pages most people use five | S |
 | NV3 | New-data dots | A small dot on a sidebar page when its data changed since you last opened it (new rare drop, new session, menu re-read). Clears when opened | S |
 | NV4 | Remember scroll and filters per page | Coming back to a page keeps its scroll, sort and filter instead of starting at the top | S |
 
@@ -129,7 +129,7 @@ Replaces round 6's H3 and H5 (now live). Readers and tables only; nothing new is
 | Dead Man's Hunt riddle helper | Never | Community puzzle hunt; spoiling or solving it in the mod is help Hypixel didn't intend, and the wiki already tracks it |
 | Auto-detect patches by reading the wiki | Skip | A new outside host. A bundled patch list updated by a thread (U6, AC3) does the same with no network |
 | Sync the "what changed" checks to the website | Wait | RT2 is not built yet; do that first |
-| Bigger dashboard redesign | Skip | NV1 to NV4 fix the real pain (finding pages, going back) without touching the look you approved |
+| Bigger dashboard redesign | Done as a reorganization (4.0.0-beta.18) | Tige reopened it on 2026-12-13; built as five sidebar sections plus pins, recent pages and an Enter jump in search, with the look unchanged (decisions DR1 to DR5) |
 
 ## Open questions for Tige
 

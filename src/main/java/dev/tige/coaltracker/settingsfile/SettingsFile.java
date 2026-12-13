@@ -63,6 +63,8 @@ public final class SettingsFile {
 			"abilityCooldownMs", "cooldownItemId", "forgeQuickPct", "configVersion",
 			// UX1 (3.111.0): whether this PC has been through the first-run setup.
 			"setupDone", "setupHintShown",
+			// DR4 (4.0.0-beta.18): pages opened lately on this PC.
+			"recentPages",
 			// Goals are moved by profile in their own way (see goalsByProfile).
 			"goals", "profileGoals", "goalsProfile");
 
@@ -70,7 +72,7 @@ public final class SettingsFile {
 			"showLifetime", "effHudLines", "cooldownHotbar", "cooldownEverywhere", "dailiesEverywhere", "mayorEverywhere",
 			"spotifyOnlyPickedIslands", "spotifyIslands");
 	private static final Set<String> LOOK_KEYS = Set.of("themeBase", "accentColor", "smoothFont", "animations", "icons", "homeCards",
-			"chartStyle", "showMiscItems", "menuSkill", "hiddenSkills", "toasts", "toastSeconds", "toastMax", "toastAlsoChat");
+			"chartStyle", "showMiscItems", "menuSkill", "hiddenSkills", "pinnedPages", "sidebarRecent", "toasts", "toastSeconds", "toastMax", "toastAlsoChat");
 	private static final Set<String> GOAL_KEYS = Set.of("goalsSoonestFirst", "affordList", "affordTooltip");
 	private static final Set<String> ALERT_KEYS = Set.of("priceAlerts", "priceAlertsAuctions", "eventLeads", "luckChat", "luckCreatures",
 			"dailiesReminder", "dailiesOff", "recapInChat", "gearWarnTitle", "rareDropToastMin", "rareDropScreenshot", "rareDropScreenshotMin");

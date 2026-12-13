@@ -24,8 +24,8 @@ class FirstRunTest {
 		assertTrue(FirstRun.flip(h, Group.FISHING));
 		assertTrue(FirstRun.hidden(h, Group.FISHING));
 		assertFalse(FirstRun.hidden(h, Group.MINING));
-		assertFalse(FirstRun.hidden(h, Group.LIVE));
-		assertFalse(FirstRun.hidden(h, Group.SYSTEM));
+		assertFalse(FirstRun.hidden(h, Group.NOW));
+		assertFalse(FirstRun.hidden(h, Group.ME));
 		assertTrue(FirstRun.flip(h, Group.FISHING));
 		assertFalse(FirstRun.hidden(h, Group.FISHING));
 	}
@@ -50,7 +50,7 @@ class FirstRunTest {
 		assertNotNull(keep);
 		assertFalse(FirstRun.flip(h, keep));
 		assertEquals(1, FirstRun.shownCount(h));
-		assertFalse(FirstRun.flip(h, Group.LIVE), "only skills can be hidden");
+		assertFalse(FirstRun.flip(h, Group.NOW), "only skills can be hidden");
 	}
 
 	@Test

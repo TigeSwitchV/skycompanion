@@ -57,14 +57,14 @@ public final class Pages {
 	public enum Group {
 		/** HUD elements that belong to no skill ("General HUD elements" in Settings); no page uses it since 3.64.0. */
 		GENERAL("General"),
-		// Sidebar sections (audit U1, Tige's choice of 2026-12-04): these always show, whatever skill is picked.
-		LIVE("Live"), HISTORY("History"), MONEY("Money"), INVENTORY("Inventory"), YOU("You"),
+		// Sidebar sections that always show, whatever skill is picked (dashboard reorganization, 4.0.0-beta.18,
+		// Tige's pick of option A on 2026-12-13; were Live / History / Money / Inventory / You / Tools / System).
+		NOW("Now"), HISTORY("History"), ITEMS("Items & Money"), ME("Me & Settings"),
 		// One section per skill, named like its Activity (the skill switch saves that name in Config.menuSkill).
 		MINING(dev.tige.coaltracker.data.Activity.MINING), FISHING(dev.tige.coaltracker.data.Activity.FISHING), FORAGING(dev.tige.coaltracker.data.Activity.FORAGING), SLAYER(dev.tige.coaltracker.data.Activity.SLAYER),
 		DUNGEONS(dev.tige.coaltracker.data.Activity.DUNGEONS), DIANA(dev.tige.coaltracker.data.Activity.DIANA),
-		/** Forge profit ledger (3.25.0): its own section, shown under All and Mining (the Forge is a mining feature). */
-		FORGE("Forge"),
-		TOOLS("Tools"), SYSTEM("System");
+		/** The Forge (3.25.0). Its pages sit in the Mining section since 4.0.0-beta.18; kept for the first-run setup, which hides it with Mining. */
+		FORGE("Forge");
 
 		public final String title;
 		/** A skill's own section, shown only under All or that skill. */
@@ -93,26 +93,26 @@ public final class Pages {
 
 	/** Pages in sidebar order: each section's pages together. Pages in {@link #MERGED} keep their builders but are reached through History / Analytics. */
 	public enum Page {
-		HOME("Home", Group.LIVE, "Your cards at a glance. Drag to move, click to open, × to remove."),
-		OVERVIEW("Overview", Group.LIVE, "Live numbers for this session or your lifetime."),
-		PROFIT("Profit Tracker", Group.LIVE, "Coins and profit of the skill picked in the sidebar; every skill under All."),
-		COLLECTION("Collection", Group.LIVE, "What the skill picked in the sidebar collected, by item."),
-		GOALS("Goals", Group.LIVE, "Targets and when you will reach them, for the skill picked."),
+		HOME("Home", Group.NOW, "Your cards at a glance. Drag to move, click to open, × to remove."),
+		OVERVIEW("Overview", Group.NOW, "Live numbers for this session or your lifetime."),
+		PROFIT("Profit Tracker", Group.NOW, "Coins and profit of the skill picked in the sidebar; every skill under All."),
+		COLLECTION("Collection", Group.NOW, "What the skill picked in the sidebar collected, by item."),
+		GOALS("Goals", Group.NOW, "Targets and when you will reach them, for the skill picked."),
 		HISTORY("History", Group.HISTORY, "Saved sessions of the skill picked at the top of the sidebar; every skill side by side under All."),
 		ANALYTICS("Analytics", Group.HISTORY, "Rates and comparisons for the skill picked at the top of the sidebar; which skill pays best under All."),
 		RARE_DROPS("Rare Drops", Group.HISTORY, "Every rare drop from every skill: value, Magic Find and how long since the last one."),
-		AFFORD("Hours to Afford", Group.MONEY, "Hours of each skill to buy what you want, after your purse."),
-		CRAFT_PROFIT("Craft Profit", Group.MONEY, "Crafts and NPC shop trades ranked by profit, or what you can make from your own stock."),
-		STORAGE("Storage", Group.INVENTORY, "Your storage as you last saw it. Search finds an item."),
-		SACKS("Sacks", Group.INVENTORY, "What your sacks are worth, from the last time you opened each one."),
-		ACCESSORIES("Accessories", Group.INVENTORY, "Accessories you are missing, with prices and how to get them."),
-		MINIONS("Minions", Group.INVENTORY, "Every minion you opened: coins per day, fuel and when each one fills up."),
-		ITEM_LIST("Item List", Group.INVENTORY, "Every SkyBlock item with recipes, uses and prices, beside your menus."),
-		ACCOUNT("Account", Group.YOU, "Your Minecraft account and SkyBlock profile."),
-		PETS("Pets", Group.YOU, "Your pet's XP per hour and time to max, how long each pet was out, and every level-up."),
-		DAILIES("Dailies", Group.YOU, "Daily tasks: commissions, forge, faction quests, experiments."),
-		CALENDAR("Calendar", Group.YOU, "Upcoming SkyBlock events and your chat reminders for each."),
-		BUFFS("Buffs & Alerts", Group.YOU, "Booster Cookie, God Potion and Filet timers, and your price alerts."),
+		AFFORD("Hours to Afford", Group.ITEMS, "Hours of each skill to buy what you want, after your purse."),
+		CRAFT_PROFIT("Craft Profit", Group.ITEMS, "Crafts and NPC shop trades ranked by profit, or what you can make from your own stock."),
+		STORAGE("Storage", Group.ITEMS, "Your storage as you last saw it. Search finds an item."),
+		SACKS("Sacks", Group.ITEMS, "What your sacks are worth, from the last time you opened each one."),
+		ACCESSORIES("Accessories", Group.ITEMS, "Accessories you are missing, with prices and how to get them."),
+		MINIONS("Minions", Group.ITEMS, "Every minion you opened: coins per day, fuel and when each one fills up."),
+		ITEM_LIST("Item List", Group.ITEMS, "Every SkyBlock item with recipes, uses and prices, beside your menus."),
+		ACCOUNT("Account", Group.ME, "Your Minecraft account and SkyBlock profile."),
+		PETS("Pets", Group.ME, "Your pet's XP per hour and time to max, how long each pet was out, and every level-up."),
+		DAILIES("Dailies", Group.NOW, "Daily tasks: commissions, forge, faction quests, experiments."),
+		CALENDAR("Calendar", Group.NOW, "Upcoming SkyBlock events and your chat reminders for each."),
+		BUFFS("Buffs & Alerts", Group.NOW, "Booster Cookie, God Potion and Filet timers, and your price alerts."),
 		MINE_NOW("What to Mine", Group.MINING, "Everything you have mined, ranked by what it would pay per hour at today's prices."),
 		PROGRESSION("Progression", Group.MINING, "The best loadout for each stage of the game, what you have and what is still missing."),
 		CHESTS("Treasure Chests", Group.MINING, "Chests opened this session: powder, items and what they are worth."),
@@ -124,15 +124,15 @@ public final class Pages {
 		TROPHY_FISH("Trophy Fish", Group.FISHING, "Every trophy fish and tier you have or still need."),
 		FISHING_LUCK("Fishing Luck", Group.FISHING, "Rare sea creatures and drops, against your own average."),
 		DUNGEON_RUNS("Dungeon Runs", Group.DUNGEONS, "Every dungeon run: floor, score, time, chests bought and profit."),
-		FORGE_LEDGER("Forge Ledger", Group.FORGE, "Your forge slots and every forge you collected, with cost, value and profit."),
-		WHAT_TO_FORGE("What to Forge", Group.FORGE, "Every forge recipe ranked by profit per slot-hour at today's prices."),
-		WRONG_GEAR("Wrong Gear", Group.TOOLS, "A warning when your armor, pet, equipment or tool belongs to another skill."),
-		SPOTIFY("Spotify", Group.TOOLS, "The song playing on your Spotify, as a card on your screen."),
-		SETTINGS("Settings", Group.SYSTEM, "Changes save right away. " + SettingHelp.HINT),
-		HEALTH("Feature Health", Group.SYSTEM, "Which readers have seen real Hypixel text, and any that failed."),
-		BACKUPS("Backups", Group.SYSTEM, "Daily backups of your saves, restoring one, and the settings file for your other PC."),
+		FORGE_LEDGER("Forge Ledger", Group.MINING, "Your forge slots and every forge you collected, with cost, value and profit."),
+		WHAT_TO_FORGE("What to Forge", Group.MINING, "Every forge recipe ranked by profit per slot-hour at today's prices."),
+		WRONG_GEAR("Wrong Gear", Group.ME, "A warning when your armor, pet, equipment or tool belongs to another skill."),
+		SPOTIFY("Spotify", Group.ME, "The song playing on your Spotify, as a card on your screen."),
+		SETTINGS("Settings", Group.ME, "Changes save right away. " + SettingHelp.HINT),
+		HEALTH("Feature Health", Group.ME, "Which readers have seen real Hypixel text, and any that failed."),
+		BACKUPS("Backups", Group.ME, "Daily backups of your saves, restoring one, and the settings file for your other PC."),
 		/** First-run setup (UX1, 3.111.0): never in the sidebar; opened on the first dashboard open, from Settings > General and /skycompanion setup. */
-		SETUP("First-run setup", Group.SYSTEM, "Skills you play, your HUD and prices. All of it can be changed later."),
+		SETUP("First-run setup", Group.ME, "Skills you play, your HUD and prices. All of it can be changed later."),
 		// Reached through History / Analytics since 3.64.0 (audit U2); kept so their builders, links and tests stay.
 		ACCOUNT_HISTORY("Account History", Group.HISTORY, "Every skill side by side. Each skill's rates only use its own sessions."),
 		COMPARE("Compare Skills", Group.HISTORY, "Which skill pays best this week, month, year or all time."),
@@ -251,27 +251,109 @@ public final class Pages {
 		// shows pages of its own; the shared History / Analytics entries then step aside.
 		if (MERGED.contains(p)) return f != null && p.group == f;
 		if ((p == Page.HISTORY || p == Page.ANALYTICS) && f != null) return false;
-		if (p.group == Group.FORGE) return f == null || f == Group.MINING;
 		return !p.group.skill || f == null || p.group == f;
 	}
 
+	/** Sidebar sections that always show, in order around the skill sections (4.0.0-beta.18). */
+	private static final Group[] BEFORE_SKILLS = {Group.NOW}, AFTER_SKILLS = {Group.HISTORY, Group.ITEMS, Group.ME};
+
 	/**
-	 * Sidebar order. With one skill picked its section comes straight after Live (and the Forge after Mining),
-	 * History and Analytics first, so the switch visibly changes the top of the list (3.77.0).
+	 * Sidebar order (4.0.0-beta.18, Tige's pick of option A): Now, then the skill sections (only the picked
+	 * skill's, its History and Analytics first, so the switch visibly changes the top of the list), then
+	 * History, Items and Money, and Me and Settings.
 	 */
 	public static List<Page> visiblePages() {
 		Group f = skillFilter();
 		List<Page> out = new ArrayList<>();
-		if (f == null) {
-			for (Page p : Page.values()) if (visible(p)) out.add(p);
-			return out;
+		for (Group g : BEFORE_SKILLS) addGroup(out, g);
+		if (f != null) {
+			for (Page p : Page.values()) if (p.group == f && MERGED.contains(p) && visible(p)) out.add(p);
+			for (Page p : Page.values()) if (p.group == f && !MERGED.contains(p) && visible(p)) out.add(p);
+		} else {
+			for (Group g : Group.values()) if (g.skill) addGroup(out, g);
 		}
-		for (Page p : Page.values()) if (p.group == Group.LIVE && visible(p)) out.add(p);
-		for (Page p : Page.values()) if (p.group == f && MERGED.contains(p) && visible(p)) out.add(p);
-		for (Page p : Page.values()) if (p.group == f && !MERGED.contains(p) && visible(p)) out.add(p);
-		for (Page p : Page.values()) if (p.group == Group.FORGE && visible(p)) out.add(p);
-		for (Page p : Page.values()) if (p.group != Group.LIVE && p.group != f && p.group != Group.FORGE && visible(p)) out.add(p);
+		for (Group g : AFTER_SKILLS) addGroup(out, g);
 		return out;
+	}
+
+	private static void addGroup(List<Page> out, Group g) {
+		for (Page p : Page.values()) if (p.group == g && visible(p)) out.add(p);
+	}
+
+	/** One sidebar row: the section it is listed under and its page. A pinned or recent page also keeps its own row. */
+	public record NavEntry(String section, Page page) {}
+
+	/** Most pages that can be pinned, and recent pages kept and shown (DR3, DR4). */
+	public static final int MAX_PINS = 12, RECENT_KEPT = 6, RECENT_SHOWN = 3;
+
+	/** Every sidebar row in order: Pinned, then Recent, then the sections of {@link #visiblePages()}. */
+	public static List<NavEntry> navEntries() {
+		List<NavEntry> out = new ArrayList<>();
+		List<Page> shown = visiblePages();
+		List<Page> pinned = pinnedPages(shown);
+		for (Page p : pinned) out.add(new NavEntry("Pinned", p));
+		if (Mod.cfg.sidebarRecent) {
+			int n = 0;
+			for (String name : Mod.cfg.recentPages) {
+				Page p = pageNamed(name);
+				if (p == null || !shown.contains(p) || pinned.contains(p) || n >= RECENT_SHOWN) continue;
+				out.add(new NavEntry("Recent", p));
+				n++;
+			}
+		}
+		for (Page p : shown) out.add(new NavEntry(p.group.title, p));
+		return out;
+	}
+
+	/** Pinned pages that the sidebar shows right now, in the order they were pinned. */
+	static List<Page> pinnedPages(List<Page> shown) {
+		List<Page> out = new ArrayList<>();
+		for (String name : Mod.cfg.pinnedPages) {
+			Page p = pageNamed(name);
+			if (p != null && shown.contains(p) && !out.contains(p)) out.add(p);
+		}
+		return out;
+	}
+
+	static Page pageNamed(String name) {
+		if (name == null) return null;
+		try {
+			return Page.valueOf(name);
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+	}
+
+	public static boolean pinned(Page p) {
+		return Mod.cfg.pinnedPages.contains(p.name());
+	}
+
+	/** Right-click on a sidebar page: pins it, or unpins it when it is pinned (DR3). */
+	public static void togglePin(Page p) {
+		if (p == null || p == Page.SETUP) return;
+		if (!Mod.cfg.pinnedPages.remove(p.name()) && Mod.cfg.pinnedPages.size() < MAX_PINS) Mod.cfg.pinnedPages.add(p.name());
+	}
+
+	/** Puts a page that was just opened at the front of the recent list (DR4). */
+	public static void noteRecent(Page p) {
+		if (p == null || p == Page.SETUP) return;
+		p = sidebarPage(p);
+		Mod.cfg.recentPages.remove(p.name());
+		Mod.cfg.recentPages.add(0, p.name());
+		while (Mod.cfg.recentPages.size() > RECENT_KEPT) Mod.cfg.recentPages.remove(Mod.cfg.recentPages.size() - 1);
+	}
+
+	/** The first sidebar page whose name contains what was typed in the search box (Enter opens it), or null. */
+	public static Page firstPageMatch(String q) {
+		String needle = q == null ? "" : q.trim().toLowerCase(java.util.Locale.ROOT);
+		if (needle.isEmpty()) return null;
+		Page contains = null;
+		for (Page p : visiblePages()) {
+			String t = p.title.toLowerCase(java.util.Locale.ROOT);
+			if (t.startsWith(needle)) return p;
+			if (contains == null && t.contains(needle)) contains = p;
+		}
+		return contains;
 	}
 
 	/** The page to stay on after the skill switch changes: History and Analytics follow the skill; a hidden page goes to the Profit Tracker. */

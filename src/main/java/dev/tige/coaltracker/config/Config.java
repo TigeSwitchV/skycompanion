@@ -291,6 +291,12 @@ public class Config {
 	public boolean newDataDots = true;
 	/** SkyCompanion title screen, pause menu, main Options screen and loading screen (3.92.0, Tige's pick of 2026-12-06). Off: the game's own menus. */
 	public boolean customMenus = true;
+	/** Pages pinned to the top of the dashboard sidebar by right-click, in pin order (DR3, 4.0.0-beta.18). Names of {@code Pages.Page}. */
+	public java.util.List<String> pinnedPages = new java.util.ArrayList<>();
+	/** Pages opened most recently, newest first (DR4, 4.0.0-beta.18). Tied to this PC, never exported. */
+	public java.util.List<String> recentPages = new java.util.ArrayList<>();
+	/** A Recent section at the top of the sidebar (DR4). */
+	public boolean sidebarRecent = true;
 	/** V28 (3.107.0): per-hour sparklines on HUD cards (Tracker coins/hr, Fishing, Foraging, Slayer, Diana). Off: no lines. */
 	public boolean cardSparklines = true;
 	/** Cards on the dashboard Home page, in order (V9, 3.49.0). Null = the starting six ({@code HomeLayout.DEFAULT}). Names of {@code gui.HomeCard}. */
@@ -527,6 +533,10 @@ public class Config {
 		this.priceAlerts.removeIf(java.util.Objects::isNull);
 		if (this.menuSkill == null) this.menuSkill = "ALL";
 		if (this.hiddenSkills == null) this.hiddenSkills = new java.util.LinkedHashSet<>();
+		if (this.pinnedPages == null) this.pinnedPages = new java.util.ArrayList<>();
+		this.pinnedPages.removeIf(java.util.Objects::isNull);
+		if (this.recentPages == null) this.recentPages = new java.util.ArrayList<>();
+		this.recentPages.removeIf(java.util.Objects::isNull);
 		this.hiddenSkills.removeIf(java.util.Objects::isNull);
 		if (this.forgeBuy == null) this.forgeBuy = "BUY_ORDER";
 		if (this.craftBuy == null) this.craftBuy = "BUY_ORDER";

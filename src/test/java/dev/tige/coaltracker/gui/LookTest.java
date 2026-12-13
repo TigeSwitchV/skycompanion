@@ -79,7 +79,7 @@ class LookTest {
 			assertNotNull(p.group);
 			assertFalse(p.description.isBlank());
 		}
-		assertEquals(Pages.Group.YOU, Pages.Page.ACCOUNT.group);
+		assertEquals(Pages.Group.ME, Pages.Page.ACCOUNT.group);
 		assertEquals("just now", Pages.ago(1000, 30_000));
 		assertEquals("5 min ago", Pages.ago(0, 300_000));
 		assertEquals("2 days ago", Pages.ago(0, 2 * 86_400_000L));
