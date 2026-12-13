@@ -354,7 +354,7 @@ class PagesTest {
 		assertFalse(Pages.visible(Pages.Page.MINING_HISTORY));
 		List<Pages.Page> order = Pages.visiblePages();
 		int firstFishing = order.indexOf(Pages.Page.FISHING_HISTORY);
-		for (int i = 0; i < firstFishing; i++) assertEquals(Pages.Group.LIVE, order.get(i).group, order.get(i) + " comes before the picked skill");
+		for (int i = 0; i < firstFishing; i++) assertEquals(Pages.Group.NOW, order.get(i).group, order.get(i) + " comes before the picked skill");
 		assertEquals(Pages.Page.FISHING_ANALYTICS, order.get(firstFishing + 1));
 		for (dev.tige.coaltracker.data.Activity skillA : dev.tige.coaltracker.data.Activity.values()) {
 			String skill = skillA.name();

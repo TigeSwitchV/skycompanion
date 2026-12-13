@@ -108,11 +108,12 @@ final class DashboardChrome {
 		Pages.Group skillGroup = Pages.skillFilter();
 		dev.tige.coaltracker.data.Activity skill = skillGroup == null ? null : skillGroup.activity;
 		boolean dots = NewDots.on();
-		Pages.Group group = null;
-		for (Pages.Page p : Pages.visiblePages()) {
-			if (p.group != group) {
-				group = p.group;
-				Ui.text(g, group.title.toUpperCase(Locale.ROOT), s.x0 + 12, ny + s.groupRow - 9, Theme.DIM, Weight.SEMIBOLD, Ui.Size.SMALL);
+		String section = null;
+		for (Pages.NavEntry n : s.nav) {
+			Pages.Page p = n.page();
+			if (!n.section().equals(section)) {
+				section = n.section();
+				Ui.text(g, section.toUpperCase(Locale.ROOT), s.x0 + 12, ny + s.groupRow - 9, Theme.DIM, Weight.SEMIBOLD, Ui.Size.SMALL);
 				ny += s.groupRow;
 			}
 			boolean on = p == s.page && !s.searching();

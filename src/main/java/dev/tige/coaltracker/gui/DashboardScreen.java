@@ -238,9 +238,10 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	private void layoutNav() {
 		syncSkills();
 		int h = y1 - y0;
-		int pages = Math.max(1, Pages.visiblePages().size()), groups = 0;
-		Pages.Group last = null;
-		for (Pages.Page p : Pages.visiblePages()) if (p.group != last) { last = p.group; groups++; }
+		List<Pages.NavEntry> entries = nav = Pages.navEntries();
+		int pages = Math.max(1, entries.size()), groups = 0;
+		String last = null;
+		for (Pages.NavEntry n : entries) if (!n.section().equals(last)) { last = n.section(); groups++; }
 		int navSpace = h - 48 - 26 - SKILL_H;
 		groupRow = GROUP_ROW;
 		navRow = (navSpace - groups * groupRow) / pages;
@@ -254,8 +255,8 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		navScroll = Math.max(0, Math.min(navScroll, navMax()));
 	}
 
-	/** How many sidebar pages the nav was last sized for. */
-	private int pagesShown = -1;
+	/** The sidebar rows (pinned and recent included) the nav was last sized for; drawn and clicked from this list. */
+	List<Pages.NavEntry> nav = List.of();
 
 	boolean searching() {
 		// On the Storage page the box searches items instead of settings (3.20.0).
@@ -296,10 +297,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	}
 
 	void refresh() {
-		if (pagesShown != Pages.visiblePages().size()) {
-			pagesShown = Pages.visiblePages().size();
-			layoutNav();
-		}
+		if (!Pages.navEntries().equals(nav)) layoutNav();
 		refreshHeading();
 		rows = searching() ? searchRows(query) : Pages.build(page, this);
 		status = Pages.status();
@@ -356,6 +354,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	public void lookChanged() {
 		if (minecraft.player != null) HudManager.rebuild(minecraft);
 		statusText = Ui.fit(status.value(), Weight.SEMIBOLD, Theme.NAV_WIDTH - 36);
+		layoutNav();
 		layout();
 	}
 
@@ -536,9 +535,26 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		openPage(list.get(next));
 	}
 
+	/** The sidebar page under the mouse, or null (pinned and recent rows count as their page). */
+	private Pages.Page navPageAt(double mx, double my) {
+		if (my < navTop() || my >= navBottom()) return null;
+		int ny = navTop() - navScroll;
+		String section = null;
+		for (Pages.NavEntry n : nav) {
+			if (!n.section().equals(section)) {
+				section = n.section();
+				ny += groupRow;
+			}
+			if (in(mx, my, x0 + 6, ny, x0 + Theme.NAV_WIDTH - 6, ny + navRow)) return n.page();
+			ny += navRow;
+		}
+		return null;
+	}
+
 	@Override
 	public void openPage(Pages.Page p) {
 		p = normalize(p);
+		Pages.noteRecent(p);
 		if (p != page && page != Pages.Page.SETUP && p != Pages.Page.SETUP) history.visit(here());
 		if (p != page || searching()) pageShown();
 		page = p;
@@ -1143,6 +1159,16 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 			else goForward();
 			return true;
 		}
+		if (e.button() == 1 && drops.dropItem < 0 && !skillOpen) {
+			// DR3: right-click a sidebar page to pin it to the top, again to unpin.
+			Pages.Page pin = navPageAt(e.x(), e.y());
+			if (pin != null) {
+				Pages.togglePin(pin);
+				Mod.cfg.save();
+				layoutNav();
+				return true;
+			}
+		}
 		if (e.button() != 0) return super.mouseClicked(e, doubleClick);
 		double mx = e.x(), my = e.y();
 		if (drops.dropItem >= 0) return drops.clickDrop(mx, my);
@@ -1197,19 +1223,10 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 			return true;
 		}
 
-		int ny = navTop() - navScroll;
-		boolean overNav = my >= navTop() && my < navBottom();
-		Pages.Group group = null;
-		for (Pages.Page p : Pages.visiblePages()) {
-			if (p.group != group) {
-				group = p.group;
-				ny += groupRow;
-			}
-			if (overNav && in(mx, my, x0 + 6, ny, x0 + Theme.NAV_WIDTH - 6, ny + navRow)) {
-				openPage(p);
-				return true;
-			}
-			ny += navRow;
+		Pages.Page navHit = navPageAt(mx, my);
+		if (navHit != null) {
+			openPage(navHit);
+			return true;
 		}
 
 		// Progression page (3.58.0): slots, steps and card buttons drawn last frame.
@@ -1345,7 +1362,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		return true;
 	}
 
-	static final int KEY_ESCAPE = 256, KEY_BACKSPACE = 259, KEY_F = 70;
+	static final int KEY_ESCAPE = 256, KEY_ENTER = 257, KEY_KP_ENTER = 335, KEY_BACKSPACE = 259, KEY_F = 70;
 	static final int KEY_RIGHT = 262, KEY_LEFT = 263, KEY_DOWN = 264, KEY_UP = 265;
 	static final int KEY_PAGE_UP = 266, KEY_PAGE_DOWN = 267, KEY_HOME = 268, KEY_END = 269, KEY_1 = 49;
 	static final int MOD_CONTROL = 2, MOD_ALT = 4;
@@ -1417,6 +1434,14 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		if (e.key() == KEY_F && (e.modifiers() & MOD_CONTROL) != 0) {
 			searchFocused = true;
 			return true;
+		}
+		if (searchFocused && (e.key() == KEY_ENTER || e.key() == KEY_KP_ENTER) && searching()) {
+			// DR5: Enter jumps to the first page whose name matches what was typed.
+			Pages.Page hit = Pages.firstPageMatch(query);
+			if (hit != null) {
+				openPage(hit);
+				return true;
+			}
 		}
 		if (searchFocused || !query.isEmpty()) {
 			if (e.key() == KEY_ESCAPE) {

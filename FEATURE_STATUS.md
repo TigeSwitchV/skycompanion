@@ -1073,3 +1073,7 @@ Status: built, compiles, unit tests pass (`SettingHelpTest`, 4 tests). Decisions
 
 Status: built, compiles, checked in a cloud preview (`-Dcoaltracker.preview=W_ACCOUNT`, example diamond armor). Decisions PM1 to PM3. Not yet seen in game.
 - In-game check: open the dashboard's Account page while on SkyBlock. Your character should stand in the top-left panel wearing your current armor and holding your held item, turning to follow the mouse; the four account cards sit beside it.
+## Dashboard reorganization (mod 4.0.0-beta.18, 2026-12-13)
+
+Status: built, compiles, unit tests pass (`SidebarNavTest`, 10 tests; `PagesTest`, `LookTest`, `FirstRunTest` updated). Decisions DR1 to DR5. Checked in the cloud client (sidebar with Pinned, Recent and Now); not yet seen in game.
+- In-game check: open the dashboard. The sidebar should read Now, then Mining / Fishing / Dungeons (or only the picked skill), History, Items & Money, Me & Settings. Right-click a page: it appears under Pinned at the top; right-click again removes it. Open a few pages: they show under Recent. Type "sac" in the search box and press Enter: Sacks opens.
