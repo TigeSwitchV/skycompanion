@@ -228,6 +228,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		x1 = x0 + w;
 		y1 = y0 + h;
 		if (!Pages.visible(page) && page != Pages.Page.SETUP) page = Pages.Page.PROFIT;
+		if (shownKey == null && query.isEmpty()) query = arrivingQuery(page); // NV4: reopening keeps the item search
 		layoutNav();
 		Pages.opened(page);
 		drops.closeDrop();
@@ -299,6 +300,12 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	void refresh() {
 		if (!Pages.navEntries().equals(nav)) layoutNav();
 		refreshHeading();
+		// NV4: arriving at another place (page, skill, Settings tab) lands where that place was left.
+		String k = placeKey();
+		if (!java.util.Objects.equals(k, shownKey)) {
+			shownKey = k;
+			if (k != null) scroll = pageMemory.scroll(k);
+		}
 		rows = searching() ? searchRows(query) : Pages.build(page, this);
 		status = Pages.status();
 		statusText = Ui.fit(status.value(), Weight.SEMIBOLD, Theme.NAV_WIDTH - 36);
@@ -471,6 +478,37 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		};
 	}
 
+	// ---- Remembered scroll and search per page (NV4, 4.0.0-beta.20) -----------------------------------
+
+	/** Kept while the game runs, so reopening the dashboard or coming back to a page keeps its place. */
+	static final PageMemory pageMemory = new PageMemory();
+
+	/** The place whose scroll is on screen now; null while searching settings or in the first-run setup. */
+	private String shownKey = null;
+
+	/** The remembered place shown now, or null when nothing should be remembered (settings search, setup). */
+	String placeKey() {
+		if (searching() || page == Pages.Page.SETUP) return null;
+		boolean perSkill = ProfitPages.SKILL_AWARE.contains(page) || page == Pages.Page.HISTORY || page == Pages.Page.ANALYTICS;
+		return PageMemory.key(page.name(), perSkill ? Mod.cfg.menuSkill : null, page == Pages.Page.SETTINGS ? SystemPages.settingsTab : -1);
+	}
+
+	/** Pages where the search box searches items; their search text is remembered too. */
+	static boolean itemSearch(Pages.Page p) {
+		return p == Pages.Page.STORAGE || p == Pages.Page.AFFORD;
+	}
+
+	/** The search text to show on arriving at {@code p}: its remembered item search, or nothing. */
+	private static String arrivingQuery(Pages.Page p) {
+		return itemSearch(p) ? pageMemory.query(p.name()) : "";
+	}
+
+	/** Called after the player scrolls or types: remembers this place's scroll and item search. */
+	private void notePlace() {
+		pageMemory.scroll(shownKey, scroll);
+		if (itemSearch(page)) pageMemory.query(page.name(), query);
+	}
+
 	// ---- Back and Forward (NV1, 4.0.0-beta.11) -----------------------------------------------------
 
 	/** One place in the dashboard: page, sidebar skill, Settings tab and how far it was scrolled. */
@@ -516,7 +554,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		pageShown();
 		page = to.page();
 		lastPage = page;
-		query = "";
+		query = arrivingQuery(page);
 		searchFocused = false;
 		skillOpen = false;
 		drops.closeDrop();
@@ -524,6 +562,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		if (skillChanged) init(); // the sidebar lists another skill's pages
 		else refresh();
 		scroll = Math.max(0, Math.min(to.scroll(), maxScroll()));
+		notePlace();
 	}
 
 	/** Ctrl+Down / Ctrl+Up: the next or previous page in the sidebar. */
@@ -559,11 +598,12 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		if (p != page || searching()) pageShown();
 		page = p;
 		lastPage = p;
-		query = "";
+		query = arrivingQuery(p);
 		searchFocused = false;
 		scroll = 0;
 		Pages.opened(p);
 		refresh();
+		notePlace();
 	}
 
 	// ---- layout ----------------------------------------------------------------------------------
@@ -1359,6 +1399,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 			return true;
 		}
 		scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) Math.round(scrollY * 18)));
+		notePlace();
 		return true;
 	}
 
@@ -1402,6 +1443,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		};
 		if (to != Integer.MIN_VALUE) {
 			scroll = Math.max(0, Math.min(maxScroll(), to));
+			notePlace();
 			return true;
 		}
 		int tab = key - KEY_1;
@@ -1449,6 +1491,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 					query = "";
 					scroll = 0;
 					refresh();
+					notePlace();
 				}
 				searchFocused = false;
 				return true;
@@ -1458,6 +1501,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 					query = (e.modifiers() & MOD_CONTROL) != 0 ? "" : query.substring(0, query.length() - 1);
 					scroll = 0;
 					refresh();
+					notePlace();
 				}
 				return true;
 			}
@@ -1474,6 +1518,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 			query += e.codepointAsString();
 			scroll = 0;
 			refresh();
+			notePlace();
 		}
 		return true;
 	}

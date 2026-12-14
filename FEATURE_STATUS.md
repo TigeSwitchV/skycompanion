@@ -1082,3 +1082,8 @@ Status: built, compiles, unit tests pass (`SidebarNavTest`, 10 tests; `PagesTest
 
 Status: built, compiles, unit tests pass (`RulesTextTest`, 4 tests). Decisions RP1 to RP4. Checked in the cloud client preview.
 - In-game check: open the dashboard, Me & Settings > What it never does. Run `/skycompanion setup`: the first step has a "What SkyCompanion never does" button.
+
+## Remember scroll and filters per page, NV4 (mod 4.0.0-beta.20, 2026-12-14)
+
+Status: built, compiles, unit tests pass (`PageMemoryTest`, 4 tests). Decisions PG1 to PG5. Not yet seen in game.
+- In-game check: scroll down on History, open another page, come back: History is where you left it. Close and reopen the dashboard: same. Switch the sidebar skill on History: each skill keeps its own spot. Each Settings tab keeps its own scroll. Type a search on Storage, leave and come back: the search is still there.
