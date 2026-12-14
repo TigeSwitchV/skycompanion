@@ -228,6 +228,10 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		x1 = x0 + w;
 		y1 = y0 + h;
 		if (!Pages.visible(page) && page != Pages.Page.SETUP) page = Pages.Page.PROFIT;
+		if (!filtersApplied && PageMemory.loaded()) {
+			applyFilters();
+			filtersApplied = true;
+		}
 		if (shownKey == null && query.isEmpty()) query = arrivingQuery(page); // NV4: reopening keeps the item search
 		layoutNav();
 		Pages.opened(page);
@@ -374,6 +378,9 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	public void removed() {
 		// V25: the HUD and other screens keep the player's own accent.
 		Theme.useAccent(Mod.cfg.accentColor);
+		// NV4: the page memory (scroll, item search, filters) is saved whenever the dashboard closes.
+		storeFilters();
+		PageMemory.save();
 		super.removed();
 	}
 
@@ -480,8 +487,45 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 
 	// ---- Remembered scroll and search per page (NV4, 4.0.0-beta.20) -----------------------------------
 
-	/** Kept while the game runs, so reopening the dashboard or coming back to a page keeps its place. */
-	static final PageMemory pageMemory = new PageMemory();
+	/** Kept while the game runs and saved in page-memory.json, so reopening the dashboard, coming back to a page or restarting keeps its place. */
+	static final PageMemory pageMemory = PageMemory.SAVED;
+	/** True once the saved filters were put back (PG6), done once per game on the first dashboard open after loading. */
+	private static boolean filtersApplied = false;
+
+	/** Puts back the page filters that are not settings (PG6). A value that no longer fits is ignored. */
+	static void applyFilters() {
+		SystemPages.healthFilter = index(pageMemory.filter("healthFilter"), SystemPages.HEALTH_FILTERS.size(), SystemPages.healthFilter);
+		CombatPages.dungeonRange = index(pageMemory.filter("dungeonRange"), 3, CombatPages.dungeonRange);
+		var windows = dev.tige.coaltracker.analytics.SkillCompare.Window.values();
+		HistoryPages.compareWindow = windows[index(pageMemory.filter("compareWindow"), windows.length, HistoryPages.compareWindow.ordinal())];
+		LivePages.trophyMissingOnly = flag(pageMemory.filter("trophyMissingOnly"), LivePages.trophyMissingOnly);
+		SystemPages.costShowAll = flag(pageMemory.filter("costShowAll"), SystemPages.costShowAll);
+		YouPages.mpPlanAll = flag(pageMemory.filter("mpPlanAll"), YouPages.mpPlanAll);
+	}
+
+	/** Copies the page filters into the memory before it is saved. */
+	static void storeFilters() {
+		pageMemory.filter("healthFilter", Integer.toString(SystemPages.healthFilter));
+		pageMemory.filter("dungeonRange", Integer.toString(CombatPages.dungeonRange));
+		pageMemory.filter("compareWindow", Integer.toString(HistoryPages.compareWindow.ordinal()));
+		pageMemory.filter("trophyMissingOnly", Boolean.toString(LivePages.trophyMissingOnly));
+		pageMemory.filter("costShowAll", Boolean.toString(SystemPages.costShowAll));
+		pageMemory.filter("mpPlanAll", Boolean.toString(YouPages.mpPlanAll));
+	}
+
+	static int index(String saved, int size, int fallback) {
+		if (saved == null) return fallback;
+		try {
+			int i = Integer.parseInt(saved);
+			return i >= 0 && i < size ? i : fallback;
+		} catch (NumberFormatException e) {
+			return fallback;
+		}
+	}
+
+	static boolean flag(String saved, boolean fallback) {
+		return saved == null ? fallback : Boolean.parseBoolean(saved);
+	}
 
 	/** The place whose scroll is on screen now; null while searching settings or in the first-run setup. */
 	private String shownKey = null;

@@ -1347,9 +1347,10 @@ Tige's pick of 2026-12-14 ("add RL3"). A plain "What SkyCompanion never does" pa
 
 ## Remember scroll and filters per page, idea NV4 (mod 4.0.0-beta.20, 2026-12-14)
 
-Tige asked for NV4 on 2026-12-14. Scope asked on a card; built on the recommended answer ("Scroll + search, until game closes") while waiting.
+Tige asked for NV4 on 2026-12-14. Scope asked on a card; Tige picked "Same, saved across restarts" (2026-12-14).
 - PG1: Every dashboard page remembers how far it was scrolled. Coming back to it, by the sidebar, Ctrl+Up / Down, a settings link or reopening the dashboard, lands at the same spot (cut to the page's length if it got shorter). Clicking the page you are already on still goes to the top.
 - PG2: Pages whose numbers follow the sidebar skill (`ProfitPages.SKILL_AWARE`, History, Analytics) remember one scroll per skill; other pages one scroll for all skills. Each Settings tab has its own. Settings search results and the first-run setup are not remembered.
 - PG3: The item search on Storage and Afford (the pages where the search box searches items) is remembered per page. The settings search still clears when you leave a page.
-- PG4: Kept in memory until the game closes (`DashboardScreen.pageMemory`, `gui/PageMemory`), not saved to a file. Filters were left as they are: chart style, Misc, and the sort lists are already saved settings; the other page filters (Feature Health "Show", Dungeon Runs range, Compare period, Trophy "missing only", cost "show all", MP plan) already last until the game closes.
+- PG4: Chart style, Misc and the sort lists were already saved settings and are left as they are.
+- PG6: Scroll, item search and the six page filters that are not settings (Feature Health "Show", Dungeon Runs range, Compare period, Trophy "missing only", cost "show all", MP plan) are saved in `config/coaltracker/page-memory.json` (`gui/PageMemory.SAVED`) when the dashboard closes, read on the IO thread at start and put back on the first dashboard open. A saved filter value that no longer fits is ignored. Deleting the file only resets places; it is backed up with the other config files.
 - PG5: Back / Forward (NV1) keep their own stored scroll and still restore it.
