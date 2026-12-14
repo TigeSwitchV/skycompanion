@@ -1344,3 +1344,13 @@ Tige's pick of 2026-12-14 ("add RL3"). A plain "What SkyCompanion never does" pa
 - RP2: The words live in `rules/RulesText` (pure, `RulesTextTest`): the "never" list from CLAUDE.md's "Never build" and rules, what it reads, and the exceptions Tige approved named openly (Server card ping, storage preview click, route waypoints through walls, hitbox outlines incl. special mobs, the two Mixins). Changing a rule or adding an exception means updating this page too; `RulesTextTest` pins the exception list.
 - RP3: "What it contacts online" is built from `core/NetRules.ALLOWED` (the list `Net` refuses everything else with) plus the loader's GitHub check, so it cannot drift; hosts with the same reason share a line. A button opens Feature Health (hosts contacted this run).
 - RP4: Linked from the first step of the first-run setup (one line and a button). No chat command. Ends with a line that Hypixel says every mod is used at your own risk.
+
+## Remember scroll and filters per page, idea NV4 (mod 4.0.0-beta.20, 2026-12-14)
+
+Tige asked for NV4 on 2026-12-14. Scope asked on a card; Tige picked "Same, saved across restarts" (2026-12-14).
+- PG1: Every dashboard page remembers how far it was scrolled. Coming back to it, by the sidebar, Ctrl+Up / Down, a settings link or reopening the dashboard, lands at the same spot (cut to the page's length if it got shorter). Clicking the page you are already on still goes to the top.
+- PG2: Pages whose numbers follow the sidebar skill (`ProfitPages.SKILL_AWARE`, History, Analytics) remember one scroll per skill; other pages one scroll for all skills. Each Settings tab has its own. Settings search results and the first-run setup are not remembered.
+- PG3: The item search on Storage and Afford (the pages where the search box searches items) is remembered per page. The settings search still clears when you leave a page.
+- PG4: Chart style, Misc and the sort lists were already saved settings and are left as they are.
+- PG6: Scroll, item search and the six page filters that are not settings (Feature Health "Show", Dungeon Runs range, Compare period, Trophy "missing only", cost "show all", MP plan) are saved in `config/coaltracker/page-memory.json` (`gui/PageMemory.SAVED`) when the dashboard closes, read on the IO thread at start and put back on the first dashboard open. A saved filter value that no longer fits is ignored. Deleting the file only resets places; it is backed up with the other config files.
+- PG5: Back / Forward (NV1) keep their own stored scroll and still restore it.
