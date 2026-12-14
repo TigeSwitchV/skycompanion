@@ -75,6 +75,10 @@ final class SetupPages {
 			})));
 		}
 		rows.add(new Row.Note(skillWarning.isEmpty() ? "The Forge pages show with Mining." : skillWarning, skillWarning.isEmpty() ? Theme.MUTED : Theme.BAD));
+		// RL3 (4.0.0-beta.19): friends decide whether to trust the mod before they set it up.
+		rows.add(new Row.Gap());
+		rows.add(new Row.Note("SkyCompanion only watches the game: it never plays for you, clicks in menus or sends things to Hypixel for you.", Theme.MUTED));
+		rows.add(new Row.Buttons(List.of(new Row.Button("What SkyCompanion never does", () -> actions.openPage(Page.RULES)))));
 	}
 
 	private static void hud(List<Row> rows, Actions actions) {

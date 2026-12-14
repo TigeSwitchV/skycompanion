@@ -77,7 +77,7 @@ Replaces round 6's H3 and H5 (now live). Readers and tables only; nothing new is
 | --- | --- | --- | --- |
 | RL1 | Rule guard test (top pick) | A JUnit test that scans the source: exactly the two approved Mixins in `coaltracker.mixins.json`; packet sends only in the Server card's ping class; no `setAlwaysOnTop`; no `api.hypixel.net` path outside `/resources/` and `/skyblock/bazaar` / `auctions`; no slot clicks or chat/commands sent. Runs in PR checks, so a red X shows before merge | S |
 | RL2 | Allowed hosts in one place | `Net` gets a list of allowed hosts (Hypixel public endpoints, GitHub, NEU and SkyHanni repos, ninjune.dev, Spotify, Discord) and refuses anything else with a Feature Health line. Feature Health also lists every host contacted this session and how often, so a friend can see exactly what the mod talks to | S |
-| RL3 | Rules page for friends | A short "What SkyCompanion never does" page in General (no automation, no packets, nothing through walls, no player API, what goes online and why), linked from first-run setup. Same text as `CLAUDE.md`'s "Never build", in plain words | S |
+| ~~RL3~~ | ~~Rules page for friends~~ Done in 4.0.0-beta.19 (decisions RP1 to RP4) | A short "What SkyCompanion never does" page in General (no automation, no packets, nothing through walls, no player API, what goes online and why), linked from first-run setup. Same text as `CLAUDE.md`'s "Never build", in plain words | S |
 
 ## PF: Performance
 

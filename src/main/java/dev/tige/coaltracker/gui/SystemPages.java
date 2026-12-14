@@ -56,6 +56,30 @@ public final class SystemPages {
 	static long healthClearArmedAt = 0;
 	static final List<String> HEALTH_FILTERS = List.of("Everything", "Never seen", "Errors or unread", "Seen");
 
+	/** "What SkyCompanion never does" (RL3, 4.0.0-beta.19): words in {@code rules.RulesText}, online list from NetRules. */
+	static List<Row> rules() {
+		List<Row> rows = new ArrayList<>();
+		// The page header already names it, so the words start with the intro.
+		rows.add(new Row.Note(dev.tige.coaltracker.rules.RulesText.INTRO, Theme.MUTED));
+		rules(rows, "It never", dev.tige.coaltracker.rules.RulesText.NEVER);
+		rows.add(new Row.Note(dev.tige.coaltracker.rules.RulesText.READS, Theme.MUTED));
+		rules(rows, "The few exceptions", dev.tige.coaltracker.rules.RulesText.EXCEPTIONS);
+		rows.add(new Row.Note(dev.tige.coaltracker.rules.RulesText.GUARD, Theme.MUTED));
+		rules(rows, "What it contacts online", dev.tige.coaltracker.rules.RulesText.online());
+		rows.add(new Row.Note(dev.tige.coaltracker.rules.RulesText.ONLINE_NOTE, Theme.MUTED));
+		rows.add(new Row.Buttons(List.of(new Row.Button("Open Feature Health", () -> {
+			if (lastActions != null) lastActions.openPage(Page.HEALTH);
+		}))));
+		rows.add(new Row.Gap());
+		rows.add(new Row.Note(dev.tige.coaltracker.rules.RulesText.OWN_RISK, Theme.DIM));
+		return rows;
+	}
+
+	private static void rules(List<Row> rows, String title, List<dev.tige.coaltracker.rules.RulesText.Line> lines) {
+		rows.add(new Row.Title(title));
+		for (var l : lines) rows.add(new Row.Note("§l" + l.head() + "§r  ·  " + l.text(), Theme.TEXT));
+	}
+
 	static List<Row> health() {
 		List<Row> rows = new ArrayList<>();
 		List<dev.tige.coaltracker.health.Health.Row> all = dev.tige.coaltracker.health.Health.rows();
