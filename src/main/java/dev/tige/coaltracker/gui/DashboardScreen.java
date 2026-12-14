@@ -34,7 +34,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	static final int SLOW_REFRESH_TICKS = 40;
 	static final java.util.Set<Pages.Page> SLOW_PAGES = java.util.EnumSet.of(
 			Pages.Page.SETTINGS, Pages.Page.MINING_SETTINGS, Pages.Page.PROGRESSION, Pages.Page.ITEM_LIST, Pages.Page.STORAGE,
-			Pages.Page.BACKUPS, Pages.Page.HEALTH, Pages.Page.ACCESSORIES, Pages.Page.CRAFT_PROFIT, Pages.Page.WHAT_TO_FORGE,
+			Pages.Page.BACKUPS, Pages.Page.HEALTH, Pages.Page.RULES, Pages.Page.ACCESSORIES, Pages.Page.CRAFT_PROFIT, Pages.Page.WHAT_TO_FORGE,
 			Pages.Page.FORGE_LEDGER, Pages.Page.ROUTES, Pages.Page.WRONG_GEAR, Pages.Page.ACCOUNT, Pages.Page.SACKS, Pages.Page.MINIONS,
 			Pages.Page.TROPHY_FISH, Pages.Page.COMPARE, Pages.Page.AFFORD, Pages.Page.MINE_NOW, Pages.Page.UPGRADES,
 			Pages.Page.HISTORY, Pages.Page.ANALYTICS, Pages.Page.ACCOUNT_HISTORY, Pages.Page.FISHING_HISTORY, Pages.Page.FISHING_ANALYTICS,

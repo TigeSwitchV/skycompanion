@@ -130,6 +130,8 @@ public final class Pages {
 		SPOTIFY("Spotify", Group.ME, "The song playing on your Spotify, as a card on your screen."),
 		SETTINGS("Settings", Group.ME, "Changes save right away. " + SettingHelp.HINT),
 		HEALTH("Feature Health", Group.ME, "Which readers have seen real Hypixel text, and any that failed."),
+		// Rules page for friends (RL3, 4.0.0-beta.19): CLAUDE.md's "Never build" in plain words.
+		RULES("What it never does", Group.ME, "The mod's rules in plain words, and what it contacts online."),
 		BACKUPS("Backups", Group.ME, "Daily backups of your saves, restoring one, and the settings file for your other PC."),
 		/** First-run setup (UX1, 3.111.0): never in the sidebar; opened on the first dashboard open, from Settings > General and /skycompanion setup. */
 		SETUP("First-run setup", Group.ME, "Skills you play, your HUD and prices. All of it can be changed later."),
@@ -459,6 +461,7 @@ public final class Pages {
 			case RARE_DROPS -> rareDrops(System.currentTimeMillis());
 			case WRONG_GEAR -> wrongGear();
 			case HEALTH -> health();
+			case RULES -> rules();
 			case BACKUPS -> backups(System.currentTimeMillis());
 			case ACCOUNT_HISTORY -> accountHistory();
 			case COMPARE -> compare(System.currentTimeMillis(), java.time.ZoneId.systemDefault());

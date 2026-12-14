@@ -1336,3 +1336,11 @@ Tige asked what the skipped "bigger dashboard redesign" (round 8) would mean, th
 - DR4: A Recent section under Pinned shows the last three pages opened (newest first, pinned pages left out, merged History / Analytics pages count as their sidebar page). `Config.recentPages` keeps six and never travels (`SettingsFile.NEVER`); Settings > General > Look "Recent pages in the sidebar" turns the section off.
 - DR5: In the search box, Enter opens the first page whose name starts with (else contains) what was typed. Search already listed pages and settings; items stay on the Storage and Item List searches.
 - The sidebar rows are a `Pages.NavEntry` list cached in `DashboardScreen.nav` when the nav is laid out, so drawing and clicks build nothing per frame. Pages with a skill hidden or not picked drop out of Pinned and Recent until they show again.
+
+## Rules page for friends (idea RL3, mod 4.0.0-beta.19, 2026-12-14)
+
+Tige's pick of 2026-12-14 ("add RL3"). A plain "What SkyCompanion never does" page for friends who install the mod. Scope questions asked in the thread; built on the recommended answers.
+- RP1: Page `RULES` ("What it never does" in the sidebar, "What SkyCompanion never does" as heading) in Me & Settings after Feature Health; the General section has had no pages since 4.0.0-beta.18. Static, so it is in `DashboardScreen.SLOW_PAGES`.
+- RP2: The words live in `rules/RulesText` (pure, `RulesTextTest`): the "never" list from CLAUDE.md's "Never build" and rules, what it reads, and the exceptions Tige approved named openly (Server card ping, storage preview click, route waypoints through walls, hitbox outlines incl. special mobs, the two Mixins). Changing a rule or adding an exception means updating this page too; `RulesTextTest` pins the exception list.
+- RP3: "What it contacts online" is built from `core/NetRules.ALLOWED` (the list `Net` refuses everything else with) plus the loader's GitHub check, so it cannot drift; hosts with the same reason share a line. A button opens Feature Health (hosts contacted this run).
+- RP4: Linked from the first step of the first-run setup (one line and a button). No chat command. Ends with a line that Hypixel says every mod is used at your own risk.

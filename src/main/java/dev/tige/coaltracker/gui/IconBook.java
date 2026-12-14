@@ -29,6 +29,7 @@ public final class IconBook {
 			case RARE_DROPS -> "diamond";
 			case WRONG_GEAR -> "iron_chestplate";
 			case HEALTH -> "glistering_melon_slice";
+			case RULES -> "shield";
 			case BACKUPS -> "ender_chest";
 			case ACCOUNT -> "player_head";
 			case ACCESSORIES -> "totem_of_undying";
