@@ -166,7 +166,7 @@ public final class WispSphere {
 		Vec3 c = centre;
 		if (c == null || cfg == null || !cfg.enabled || !cfg.wispSphere) return;
 		int rgb = (EDGE.outside() ? cfg.wispOutsideColor : cfg.wispInsideColor) & 0xFFFFFF;
-		WispRules.Look look = cfg.wispLook == null ? WispRules.Look.SHELL_AND_LINES : cfg.wispLook;
+		WispRules.Look look = cfg.wispLook == null ? WispRules.Look.SHELL : cfg.wispLook;
 		int fill = WaypointColors.withAlpha(rgb, WispRules.fillPercent(cfg.wispOpacity));
 		int line = WaypointColors.withAlpha(rgb, WispRules.linePercent(cfg.wispOpacity));
 		GizmoStyle shell = GizmoStyle.fill(fill);

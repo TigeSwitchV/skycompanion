@@ -24,7 +24,7 @@ public final class WispRules {
 
 	/** The three looks. Order is saved as the enum name. */
 	public enum Look {
-		SHELL_AND_LINES("Shell + lines"), SHELL("Shell only"), LINES("Lines only");
+		SHELL("Shell only"), SHELL_AND_LINES("Shell + lines"), LINES("Lines only");
 		public final String label;
 		Look(String label) { this.label = label; }
 		public boolean shell() { return this != LINES; }
