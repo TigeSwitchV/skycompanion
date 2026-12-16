@@ -21,7 +21,9 @@ public enum ToastKind {
 	/** A feature paused after repeated errors (3.117.0, RT4). */
 	PAUSED("Feature paused after errors", Tone.BAD),
 	/** The save doctor moved a broken save file aside at start (DS1, 4.0.0-beta.6). */
-	SAVES("Broken save file found", Tone.BAD);
+	SAVES("Broken save file found", Tone.BAD),
+	/** You stepped outside your Will-o'-wisp's range (WS1, 4.0.0-beta.21). */
+	WISP("Left Will-o'-wisp range", Tone.WARN);
 
 	/** The colour family of a kind's stripe, icon ring and timer bar. ACCENT follows the theme accent. */
 	public enum Tone { ACCENT, GOOD, WARN, BAD, BLUE, MUTED }

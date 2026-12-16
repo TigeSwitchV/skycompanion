@@ -41,6 +41,27 @@ public final class Preview {
 					(int) Math.floor(pz + fz * 8 - fx * 6));
 			return;
 		}
+		if (PAGE.equals("WISP3D")) { // Will-o'-wisp sphere (WS1): -Dcoaltracker.previewWisp=OUTSIDE puts you outside it
+			if (done) return;
+			if (mc.player == null) {
+				if (!worldStarted && mc.gui.screen() instanceof TitleScreen) {
+					worldStarted = true;
+					String name = "preview-" + System.currentTimeMillis() % 100000;
+					mc.createWorldOpenFlows().createFreshLevel(name,
+							new net.minecraft.world.level.LevelSettings(name, net.minecraft.world.level.GameType.CREATIVE, net.minecraft.world.level.LevelSettings.DifficultySettings.DEFAULT, true, net.minecraft.world.level.WorldDataConfiguration.DEFAULT),
+							new net.minecraft.world.level.levelgen.WorldOptions(1L, false, false),
+							net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions, new TitleScreen());
+				}
+				return;
+			}
+			if (mc.player.tickCount < 60) return;
+			done = true;
+			dev.tige.coaltracker.core.Mod.cfg.wispSphere = true;
+			double ahead = System.getProperty("coaltracker.previewWisp", "").equals("OUTSIDE") ? 45 : 22;
+			double yaw = Math.toRadians(mc.player.getYRot()), fx = -Math.sin(yaw), fz = Math.cos(yaw);
+			dev.tige.coaltracker.wisp.WispSphere.previewAt(new net.minecraft.world.phys.Vec3(mc.player.getX() + fx * ahead, mc.player.getY() + 2, mc.player.getZ() + fz * ahead));
+			return;
+		}
 		if (PAGE.equals("HITBOX3D")) { // mob hitbox outlines (3.114.0): a fresh singleplayer world with mobs in front
 			if (done) return;
 			if (mc.player == null) {

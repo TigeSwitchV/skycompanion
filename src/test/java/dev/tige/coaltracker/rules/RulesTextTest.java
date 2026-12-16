@@ -30,7 +30,7 @@ class RulesTextTest {
 	void everyApprovedExceptionIsNamed() {
 		// RuleGuardTest's named exceptions (ping, storage click, route waypoints), hitboxes (HB3) and the two Mixins.
 		List<String> heads = RulesText.EXCEPTIONS.stream().map(RulesText.Line::head).toList();
-		assertEquals(List.of("Server card ping", "Storage preview", "Route waypoints", "Hitbox outlines", "Two small game hooks"), heads);
+		assertEquals(List.of("Server card ping", "Storage preview", "Route waypoints", "Hitbox outlines", "Will-o'-wisp range", "Two small game hooks"), heads);
 	}
 
 	@Test

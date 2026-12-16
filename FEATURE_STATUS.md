@@ -1087,3 +1087,8 @@ Status: built, compiles, unit tests pass (`RulesTextTest`, 4 tests). Decisions R
 
 Status: built, compiles, unit tests pass (`PageMemoryTest`, 7 tests). Decisions PG1 to PG6. Not yet seen in game.
 - In-game check: scroll down on History, open another page, come back: History is where you left it. Close and reopen the dashboard: same. Switch the sidebar skill on History: each skill keeps its own spot. Each Settings tab keeps its own scroll. Type a search on Storage, leave and come back: the search is still there. Set Feature Health "Show" or the Dungeon Runs range, restart the game: scroll, search and those filters are back.
+
+## Will-o'-wisp range sphere (mod 4.0.0-beta.21, 2026-12-16)
+
+Status: built, compiles, unit tests pass (`WispRulesTest`, 6 tests), seen in the cloud preview (inside and outside colours, hidden behind trees). Decisions WS1 to WS6. Not yet seen in game; which entity is the placed wisp is unconfirmed.
+- In-game check: turn on Settings > General > Will-o'-wisp range sphere, place your Will-o'-wisp on a mining island: a cyan sphere appears around it; walk more than 30 blocks away: it turns red and one notice shows. If no sphere follows the wisp (it stays where you clicked), run `/skycompanion debug`, place a wisp, and send the capture so the name match can be fixed.
