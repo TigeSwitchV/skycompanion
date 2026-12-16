@@ -82,6 +82,7 @@ public final class Readers {
 		r("chat.filet.end", Kind.CHAT, "Filet O' Fortune ended", "Filet warning", "Let Filet run out");
 		r("chat.pet", Kind.CHAT, "Pet summoned", "Wrong gear warning", "Summon a pet");
 		r("world.nametag", Kind.WORLD, "Special mob nametags", "Hitbox outlines: special mobs only", "Stand near a slayer boss, sea creature or Diana mob");
+		r("world.wisp", Kind.WORLD, "Will-o'-wisp name tag (unconfirmed)", "Will-o'-wisp range sphere", "Place your Will-o'-wisp");
 		r("chat.loadout", Kind.CHAT, "Loadout swapped (unconfirmed)", "Loadout awareness, Wrong gear warning", "Swap loadout with /loadout");
 		r("chat.petlevel", Kind.CHAT, "Pet level up", "Pet tracker level-up log", "Level up a pet");
 		r("chat.drop", Kind.CHAT, "RARE / PET DROP line", "Rare drop log", "Get any rare drop");

@@ -718,6 +718,7 @@ public final class SystemPages {
 					actions.lookChanged();
 				}))));
 		hitboxRows(cfg, actions, rows);
+		wispRows(cfg, actions, rows);
 		return rows;
 	}
 
@@ -759,6 +760,33 @@ public final class SystemPages {
 			cfg.save();
 			actions.lookChanged();
 		})))));
+	}
+
+	/** Will-o'-wisp range sphere (WS1, 4.0.0-beta.21). */
+	private static void wispRows(Config cfg, Actions actions, List<Row> rows) {
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Will-o'-wisp range"));
+		rows.add(new Row.Toggle("Will-o'-wisp range sphere", cfg.wispSphere, saving(() -> cfg.wispSphere = !cfg.wispSphere)));
+		rows.add(new Row.Note("A sphere of the wisp's 30-block radius around the Will-o'-wisp you placed, on the mining islands. It turns the outside colour while you stand outside it, with one notice (Settings > Notices). Never through walls. Hidden in Glacite Mineshafts, where the wisp covers the whole shaft. Other players' wisps get no sphere.", Theme.MUTED));
+		dev.tige.coaltracker.wisp.WispRules.Look[] looks = dev.tige.coaltracker.wisp.WispRules.Look.values();
+		List<String> lookNames = new ArrayList<>();
+		for (dev.tige.coaltracker.wisp.WispRules.Look l : looks) lookNames.add(l.label);
+		int look = cfg.wispLook == null ? 0 : cfg.wispLook.ordinal();
+		rows.add(new Row.Dropdown("Look", lookNames, look, saving(i -> {
+			if (i >= 0 && i < looks.length) cfg.wispLook = looks[i];
+		})));
+		rows.add(slider("Opacity", cfg.wispOpacity, 5, 100, 5, cfg.wispOpacity + "%", v -> cfg.wispOpacity = (int) Math.round(v)));
+		rows.add(new Row.Buttons(List.of(
+				new Row.Button("Inside colour (" + Theme.hex(cfg.wispInsideColor) + ")", () -> actions.editColour(cfg.wispInsideColor, rgb -> {
+					cfg.wispInsideColor = rgb & 0xFFFFFF;
+					cfg.save();
+					actions.lookChanged();
+				})),
+				new Row.Button("Outside colour (" + Theme.hex(cfg.wispOutsideColor) + ")", () -> actions.editColour(cfg.wispOutsideColor, rgb -> {
+					cfg.wispOutsideColor = rgb & 0xFFFFFF;
+					cfg.save();
+					actions.lookChanged();
+				})))));
 	}
 
 	static final List<String> SHOWS_ON = List.of("Private island only", "Everywhere on SkyBlock");

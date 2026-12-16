@@ -78,6 +78,9 @@ public final class DebugCapture {
 	private static BlockPos watchPos = null;
 	private static BlockState watchState = null;
 	private static final Set<String> seenActionBars = new LinkedHashSet<>();
+	/** Named entities near the player already written (WS1: to see what a placed Will-o'-wisp looks like). */
+	private static final Set<Integer> seenEntities = new java.util.HashSet<>();
+	private static int entityCheck = 0;
 	private static long lastSkillBarAt = 0;
 
 	/** Player chat is left out: "[rank] Name: text", party, guild, co-op and private messages. */
@@ -251,6 +254,7 @@ public final class DebugCapture {
 				lastLevel = mc.level;
 				lastInv = null;
 				watchPos = null;
+				seenEntities.clear();
 				log("world", "world changed");
 				snapshotRequested = true;
 				areaCheck = 40; // give the tab list time to fill before the snapshot
@@ -271,8 +275,27 @@ public final class DebugCapture {
 			inventory(mc);
 			menu(mc);
 			block(mc);
+			entities(mc);
 		} catch (Exception e) {
 			log("error", "tick: " + e);
+		}
+	}
+
+	/** Every 10 ticks: each named entity within 8 blocks, once (type, name, position, invisible, head item). */
+	private static void entities(Minecraft mc) {
+		if (++entityCheck < 10) return;
+		entityCheck = 0;
+		if (seenEntities.size() > 4096) seenEntities.clear();
+		for (net.minecraft.world.entity.Entity e : mc.level.getEntities(mc.player, mc.player.getBoundingBox().inflate(8), x -> x.hasCustomName())) {
+			if (!seenEntities.add(e.getId())) continue;
+			String head = "";
+			if (e instanceof net.minecraft.world.entity.LivingEntity le) {
+				ItemStack h = le.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+				if (!h.isEmpty()) head = " head=" + h.getItem() + (InventoryScanner.skyblockId(h).isEmpty() ? "" : "/" + InventoryScanner.skyblockId(h));
+			}
+			log("entity", String.format("%s \"%s\" at %.1f %.1f %.1f (%.1f away)%s%s",
+					net.minecraft.world.entity.EntityType.getKey(e.getType()), TextUtil.strip(e.getCustomName().getString()),
+					e.getX(), e.getY(), e.getZ(), Math.sqrt(e.distanceToSqr(mc.player)), e.isInvisible() ? " invisible" : "", head));
 		}
 	}
 

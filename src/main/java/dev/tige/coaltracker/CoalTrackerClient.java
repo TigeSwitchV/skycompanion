@@ -360,6 +360,8 @@ public class CoalTrackerClient implements ClientModInitializer {
 				Identifier.fromNamespaceAndPath("coaltracker", "hud"), (g, d) -> dev.tige.coaltracker.health.Costs.draw("draw.hud", "HUD (outside cards)", () -> HudManager.draw(g, d)));
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(ctx -> dev.tige.coaltracker.health.Costs.draw("draw.routes", "Route lines", () -> RouteRenderer.render(ctx)));
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(ctx -> dev.tige.coaltracker.health.Costs.draw("draw.hitboxes", "Hitbox outlines", () -> dev.tige.coaltracker.hitbox.HitboxRenderer.render(ctx)));
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(ctx -> dev.tige.coaltracker.health.Costs.draw("draw.wisp", "Will-o'-wisp sphere", () -> dev.tige.coaltracker.wisp.WispSphere.render(ctx)));
+		dev.tige.coaltracker.wisp.WispSphere.init();
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
 				Identifier.fromNamespaceAndPath("coaltracker", "cooldown"), (g, d) -> dev.tige.coaltracker.health.Costs.draw("draw.cooldown", "Cooldown overlay", () -> dev.tige.coaltracker.hud.CooldownOverlay.draw(g, d)));
 		// Booster Cookie warning and Filet countdown (3.11.0): drawn over the HUD, under menus.

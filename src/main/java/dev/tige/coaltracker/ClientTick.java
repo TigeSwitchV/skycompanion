@@ -138,6 +138,7 @@ final class ClientTick {
 	static void tickTrackers(net.minecraft.client.Minecraft mc) {
 		Mod.LOCATION.tick(mc);
 		TickGuard.run("hitboxes", "Hitbox outlines", () -> dev.tige.coaltracker.hitbox.HitboxRenderer.tick(mc));
+		TickGuard.run("wisp", "Will-o'-wisp sphere", () -> dev.tige.coaltracker.wisp.WispSphere.tick(mc));
 		if (mc.player != null && Mod.LOCATION.onSkyblock()) {
 			// Fishing (2.23.0): only whether the player's own bobber is in the world. Nothing is sent.
 			long nowF = System.currentTimeMillis();

@@ -168,6 +168,14 @@ public class Config {
 	public int hitboxColor = 0xFFFFFF;
 	/** Light see-through fill inside the box, 0 = outline only. */
 	public int hitboxFillPercent = 0;
+	// Will-o'-wisp range sphere (WS1, 4.0.0-beta.21, Tige's request of 2026-12-16). Never through walls.
+	public boolean wispSphere = false;
+	/** Sphere colour while you are inside, and while you are outside (RGB). */
+	public int wispInsideColor = 0x55FFFF, wispOutsideColor = 0xFF5555;
+	/** Shell opacity in percent (5 to 100); the lines are drawn a little stronger. */
+	public int wispOpacity = 12;
+	/** Shell + lines, shell only, or lines only. */
+	public dev.tige.coaltracker.wisp.WispRules.Look wispLook = dev.tige.coaltracker.wisp.WispRules.Look.SHELL_AND_LINES;
 	/** Coleweight tracker may download the cost table and your official Coleweight from ninjune.dev (approved by Tige 2026-11-18). */
 	public boolean coleweightOnline = true;
 	/** Collection and coin targets set by the player, for the profile in {@link #goalsProfile} (2.21.0). */

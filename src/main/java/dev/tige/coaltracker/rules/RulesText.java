@@ -43,6 +43,7 @@ public final class RulesText {
 			new Line("Storage preview", "When you click a page in the storage preview, your click is passed on as one click on that page's icon in the menu you opened."),
 			new Line("Route waypoints", "Waypoints you placed yourself can be shown through walls if you turn that on. Never mobs, chests or players."),
 			new Line("Hitbox outlines", "Optional outlines like F3+B on things you can already see (mobs, players, dropped items, or only slayer bosses, sea creatures and Diana mobs). Never through walls, never invisible mobs, no alerts or sounds."),
+			new Line("Will-o'-wisp range", "Optional sphere of the 30-block range around the Will-o'-wisp you placed, with one notice when you step outside it. A range indicator, which Hypixel's HUD rules mention; never through walls, only your own wisp."),
 			new Line("Two small game hooks", "One reads the server's world time (for TPS) and one draws the SkyCompanion loading screen. Neither changes what the game sends."));
 
 	public static final String GUARD = "Every build runs a test that fails if the code sends packets, clicks in menus, draws through walls, "
