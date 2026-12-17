@@ -1,0 +1,23 @@
+// Gradle init script for the Minecraft canary (idea MV1, .github/workflows/mc-canary.yml). Used only
+// with --init-script in CI, so the mod's own build files stay untouched.
+//   - javac lists every error, not just the first 100, so the to-do list is complete.
+//   - mcCanaryClasspath writes the mod's compile classpath (Minecraft, Fabric API, libraries) to
+//     build/mc-canary/classpath.txt, so the Mixin check can read the new Minecraft classes with javap.
+allprojects {
+	tasks.withType(JavaCompile).configureEach {
+		options.compilerArgs += ['-Xmaxerrs', '100000']
+	}
+}
+
+rootProject {
+	tasks.register('mcCanaryClasspath') {
+		def out = layout.buildDirectory.file('mc-canary/classpath.txt')
+		outputs.file(out)
+		outputs.upToDateWhen { false }
+		doLast {
+			def f = out.get().asFile
+			f.parentFile.mkdirs()
+			f.text = project.sourceSets.main.compileClasspath.asPath
+		}
+	}
+}
