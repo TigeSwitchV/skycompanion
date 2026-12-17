@@ -2,6 +2,19 @@
 
 Eighth list of ideas (2026-12-09, SkyCompanion mod 4.0.0-beta.8 on main). Pick by code. No code changed.
 
+## Status on 2026-12-17 (mod 4.0.0-beta.22 on main)
+
+Shipped items are struck through in the tables below.
+
+| State | Ideas |
+| --- | --- |
+| **Done** | RL1 + RL2 rule guard (4.0.0-beta.9), NV3 new-data dots (beta.10), NV1 keyboard and Back (beta.11), AC2 number source (beta.12), NV2 pins (beta.18), RL3 rules page (beta.19), NV4 page memory (beta.20) |
+| **Left from the top 5** | U1 to U4 "Ready for 0.28" (not started; 0.28 has been live since 2026-12-08), AC1 accuracy score |
+| **Not started** | U1 to U6, AC1, AC3, AC4, PF4, PF5, V30 to V32, G38, M28, M29, E22, G39. The next round is `FEATURE_IDEAS_9.md` |
+| **Correction** | Finding 9 was wrong: Sven Packmaster Tier V, Slayer Fragments and the Fishing Outpost revamp went live with 0.28 on 2026-12-08 (full patch notes on the wiki). Round 9 covers them |
+
+Also merged since this list, not from it: Diana book drops priced (beta.15), setting descriptions behind Shift (beta.16), player model on the Account page (beta.17), Will-o'-wisp range sphere (beta.21, rounder in beta.22).
+
 Tige asked for three things: new features, ways to improve the features we already have, and ways to improve the mod in general (performance, accuracy, visual, usability). The biggest news since round 7 is outside our code: **Hypixel released SkyBlock 0.28 "Mining Remastered" on 2026-12-08**, and some of it already breaks what the mod assumes. That gets its own section (U) and the top spot.
 
 ## How this list was made
@@ -35,9 +48,9 @@ Same as every round: client-side only. Read what Hypixel already shows you (chat
 | --- | --- | --- | --- | --- |
 | 1 | **U1 to U4 "Ready for 0.28" pack** | Maintenance | M | Hypixel changed the islands, ores, prices and tick maths yesterday. Until this ships the HUD is off on the Golemforge, Raw Iron/Gold and Copper are not counted, and Break Ticks is wrong. Same idea as round 6's H pack, which went well |
 | 2 | **AC1 Tracking accuracy score** | Accuracy | S | Every time you open a collection menu, log "counted 41,200, menu says 41,350: 99.6%". Per item, over time, on Feature Health. Turns "is the tracker right?" from a feeling into a number, and catches the next double count on day one |
-| 3 | **RL1 + RL2 Rule guard** | Rule safety | S | A test that fails the build if code adds a packet send, a third Mixin, `setAlwaysOnTop`, or a web host that is not on the allowed list; and `Net` refuses unknown hosts at run time. Friends now install from a public repo, so this protects them and you |
-| 4 | **NV1 Keyboard and Back in the dashboard** | Usability | S | Alt+Left / mouse back button returns to the last page, arrows move through lists, Tab between controls. The dashboard has over 50 pages and only Esc and Ctrl+F today |
-| 5 | **AC2 "Where does this number come from?"** | Accuracy / usability | S to M | Hover any coin or rate number: price source (Bazaar sell, NPC, BIN), price age, confirmed vs estimated units, hours behind it. Rule 3 made visible on every page, and the quickest way to spot a wrong price |
+| 3 | ~~**RL1 + RL2 Rule guard**~~ **Done 4.0.0-beta.9** | Rule safety | S | A test that fails the build if code adds a packet send, a third Mixin, `setAlwaysOnTop`, or a web host that is not on the allowed list; and `Net` refuses unknown hosts at run time. Friends now install from a public repo, so this protects them and you |
+| 4 | ~~**NV1 Keyboard and Back in the dashboard**~~ **Done 4.0.0-beta.11** | Usability | S | Alt+Left / mouse back button returns to the last page, arrows move through lists, Tab between controls. The dashboard has over 50 pages and only Esc and Ctrl+F today |
+| 5 | ~~**AC2 "Where does this number come from?"**~~ **Done 4.0.0-beta.12** | Accuracy / usability | S to M | Hover any coin or rate number: price source (Bazaar sell, NPC, BIN), price age, confirmed vs estimated units, hours behind it. Rule 3 made visible on every page, and the quickest way to spot a wrong price |
 
 **Quick wins** (S, no capture needed): U1, U3, AC1, RL1, NV1, PF4.
 
@@ -75,8 +88,8 @@ Replaces round 6's H3 and H5 (now live). Readers and tables only; nothing new is
 
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
-| RL1 | Rule guard test (top pick) | A JUnit test that scans the source: exactly the two approved Mixins in `coaltracker.mixins.json`; packet sends only in the Server card's ping class; no `setAlwaysOnTop`; no `api.hypixel.net` path outside `/resources/` and `/skyblock/bazaar` / `auctions`; no slot clicks or chat/commands sent. Runs in PR checks, so a red X shows before merge | S |
-| RL2 | Allowed hosts in one place | `Net` gets a list of allowed hosts (Hypixel public endpoints, GitHub, NEU and SkyHanni repos, ninjune.dev, Spotify, Discord) and refuses anything else with a Feature Health line. Feature Health also lists every host contacted this session and how often, so a friend can see exactly what the mod talks to | S |
+| ~~RL1~~ | ~~Rule guard test (top pick)~~ Done in 4.0.0-beta.9 | A JUnit test that scans the source: exactly the two approved Mixins in `coaltracker.mixins.json`; packet sends only in the Server card's ping class; no `setAlwaysOnTop`; no `api.hypixel.net` path outside `/resources/` and `/skyblock/bazaar` / `auctions`; no slot clicks or chat/commands sent. Runs in PR checks, so a red X shows before merge | S |
+| ~~RL2~~ | ~~Allowed hosts in one place~~ Done in 4.0.0-beta.9 | `Net` gets a list of allowed hosts (Hypixel public endpoints, GitHub, NEU and SkyHanni repos, ninjune.dev, Spotify, Discord) and refuses anything else with a Feature Health line. Feature Health also lists every host contacted this session and how often, so a friend can see exactly what the mod talks to | S |
 | ~~RL3~~ | ~~Rules page for friends~~ Done in 4.0.0-beta.19 (decisions RP1 to RP4) | A short "What SkyCompanion never does" page in General (no automation, no packets, nothing through walls, no player API, what goes online and why), linked from first-run setup. Same text as `CLAUDE.md`'s "Never build", in plain words | S |
 
 ## PF: Performance
@@ -94,7 +107,7 @@ Replaces round 6's H3 and H5 (now live). Readers and tables only; nothing new is
 | --- | --- | --- | --- |
 | ~~NV1~~ | ~~Keyboard and Back (top pick)~~ Done in 4.0.0-beta.11 | Back history (Alt+Left, mouse button 4, a Back arrow in the header), arrows / Page Up / Page Down to scroll and move in lists, Tab and Shift+Tab between controls, Enter to open, number keys 1-6 for Settings tabs | S |
 | ~~NV2~~ | ~~Pin pages to the top of the sidebar~~ Done in 4.0.0-beta.18 with the dashboard reorganization (decisions DR1 to DR5) | Right-click a page to pin it; pinned pages sit above the skill sections. With over 50 pages most people use five | S |
-| NV3 | New-data dots | A small dot on a sidebar page when its data changed since you last opened it (new rare drop, new session, menu re-read). Clears when opened | S |
+| ~~NV3~~ | ~~New-data dots~~ Done in 4.0.0-beta.10 (log pages only) | A small dot on a sidebar page when its data changed since you last opened it (new rare drop, new session, menu re-read). Clears when opened | S |
 | ~~NV4~~ | ~~Remember scroll and filters per page~~ Done in 4.0.0-beta.20 (scroll, item search and page filters, saved across restarts) | Coming back to a page keeps its scroll, sort and filter instead of starting at the top | S |
 
 ## V: Visual
@@ -147,3 +160,4 @@ Replaces round 6's H3 and H5 (now live). Readers and tables only; nothing new is
 
 ## Log
 - 2026-12-09: first version written (no code changed), against mod 4.0.0-beta.8.
+- 2026-12-17: status table added, RL1, RL2, NV3 struck, finding 9 corrected (round 9).
