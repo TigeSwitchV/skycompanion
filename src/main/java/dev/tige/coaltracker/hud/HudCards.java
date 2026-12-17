@@ -461,10 +461,10 @@ public final class HudCards {
 			y += 9;
 		}
 
-		// Footer
+		// Footer (MUTED since V33: the price source is read text, DIM was 2:1 on the card)
 		if (draw) {
-			small(g, c.footLeft(), PAD, y + 1, Theme.DIM);
-			smallRight(g, c.footRight(), right, y + 1, Theme.DIM);
+			small(g, c.footLeft(), PAD, y + 1, Theme.MUTED);
+			smallRight(g, c.footRight(), right, y + 1, Theme.MUTED);
 		}
 		y += 7 + PAD - 1;
 		return y;

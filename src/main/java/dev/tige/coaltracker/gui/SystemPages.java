@@ -71,7 +71,7 @@ public final class SystemPages {
 			if (lastActions != null) lastActions.openPage(Page.HEALTH);
 		}))));
 		rows.add(new Row.Gap());
-		rows.add(new Row.Note(dev.tige.coaltracker.rules.RulesText.OWN_RISK, Theme.DIM));
+		rows.add(new Row.Note(dev.tige.coaltracker.rules.RulesText.OWN_RISK, Theme.MUTED)); // V33: read text is MUTED (4.5:1), DIM is for hints
 		return rows;
 	}
 
@@ -101,14 +101,14 @@ public final class SystemPages {
 			for (var b : broken) {
 				rows.add(new Row.Note(dev.tige.coaltracker.health.BrokeRule.line(b, dev.tige.coaltracker.health.Health::shortDate), Theme.BAD));
 				var r = dev.tige.coaltracker.health.Readers.get(b.id());
-				if (r != null) rows.add(new Row.Note("    Feeds: " + r.feeds() + "  ·  To test: " + r.howTo(), Theme.DIM));
+				if (r != null) rows.add(new Row.Note("    Feeds: " + r.feeds() + "  ·  To test: " + r.howTo(), Theme.MUTED));
 			}
 			rows.add(new Row.Note("Usually a Hypixel update changed the text. It clears by itself once the reader matches again.", Theme.MUTED));
 		}
 		// Web hosts this run (4.0.0-beta.9, RL2): everything the mod talked to, and anything it refused.
 		List<dev.tige.coaltracker.core.NetLog.Entry> hosts = dev.tige.coaltracker.core.Net.LOG.entries();
 		rows.add(new Row.Title("Web hosts this run (" + hosts.size() + ")"));
-		if (hosts.isEmpty()) rows.add(new Row.Note("Nothing contacted yet this run.", Theme.DIM));
+		if (hosts.isEmpty()) rows.add(new Row.Note("Nothing contacted yet this run.", Theme.MUTED));
 		for (var h : hosts) {
 			if (h.refused > 0) rows.add(new Row.Note(h.host + "  §crefused " + h.refused + "x§r  ·  " + h.reason + ", last "
 					+ dev.tige.coaltracker.health.Health.when(h.lastAt), Theme.BAD));
@@ -125,7 +125,7 @@ public final class SystemPages {
 				String state = s.paused ? "§cpaused" : s.core ? "§ekeeps running" : "§7running";
 				rows.add(new Row.Note(s.label + "  " + state + "§r  ·  " + s.errors + (s.errors == 1 ? " error" : " errors") + ", last "
 						+ dev.tige.coaltracker.health.Health.when(s.lastErrorAt), s.paused ? Theme.BAD : Theme.WARN));
-				rows.add(new Row.Note("    " + s.lastError, Theme.DIM));
+				rows.add(new Row.Note("    " + s.lastError, Theme.MUTED));
 			}
 			rows.add(new Row.Note("A feature that fails 3 times in a minute is paused until you restart, so it can't crash the game. Tracking itself is never paused.", Theme.MUTED));
 			if (paused > 0) rows.add(new Row.Buttons(List.of(new Row.Button("Resume paused features", () -> {
@@ -174,7 +174,7 @@ public final class SystemPages {
 			String color = e.errors > 0 ? "§c" : e.seen() ? "§a" : "§7";
 			rows.add(new Row.Table(new String[]{color + r.reader().label(), "§7" + r.reader().kind().label,
 					e.seen() ? TextUtil.fmt(e.count) : "§7-", e.seen() ? healthAgo(now - e.last) : "§7never"}, cols, false));
-			rows.add(new Row.Note("    Feeds: " + r.reader().feeds() + (e.seen() ? "" : "  ·  To test: " + r.reader().howTo()), Theme.DIM));
+			rows.add(new Row.Note("    Feeds: " + r.reader().feeds() + (e.seen() ? "" : "  ·  To test: " + r.reader().howTo()), Theme.MUTED));
 			if (e.errors > 0) rows.add(new Row.Note("    " + e.errors + " error" + (e.errors == 1 ? "" : "s") + ", last " + healthAgo(now - e.lastErrorAt) + ": " + e.lastError + "  ·  on: " + e.lastErrorLine, Theme.BAD));
 			if (e.odd > 0) rows.add(new Row.Note("    Couldn't read " + e.odd + "x, last " + healthAgo(now - e.lastOddAt) + ": " + e.lastOddLine, Theme.WARN));
 		}
@@ -211,7 +211,7 @@ public final class SystemPages {
 					"§7" + dev.tige.coaltracker.health.CostBook.ms(c.maxMs()), dev.tige.coaltracker.health.CostBook.ms(c.msPerSecond())}, cols, false));
 		}
 		if (costs.size() > 12) rows.add(new Row.Buttons(List.of(new Row.Button(costShowAll ? "Show top 12" : "Show all " + costs.size(), () -> costShowAll = !costShowAll))));
-		rows.add(new Row.Note("Measured only while you play, kept in memory for one minute. Feature times don't include the features they run inside them.", Theme.DIM));
+		rows.add(new Row.Note("Measured only while you play, kept in memory for one minute. Feature times don't include the features they run inside them.", Theme.MUTED));
 	}
 
 	static String healthAgo(long ms) {
@@ -704,7 +704,7 @@ public final class SystemPages {
 		rows.add(new Row.Note((preset >= 0 ? Theme.ACCENT_NAMES[preset] : "Custom " + Theme.hex(cfg.accentColor))
 				+ ". Highlights, toggles, titles, the logo and HUD values. Green and red for up and down stay the same.", Theme.MUTED));
 		rows.add(new Row.Buttons(List.of(
-				new Row.Button("Custom hex colour", () -> actions.editColour(cfg.accentColor, rgb -> {
+				new Row.Button("Custom hex colour", () -> actions.editAccentColour(cfg.accentColor, rgb -> {
 					cfg.accentColor = rgb;
 					cfg.applyTheme();
 					cfg.save();
