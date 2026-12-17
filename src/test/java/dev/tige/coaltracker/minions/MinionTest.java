@@ -46,6 +46,52 @@ class MinionTest {
 	}
 
 	@Test
+	void hopperNamesBeforeAndAfter028() {
+		// 0.28 renamed Budget / Enchanted Hopper to Golden / Enchanted Golden Hopper; the ids stayed.
+		assertEquals(0.5, MinionText.hopperShare("Golden Hopper", "BUDGET_HOPPER"));
+		assertEquals(0.7, MinionText.hopperShare("Enchanted Golden Hopper", "ENCHANTED_HOPPER"));
+		assertEquals(0.5, MinionText.hopperShare("Golden Hopper", null));
+		assertEquals(0.7, MinionText.hopperShare("Enchanted Golden Hopper", null));
+		assertEquals(0.5, MinionText.hopperShare("Budget Hopper", null));
+		assertEquals(0.7, MinionText.hopperShare("Enchanted Hopper", null), "70% since 0.23.5, not 90%");
+		assertEquals(0.7, MinionText.hopperShare("Some New Name", "ENCHANTED_HOPPER"), "id wins over an unknown name");
+		assertEquals(0, MinionText.hopperShare("Super Compactor 3000", "SUPER_COMPACTOR_3000"));
+	}
+
+	@Test
+	void savedEnchantedHopperAt90PercentLoadsAt70() {
+		var o = com.google.gson.JsonParser.parseString("""
+				{"type":"Coal","tier":11,"items":{"COAL":10},"unknown":[],"slots":15,"free":14,"upgrades":[],
+				 "hopper":{"name":"Enchanted Hopper","share":0.9,"held":50.0}}""").getAsJsonObject();
+		MinionText.Reading r = MinionBook.reading(o);
+		assertEquals(0.7, r.hopper().sellShare());
+		assertEquals(50.0, r.hopper().heldCoins());
+	}
+
+	@Test
+	void minionsAddedIn028() throws Exception {
+		MinionCatalog c = cat();
+		assertEquals(69, c.size());
+		MinionCatalog.Entry cod = c.get("Cod");
+		assertEquals(12, cod.maxTier());
+		assertEquals(38.0, cod.tba(1));
+		assertEquals(15.0, cod.tba(12));
+		assertEquals(List.of(new MinionCatalog.Drop("RAW_FISH", 1.0)), cod.drops());
+		assertEquals("RAW_FISH:1", c.get("Salmon").drops().get(0).id());
+		assertEquals("RAW_FISH:3", c.get("Pufferfish").drops().get(0).id());
+		assertEquals("RAW_FISH:2", c.get("Tropical Fish").drops().get(0).id());
+		assertEquals("SPONGE", c.get("Sponge").drops().get(0).id());
+		assertEquals(11, c.get("Sponge").maxTier());
+		assertEquals("INK_SACK", c.get("Squid").drops().get(0).id());
+		assertEquals("COPPER_INGOT", c.get("Copper").drops().get(0).id());
+		assertEquals(7.0, c.get("Copper").tba(12));
+		// The Fishing Minion is legacy since 0.28: a placed one collects Raw Cod like a Cod Minion (wiki).
+		assertEquals(List.of(new MinionCatalog.Drop("RAW_FISH", 1.0)), c.get("Fishing").drops());
+		assertEquals(new MinionText.Title("Cod", 3), MinionText.title("Cod Minion III"));
+		assertEquals(new MinionText.Title("Tropical Fish", 11), MinionText.title("Tropical Fish Minion XI"));
+	}
+
+	@Test
 	void titleAndRoman() {
 		assertEquals(new MinionText.Title("Coal", 11), MinionText.title("Coal Minion XI"));
 		assertEquals(new MinionText.Title("Cocoa Beans", 4), MinionText.title("Cocoa Beans Minion IV"));
@@ -61,7 +107,7 @@ class MinionTest {
 		x.put(22, new MinionText.Slot(22, "Coal", "COAL", 10, List.of(), false));
 		x.put(19, new MinionText.Slot(19, "Enchanted Lava Bucket", "ENCHANTED_LAVA_BUCKET", 1,
 				List.of("Increases the speed of your minion by 25%.", "Unlimited Duration!"), false));
-		x.put(28, new MinionText.Slot(28, "Enchanted Hopper", "ENCHANTED_HOPPER", 1, List.of("Held Coins: 1,234.5"), false));
+		x.put(28, new MinionText.Slot(28, "Enchanted Golden Hopper", "ENCHANTED_HOPPER", 1, List.of("Held Coins: 1,234.5"), false));
 		x.put(37, new MinionText.Slot(37, "Minion Expander", "MINION_EXPANDER", 1,
 				List.of("This item can be used as a minion upgrade.", "This will increase the speed of your minion by 5%."), false));
 		x.put(4, new MinionText.Slot(4, "Coal Minion XI", "COAL_GENERATOR_11", 1, List.of("Time Between Actions: 7s", "Max Storage: 960"), false));
@@ -73,7 +119,7 @@ class MinionTest {
 		assertEquals(25, r.fuel().speedPercent());
 		assertEquals("Unlimited", r.fuel().timeLeft());
 		assertEquals(30, r.speedPercent());
-		assertEquals(0.9, r.hopper().sellShare());
+		assertEquals(0.7, r.hopper().sellShare());
 		assertEquals(1234.5, r.hopper().heldCoins());
 		assertEquals(7.0, r.loreTba());
 		assertEquals(960, r.loreStorage());

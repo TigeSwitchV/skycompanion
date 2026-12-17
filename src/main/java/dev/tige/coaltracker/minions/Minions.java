@@ -306,7 +306,7 @@ public final class Minions {
 		MinionText.Part lava = new MinionText.Part("Enchanted Lava Bucket", 25, "Unlimited");
 		MinionText.Part comp = new MinionText.Part("Super Compactor 3000", 0, "");
 		MinionText.Part exp = new MinionText.Part("Minion Expander", 5, "");
-		MinionText.Hopper hop = new MinionText.Hopper("Enchanted Hopper", 0.9, 12_400);
+		MinionText.Hopper hop = new MinionText.Hopper("Enchanted Golden Hopper", MinionText.ENCHANTED_HOPPER_SHARE, 12_400);
 		MinionText.Reading coal = new MinionText.Reading("Coal", 11, new java.util.LinkedHashMap<>(Map.of("COAL", 512L)), List.of(), 15, 7, lava, List.of(exp), hop, 0, 0);
 		MinionText.Reading coalLater = new MinionText.Reading("Coal", 11, new java.util.LinkedHashMap<>(Map.of("COAL", 760L)), List.of(), 15, 3, lava, List.of(exp), hop, 0, 0);
 		MinionText.Reading snow = new MinionText.Reading("Snow", 11, new java.util.LinkedHashMap<>(Map.of("ENCHANTED_SNOW_BLOCK", 3L)), List.of(), 15, 14, lava, List.of(comp), null, 0, 0);

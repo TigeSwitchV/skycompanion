@@ -185,7 +185,10 @@ public final class MinionBook {
 		MinionText.Hopper h = null;
 		if (o.has("hopper")) {
 			JsonObject ho = o.getAsJsonObject("hopper");
-			h = new MinionText.Hopper(ho.get("name").getAsString(), ho.get("share").getAsDouble(), ho.get("held").getAsDouble());
+			String hn = ho.get("name").getAsString();
+			// Readings saved before U9 have the Enchanted Hopper at 90%; Hypixel pays 70% since 0.23.5.
+			double share = MinionText.hopperShare(hn);
+			h = new MinionText.Hopper(hn, share > 0 ? share : ho.get("share").getAsDouble(), ho.get("held").getAsDouble());
 		}
 		return new MinionText.Reading(o.get("type").getAsString(), o.get("tier").getAsInt(), longs(o.getAsJsonObject("items")), unk,
 				o.has("slots") ? o.get("slots").getAsInt() : 0, o.has("free") ? o.get("free").getAsInt() : 0,
