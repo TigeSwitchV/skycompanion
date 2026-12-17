@@ -1092,3 +1092,8 @@ Status: built, compiles, unit tests pass (`PageMemoryTest`, 7 tests). Decisions 
 
 Status: built, compiles, unit tests pass (`WispRulesTest`, 6 tests), seen in the cloud preview (inside and outside colours, hidden behind trees). Decisions WS1 to WS6. Not yet seen in game; which entity is the placed wisp is unconfirmed.
 - In-game check: turn on Settings > General > Will-o'-wisp range sphere, place your Will-o'-wisp on a mining island: a cyan sphere appears around it; walk more than 30 blocks away: it turns red and one notice shows. If no sphere follows the wisp (it stays where you clicked), run `/skycompanion debug`, place a wisp, and send the capture so the name match can be fixed.
+
+## Client-side breaking check, M30 (mod 4.0.0-beta.23, 2026-12-17)
+
+Status: built, compiles, unit tests pass (`BreakCheckTest`, 8 tests, including predicted break plus server acknowledgement, refused break, bedrock). Decisions CB1 to CB6. Not yet seen in game; Hypixel's client-side breaking is still Alpha only, so the "broken by your game" path can only be confirmed once it is live.
+- In-game check: mine coal or Hard Stone in the Crystal Hollows, then open Feature Health: "Broken by the server" grows with the blocks you mine. Mine Mithril in the Dwarven Mines: blocks mined now grows there too and "Left bedrock" counts them. Hit a block you can't break (too strong for your pickaxe) for a minute: one "No blocks counted" notice. Once Hypixel's client-side breaking is live, "Broken by your game" grows instead and the blocks mined count stays right.

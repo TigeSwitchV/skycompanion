@@ -79,7 +79,7 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 
 | ID | Idea | What it does | Size | Rule note |
 | --- | --- | --- | --- | --- |
-| M30 | Client-side breaking check (top pick) | A unit test that feeds a predicted break plus the server's acknowledgement through the same path `ClientLevelMixin` reads, and checks the block is counted once. A Feature Health warning "mining in a mineshaft but no blocks counted for 60 s". Turn the test's expectations into the fix once the Alpha change goes live | S | Reads the same block updates as today; no new Mixin |
+| M30 | ~~Client-side breaking check (top pick)~~ Built in 4.0.0-beta.23 (decisions CB1 to CB6) | A unit test that feeds a predicted break plus the server's acknowledgement through the same path `ClientLevelMixin` reads, and checks the block is counted once. A Feature Health warning "mining in a mineshaft but no blocks counted for 60 s". Turn the test's expectations into the fix once the Alpha change goes live | S | Reads the same block updates as today; no new Mixin |
 | M31 | Hard Stone rate in mineshafts after instant breaks | Once client-side breaking is live, Break Ticks shows Hard Stone in mineshafts as instant (0 ticks plus ping removed), and What to Mine re-ranks with it | S | None |
 
 ## S: Fishing and slayer

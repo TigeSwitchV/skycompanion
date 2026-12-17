@@ -59,6 +59,7 @@ public final class Toasts {
 			case PAUSED -> Items.BARRIER;
 			case SAVES -> Items.PAPER;
 			case WISP -> Items.SOUL_LANTERN;
+			case BREAKS -> Items.STONE_PICKAXE;
 		}));
 	}
 

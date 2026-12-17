@@ -58,6 +58,19 @@ public final class BlockCounter {
 		return true;
 	}
 
+	/**
+	 * Takes back a break the server refused (M30, 4.0.0-beta.23): the client broke the block, the server put it back.
+	 * The spot is forgotten so mining the block again counts once.
+	 */
+	public void unMined(String block, long posKey) {
+		Long n = byBlock.get(block);
+		if (n == null || n <= 0 || total <= 0) return;
+		if (n == 1) byBlock.remove(block);
+		else byBlock.put(block, n - 1);
+		total--;
+		recent.remove(posKey);
+	}
+
 	/** Blocks of the kinds that drop this material, or 0 if the mod does not know which blocks do. */
 	public long blocksFor(Material m) {
 		long n = 0;

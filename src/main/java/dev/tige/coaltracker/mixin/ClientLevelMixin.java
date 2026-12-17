@@ -20,7 +20,7 @@ public abstract class ClientLevelMixin {
 	/** Block changes confirmed by the server. */
 	@Inject(method = "setServerVerifiedBlockState", at = @At("HEAD"), require = 0)
 	private void coaltracker$onServerBlock(BlockPos pos, BlockState state, int flags, CallbackInfo ci) {
-		BlockWatch.onChange((ClientLevel) (Object) this, pos, state);
+		BlockWatch.onChange((ClientLevel) (Object) this, pos, state, true);
 	}
 
 	/** The world time the server sends about once a second; the Server card works out TPS from it (3.60.0). */
@@ -29,9 +29,13 @@ public abstract class ClientLevelMixin {
 		dev.tige.coaltracker.server.ServerStats.onServerTime((ClientLevel) (Object) this, gameTime);
 	}
 
-	/** Block changes the client makes itself, such as a block it finishes breaking before the server answers. */
+	/**
+	 * Block changes the client makes itself, such as a block it finishes breaking before the server answers, or a
+	 * refused break being put back when the server's answer arrives (M30). Server changes skip this method: 26.2's
+	 * {@code setServerVerifiedBlockState} calls {@code Level.setBlock} directly.
+	 */
 	@Inject(method = "setBlock", at = @At("HEAD"), require = 0)
 	private void coaltracker$onLocalBlock(BlockPos pos, BlockState state, int flags, int recursion, CallbackInfoReturnable<Boolean> cir) {
-		BlockWatch.onChange((ClientLevel) (Object) this, pos, state);
+		BlockWatch.onChange((ClientLevel) (Object) this, pos, state, false);
 	}
 }

@@ -28,6 +28,8 @@ public final class Mod {
 	/** Pickaxe ability usage for the session (2.18.0). */
 	public static final dev.tige.coaltracker.utilities.AbilityUsage ABILITY = new dev.tige.coaltracker.utilities.AbilityUsage();
 	public static final dev.tige.coaltracker.tracking.BlockCounter BLOCKS = new dev.tige.coaltracker.tracking.BlockCounter();
+	/** Client-side breaking check (M30): who broke each block, ghost blocks, the no-blocks warning. */
+	public static final dev.tige.coaltracker.tracking.BreakCheck BREAK_CHECK = new dev.tige.coaltracker.tracking.BreakCheck();
 	public static final dev.tige.coaltracker.analytics.History HISTORY = new dev.tige.coaltracker.analytics.History();
 	/** Every saved session in short form, for the Compare page (3.15.0). */
 	public static final dev.tige.coaltracker.analytics.CompareHistory COMPARE = new dev.tige.coaltracker.analytics.CompareHistory();
