@@ -98,6 +98,12 @@ class MissingListTest {
 		for (AccessoryCatalog.Accessory a : cat.all().values()) {
 			assertFalse(a.how().contains("{") || a.how().contains("%%"), a.id() + ": " + a.how());
 		}
+		// SkyBlock 0.28 (U9): Hunter Talisman / Ring became Ethologist Talisman / Ring (same ids) with a new Ethologist Artifact on top.
+		assertEquals("Ethologist Talisman", cat.get("HUNTER_TALISMAN").name());
+		assertEquals("Ethologist Ring", cat.get("HUNTER_RING").name());
+		assertEquals("EPIC", cat.get("ETHOLOGIST_ARTIFACT").tier());
+		assertTrue(cat.higher("HUNTER_TALISMAN").containsAll(java.util.Set.of("HUNTER_RING", "ETHOLOGIST_ARTIFACT")));
+		assertEquals(cat.family("ETHOLOGIST_ARTIFACT"), cat.family("HUNTER_TALISMAN"));
 		AccessoryCatalog again = AccessoryCatalog.parse(cat.toCacheJson());
 		assertEquals(cat.size(), again.size());
 		assertEquals(cat.get("WOLF_RING").how(), again.get("WOLF_RING").how());

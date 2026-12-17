@@ -38,6 +38,11 @@ class AnyCollectionTest {
 		assertEquals("WHEAT", CollectionCatalog.idForMenu("Wheat", "WHEAT"));
 		assertEquals(160, CollectionCatalog.formById("ENCHANTED_WHEAT").units());
 		assertEquals("WHEAT", CollectionCatalog.formByName("Enchanted Hay Bale").entry().id());
+		// SkyBlock 0.28: Enchanted Sponge 160 (was 40), Enchanted Wet Sponge 160 Enchanted Sponge, Enchanted Clay Block renamed.
+		assertEquals(160, CollectionCatalog.formById("ENCHANTED_SPONGE").units());
+		assertEquals(25_600, CollectionCatalog.formById("ENCHANTED_WET_SPONGE").units());
+		assertEquals(25_600, CollectionCatalog.formByName("Enchanted Clay").units());
+		assertEquals("CLAY_BALL", CollectionCatalog.formByName("Enchanted Clay").entry().id());
 		var wheat = CollectionCatalog.byId("WHEAT");
 		assertEquals("Farming", wheat.categoryName());
 		assertTrue(wheat.tiers().length > 5);

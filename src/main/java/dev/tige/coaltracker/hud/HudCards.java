@@ -318,10 +318,10 @@ public final class HudCards {
 
 	/**
 	 * V5 (3.46.0): the coins/hr number flashes green when it goes up and red when it drops, fading
-	 * back over a second. Only the colour changes, so no text is built while drawing.
+	 * back over a second. Only the colour changes, so no text is built while drawing. Paused in Low-FPS mode (PF6).
 	 */
 	static int rateColor(CardModel.Tracker c) {
-		if (!dev.tige.coaltracker.gui.Motion.on()) return Theme.TEXT;
+		if (!dev.tige.coaltracker.gui.Motion.on() || dev.tige.coaltracker.health.LowFps.on()) return Theme.TEXT;
 		long now = dev.tige.coaltracker.gui.Motion.now();
 		var count = RATES.get(c.sub());
 		if (count == null) {

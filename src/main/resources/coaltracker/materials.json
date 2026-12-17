@@ -1088,19 +1088,19 @@
           "id": "SPONGE",
           "name": "Sponge",
           "units": 1,
-          "npc": 50
+          "npc": 20
         },
         {
           "id": "ENCHANTED_SPONGE",
           "name": "Enchanted Sponge",
-          "units": 40,
-          "npc": 2000
+          "units": 160,
+          "npc": 3200
         },
         {
           "id": "ENCHANTED_WET_SPONGE",
           "name": "Enchanted Wet Sponge",
-          "units": 1600,
-          "npc": 80000
+          "units": 25600,
+          "npc": 512000
         }
       ]
     },
@@ -1163,16 +1163,16 @@
           "id": "ENCHANTED_CLAY_BALL",
           "name": "Enchanted Clay Ball",
           "units": 160,
-          "npc": 480,
-          "aliases": [
-            "Enchanted Clay"
-          ]
+          "npc": 480
         },
         {
           "id": "ENCHANTED_CLAY_BLOCK",
-          "name": "Enchanted Clay Block",
+          "name": "Enchanted Clay",
           "units": 25600,
-          "npc": 76800
+          "npc": 76800,
+          "aliases": [
+            "Enchanted Clay Block"
+          ]
         }
       ]
     },
