@@ -632,7 +632,7 @@ Status: built, compiles, 441 unit tests pass (new `MinionTest`: catalog, title, 
 - Reads a minion menu the player opens: type + tier from the title, storage (columns 3-7 of rows 2-4, glass panes = locked), fuel (slot 19), hopper (28, "Held Coins"), upgrades (37, 46), "Time Between Actions"/"Max Storage" from any lore.
 - Minions page: coins per day (Real/day when measured, else Est./day), waiting now, fills next; per minion Est./day, Real/day, full in, details (storage, fuel, upgrades, hopper, speed source, emptied, forget).
 - Est./day: wiki speed per tier and drops per harvest (62 minions) + fuel/upgrade % + Diamond Spreading. Real/day: gain between two visits (not full, nothing taken, 10 min+), last 5 visits.
-- Pricing (Tige): storage at the normal sell price (Bazaar or NPC whichever is more; tracked materials their own setting); after full only the hopper earns at 50 % / 90 % of NPC.
+- Pricing (Tige): storage at the normal sell price (Bazaar or NPC whichever is more; tracked materials their own setting); after full only the hopper earns at 50 % / 90 % of NPC (70 % for the Enchanted Golden Hopper since 4.0.0-beta.24, U9).
 - Not built (Tige: skip for now): full reminders, website page.
 - 3.28.1 (Tige's request): panel top-left beside an open minion menu with the same data (coins/day, Est./day, Real/day, storage, stored value, full in, fuel, speed bonus, hopper, emptied). Toggle on the Minions page (`Config.minionPanel`, default on). Checked in the dev client (`screenshots/minion-panel-3.28.1.png`).
 
@@ -1093,7 +1093,12 @@ Status: built, compiles, unit tests pass (`PageMemoryTest`, 7 tests). Decisions 
 Status: built, compiles, unit tests pass (`WispRulesTest`, 6 tests), seen in the cloud preview (inside and outside colours, hidden behind trees). Decisions WS1 to WS6. Not yet seen in game; which entity is the placed wisp is unconfirmed.
 - In-game check: turn on Settings > General > Will-o'-wisp range sphere, place your Will-o'-wisp on a mining island: a cyan sphere appears around it; walk more than 30 blocks away: it turns red and one notice shows. If no sphere follows the wisp (it stays where you clicked), run `/skycompanion debug`, place a wisp, and send the capture so the name match can be fixed.
 
-## Client-side breaking check, M30 (mod 4.0.0-beta.23, 2026-12-17)
+## Renamed items, minions and recipes after 0.28, U9 (mod 4.0.0-beta.24, 2026-12-17)
+
+Status: built, compiles, unit tests pass (`MinionTest` +3, `MaterialsAndSackParsingTest` +1, `AnyCollectionTest`, `MissingListTest` updated). Decisions RI1 to RI6. Not yet seen in game; the new minion menu titles ("Cod Minion") are unconfirmed until a capture.
+- In-game check: open a minion with a Golden or Enchanted Golden Hopper: the Minions page shows the hopper and "Hopper when full" (Enchanted at 70%). Open a Cod, Salmon, Sponge, Squid or Copper Minion: it gets an Est./day. Put Enchanted Sponge or Enchanted Clay into a sack while tracking: 160 and 25,600 per item.
+
+## Client-side breaking check, M30 (mod 4.0.0-beta.25, 2026-12-17)
 
 Status: built, compiles, unit tests pass (`BreakCheckTest`, 8 tests, including predicted break plus server acknowledgement, refused break, bedrock). Decisions CB1 to CB6. Not yet seen in game; Hypixel's client-side breaking is still Alpha only, so the "broken by your game" path can only be confirmed once it is live.
 - In-game check: mine coal or Hard Stone in the Crystal Hollows, then open Feature Health: "Broken by the server" grows with the blocks you mine. Mine Mithril in the Dwarven Mines: blocks mined now grows there too and "Left bedrock" counts them. Hit a block you can't break (too strong for your pickaxe) for a minute: one "No blocks counted" notice. Once Hypixel's client-side breaking is live, "Broken by your game" grows instead and the blocks mined count stays right.

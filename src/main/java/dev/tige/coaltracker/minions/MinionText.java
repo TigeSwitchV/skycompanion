@@ -124,10 +124,26 @@ public final class MinionText {
 		return "";
 	}
 
+	/** Share of the NPC price a Golden Hopper pays (wiki). */
+	public static final double GOLDEN_HOPPER_SHARE = 0.5;
+	/** Share of the NPC price an Enchanted Golden Hopper pays: 70% since 0.23.5 (90% before; wiki). */
+	public static final double ENCHANTED_HOPPER_SHARE = 0.7;
+
+	/**
+	 * Hopper sell share by SkyBlock id, else by name. 0.28 renamed Budget Hopper to Golden Hopper and
+	 * Enchanted Hopper to Enchanted Golden Hopper; the ids stayed BUDGET_HOPPER and ENCHANTED_HOPPER.
+	 */
+	static double hopperShare(String name, String id) {
+		if ("ENCHANTED_HOPPER".equals(id)) return ENCHANTED_HOPPER_SHARE;
+		if ("BUDGET_HOPPER".equals(id)) return GOLDEN_HOPPER_SHARE;
+		return hopperShare(name);
+	}
+
+	/** Hopper sell share by name, old (before 0.28) and new names, or 0 when it is not a hopper. */
 	static double hopperShare(String name) {
-		String n = name.toLowerCase(Locale.ROOT);
-		if (n.contains("enchanted hopper")) return 0.9;
-		if (n.contains("budget hopper")) return 0.5;
+		String n = name == null ? "" : name.toLowerCase(Locale.ROOT);
+		if (n.contains("enchanted golden hopper") || n.contains("enchanted hopper")) return ENCHANTED_HOPPER_SHARE;
+		if (n.contains("golden hopper") || n.contains("budget hopper")) return GOLDEN_HOPPER_SHARE;
 		return 0;
 	}
 
@@ -166,7 +182,7 @@ public final class MinionText {
 				if (ms.find() && loreStorage == 0) loreStorage = Integer.parseInt(ms.group(1).replace(",", ""));
 			}
 			if (storageIdx.contains(s.index()) || s.pane() || placeholder(s)) continue;
-			double share = hopperShare(s.name());
+			double share = hopperShare(s.name(), s.id());
 			if (share > 0 || s.index() == SHIPPING_SLOT && s.id() != null) {
 				double held = 0;
 				for (String l : s.lore()) {

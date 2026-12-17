@@ -73,6 +73,21 @@ class MaterialsAndSackParsingTest {
 	}
 
 	@Test
+	void renamesAndRecipesFrom028() {
+		Material clay = MaterialRegistry.byKey("CLAY"), sponge = MaterialRegistry.byKey("SPONGE");
+		// SkyBlock 0.28 renamed Enchanted Clay Block to Enchanted Clay; the old name stays readable.
+		long[] a = SackMessages.unitsAdded("+2 Enchanted Clay (Fishing Sack)");
+		assertEquals(2 * 25_600, a[clay.index]);
+		assertEquals(25_600, SackMessages.unitsAdded("+1 Enchanted Clay Block (Fishing Sack)")[clay.index]);
+		assertEquals(160, SackMessages.unitsAdded("+1 Enchanted Clay Ball (Fishing Sack)")[clay.index]);
+		// 0.28: Enchanted Sponge takes 160 Sponge and Enchanted Wet Sponge 160 Enchanted Sponge (was 40 and 40).
+		assertEquals(160, sponge.unitsFor("ENCHANTED_SPONGE"));
+		assertEquals(25_600, sponge.unitsFor("ENCHANTED_WET_SPONGE"));
+		assertEquals(3 * 160, SackMessages.unitsAdded("+3 Enchanted Sponge (Fishing Sack)")[sponge.index]);
+		assertEquals(20, sponge.npcPerUnit(), 1e-9);
+	}
+
+	@Test
 	void otherItemsAndRemovalsAreIgnored() {
 		long[] other = SackMessages.unitsAdded("+12 Rough Ruby Gemstone (Gemstones Sack)\n+3 Mithril (Mining Sack)");
 		assertEquals(0, other[COAL]);
@@ -104,6 +119,8 @@ class MaterialsAndSackParsingTest {
 			for (var f : m.forms) {
 				assertTrue(ids.add(f.id()), "duplicate id " + f.id());
 				assertTrue(names.add(f.name()), "duplicate name " + f.name());
+				// An alias may not be another form's name either (0.28 gave "Enchanted Clay" to the block).
+				for (String a : f.aliases()) assertTrue(names.add(a), "duplicate name or alias " + a);
 			}
 		}
 	}

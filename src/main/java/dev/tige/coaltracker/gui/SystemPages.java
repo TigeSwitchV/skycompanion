@@ -105,7 +105,7 @@ public final class SystemPages {
 			}
 			rows.add(new Row.Note("Usually a Hypixel update changed the text. It clears by itself once the reader matches again.", Theme.MUTED));
 		}
-		// Client-side breaking check (M30, 4.0.0-beta.23): who broke the blocks this session, and anything that went wrong.
+		// Client-side breaking check (M30, 4.0.0-beta.25): who broke the blocks this session, and anything that went wrong.
 		var bc = Mod.BREAK_CHECK;
 		rows.add(new Row.Title("Block counting this session"));
 		rows.add(new Row.Cards(List.of(

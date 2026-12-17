@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Client-side breaking check (idea M30, 4.0.0-beta.23). Pure rules, no Minecraft classes, so they are unit tested.
+ * Client-side breaking check (idea M30, 4.0.0-beta.25). Pure rules, no Minecraft classes, so they are unit tested.
  * <p>Hypixel is moving some blocks (Hard Stone in mineshafts, ores in the Crystal Hollows) to client-side breaking: the
  * client removes the block itself and the server confirms it afterwards. The read-only hook already sees both sides:
  * the client's own change ({@code ClientLevel.setBlock}) and the server's ({@code setServerVerifiedBlockState}).
