@@ -1097,3 +1097,8 @@ Status: built, compiles, unit tests pass (`WispRulesTest`, 6 tests), seen in the
 
 Status: built, compiles, unit tests pass (`MinionTest` +3, `MaterialsAndSackParsingTest` +1, `AnyCollectionTest`, `MissingListTest` updated). Decisions RI1 to RI6. Not yet seen in game; the new minion menu titles ("Cod Minion") are unconfirmed until a capture.
 - In-game check: open a minion with a Golden or Enchanted Golden Hopper: the Minions page shows the hopper and "Hopper when full" (Enchanted at 70%). Open a Cod, Salmon, Sponge, Squid or Copper Minion: it gets an Est./day. Put Enchanted Sponge or Enchanted Clay into a sack while tracking: 160 and 25,600 per item.
+
+## Low-FPS mode, PF6 (mod 4.0.0-beta.25, 2026-12-17)
+
+Status: built, compiles, unit tests pass (`LowFpsRuleTest`, 8 tests; `SparkKeysTest`, 3 tests; `HitboxRulesTest` +1). Decisions PF6-1 to PF6-7. Not yet seen in game.
+- In-game check: play somewhere heavy enough that FPS stays under 30 for 10 s (or set a high render distance). Feature Health > Cost per feature says "Low-FPS mode: on since ...", the log says "Low-FPS mode on". With the Will-o'-wisp sphere on it looks blockier; far mobs lose their outlines; the HUD numbers tick once a second. Once FPS stays at 40+ for 10 s it says "off" again. Minimising the window or going AFK must not switch it on.

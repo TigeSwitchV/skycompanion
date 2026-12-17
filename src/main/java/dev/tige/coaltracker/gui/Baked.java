@@ -94,6 +94,11 @@ public final class Baked {
 		return SHAPES.computeIfAbsent("logo" + n, k -> paint("logo" + n, n, n, (x, y) -> white(LogoShape.coverage(n, x, y))));
 	}
 
+	/** The chart texture already painted under {@code key}, or null (PF6: lets a caller skip working out pixels). */
+	public static Tex cachedChart(String key) {
+		return CHARTS.get(key);
+	}
+
 	/** A chart texture, kept while it is in use; the oldest ones are freed. */
 	public static Tex chart(String key, int w, int h, IntBinaryOperator argb) {
 		Tex t = CHARTS.get(key);

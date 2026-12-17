@@ -61,6 +61,11 @@ public final class HitboxRules {
 		return Math.max(MIN_RANGE, Math.min(MAX_RANGE, range));
 	}
 
+	/** Low-FPS mode (PF6): half the range, never under {@link #MIN_RANGE}. */
+	public static int lowFpsRange(int range) {
+		return clampRange(clampRange(range) / 2);
+	}
+
 	/** RGB of the outline this frame. */
 	public static int color(ColorMode mode, int accentRgb, int customRgb, long nowMs) {
 		if (mode == ColorMode.RAINBOW) return hue((nowMs % RAINBOW_MS) / (double) RAINBOW_MS);
