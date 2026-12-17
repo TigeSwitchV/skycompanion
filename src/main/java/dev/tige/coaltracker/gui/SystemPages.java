@@ -105,7 +105,7 @@ public final class SystemPages {
 			}
 			rows.add(new Row.Note("Usually a Hypixel update changed the text. It clears by itself once the reader matches again.", Theme.MUTED));
 		}
-		// Client-side breaking check (M30, 4.0.0-beta.25): who broke the blocks this session, and anything that went wrong.
+		// Client-side breaking check (M30, 4.0.0-beta.28): who broke the blocks this session, and anything that went wrong.
 		var bc = Mod.BREAK_CHECK;
 		rows.add(new Row.Title("Block counting this session"));
 		rows.add(new Row.Cards(List.of(
@@ -212,6 +212,10 @@ public final class SystemPages {
 				new Row.Card("Share of time", String.format(java.util.Locale.ROOT, "%.1f%%", total / 10), total > 50 ? Theme.WARN : Theme.TEXT),
 				new Row.Card("Over 1 ms a run", String.valueOf(flagged), flagged > 0 ? Theme.BAD : Theme.MUTED))));
 		rows.add(new Row.Note("Average and worst time per run, and the time per second of play (a cheap step that runs every frame can still add up). Red: over 1 ms a run on average.", Theme.MUTED));
+		// PF6: whether Low-FPS mode is lightening the drawing now
+		boolean low = dev.tige.coaltracker.health.LowFps.on();
+		rows.add(new Row.Note("Low-FPS mode: " + dev.tige.coaltracker.health.LowFps.status(), low ? Theme.WARN : Theme.MUTED));
+		rows.add(Pages.settingsLink(TAB_HUD, "Low-FPS mode"));
 		float[] cols = {0.46f, 0.62f, 0.77f, 1.0f};
 		rows.add(new Row.Table(new String[]{"Feature", "Kind", "Average", "Worst", "Per second"}, cols, true));
 		int limit = costShowAll ? costs.size() : 12, shown = 0;
@@ -827,6 +831,8 @@ public final class SystemPages {
 		rows.add(new Row.Note("Cards: rounded cards with a graph. Classic: the text HUD of 2.x.", Theme.MUTED));
 		rows.add(new Row.Toggle("Card sparklines", cfg.cardSparklines, saving(() -> cfg.cardSparklines = !cfg.cardSparklines)));
 		rows.add(new Row.Note("A small per-hour line on HUD cards: coins on the Tracker card, sea creatures on Fishing, logs on Foraging, bosses on Slayer, burrows on Diana. Off: no lines.", Theme.MUTED));
+		rows.add(new Row.Toggle("Low-FPS mode", cfg.lowFpsMode, saving(() -> cfg.lowFpsMode = !cfg.lowFpsMode)));
+		rows.add(new Row.Note("When FPS stays under 30 for 10 seconds, SkyCompanion draws less: the Will-o'-wisp sphere with fewer pieces, hitbox outlines half as far (special mobs keep their range), HUD numbers once a second, and no coins/hr flash or toast slide. Back to normal once FPS stays at 40 or more for 10 seconds. Not while the game itself caps FPS (minimised, AFK, a low frame limit). Off: never.", Theme.MUTED));
 		rows.add(slider("HUD background opacity", cfg.hudOpacity, 0, 100, 5, cfg.hudOpacity + "%", v -> cfg.hudOpacity = (int) Math.round(v)));
 		rows.add(new Row.Note("How see-through every HUD card's background is. Text always stays solid. Default 85%.", Theme.MUTED));
 		rows.add(new Row.Toggle("HUD layout per activity", cfg.hudPerActivity, saving(() -> {

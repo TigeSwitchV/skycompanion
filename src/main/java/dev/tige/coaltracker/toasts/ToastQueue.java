@@ -21,6 +21,10 @@ public final class ToastQueue {
 		long leaveAt;
 		boolean forced;
 		public int count = 1;
+		/** The drawn lines and "x2" text, wrapped once by the renderer for {@link #linesCount} (PF6). */
+		public java.util.List<String> lines;
+		public String countText = "";
+		public int linesCount;
 
 		Toast(ToastKind kind, String text, long born, long leaveAt) {
 			this.kind = kind;

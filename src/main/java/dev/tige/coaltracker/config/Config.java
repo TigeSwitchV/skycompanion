@@ -307,6 +307,11 @@ public class Config {
 	public boolean sidebarRecent = true;
 	/** V28 (3.107.0): per-hour sparklines on HUD cards (Tracker coins/hr, Fishing, Foraging, Slayer, Diana). Off: no lines. */
 	public boolean cardSparklines = true;
+	/**
+	 * Low-FPS mode (PF6, 4.0.0-beta.27): when FPS stays under 30 for 10 s, the wisp sphere, hitbox outlines,
+	 * HUD rebuilds, coins/hr flash and toast slide get lighter until FPS stays at 40+ for 10 s. Off: never.
+	 */
+	public boolean lowFpsMode = true;
 	/** Cards on the dashboard Home page, in order (V9, 3.49.0). Null = the starting six ({@code HomeLayout.DEFAULT}). Names of {@code gui.HomeCard}. */
 	public java.util.List<String> homeCards = null;
 	public enum HudStyle { CARDS, CLASSIC }

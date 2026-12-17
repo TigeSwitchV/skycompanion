@@ -41,6 +41,8 @@ public final class WispSphere {
 	private static final int BANDS = 32, STEPS = 64;
 	/** With lines on: one ring every 4 bands and one meridian every 4 steps (7 rings, 16 meridians). */
 	private static final int LINE_EVERY = 4;
+	/** PF6: step through the points in Low-FPS mode (BANDS, STEPS and LINE_EVERY divide by it). */
+	private static final int LOW_FPS_STEP = 2;
 	private static final double[][][] UNIT = WispRules.unitSphere(BANDS, STEPS);
 	private static final float LINE = 1.5f;
 
@@ -192,15 +194,17 @@ public final class WispSphere {
 		GizmoStyle shell = GizmoStyle.fill(fill);
 		Vec3[][] p = points(c);
 
+		// Low-FPS mode (PF6): every second point each way, 16x32 = 512 pieces instead of 2,048.
+		int k = dev.tige.coaltracker.health.LowFps.on() ? LOW_FPS_STEP : 1;
 		try (Gizmos.TemporaryCollection ignored = ctx.levelRenderer().collectPerFrameRenderThreadGizmos()) {
 			// No setAlwaysOnTop(): blocks hide the parts of the sphere behind them.
-			for (int b = 0; b < BANDS; b++) {
-				for (int s = 0; s < STEPS; s++) {
-					int n = (s + 1) % STEPS;
-					if (look.shell()) Gizmos.rect(p[b][s], p[b][n], p[b + 1][n], p[b + 1][s], shell);
+			for (int b = 0; b < BANDS; b += k) {
+				for (int s = 0; s < STEPS; s += k) {
+					int n = (s + k) % STEPS;
+					if (look.shell()) Gizmos.rect(p[b][s], p[b][n], p[b + k][n], p[b + k][s], shell);
 					if (look.lines()) {
 						if (b % LINE_EVERY == 0 && b > 0) Gizmos.line(p[b][s], p[b][n], line, LINE);
-						if (s % LINE_EVERY == 0) Gizmos.line(p[b][s], p[b + 1][s], line, LINE);
+						if (s % LINE_EVERY == 0) Gizmos.line(p[b][s], p[b + k][s], line, LINE);
 					}
 				}
 			}

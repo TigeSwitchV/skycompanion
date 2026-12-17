@@ -166,6 +166,7 @@ final class ClientTick {
 		});
 		TickGuard.run("capture", "Debug capture", () -> DebugCapture.tick(mc));
 		TickGuard.run("ping", "Server card ping", () -> dev.tige.coaltracker.server.ServerStats.tickPing(mc, HudManager.serverCardShows()));
+		TickGuard.run("lowfps", "Low-FPS mode", () -> dev.tige.coaltracker.health.LowFps.tick(mc));
 		TickGuard.run("hud", "HUD", () -> HudManager.tick(mc));
 		TickGuard.run("spotify", "Spotify", () -> {
 			if (mc.player != null) for (String line : dev.tige.coaltracker.spotify.Spotify.drainMessages()) mc.player.sendSystemMessage(Component.literal("§6[SkyCompanion] §f" + line));
