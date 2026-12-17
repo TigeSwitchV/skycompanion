@@ -34,7 +34,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	static final int SLOW_REFRESH_TICKS = 40;
 	static final java.util.Set<Pages.Page> SLOW_PAGES = java.util.EnumSet.of(
 			Pages.Page.SETTINGS, Pages.Page.MINING_SETTINGS, Pages.Page.PROGRESSION, Pages.Page.ITEM_LIST, Pages.Page.STORAGE,
-			Pages.Page.BACKUPS, Pages.Page.HEALTH, Pages.Page.RULES, Pages.Page.ACCESSORIES, Pages.Page.CRAFT_PROFIT, Pages.Page.WHAT_TO_FORGE,
+			Pages.Page.BACKUPS, Pages.Page.HEALTH, Pages.Page.CHECKS, Pages.Page.RULES, Pages.Page.ACCESSORIES, Pages.Page.CRAFT_PROFIT, Pages.Page.WHAT_TO_FORGE,
 			Pages.Page.FORGE_LEDGER, Pages.Page.ROUTES, Pages.Page.WRONG_GEAR, Pages.Page.ACCOUNT, Pages.Page.SACKS, Pages.Page.MINIONS,
 			Pages.Page.TROPHY_FISH, Pages.Page.COMPARE, Pages.Page.AFFORD, Pages.Page.MINE_NOW, Pages.Page.UPGRADES,
 			Pages.Page.HISTORY, Pages.Page.ANALYTICS, Pages.Page.ACCOUNT_HISTORY, Pages.Page.FISHING_HISTORY, Pages.Page.FISHING_ANALYTICS,
@@ -495,6 +495,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	/** Puts back the page filters that are not settings (PG6). A value that no longer fits is ignored. */
 	static void applyFilters() {
 		SystemPages.healthFilter = index(pageMemory.filter("healthFilter"), SystemPages.HEALTH_FILTERS.size(), SystemPages.healthFilter);
+		SystemPages.checkFilter = index(pageMemory.filter("checkFilter"), SystemPages.CHECK_FILTERS.size(), SystemPages.checkFilter);
 		CombatPages.dungeonRange = index(pageMemory.filter("dungeonRange"), 3, CombatPages.dungeonRange);
 		var windows = dev.tige.coaltracker.analytics.SkillCompare.Window.values();
 		HistoryPages.compareWindow = windows[index(pageMemory.filter("compareWindow"), windows.length, HistoryPages.compareWindow.ordinal())];
@@ -506,6 +507,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	/** Copies the page filters into the memory before it is saved. */
 	static void storeFilters() {
 		pageMemory.filter("healthFilter", Integer.toString(SystemPages.healthFilter));
+		pageMemory.filter("checkFilter", Integer.toString(SystemPages.checkFilter));
 		pageMemory.filter("dungeonRange", Integer.toString(CombatPages.dungeonRange));
 		pageMemory.filter("compareWindow", Integer.toString(HistoryPages.compareWindow.ordinal()));
 		pageMemory.filter("trophyMissingOnly", Boolean.toString(LivePages.trophyMissingOnly));

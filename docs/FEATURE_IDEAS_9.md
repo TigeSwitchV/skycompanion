@@ -73,7 +73,7 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
 | QA1 | Proof report (top pick) | `/skycompanion proof` writes `coaltracker-debug/proof-<date>.txt`: mod version, and for every reader in `Readers` its hit count, first and last hit time, and the island it hit on. No chat text, no names, no coins, so it is safe to drop in the shared folder. A thread reads it and updates `FEATURE_STATUS.md` from it | S |
-| QA2 | Check list on Feature Health | Round 7's RT2 "Works / Broken" list, fed by QA1: every unconfirmed feature with a one-line "how to check it" (from `Readers`' existing "how to trigger" text), so a play session can tick several off. Builds on RT2 instead of repeating it | S |
+| ~~QA2~~ | ~~Check list on Feature Health~~ Done in 4.0.0-beta.30 (decisions CK1 to CK6; own Check list page, reads feature-health.json directly, so it does not need QA1) | Round 7's RT2 "Works / Broken" list, fed by QA1: every unconfirmed feature with a one-line "how to check it" (from `Readers`' existing "how to trigger" text), so a play session can tick several off. Builds on RT2 instead of repeating it | S |
 
 ## M: Mining
 

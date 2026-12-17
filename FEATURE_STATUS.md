@@ -1102,3 +1102,10 @@ Status: built, compiles, unit tests pass (`MinionTest` +3, `MaterialsAndSackPars
 
 Status: built, compiles, unit tests pass (`LowFpsRuleTest`, 8 tests; `SparkKeysTest`, 3 tests; `HitboxRulesTest` +1). Decisions PF6-1 to PF6-7. Not yet seen in game.
 - In-game check: play somewhere heavy enough that FPS stays under 30 for 10 s (or set a high render distance). Feature Health > Cost per feature says "Low-FPS mode: on since ...", the log says "Low-FPS mode on". With the Will-o'-wisp sphere on it looks blockier; far mobs lose their outlines; the HUD numbers tick once a second. Once FPS stays at 40+ for 10 s it says "off" again. Minimising the window or going AFK must not switch it on.
+
+## Check list on Feature Health, QA2 (mod 4.0.0-beta.30, 2026-12-17)
+
+Status: built, compiles, unit tests pass (`CheckListTest`, 10 tests; 833 in all). Decisions CK1 to CK6. Built on the recommended scope answers; not yet seen in game.
+- Me & Settings > Check list: 119 features not yet confirmed in game, each with one line on how to check it and whether the text it reads has shown up on this PC ("seen in game"). Works / Broken (with What's wrong) / Skip and Undo. Feature Health has a "Check list: N to check" button.
+- Answers are kept in `config/coaltracker/checks.json` and in the Feature Health report file. A thread reads that file to mark features "Verified in game" here.
+- In-game check: open the Check list, press Works on one line and Broken on another (pick a reason), restart the game: both answers are still there and in Feature Health > Write report file.
