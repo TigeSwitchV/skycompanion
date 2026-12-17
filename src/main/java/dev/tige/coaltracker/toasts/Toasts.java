@@ -234,17 +234,26 @@ public final class Toasts {
 		boolean down = p.y + oneLine * scale / 2f < sh / 2f;
 		long now = System.currentTimeMillis();
 		float body = WIDTH - TEXT_X - PAD;
+		boolean slide = !dev.tige.coaltracker.health.LowFps.on(); // PF6: no slide while FPS is low
 
 		g.pose().pushMatrix();
 		g.pose().translate(p.x, p.y);
 		g.pose().scale(scale, scale);
 		float cursor = down ? 0 : oneLine;
 		for (ToastQueue.Toast t : list) {
-			double e = ease(t.shown(now));
+			double shown = t.shown(now);
+			double e = slide ? ease(shown) : shown > 0 ? 1 : 0;
 			if (e <= 0.001) continue;
-			String count = t.count > 1 ? "x" + t.count : "";
-			int countW = count.isEmpty() ? 0 : Ui.width(count, Weight.SEMIBOLD, Size.SMALL) + 4;
-			List<String> lines = wrap(t.text, (int) body - countW);
+			// Wrapped once per toast and count, not every frame (PF6)
+			if (t.lines == null || t.linesCount != t.count) {
+				String count = t.count > 1 ? "x" + t.count : "";
+				int countW = count.isEmpty() ? 0 : Ui.width(count, Weight.SEMIBOLD, Size.SMALL) + 4;
+				t.countText = count;
+				t.lines = wrap(t.text, (int) body - countW);
+				t.linesCount = t.count;
+			}
+			String count = t.countText;
+			List<String> lines = t.lines;
 			int h = height(lines.size());
 			float y = down ? cursor : cursor - h;
 			float dx = (float) ((1 - e) * (WIDTH + 12) * (right ? 1 : -1));

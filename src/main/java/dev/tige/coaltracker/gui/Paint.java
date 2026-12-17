@@ -163,19 +163,51 @@ public final class Paint {
 	 */
 	public static void sparkline(GuiGraphicsExtractor g, float x0, float y0, float x1, float y1, double[] values, int color, boolean fromZero) {
 		if (values == null || values.length < 2) return;
-		GraphMath.Range range = GraphMath.range(values, fromZero);
-		double lo = range.lo(), hi = range.hi();
 		float s = begin(g);
 		int a = px(x0, s), b = px(y0, s), c = px(x1, s), d = px(y1, s);
 		int w = c - a, h = d - b;
 		if (w >= 2 && h >= 2) {
-			final double low = lo, high = hi;
 			int lw = Math.max(1, Math.round(s * 0.6f));
-			String key = "spark" + java.util.Arrays.hashCode(values) + "_" + w + "x" + h + "_" + lw + (fromZero ? "z" : "");
-			Baked.Tex t = Baked.chart(key, w, h, sparkPixels(values, w, h, lw, low, high));
+			// PF6: the picture's name is looked up, not built, and its pixels are only worked out when it is new.
+			String key = SPARK_KEYS.key(values, w, h, lw, fromZero);
+			Baked.Tex t = Baked.cachedChart(key);
+			if (t == null) {
+				GraphMath.Range range = GraphMath.range(values, fromZero);
+				t = Baked.chart(key, w, h, sparkPixels(values, w, h, lw, range.lo(), range.hi()));
+			}
 			g.blit(RenderPipelines.GUI_TEXTURED, t.id(), a, b, 0, 0, w, h, w, h, t.width(), t.height(), color | 0xFF000000);
 		}
 		end(g);
+	}
+
+	static final SparkKeys SPARK_KEYS = new SparkKeys();
+
+	/**
+	 * The last few sparkline picture names (PF6, 4.0.0-beta.27). A HUD card draws the same line every frame,
+	 * so the name ("spark" + values hash + size) is built once and found again by the same hash and size,
+	 * instead of being built as new text each frame. Same names as before, so the same cached pictures.
+	 */
+	static final class SparkKeys {
+		static final int SIZE = 16;
+		private final int[] hash = new int[SIZE], w = new int[SIZE], h = new int[SIZE], lw = new int[SIZE];
+		private final boolean[] zero = new boolean[SIZE];
+		private final String[] text = new String[SIZE];
+		private int next = 0;
+
+		String key(double[] values, int width, int height, int line, boolean fromZero) {
+			int hv = java.util.Arrays.hashCode(values);
+			for (int i = 0; i < SIZE; i++)
+				if (text[i] != null && hash[i] == hv && w[i] == width && h[i] == height && lw[i] == line && zero[i] == fromZero) return text[i];
+			String k = "spark" + hv + "_" + width + "x" + height + "_" + line + (fromZero ? "z" : "");
+			hash[next] = hv;
+			w[next] = width;
+			h[next] = height;
+			lw[next] = line;
+			zero[next] = fromZero;
+			text[next] = k;
+			next = (next + 1) % SIZE;
+			return k;
+		}
 	}
 
 	/**

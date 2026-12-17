@@ -66,6 +66,8 @@ public final class HudManager {
 	private static final java.util.Set<String> MINING_ONLY = java.util.Set.of("stats", "utilities", "efficiency", "coleweight", "ability", "chests");
 
 	private static final int REBUILD_EVERY_TICKS = 5;
+	/** Low-FPS mode (PF6): once a second instead of four times. */
+	private static final int REBUILD_LOW_FPS_TICKS = 20;
 	private static volatile Map<String, HudModel> models = Map.of();
 	private static int countdown = 0;
 
@@ -186,7 +188,7 @@ public final class HudManager {
 			countdown = 0;
 		}
 		if (--countdown > 0) return;
-		countdown = REBUILD_EVERY_TICKS;
+		countdown = dev.tige.coaltracker.health.LowFps.on() ? REBUILD_LOW_FPS_TICKS : REBUILD_EVERY_TICKS;
 		rebuild(mc);
 	}
 

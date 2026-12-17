@@ -80,6 +80,8 @@ public final class HitboxRenderer {
 		// Tige (2026-12-06): anywhere, not only on SkyBlock.
 
 		int range = HitboxRules.clampRange(cfg.hitboxRange);
+		// Low-FPS mode (PF6): half the reach; special mobs keep the full range.
+		int near = dev.tige.coaltracker.health.LowFps.on() ? HitboxRules.lowFpsRange(range) : range;
 		int rgb = HitboxRules.color(cfg.hitboxColorMode, cfg.accentColor, cfg.hitboxColor, System.currentTimeMillis());
 		int fill = cfg.hitboxFillPercent <= 0 ? 0 : WaypointColors.withAlpha(rgb, cfg.hitboxFillPercent);
 		GizmoStyle style = fill == 0 ? GizmoStyle.stroke(rgb | 0xFF000000, LINE) : GizmoStyle.strokeAndFill(rgb | 0xFF000000, LINE, fill);
@@ -93,7 +95,8 @@ public final class HitboxRenderer {
 						: e instanceof ArmorStand ? HitboxRules.Kind.ARMOR_STAND
 						: e instanceof LivingEntity ? HitboxRules.Kind.MOB
 						: e instanceof ItemEntity ? HitboxRules.Kind.ITEM : HitboxRules.Kind.OTHER;
-				if (!HitboxRules.shows(cfg.hitboxShow, cfg.hitboxSpecialOnly, special.contains(e), kind, e == mc.player || e == camera, e.isAlive(), e.isInvisible(), e.distanceToSqr(me), range)) continue;
+				boolean isSpecial = special.contains(e);
+				if (!HitboxRules.shows(cfg.hitboxShow, cfg.hitboxSpecialOnly, isSpecial, kind, e == mc.player || e == camera, e.isAlive(), e.isInvisible(), e.distanceToSqr(me), isSpecial ? range : near)) continue;
 				// Where the mob is drawn this frame, between its last two tick positions.
 				double dx = HitboxRules.lerp(pt, e.xo, e.getX()) - e.getX();
 				double dy = HitboxRules.lerp(pt, e.yo, e.getY()) - e.getY();
