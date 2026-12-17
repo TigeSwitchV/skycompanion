@@ -54,7 +54,8 @@ public final class Costs {
 		double total = CostBook.totalMsPerSecond(costs);
 		StringBuilder sb = new StringBuilder("== COST PER FEATURE (last minute) ==\n")
 				.append("Total: ").append(CostBook.ms(total)).append(" per second (")
-				.append(String.format(java.util.Locale.ROOT, "%.1f", total / 10)).append("% of the time)\n");
+				.append(String.format(java.util.Locale.ROOT, "%.1f", total / 10)).append("% of the time)\n")
+				.append("Low-FPS mode: ").append(LowFps.status()).append('\n');
 		for (CostBook.Cost c : costs)
 			sb.append(c.flagged() ? "!! " : "").append(c.id()).append(" | ").append(c.label()).append(" | ").append(c.kind().label)
 					.append(" | avg ").append(CostBook.ms(c.avgMs())).append(" | worst ").append(CostBook.ms(c.maxMs()))

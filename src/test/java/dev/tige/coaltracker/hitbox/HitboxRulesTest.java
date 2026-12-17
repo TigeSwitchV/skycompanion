@@ -58,4 +58,13 @@ class HitboxRulesTest {
 	void lerpBetweenTicks() {
 		assertEquals(5, HitboxRules.lerp(0.5, 4, 6), 1e-9);
 	}
+
+	@Test
+	void lowFpsRangeIsHalfButNeverUnderTheMinimum() {
+		assertEquals(12, HitboxRules.lowFpsRange(24));
+		assertEquals(64, HitboxRules.lowFpsRange(128));
+		assertEquals(HitboxRules.MIN_RANGE, HitboxRules.lowFpsRange(10));
+		assertEquals(HitboxRules.MIN_RANGE, HitboxRules.lowFpsRange(HitboxRules.MIN_RANGE));
+		assertEquals(HitboxRules.MAX_RANGE / 2, HitboxRules.lowFpsRange(500), "an out-of-range setting is clamped first");
+	}
 }
