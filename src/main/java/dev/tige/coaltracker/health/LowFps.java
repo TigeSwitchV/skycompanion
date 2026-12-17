@@ -8,7 +8,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Low-FPS mode (idea PF6, 4.0.0-beta.25, Tige's pick of 2026-12-17: "slow what actually costs"). While
+ * Low-FPS mode (idea PF6, 4.0.0-beta.27, Tige's pick of 2026-12-17: "slow what actually costs"). While
  * {@link #on()}: the Will-o'-wisp sphere is drawn with a quarter of its pieces, hitbox outlines reach half as
  * far (special mobs keep their range), HUD text is rebuilt once a second instead of four times, and the
  * coins/hr flash and toast slide pause. Switching rules are in {@link LowFpsRule}. {@code Config.lowFpsMode}

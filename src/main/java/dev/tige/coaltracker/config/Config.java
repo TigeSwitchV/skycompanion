@@ -308,7 +308,7 @@ public class Config {
 	/** V28 (3.107.0): per-hour sparklines on HUD cards (Tracker coins/hr, Fishing, Foraging, Slayer, Diana). Off: no lines. */
 	public boolean cardSparklines = true;
 	/**
-	 * Low-FPS mode (PF6, 4.0.0-beta.25): when FPS stays under 30 for 10 s, the wisp sphere, hitbox outlines,
+	 * Low-FPS mode (PF6, 4.0.0-beta.27): when FPS stays under 30 for 10 s, the wisp sphere, hitbox outlines,
 	 * HUD rebuilds, coins/hr flash and toast slide get lighter until FPS stays at 40+ for 10 s. Off: never.
 	 */
 	public boolean lowFpsMode = true;

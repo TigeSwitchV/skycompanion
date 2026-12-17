@@ -1,7 +1,7 @@
 package dev.tige.coaltracker.health;
 
 /**
- * When Low-FPS mode switches on and off (idea PF6, 4.0.0-beta.25, decisions PF6-1 to PF6-7). Pure, no game
+ * When Low-FPS mode switches on and off (idea PF6, 4.0.0-beta.27, decisions PF6-1 to PF6-7). Pure, no game
  * classes, so it is unit tested. Fed one reading a second: the frame rate and the game's own frame limit.
  *
  * <p>On after the frame rate stays under {@link #LOW_FPS} for {@link #HOLD_MS}; off again after it stays at

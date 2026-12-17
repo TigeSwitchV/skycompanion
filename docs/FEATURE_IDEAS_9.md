@@ -139,4 +139,4 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 
 ## Log
 - 2026-12-17: first version written (no code changed), against mod 4.0.0-beta.22.
-- 2026-12-17: PF6 built as "slow what actually costs" (4.0.0-beta.25): as written it would have saved almost nothing, see `TECHNICAL_DECISIONS.md` PF6-1 to PF6-7.
+- 2026-12-17: PF6 built as "slow what actually costs" (4.0.0-beta.27): as written it would have saved almost nothing, see `TECHNICAL_DECISIONS.md` PF6-1 to PF6-7.

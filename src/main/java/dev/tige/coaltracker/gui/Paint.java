@@ -183,7 +183,7 @@ public final class Paint {
 	static final SparkKeys SPARK_KEYS = new SparkKeys();
 
 	/**
-	 * The last few sparkline picture names (PF6, 4.0.0-beta.25). A HUD card draws the same line every frame,
+	 * The last few sparkline picture names (PF6, 4.0.0-beta.27). A HUD card draws the same line every frame,
 	 * so the name ("spark" + values hash + size) is built once and found again by the same hash and size,
 	 * instead of being built as new text each frame. Same names as before, so the same cached pictures.
 	 */

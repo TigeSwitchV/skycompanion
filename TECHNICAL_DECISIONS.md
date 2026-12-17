@@ -1377,7 +1377,7 @@ Tige's pick of U9 from round 9 (2026-12-17). Scope asked on a card: Tige chose "
 - RI5: Accessories: Hunter Talisman / Ring are Ethologist Talisman / Ring (same ids) with a new Ethologist Artifact (EPIC). Matching is by id and the list refreshes daily from Hypixel and NEU, so only the bundled fallback `accessory-catalog.json` was regenerated with `AccessoryCatalog.trim` (453 accessories, fetchedAt 0 so it still refreshes on first use). It also brings 0.28's other new accessories and Copper to Brass Talisman / Ring / Artifact.
 - RI6: Craft profit and the item list read recipes from the NEU repo the mod downloads daily, which already has the 160 sponge recipes, Enchanted Clay and the Golden Hoppers; nothing to change there. Not in U9: Pet Luck to Pet Growth and Garden Copper to Brass in readers (U4), Copper material and 9-tier collections (U2).
 
-## Low-FPS mode (idea PF6, mod 4.0.0-beta.25, 2026-12-17)
+## Low-FPS mode (idea PF6, mod 4.0.0-beta.27, 2026-12-17)
 
 Tige's pick of PF6 from round 9 (2026-12-17). Before building, the code showed that PF6 as written would save almost nothing: HUD sparklines are cached pictures (one copy a frame, a new picture at most every 15 s of play), and the only HUD animations (coins/hr flash, toast slide) cost next to nothing. Asked on a card; Tige chose "Slow what actually costs".
 - PF6-1: On after the frame rate stays under 30 for 10 s, off after it stays at 40 or more for 10 s (the gap stops flicker). One reading a second (`mc.getFps()`, which the game updates once a second). Pure rule in `health/LowFpsRule`.
