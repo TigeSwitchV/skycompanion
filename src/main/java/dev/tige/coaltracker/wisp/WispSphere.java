@@ -34,8 +34,13 @@ import net.minecraft.world.phys.Vec3;
 public final class WispSphere {
 	private WispSphere() {}
 
-	/** Sphere detail: rings from pole to pole and points around each ring. */
-	private static final int BANDS = 12, STEPS = 24;
+	/**
+	 * Sphere detail: rings from pole to pole and points around each ring. 32 x 64 (4.0.0-beta.22, Tige asked for a
+	 * rounder sphere): at the 30-block radius each segment is under 3 blocks wide, so the outline reads as a circle.
+	 */
+	private static final int BANDS = 32, STEPS = 64;
+	/** With lines on: one ring every 4 bands and one meridian every 4 steps (7 rings, 16 meridians). */
+	private static final int LINE_EVERY = 4;
 	private static final double[][][] UNIT = WispRules.unitSphere(BANDS, STEPS);
 	private static final float LINE = 1.5f;
 
@@ -160,6 +165,21 @@ public final class WispSphere {
 	/** True while you stand outside (for the colour). */
 	public static boolean outside() { return EDGE.outside(); }
 
+	/** The sphere's points, kept while the wisp stays put (it does not move), so a frame builds none. */
+	private static Vec3 pointsFor = null;
+	private static Vec3[][] points = null;
+
+	private static Vec3[][] points(Vec3 c) {
+		if (points != null && c.equals(pointsFor)) return points;
+		double r = WispRules.RADIUS;
+		Vec3[][] p = new Vec3[BANDS + 1][STEPS];
+		for (int b = 0; b <= BANDS; b++)
+			for (int s = 0; s < STEPS; s++) p[b][s] = new Vec3(c.x + UNIT[b][s][0] * r, c.y + UNIT[b][s][1] * r, c.z + UNIT[b][s][2] * r);
+		pointsFor = c;
+		points = p;
+		return p;
+	}
+
 	/** Hooked to LevelRenderEvents.BEFORE_GIZMOS, once per frame. */
 	public static void render(LevelRenderContext ctx) {
 		Config cfg = Mod.cfg;
@@ -170,10 +190,7 @@ public final class WispSphere {
 		int fill = WaypointColors.withAlpha(rgb, WispRules.fillPercent(cfg.wispOpacity));
 		int line = WaypointColors.withAlpha(rgb, WispRules.linePercent(cfg.wispOpacity));
 		GizmoStyle shell = GizmoStyle.fill(fill);
-		double r = WispRules.RADIUS;
-		Vec3[][] p = new Vec3[BANDS + 1][STEPS];
-		for (int b = 0; b <= BANDS; b++)
-			for (int s = 0; s < STEPS; s++) p[b][s] = new Vec3(c.x + UNIT[b][s][0] * r, c.y + UNIT[b][s][1] * r, c.z + UNIT[b][s][2] * r);
+		Vec3[][] p = points(c);
 
 		try (Gizmos.TemporaryCollection ignored = ctx.levelRenderer().collectPerFrameRenderThreadGizmos()) {
 			// No setAlwaysOnTop(): blocks hide the parts of the sphere behind them.
@@ -182,8 +199,8 @@ public final class WispSphere {
 					int n = (s + 1) % STEPS;
 					if (look.shell()) Gizmos.rect(p[b][s], p[b][n], p[b + 1][n], p[b + 1][s], shell);
 					if (look.lines()) {
-						if (b % 2 == 0 && b > 0) Gizmos.line(p[b][s], p[b][n], line, LINE); // every other ring
-						if (s % 2 == 0) Gizmos.line(p[b][s], p[b + 1][s], line, LINE); // every other meridian
+						if (b % LINE_EVERY == 0 && b > 0) Gizmos.line(p[b][s], p[b][n], line, LINE);
+						if (s % LINE_EVERY == 0) Gizmos.line(p[b][s], p[b + 1][s], line, LINE);
 					}
 				}
 			}
