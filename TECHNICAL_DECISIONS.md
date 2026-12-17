@@ -1388,7 +1388,7 @@ Tige's pick of PF6 from round 9 (2026-12-17). Before building, the code showed t
 - PF6-6: Always on for everyone, not part of the mode: a sparkline no longer builds its picture name or works out its pixels every frame (the name is found in a small table by values hash and size; pixels only for a new picture; same names as before, so the same cached pictures), and a toast's text is wrapped once per toast and count instead of every frame.
 - PF6-7: Expect a small gain: low FPS on SkyBlock usually comes from the world (entities, chunks, particles, shaders, other mods), which no setting here touches. The mode trims what SkyCompanion itself adds to each frame.
 
-## Contrast test for every theme (idea V33, mod 4.0.0-beta.28, 2026-12-17)
+## Contrast test for every theme (idea V33, mod 4.0.0-beta.29, 2026-12-17)
 
 Tige's pick of V33 from round 9 (2026-12-17). Scope questions sent the same day with recommended answers; built on those while waiting (merge held until Tige answers). Ratios are WCAG 2 contrast ratios (`gui/Contrast`).
 - CT1: Bars: text the player reads 4.5:1; DIM (search hints, disabled buttons, sidebar section labels, "x of N" scroll hints) and small symbols 3:1. DIM was 2.0 to 3.3:1 and is now lighter in each base (Dark #6F737D, Midnight #697288, OLED #64646A); DIM text that is read rather than skimmed moved to MUTED: Feature Health notes ("Feeds / To test", errors, "Measured only..."), the rules page's own-risk note, HUD card footers (price source).
