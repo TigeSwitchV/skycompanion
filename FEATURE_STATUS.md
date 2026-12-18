@@ -985,6 +985,11 @@ Built on the suggested answers while Tige's answers are pending; compiles, 637 u
 
 - Status: built. Version rule self-tested and dry-run against the 8 open PRs (flags #15 and #16 for re-using #8's 3.93.0). Website tests (143 backend + 13 web) and build pass locally; mod build is confirmed by the workflow's first run on its own PR. Decisions RT1-1 to RT1-6.
 
+## Next Minecraft version canary, idea MV1 (CI only, 2026-12-17)
+
+- Status: built. Script self-test passes; the whole flow (pick versions, build on the new version, build main, report, Mixin check) was run in the cloud against Minecraft 26.3 and 26.4.1. Confirmed by the workflow's first run on its own PR. Decisions MV1-1 to MV1-6.
+- First results (main at 4.0.0-beta.22): 26.3 has 15 compile errors in 9 files; 26.4.1 has 87 in 30 files, mostly drawing code (screen render methods, `DynamicTexture`, `RenderPipelines`, Fabric's `LevelRenderContext`). On both, the loading screen Mixin's wrapped `blit` call is gone. Both need Loom 1.19.7 (1.19.4 can't set up 26.4.1).
+
 ## Safety net for bad releases, RT3 + RT4 (loader 1.2.0, mod 3.117.0, 2026-12-07)
 Status: built, compiles, unit tests pass (`CrashGuardTest`, `StepBookTest`, `UpdaterInfoTest`). Not yet checked in game. Decisions RT3-1 to RT3-5, RT4-1 to RT4-4.
 - Loader 1.2.0 crash guard: a build that doesn't reach the title screen is replaced by the previous one at once after a crash report, else after 2 failed starts; skipped until a newer build. Needs the new loader jar installed by hand on each PC.

@@ -31,6 +31,7 @@ Plans and idea lists (`*_PLAN.md`, `FEATURE_IDEAS*.md`, `VISUAL_IDEAS.md`, audit
 - Every push to `main` with a new `version` publishes a release, so **bump the version in every PR that changes the mod**; a merge is a release to Tige's PCs. Docs-only PRs keep the version.
 - Since 2026-12-07 the mod is in beta (decisions BV1 to BV3): versions are `4.0.0-beta.N`, so a mod PR takes the next N (`4.0.0-beta.2`, `4.0.0-beta.3`, ...). Leaving beta is `4.0.0`, only when Tige says so. Never mark a GitHub release as a pre-release: the loader reads `releases/latest`.
 - Every PR runs `.github/workflows/pr-checks.yml` (idea RT1, decisions RT1-1 to RT1-6): mod build + tests, website tests + build, and a version check (higher than main's when the mod changed, not claimed by an older open PR). Do not merge on a red X; if the version check fails, take the next free version. Docs-only and website-only PRs keep main's version.
+- PRs that change the mod also run `.github/workflows/mc-canary.yml` (idea MV1, decisions MV1-1 to MV1-6): a test build on Minecraft 26.3 and the newest release Fabric supports. It never blocks a merge; its job summary is the to-do list for leaving 26.2 (compile errors, Mixin targets that are gone, build settings) and warns when a PR adds to it.
 - Never commit `build/`, `run/`, `.gradle/`, `node_modules/`, saves, captures, Spotify tokens or Discord webhook links.
 
 Plan and idea documents named in this file (`*_PLAN.md`, `FEATURE_IDEAS*.md`, `VISUAL_IDEAS.md`, audits) are in `docs/`.
