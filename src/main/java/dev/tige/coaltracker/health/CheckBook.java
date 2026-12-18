@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * The player's answers on the check list (4.0.0-beta.30, idea QA2). Pure state, no Minecraft classes, so it
+ * The player's answers on the check list (4.0.0-beta.32, idea QA2). Pure state, no Minecraft classes, so it
  * can be unit tested. Saved as {@code config/coaltracker/checks.json}, which a thread reads from Tige's PC
  * to mark features "Verified in game" in FEATURE_STATUS.md:
  * <pre>{"formatVersion":1,"answers":{"&lt;check id&gt;":{"state":"works|broken|skip","reason":"Wrong number",

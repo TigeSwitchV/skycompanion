@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The check list (4.0.0-beta.30, idea QA2): every feature not yet confirmed in game by Tige, with one line
+ * The check list (4.0.0-beta.32, idea QA2): every feature not yet confirmed in game by Tige, with one line
  * on how to check it and the readers it needs. Shown on the Check list page, answered there with
  * Works / Broken / Skip ({@link CheckBook}).
  * <p>Ids are saved in checks.json: never rename one. A new or changed feature adds or updates its line here
@@ -54,7 +54,7 @@ public final class Checks {
 		c(g, "health.hosts", "Web hosts on Feature Health", "After a few minutes on SkyBlock: api.hypixel.net listed, nothing refused", "4.0.0-beta.9", "web.bazaar");
 		c(g, "health.costs", "Cost per feature", "Feature Health after a minute of play: a time for each feature", "4.0.0-beta.3");
 		c(g, "health.lowfps", "Low-FPS mode", "FPS under 30 for 10 s: Cost per feature says Low-FPS mode on", "4.0.0-beta.27");
-		c(g, "health.checks", "This check list", "Answer a line here, restart the game: the answer is still there", "4.0.0-beta.30");
+		c(g, "health.checks", "This check list", "Answer a line here, restart the game: the answer is still there", "4.0.0-beta.32");
 		// ---- look
 		c(g, "look.theme", "Themes and accent colour", "Settings > General > Look: try Midnight or OLED and another accent", "3.43.0");
 		c(g, "look.contrast", "Readable text in every theme", "Dark, Midnight, OLED: hints and labels readable; Dungeons red too", "4.0.0-beta.29");
@@ -127,6 +127,7 @@ public final class Checks {
 		c(m, "mining.compact", "Compactor in sacks", "Mine with a compactor in your sacks: nothing is counted twice", "2.14.0", "chat.sacks");
 		c(m, "mining.method", "Session named by method", "Mine gems: the tracker card is titled Gemstone Session", "3.108.0");
 		c(m, "mining.efficiency", "Efficiency and blocks mined", "Mine 5 minutes: Efficiency % on Analytics", "2.16.0", "world.blocks");
+		c(m, "mining.breakcheck", "Client-side breaking check", "Mine in CH: Feature Health > Block counting, Broken by the server grows", "4.0.0-beta.31", "world.blocks");
 		c(m, "mining.sellas", "Sells as, Rough and Flawed left out", "Profit Tracker > selling methods: pick what Ruby sells as", "3.59.0");
 		c(m, "mining.cooldown", "Ability cooldown", "Use your drill ability: the cooldown card counts down", "2.22.0", "chat.ability.used", "chat.ability.ready");
 		c(m, "mining.ability", "Ability usage", "Turn on the Ability Usage card in the HUD editor and mine", "2.18.0", "chat.ability.used");

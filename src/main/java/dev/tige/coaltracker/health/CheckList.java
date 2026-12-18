@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * The check list (4.0.0-beta.30, idea QA2): answers the player gives on the Check list page, saved in
+ * The check list (4.0.0-beta.32, idea QA2): answers the player gives on the Check list page, saved in
  * {@code config/coaltracker/checks.json} at once (on the IO thread) and added to the Feature Health report.
  * Purely local; nothing is sent anywhere.
  */

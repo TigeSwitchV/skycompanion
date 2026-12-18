@@ -218,6 +218,7 @@ final class ClientTick {
 				utilsSession = sessionId;
 				Mod.UTILS.newSession();
 				Mod.BLOCKS.reset();
+				Mod.BREAK_CHECK.reset();
 				Mod.HEATMAP.reset();
 			}
 			if (++gearTimer >= 20) {

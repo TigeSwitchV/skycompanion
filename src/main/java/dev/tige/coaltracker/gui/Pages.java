@@ -130,7 +130,7 @@ public final class Pages {
 		SPOTIFY("Spotify", Group.ME, "The song playing on your Spotify, as a card on your screen."),
 		SETTINGS("Settings", Group.ME, "Changes save right away. " + SettingHelp.HINT),
 		HEALTH("Feature Health", Group.ME, "Which readers have seen real Hypixel text, and any that failed."),
-		// Check list (QA2, 4.0.0-beta.30): features not yet confirmed in game, answered Works / Broken / Skip.
+		// Check list (QA2, 4.0.0-beta.32): features not yet confirmed in game, answered Works / Broken / Skip.
 		CHECKS("Check list", Group.ME, "Features not yet confirmed in game, how to check each, and your answers."),
 		// Rules page for friends (RL3, 4.0.0-beta.19): CLAUDE.md's "Never build" in plain words.
 		RULES("What it never does", Group.ME, "The mod's rules in plain words, and what it contacts online."),

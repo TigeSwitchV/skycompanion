@@ -94,7 +94,7 @@ public final class SystemPages {
 				new Row.Card("Never seen", String.valueOf(c[1]), c[1] > 0 ? Theme.TEXT : Theme.MUTED),
 				new Row.Card("Errors", String.valueOf(c[2]), c[2] > 0 ? Theme.BAD : Theme.MUTED),
 				new Row.Card("Couldn't read", String.valueOf(unread), unread > 0 ? Theme.WARN : Theme.MUTED))));
-		// Check list (4.0.0-beta.30, QA2): features still to confirm in game, on their own page.
+		// Check list (4.0.0-beta.32, QA2): features still to confirm in game, on their own page.
 		int toCheck = dev.tige.coaltracker.health.Checks.counts(shownChecks())[0];
 		rows.add(new Row.Buttons(List.of(new Row.Button("Check list: " + toCheck + " to check", () -> {
 			if (lastActions != null) lastActions.openPage(Page.CHECKS);
@@ -110,6 +110,18 @@ public final class SystemPages {
 			}
 			rows.add(new Row.Note("Usually a Hypixel update changed the text. It clears by itself once the reader matches again.", Theme.MUTED));
 		}
+		// Client-side breaking check (M30, 4.0.0-beta.31): who broke the blocks this session, and anything that went wrong.
+		var bc = Mod.BREAK_CHECK;
+		rows.add(new Row.Title("Block counting this session"));
+		rows.add(new Row.Cards(List.of(
+				new Row.Card("Broken by the server", String.valueOf(bc.serverBreaks()), Theme.TEXT),
+				new Row.Card("Broken by your game", String.valueOf(bc.clientBreaks()), bc.clientBreaks() > 0 ? Theme.ACCENT : Theme.MUTED),
+				new Row.Card("Ghost blocks taken back", String.valueOf(bc.ghosts()), bc.ghosts() > 0 ? Theme.WARN : Theme.MUTED),
+				new Row.Card("Left bedrock", String.valueOf(bc.bedrockBreaks()), Theme.MUTED))));
+		if (bc.warnedAt() > 0) rows.add(new Row.Note("You hit blocks for 60 s with none counted (" + dev.tige.coaltracker.health.Health.when(bc.warnedAt())
+				+ "). If this keeps happening, Hypixel may have changed how blocks break: save a capture and send it.", Theme.BAD));
+		else if (bc.hitWithoutCountMs() >= 10_000) rows.add(new Row.Note("Hitting blocks for " + bc.hitWithoutCountMs() / 1000 + " s with none counted yet.", Theme.WARN));
+		rows.add(new Row.Note("\"Broken by your game\" grows once Hypixel's client-side breaking is live where you mine. A ghost block is one your game broke and Hypixel put back; it is taken off the count. Blocks that turn into bedrock (Dwarven Mines) are not counted.", Theme.MUTED));
 		// Web hosts this run (4.0.0-beta.9, RL2): everything the mod talked to, and anything it refused.
 		List<dev.tige.coaltracker.core.NetLog.Entry> hosts = dev.tige.coaltracker.core.Net.LOG.entries();
 		rows.add(new Row.Title("Web hosts this run (" + hosts.size() + ")"));
@@ -187,7 +199,7 @@ public final class SystemPages {
 		return rows;
 	}
 
-	// ---- Check list (4.0.0-beta.30, idea QA2) ----------------------------------------------------
+	// ---- Check list (4.0.0-beta.32, idea QA2) ----------------------------------------------------
 
 	static int checkFilter = 0;
 	/** The check answered last: it stays on "To check" with its Undo (and What's wrong) until the next answer or filter change. */

@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The check list (4.0.0-beta.30, idea QA2): catalog, answers, order and the saved file. */
+/** The check list (4.0.0-beta.32, idea QA2): catalog, answers, order and the saved file. */
 class CheckListTest {
 	private static final Pattern VERSION = Pattern.compile("(\\d+)\\.(\\d+)\\.(\\d+)(?:-beta\\.(\\d+))?");
 
@@ -53,10 +53,10 @@ class CheckListTest {
 	void answersAndChangedSince() {
 		CheckBook b = new CheckBook();
 		assertEquals(CheckBook.Status.OPEN, CheckBook.status("3.0.0", b.get("hud.cards")));
-		b.answer("hud.cards", CheckBook.Answer.WORKS, "3.0.0", "4.0.0-beta.30", 100);
+		b.answer("hud.cards", CheckBook.Answer.WORKS, "3.0.0", "4.0.0-beta.32", 100);
 		assertEquals(CheckBook.Status.WORKS, CheckBook.status("3.0.0", b.get("hud.cards")));
 		// The feature changed in a later version: the line is open again.
-		CheckBook.Status changed = CheckBook.status("4.0.0-beta.30", b.get("hud.cards"));
+		CheckBook.Status changed = CheckBook.status("4.0.0-beta.32", b.get("hud.cards"));
 		assertEquals(CheckBook.Status.CHANGED, changed);
 		assertTrue(changed.open());
 		b.undo("hud.cards");
@@ -79,14 +79,14 @@ class CheckListTest {
 	@Test
 	void jsonRoundTripKeepsOtherVersionsAndThisRunWins() {
 		CheckBook a = new CheckBook();
-		a.answer("hud.cards", CheckBook.Answer.WORKS, "3.18.1", "4.0.0-beta.30", 100);
-		a.answer("hud.opacity", CheckBook.Answer.BROKEN, "3.19.0", "4.0.0-beta.30", 110);
+		a.answer("hud.cards", CheckBook.Answer.WORKS, "3.18.1", "4.0.0-beta.32", 100);
+		a.answer("hud.opacity", CheckBook.Answer.BROKEN, "3.19.0", "4.0.0-beta.32", 110);
 		a.reason("hud.opacity", "Looks wrong");
 		a.answer("future.thing", CheckBook.Answer.SKIP, "9.0.0", "9.0.0", 120);
 		String json = a.toJson();
 
 		CheckBook b = new CheckBook();
-		b.answer("hud.cards", CheckBook.Answer.BROKEN, "3.18.1", "4.0.0-beta.30", 300); // answered before the file finished loading
+		b.answer("hud.cards", CheckBook.Answer.BROKEN, "3.18.1", "4.0.0-beta.32", 300); // answered before the file finished loading
 		b.load(json, id -> !id.startsWith("future."));
 		assertEquals(CheckBook.Answer.BROKEN, b.get("hud.cards").answer);
 		CheckBook.Entry o = b.get("hud.opacity");
@@ -150,13 +150,13 @@ class CheckListTest {
 	@Test
 	void reportGroupsByAnswer() {
 		CheckBook b = new CheckBook();
-		b.answer("hud.opacity", CheckBook.Answer.BROKEN, Checks.get("hud.opacity").since(), "4.0.0-beta.30", 1000);
+		b.answer("hud.opacity", CheckBook.Answer.BROKEN, Checks.get("hud.opacity").since(), "4.0.0-beta.32", 1000);
 		b.reason("hud.opacity", "Looks wrong");
-		b.answer("hud.cards", CheckBook.Answer.WORKS, Checks.get("hud.cards").since(), "4.0.0-beta.30", 1000);
+		b.answer("hud.cards", CheckBook.Answer.WORKS, Checks.get("hud.cards").since(), "4.0.0-beta.32", 1000);
 		String r = CheckList.report(Checks.lines(Checks.ALL, b, id -> false));
 		assertTrue(r.startsWith("== CHECK LIST =="));
 		assertTrue(r.indexOf("-- Broken") < r.indexOf("-- Works"));
-		assertTrue(r.contains("hud.opacity | HUD background opacity | broken: Looks wrong on 4.0.0-beta.30"));
+		assertTrue(r.contains("hud.opacity | HUD background opacity | broken: Looks wrong on 4.0.0-beta.32"));
 		assertTrue(r.contains("mining.gems | Gemstones from sacks | readers seen 0 of 1"));
 	}
 }

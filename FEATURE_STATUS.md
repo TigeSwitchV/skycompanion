@@ -1113,9 +1113,14 @@ Status: built, compiles, unit tests pass (`LowFpsRuleTest`, 8 tests; `SparkKeysT
 Status: built, compiles, unit tests pass (`ThemeContrastTest`, 9 tests, fails with a list of every faint pair; `ThemeTest` updated). Decisions CT1 to CT7. Colours changed slightly (DIM, BAD, Midnight hover, Dungeons accent, accent text on tints); not yet seen in game. Scope answered by Tige 2026-12-17.
 - In-game check: open the dashboard in Dark, Midnight and OLED: sidebar section labels and search hints are a little lighter, Feature Health's "Feeds" lines are normal grey. Pick Dungeons in the sidebar with Hypixel skill colours on: headings and the selected page are a readable dusty red.
 
-## Check list on Feature Health, QA2 (mod 4.0.0-beta.30, 2026-12-17)
+## Client-side breaking check, M30 (mod 4.0.0-beta.31, 2026-12-17)
 
-Status: built, compiles, unit tests pass (`CheckListTest`, 10 tests; 842 in all). Decisions CK1 to CK6. Scope: Tige kept the recommended answers (2026-12-17). Not yet seen in game.
-- Me & Settings > Check list: 120 features not yet confirmed in game, each with one line on how to check it and whether the text it reads has shown up on this PC ("seen in game"). Works / Broken (with What's wrong) / Skip and Undo. Feature Health has a "Check list: N to check" button.
+Status: built, compiles, unit tests pass (`BreakCheckTest`, 9 tests, including predicted break plus server acknowledgement, refused break, bedrock not counted). Decisions CB1 to CB6. Not yet seen in game; Hypixel's client-side breaking is still Alpha only, so the "broken by your game" path can only be confirmed once it is live.
+- In-game check: mine coal or Hard Stone in the Crystal Hollows, then open Feature Health: "Broken by the server" grows with the blocks you mine. Mine Mithril in the Dwarven Mines: blocks mined stays the same (not counted, Tige's choice), "Left bedrock" grows, and no notice shows. Hit a block you can't break (too strong for your pickaxe) for a minute: one "No blocks counted" notice. Once Hypixel's client-side breaking is live, "Broken by your game" grows instead and the blocks mined count stays right.
+
+## Check list on Feature Health, QA2 (mod 4.0.0-beta.32, 2026-12-17)
+
+Status: built, compiles, unit tests pass (`CheckListTest`, 10 tests; 851 in all). Decisions CK1 to CK6. Scope: Tige kept the recommended answers (2026-12-17). Not yet seen in game.
+- Me & Settings > Check list: 121 features not yet confirmed in game, each with one line on how to check it and whether the text it reads has shown up on this PC ("seen in game"). Works / Broken (with What's wrong) / Skip and Undo. Feature Health has a "Check list: N to check" button.
 - Answers are kept in `config/coaltracker/checks.json` and in the Feature Health report file. A thread reads that file to mark features "Verified in game" here.
 - In-game check: open the Check list, press Works on one line and Broken on another (pick a reason), restart the game: both answers are still there and in Feature Health > Write report file.

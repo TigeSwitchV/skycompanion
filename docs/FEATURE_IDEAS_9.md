@@ -73,13 +73,13 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
 | QA1 | Proof report (top pick) | `/skycompanion proof` writes `coaltracker-debug/proof-<date>.txt`: mod version, and for every reader in `Readers` its hit count, first and last hit time, and the island it hit on. No chat text, no names, no coins, so it is safe to drop in the shared folder. A thread reads it and updates `FEATURE_STATUS.md` from it | S |
-| ~~QA2~~ | ~~Check list on Feature Health~~ Done in 4.0.0-beta.30 (decisions CK1 to CK6; own Check list page, reads feature-health.json directly, so it does not need QA1) | Round 7's RT2 "Works / Broken" list, fed by QA1: every unconfirmed feature with a one-line "how to check it" (from `Readers`' existing "how to trigger" text), so a play session can tick several off. Builds on RT2 instead of repeating it | S |
+| ~~QA2~~ | ~~Check list on Feature Health~~ Done in 4.0.0-beta.32 (decisions CK1 to CK6; own Check list page, reads feature-health.json directly, so it does not need QA1) | Round 7's RT2 "Works / Broken" list, fed by QA1: every unconfirmed feature with a one-line "how to check it" (from `Readers`' existing "how to trigger" text), so a play session can tick several off. Builds on RT2 instead of repeating it | S |
 
 ## M: Mining
 
 | ID | Idea | What it does | Size | Rule note |
 | --- | --- | --- | --- | --- |
-| M30 | Client-side breaking check (top pick) | A unit test that feeds a predicted break plus the server's acknowledgement through the same path `ClientLevelMixin` reads, and checks the block is counted once. A Feature Health warning "mining in a mineshaft but no blocks counted for 60 s". Turn the test's expectations into the fix once the Alpha change goes live | S | Reads the same block updates as today; no new Mixin |
+| M30 | ~~Client-side breaking check (top pick)~~ Built in 4.0.0-beta.31 (decisions CB1 to CB6) | A unit test that feeds a predicted break plus the server's acknowledgement through the same path `ClientLevelMixin` reads, and checks the block is counted once. A Feature Health warning "mining in a mineshaft but no blocks counted for 60 s". Turn the test's expectations into the fix once the Alpha change goes live | S | Reads the same block updates as today; no new Mixin |
 | M31 | Hard Stone rate in mineshafts after instant breaks | Once client-side breaking is live, Break Ticks shows Hard Stone in mineshafts as instant (0 ticks plus ping removed), and What to Mine re-ranks with it | S | None |
 
 ## S: Fishing and slayer
