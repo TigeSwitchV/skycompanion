@@ -59,7 +59,7 @@ public final class BlockCounter {
 	}
 
 	/**
-	 * Takes back a break the server refused (M30, 4.0.0-beta.28): the client broke the block, the server put it back.
+	 * Takes back a break the server refused (M30, 4.0.0-beta.31): the client broke the block, the server put it back.
 	 * The spot is forgotten so mining the block again counts once.
 	 */
 	public void unMined(String block, long posKey) {

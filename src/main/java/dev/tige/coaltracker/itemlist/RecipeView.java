@@ -223,7 +223,7 @@ final class RecipeView {
 	private void tab(GuiGraphicsExtractor g, int x0, int y, int x1, String label, boolean active, boolean enabled, int mx, int my) {
 		boolean over = enabled && mx >= x0 && mx < x1 && my >= y && my < y + 14;
 		Paint.panel(g, x0, y, x1, y + 14, 4f, active ? Theme.alpha(Theme.ACCENT, 0x40) : over ? Theme.PANEL_HOVER : Theme.PANEL, active ? Theme.ACCENT : Theme.BORDER);
-		Ui.centered(g, label, (x0 + x1) / 2f, y + 3, !enabled ? Theme.DIM : active ? Theme.ACCENT : Theme.TEXT, Ui.Weight.SEMIBOLD);
+		Ui.centered(g, label, (x0 + x1) / 2f, y + 3, !enabled ? Theme.DIM : active ? Theme.ACCENT_ON_SOFT : Theme.TEXT, Ui.Weight.SEMIBOLD);
 	}
 
 	private static void emptySlot(GuiGraphicsExtractor g, int x, int y) {
