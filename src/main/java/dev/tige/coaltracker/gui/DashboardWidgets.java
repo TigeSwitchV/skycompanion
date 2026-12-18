@@ -246,7 +246,7 @@ final class DashboardWidgets {
 			boolean sel = k == tb.selected(), hover = inContent && in(mx, my, x0, y, x1, y + 24);
 			if (sel || hover) Paint.box(g, x0, y + 2, x1, y + 22, 4f, sel ? Theme.ACCENT_SOFT : Theme.PANEL_HOVER);
 			String name = tb.names().get(k);
-			Ui.centered(g, name, (x0 + x1) / 2f, y + 7, sel ? Theme.ACCENT : hover ? Theme.TEXT : Theme.MUTED, sel ? Weight.SEMIBOLD : Weight.REGULAR);
+			Ui.centered(g, name, (x0 + x1) / 2f, y + 7, sel ? Theme.ACCENT_ON_SOFT : hover ? Theme.TEXT : Theme.MUTED, sel ? Weight.SEMIBOLD : Weight.REGULAR);
 			int idx = k;
 			s.hits.add(new Hit(x0, y, x1, y + 24, () -> tb.pick().accept(idx)));
 		}

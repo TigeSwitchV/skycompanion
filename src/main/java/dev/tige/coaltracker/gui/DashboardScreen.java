@@ -281,7 +281,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 
 	/** The page heading, worked out when the page is rebuilt rather than every frame. */
 	private String headTitle = "", headDesc = "", headChip = null;
-	private int headTitleW = 0, headChipW = 0, headChipColor = 0;
+	private int headTitleW = 0, headChipW = 0, headChipColor = 0, headChipText = 0;
 
 	private void refreshHeading() {
 		Pages.Page shown = Pages.resolved(page);
@@ -291,7 +291,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		Pages.Group f = Pages.skillFilter();
 		if (f != null) {
 			headChip = f.title;
-			headChipColor = ProfitPages.skillColor(ProfitPages.activityOf(f));
+			headChipColor = ProfitPages.skillTextColor(ProfitPages.activityOf(f));
 		} else if (ProfitPages.SKILL_AWARE.contains(shown)) {
 			headChip = "All skills";
 			headChipColor = Theme.MUTED;
@@ -299,6 +299,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 			headChip = null;
 		}
 		headChipW = headChip == null ? 0 : Ui.width(headChip, Weight.SEMIBOLD, Ui.Size.SMALL);
+		headChipText = headChip == null ? 0 : Theme.onTint(headChipColor, 0x30); // V33: readable on its own tint
 	}
 
 	void refresh() {
@@ -1036,7 +1037,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	/** The colour of a skill drop-down entry (V25): the skill's colour, the accent for All skills. */
 	int skillLabelColor(int k) {
 		if (k <= 0 || k >= skillValues.length) return 0xFF000000 | Mod.cfg.accentColor;
-		return ProfitPages.skillColor(dev.tige.coaltracker.data.Activity.valueOf(skillValues[k]));
+		return ProfitPages.skillTextColor(dev.tige.coaltracker.data.Activity.valueOf(skillValues[k]));
 	}
 
 	private void pickSkill(int i) {
@@ -1110,7 +1111,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 		if (!searching() && headChip != null) {
 			int cx0 = tx + headTitleW + 8, cw = headChipW + 10;
 			Paint.box(g, cx0, hy + 6, cx0 + cw, hy + 17, 3f, Theme.alpha(headChipColor, 0x30));
-			Ui.text(g, headChip, cx0 + 5, hy + 7.5f, headChipColor, Weight.SEMIBOLD, Ui.Size.SMALL);
+			Ui.text(g, headChip, cx0 + 5, hy + 7.5f, headChipText, Weight.SEMIBOLD, Ui.Size.SMALL);
 		}
 		g.fill(mainX + 1, hy + PAGE_HEAD, x1 - 1, hy + PAGE_HEAD + 1, Theme.LINE);
 

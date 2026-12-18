@@ -57,6 +57,7 @@ public final class Checks {
 		c(g, "health.checks", "This check list", "Answer a line here, restart the game: the answer is still there", "4.0.0-beta.30");
 		// ---- look
 		c(g, "look.theme", "Themes and accent colour", "Settings > General > Look: try Midnight or OLED and another accent", "3.43.0");
+		c(g, "look.contrast", "Readable text in every theme", "Dark, Midnight, OLED: hints and labels readable; Dungeons red too", "4.0.0-beta.29");
 		c(g, "look.skillcolours", "Hypixel skill colours", "Pick a skill in the sidebar: the chip and accent take its colour", "3.87.0");
 		c(g, "look.icons", "Sidebar and card icons", "Sidebar pages and HUD cards show small item icons", "3.47.0");
 		c(g, "look.motion", "Animations", "Pages and drop-downs glide; Settings > General > Animations off stops it", "3.46.0");

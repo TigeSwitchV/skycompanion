@@ -72,7 +72,8 @@ final class DashboardChrome {
 				Paint.line(g, l[0] + 7, ry + 6.5f, l[0] + 9f, ry + 8.5f, 0.7f, Theme.ACCENT);
 				Paint.line(g, l[0] + 9f, ry + 8.5f, l[0] + 13f, ry + 4f, 0.7f, Theme.ACCENT);
 			}
-			Ui.text(g, s.skillLabels[k], l[0] + 17, ry + 3, k > 0 && Mod.cfg.skillColors ? s.skillLabelColor(k) : on ? Theme.ACCENT : Theme.TEXT, on ? Weight.SEMIBOLD : Weight.REGULAR);
+			// V33: the chosen row's text sits on the accent tint, so it takes the accent made readable there.
+			Ui.text(g, s.skillLabels[k], l[0] + 17, ry + 3, on ? Theme.ACCENT_ON_SOFT : k > 0 && Mod.cfg.skillColors ? s.skillLabelColor(k) : Theme.TEXT, on ? Weight.SEMIBOLD : Weight.REGULAR);
 		}
 		if (reveal) g.disableScissor();
 	}
@@ -85,7 +86,7 @@ final class DashboardChrome {
 		String v = "v" + Ui.versionLabel();
 		int vw = Ui.width(v, Weight.SEMIBOLD);
 		Paint.box(g, lx + 24, ly + 11, lx + 24 + vw + 8, ly + 21, 3f, Theme.ACCENT_SOFT);
-		Ui.text(g, v, lx + 28, ly + 12, Theme.ACCENT, Weight.SEMIBOLD);
+		Ui.text(g, v, lx + 28, ly + 12, Theme.ACCENT_ON_SOFT, Weight.SEMIBOLD);
 		g.fill(s.x0 + 8, s.y0 + 37, s.x0 + Theme.NAV_WIDTH - 8, s.y0 + 38, Theme.LINE);
 
 		int[] sk = s.skillSwitch();

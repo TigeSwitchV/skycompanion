@@ -92,7 +92,7 @@ final class DashboardDropdown {
 				Paint.line(g, l[0] + 7, ry + 6.5f, l[0] + 9f, ry + 8.5f, 0.7f, Theme.ACCENT);
 				Paint.line(g, l[0] + 9f, ry + 8.5f, l[0] + 13f, ry + 4f, 0.7f, Theme.ACCENT);
 			}
-			Ui.text(g, dropText.get(k), l[0] + 17, ry + 3, chosen ? Theme.ACCENT : Theme.TEXT, chosen ? Weight.SEMIBOLD : Weight.REGULAR);
+			Ui.text(g, dropText.get(k), l[0] + 17, ry + 3, chosen ? Theme.ACCENT_ON_SOFT : Theme.TEXT, chosen ? Weight.SEMIBOLD : Weight.REGULAR);
 		}
 		if (scrolls) {
 			int trackH = l[3] - l[1] - 6;
