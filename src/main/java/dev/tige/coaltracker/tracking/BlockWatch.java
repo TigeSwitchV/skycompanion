@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Receives block changes from the read-only hook and passes on the ones that look like the
- * player mining: a solid block turning to air (or to bedrock, M30), close by, while the player is breaking blocks.
+ * player mining: a solid block turning to air, close by, while the player is breaking blocks.
  */
 public final class BlockWatch {
 	private BlockWatch() {}
@@ -75,10 +75,16 @@ public final class BlockWatch {
 			BlockState old = level.getBlockState(pos);
 			String id = BuiltInRegistries.BLOCK.getKey(old.getBlock()).getPath();
 			String newId = newAir ? "air" : "bedrock";
-			if (BreakCheck.classify(id, !old.isAir() && old.getFluidState().isEmpty(), newId, newAir) != BreakCheck.Kind.BROKEN) return;
+			BreakCheck.Kind kind = BreakCheck.classify(id, !old.isAir() && old.getFluidState().isEmpty(), newId, newAir);
+			if (kind != BreakCheck.Kind.BROKEN && kind != BreakCheck.Kind.LEFT_BEDROCK) return;
 			if (mc.player.getEyePosition().distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > REACH * REACH) return;
+			if (kind == BreakCheck.Kind.LEFT_BEDROCK) {
+				// Not counted (Tige, 2026-12-17), only noted so the no-blocks warning stays quiet in the Dwarven Mines.
+				Mod.BREAK_CHECK.onLeftBedrock();
+				return;
+			}
 			if (Mod.BLOCKS.onMined(id, pos.asLong(), now)) {
-				Mod.BREAK_CHECK.onCounted(id, pos.asLong(), fromServer, !newAir, now);
+				Mod.BREAK_CHECK.onCounted(id, pos.asLong(), fromServer, now);
 				dev.tige.coaltracker.health.Health.hit("world.blocks");
 				lastBlockAt = now;
 				Mod.ACTIVITY.onBlockBroken(dev.tige.coaltracker.efficiency.GameSignals.now(), id);

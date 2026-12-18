@@ -116,7 +116,7 @@ public final class SystemPages {
 		if (bc.warnedAt() > 0) rows.add(new Row.Note("You hit blocks for 60 s with none counted (" + dev.tige.coaltracker.health.Health.when(bc.warnedAt())
 				+ "). If this keeps happening, Hypixel may have changed how blocks break: save a capture and send it.", Theme.BAD));
 		else if (bc.hitWithoutCountMs() >= 10_000) rows.add(new Row.Note("Hitting blocks for " + bc.hitWithoutCountMs() / 1000 + " s with none counted yet.", Theme.WARN));
-		rows.add(new Row.Note("\"Broken by your game\" grows once Hypixel's client-side breaking is live where you mine. A ghost block is one your game broke and Hypixel put back; it is taken off the count.", Theme.MUTED));
+		rows.add(new Row.Note("\"Broken by your game\" grows once Hypixel's client-side breaking is live where you mine. A ghost block is one your game broke and Hypixel put back; it is taken off the count. Blocks that turn into bedrock (Dwarven Mines) are not counted.", Theme.MUTED));
 		// Web hosts this run (4.0.0-beta.9, RL2): everything the mod talked to, and anything it refused.
 		List<dev.tige.coaltracker.core.NetLog.Entry> hosts = dev.tige.coaltracker.core.Net.LOG.entries();
 		rows.add(new Row.Title("Web hosts this run (" + hosts.size() + ")"));

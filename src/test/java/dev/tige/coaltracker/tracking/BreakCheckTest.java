@@ -31,9 +31,10 @@ class BreakCheckTest {
 					String back = check.onClientPutBack(newId, pos, now);
 					if (back != null) counter.unMined(back, pos);
 				}
-			} else if (BreakCheck.classify(old, !old.equals("air"), newId, newAir) == BreakCheck.Kind.BROKEN
-					&& counter.onMined(old, pos, now)) {
-				check.onCounted(old, pos, fromServer, !newAir, now);
+			} else {
+				BreakCheck.Kind kind = BreakCheck.classify(old, !old.equals("air"), newId, newAir);
+				if (kind == BreakCheck.Kind.LEFT_BEDROCK) check.onLeftBedrock();
+				else if (kind == BreakCheck.Kind.BROKEN && counter.onMined(old, pos, now)) check.onCounted(old, pos, fromServer, now);
 			}
 			blocks.put(pos, newId);
 		}
@@ -42,7 +43,7 @@ class BreakCheckTest {
 	@Test
 	void classifiesBreaksAndPutBacks() {
 		assertEquals(BreakCheck.Kind.BROKEN, BreakCheck.classify("stone", true, "air", true));
-		assertEquals(BreakCheck.Kind.BROKEN, BreakCheck.classify("polished_diorite", true, "bedrock", false)); // Dwarven Mines
+		assertEquals(BreakCheck.Kind.LEFT_BEDROCK, BreakCheck.classify("polished_diorite", true, "bedrock", false)); // Dwarven Mines
 		assertEquals(BreakCheck.Kind.OTHER, BreakCheck.classify("air", false, "air", true));
 		assertEquals(BreakCheck.Kind.OTHER, BreakCheck.classify("bedrock", true, "air", true));
 		assertEquals(BreakCheck.Kind.OTHER, BreakCheck.classify("air", false, "bedrock", false));
@@ -109,19 +110,31 @@ class BreakCheckTest {
 	}
 
 	@Test
-	void bedrockLeftBehindCountsAndRegrowingDoesNot() {
+	void bedrockLeftBehindIsNotCountedButNoted() {
+		// Tige, 2026-12-17: blocks that turn into bedrock stay uncounted.
 		World w = new World();
 		w.blocks.put(1L, "prismarine");
 		w.change(1L, "bedrock", true, 1_000);            // Mithril mined, bedrock left behind
 		w.change(1L, "prismarine", true, 30_000);        // grows back
 		w.change(1L, "bedrock", true, 31_000);           // mined again
-		assertEquals(2, w.counter.total());
+		assertEquals(0, w.counter.total());
 		assertEquals(2, w.check.bedrockBreaks());
-		// Predicted to air, server says bedrock: still one block.
+		// Predicted to air, server says bedrock: the predicted break counts once, the bedrock adds nothing.
 		w.blocks.put(2L, "polished_diorite");
 		w.change(2L, "air", false, 40_000);
 		w.change(2L, "bedrock", false, 40_090);
-		assertEquals(3, w.counter.total());
+		assertEquals(1, w.counter.total());
+	}
+
+	@Test
+	void bedrockKeepsTheWarningQuiet() {
+		// Mining Mithril for minutes counts nothing, but each bedrock block shows mining works.
+		BreakCheck c = new BreakCheck();
+		long t = 0;
+		for (int i = 0; i < 4_000; i++, t += 50) {
+			if (i % 40 == 0) c.onLeftBedrock();
+			assertFalse(c.onTick(true, 0, t));
+		}
 	}
 
 	@Test

@@ -10,7 +10,8 @@ import java.util.Map;
  * the client's own change ({@code ClientLevel.setBlock}) and the server's ({@code setServerVerifiedBlockState}).
  * This class decides what each change means and keeps the evidence for Feature Health:
  * <ul>
- * <li>A block turning to air, or to bedrock (Dwarven Mines and Glacite Tunnels leave bedrock behind), is a break.</li>
+ * <li>A block turning to air is a break. A block turning to bedrock (Dwarven Mines and Glacite Tunnels leave bedrock
+ * behind) is not counted (Tige, 2026-12-17), but it shows mining works, so it resets the warning timer.</li>
  * <li>A break the client made counts at once. If the client then puts the <i>same</i> block back within
  * {@link #GHOST_MS} (the server refused the break: a ghost block), the count is taken back so mining it again
  * is not counted twice. Rule 3: never invent quantities.</li>
@@ -28,8 +29,10 @@ public final class BreakCheck {
 
 	/** What a block change means. */
 	public enum Kind {
-		/** A solid block turned to air or bedrock: a break. */
+		/** A solid block turned to air: a break. */
 		BROKEN,
+		/** A solid block turned to bedrock: mined, but not counted. */
+		LEFT_BEDROCK,
 		/** Air or bedrock turned back into a block. */
 		PUT_BACK,
 		/** Anything else (a block turning into another block, air staying air). */
@@ -40,7 +43,8 @@ public final class BreakCheck {
 	public static Kind classify(String oldId, boolean oldSolid, String newId, boolean newAir) {
 		boolean newBedrock = "bedrock".equals(newId);
 		boolean oldGone = !oldSolid || "bedrock".equals(oldId);
-		if ((newAir || newBedrock) && !oldGone) return Kind.BROKEN;
+		if (newAir && !oldGone) return Kind.BROKEN;
+		if (newBedrock && !oldGone) return Kind.LEFT_BEDROCK;
 		if (oldGone && !newAir && !newBedrock) return Kind.PUT_BACK;
 		return Kind.OTHER;
 	}
@@ -52,9 +56,8 @@ public final class BreakCheck {
 	private long lastClientBreakAt, lastGhostAt;
 	private long hitMs, lastHitAt, lastTotal = -1, warnedAt;
 
-	/** A counted break. {@code fromServer} says which side removed the block; {@code bedrock} that it left bedrock behind. */
-	public void onCounted(String block, long posKey, boolean fromServer, boolean bedrock, long now) {
-		if (bedrock) bedrockBreaks++;
+	/** A counted break. {@code fromServer} says which side removed the block. */
+	public void onCounted(String block, long posKey, boolean fromServer, long now) {
 		if (fromServer) {
 			serverBreaks++;
 			return;
@@ -63,6 +66,12 @@ public final class BreakCheck {
 		lastClientBreakAt = now;
 		if (predicted.size() > 256) predicted.values().removeIf(p -> now - p.at >= GHOST_MS);
 		predicted.put(posKey, new Predicted(block, now));
+	}
+
+	/** A block next to the player turned to bedrock: not counted, but mining works, so the warning timer starts again. */
+	public void onLeftBedrock() {
+		bedrockBreaks++;
+		hitMs = 0;
 	}
 
 	/**
@@ -109,7 +118,7 @@ public final class BreakCheck {
 	public long clientBreaks() { return clientBreaks; }
 	/** Breaks the server reported. */
 	public long serverBreaks() { return serverBreaks; }
-	/** Breaks that left bedrock behind (counted in the two numbers above too). */
+	/** Blocks that turned to bedrock (not counted). */
 	public long bedrockBreaks() { return bedrockBreaks; }
 	/** Client breaks the server refused, taken back off the count. */
 	public long ghosts() { return ghosts; }
