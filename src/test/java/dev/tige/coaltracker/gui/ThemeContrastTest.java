@@ -182,15 +182,11 @@ class ThemeContrastTest {
 	}
 
 	@Test
-	void typedAccentsMustRead() {
-		for (int c : Theme.ACCENT_PRESETS) assertFalse(Theme.hardToRead(c), Theme.hex(c));
-		assertTrue(Theme.hardToRead(0x0000FF), "pure blue is 1.7:1");
-		assertTrue(Theme.hardToRead(0x7000FF));
-		assertTrue(Theme.hardToRead(0xAA0000));
-		assertFalse(Theme.hardToRead(0xFFFFFF));
-		// World colours (hitbox, wisp sphere) keep the old, looser rule.
+	void typedColoursKeepTheOldRule() {
+		// Tige's answer (2026-12-17, CT3): typed colours are not refused for contrast, only near-black ones.
 		assertFalse(Theme.tooDark(0x0000FF));
 		assertTrue(Theme.tooDark(0x101010));
+		for (int c : Theme.ACCENT_PRESETS) assertFalse(Theme.tooDark(c));
 	}
 
 	private static void check(List<String> bad, String where, String what, int fg, String on, int bg, double min) {

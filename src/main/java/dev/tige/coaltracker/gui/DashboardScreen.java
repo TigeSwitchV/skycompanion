@@ -363,11 +363,6 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 	}
 
 	@Override
-	public void editAccentColour(int rgb, java.util.function.IntConsumer save) {
-		minecraft.gui.setScreen(new ColourEditScreen(this, rgb, save, true));
-	}
-
-	@Override
 	public void lookChanged() {
 		if (minecraft.player != null) HudManager.rebuild(minecraft);
 		statusText = Ui.fit(status.value(), Weight.SEMIBOLD, Theme.NAV_WIDTH - 36);

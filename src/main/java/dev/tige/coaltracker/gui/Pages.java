@@ -401,11 +401,8 @@ public final class Pages {
 		/** Opens a one-number form (3.30.0); the number is passed on Done. */
 		default void editNumber(String heading, String label, int value, java.util.function.IntConsumer save) {}
 
-		/** Opens the custom colour form for a world colour (hitbox, wisp sphere); the RGB colour is passed on Done. */
+		/** Opens the custom accent colour form (V1, 3.43.0); the RGB colour is passed on Done. */
 		default void editColour(int rgb, java.util.function.IntConsumer save) {}
-
-		/** Opens the custom accent colour form (V1, 3.43.0; V33 refuses hard-to-read colours); the RGB colour is passed on Done. */
-		default void editAccentColour(int rgb, java.util.function.IntConsumer save) {}
 
 		/** Opens the stand-alone item list (3.21.0). */
 		default void openItemList() {}

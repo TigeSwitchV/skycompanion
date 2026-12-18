@@ -1105,5 +1105,5 @@ Status: built, compiles, unit tests pass (`LowFpsRuleTest`, 8 tests; `SparkKeysT
 
 ## Contrast test for every theme, V33 (mod 4.0.0-beta.29, 2026-12-17)
 
-Status: built, compiles, unit tests pass (`ThemeContrastTest`, 9 tests, fails with a list of every faint pair; `ThemeTest` updated). Decisions CT1 to CT7. Colours changed slightly (DIM, BAD, Midnight hover, Dungeons accent, accent text on tints); not yet seen in game. Scope answers from Tige pending.
-- In-game check: open the dashboard in Dark, Midnight and OLED: sidebar section labels and search hints are a little lighter, Feature Health's "Feeds" lines are normal grey. Pick Dungeons in the sidebar with Hypixel skill colours on: headings and the selected page are a readable dusty red. Settings > Look > Custom hex colour: #0000FF is refused with "Hard to read on the panels".
+Status: built, compiles, unit tests pass (`ThemeContrastTest`, 9 tests, fails with a list of every faint pair; `ThemeTest` updated). Decisions CT1 to CT7. Colours changed slightly (DIM, BAD, Midnight hover, Dungeons accent, accent text on tints); not yet seen in game. Scope answered by Tige 2026-12-17.
+- In-game check: open the dashboard in Dark, Midnight and OLED: sidebar section labels and search hints are a little lighter, Feature Health's "Feeds" lines are normal grey. Pick Dungeons in the sidebar with Hypixel skill colours on: headings and the selected page are a readable dusty red.

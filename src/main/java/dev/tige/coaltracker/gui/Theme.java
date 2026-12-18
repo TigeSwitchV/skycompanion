@@ -156,8 +156,8 @@ public final class Theme {
 
 	/**
 	 * Reads a typed colour: "#FFB02E", "ffb02e", "0xFFB02E" or the short "#FB2". Null if it is not
-	 * a colour. The colour box refuses accents that are {@link #hardToRead} and world colours (hitboxes,
-	 * the wisp sphere) that are {@link #tooDark}.
+	 * a colour. Colours darker than {@link #MIN_ACCENT_LIGHTNESS} are refused, since accent text would
+	 * vanish on the dark panels.
 	 */
 	public static Integer parseHex(String s) {
 		if (s == null) return null;
@@ -170,23 +170,14 @@ public final class Theme {
 		return Integer.parseInt(t, 16);
 	}
 
-	/** Lowest allowed lightness (max of R, G, B, 0..255) for a typed world colour (hitbox outline, wisp sphere). */
+	/**
+	 * Lowest allowed lightness (max of R, G, B, 0..255) for a typed colour. V33: Tige chose (2026-12-17) not
+	 * to refuse typed accents under 4.5:1, so a custom accent is the player's call; only presets are tested.
+	 */
 	public static final int MIN_ACCENT_LIGHTNESS = 90;
 
-	/** True for a world colour too dark to see (every channel under {@link #MIN_ACCENT_LIGHTNESS}). */
 	public static boolean tooDark(int rgb) {
 		return Math.max((rgb >> 16) & 0xFF, Math.max((rgb >> 8) & 0xFF, rgb & 0xFF)) < MIN_ACCENT_LIGHTNESS;
-	}
-
-	/**
-	 * True when a typed accent would be hard to read as text: under {@link Contrast#TEXT} (4.5:1) on the
-	 * lightest surface of any base theme, so it still reads after a theme switch (V33). Before, accents had
-	 * only the {@link #tooDark} rule, which let pure blue (1.7:1) through. Only typing is checked: an accent
-	 * saved by an older version keeps working.
-	 */
-	public static boolean hardToRead(int rgb) {
-		for (Base b : Base.values()) if (Contrast.ratio(rgb, b.lightestSurface()) < Contrast.TEXT) return true;
-		return false;
 	}
 
 	/**

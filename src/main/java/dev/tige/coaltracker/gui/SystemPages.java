@@ -708,7 +708,7 @@ public final class SystemPages {
 		rows.add(new Row.Note((preset >= 0 ? Theme.ACCENT_NAMES[preset] : "Custom " + Theme.hex(cfg.accentColor))
 				+ ". Highlights, toggles, titles, the logo and HUD values. Green and red for up and down stay the same.", Theme.MUTED));
 		rows.add(new Row.Buttons(List.of(
-				new Row.Button("Custom hex colour", () -> actions.editAccentColour(cfg.accentColor, rgb -> {
+				new Row.Button("Custom hex colour", () -> actions.editColour(cfg.accentColor, rgb -> {
 					cfg.accentColor = rgb;
 					cfg.applyTheme();
 					cfg.save();
