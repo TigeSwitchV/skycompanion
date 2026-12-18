@@ -1411,7 +1411,7 @@ Tige's pick from round 9. Workflow `.github/workflows/mc-canary.yml`, script `.g
 
 ## Check list on Feature Health, idea QA2 (mod 4.0.0-beta.30, 2026-12-17)
 
-Tige's pick of QA2 from round 9 (2026-12-17). Scope questions asked in the thread; built on the recommended answers while Tige's are pending. QA1 (proof report) was not built first: `feature-health.json` already holds every reader's hits, so the list reads it directly.
+Tige's pick of QA2 from round 9 (2026-12-17). Scope questions asked in the thread; Tige kept all five recommended answers ("yes", 2026-12-17). QA1 (proof report) was not built first: `feature-health.json` already holds every reader's hits, so the list reads it directly.
 - CK1: One line per feature not yet "Verified in game" in FEATURE_STATUS.md (120 at first: 74 general, 46 for skills; V33 added one when it merged), not per reader: HUD cards, pages and settings have no reader. The catalog is `health/Checks` (pure, `CheckListTest`): id (saved, never renamed), skill (null = general), name, one-line "how to check it" (at most 80 characters), `since` (the version the feature last changed) and the `Readers` ids it needs. Website-only and CI-only features are left out (nothing to check in game).
 - CK2: Answers are Works / Broken / Skip. Broken adds a "What's wrong" drop-down (Not said, Nothing shows, Wrong number, Looks wrong, Error or crash), saved as text; no free-text box (the dashboard has no text field per row). Undo takes an answer back.
 - CK3: Own page `CHECKS` ("Check list") in Me & Settings after Feature Health, with a "Check list: N to check" button on Feature Health; Feature Health was already long. Static page, so it is in `DashboardScreen.SLOW_PAGES`; its Show filter is remembered (NV4).
