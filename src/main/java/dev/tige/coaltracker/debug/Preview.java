@@ -325,6 +325,20 @@ public final class Preview {
 			book.error("menu.sacks", now - 120_000, "NumberFormatException: For input string: \"1.2k\"", "menu \"Mining Sack\"");
 			book.odd("chat.sacks", now - 300_000, "[Sacks] +3 items. (Last 30s.) | hover: ");
 		}
+		if (page == Pages.Page.CHECKS) { // example readings and answers (made up, held in memory only)
+			long now = System.currentTimeMillis();
+			var health = dev.tige.coaltracker.health.Health.BOOK;
+			for (String id : new String[]{"chat.sacks", "sidebar.area", "world.blocks", "tab.stats", "chat.drop", "web.bazaar", "chat.ability.used"})
+				health.hit(id, now - 600_000, "4.0.0-beta.22");
+			var book = dev.tige.coaltracker.health.CheckList.BOOK;
+			var W = dev.tige.coaltracker.health.CheckBook.Answer.WORKS;
+			book.answer("dash.home", W, "3.49.0", "4.0.0-beta.22", now - 86_400_000);
+			book.answer("dash.back", W, "4.0.0-beta.11", "4.0.0-beta.22", now - 3_600_000);
+			book.answer("hud.server", W, "3.60.0", "4.0.0-beta.20", now - 5 * 86_400_000L); // older form: shows as changed
+			book.answer("hud.opacity", dev.tige.coaltracker.health.CheckBook.Answer.BROKEN, "3.19.0", "4.0.0-beta.22", now - 7_200_000);
+			book.reason("hud.opacity", "Looks wrong");
+			book.answer("conn.spotify", dev.tige.coaltracker.health.CheckBook.Answer.SKIP, "3.22.0", "4.0.0-beta.22", now - 7_200_000);
+		}
 		if (page == Pages.Page.FORAGING_ANALYTICS) { // example foraging session (made up, held in memory only)
 			long now = System.currentTimeMillis();
 			dev.tige.coaltracker.foraging.ForagingTracker f = dev.tige.coaltracker.core.Mod.FORAGING;

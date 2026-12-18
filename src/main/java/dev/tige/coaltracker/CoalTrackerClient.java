@@ -88,6 +88,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		tickReader.init(dataDir);
 		Health.init(dataDir, FabricLoader.getInstance().getModContainer("coaltracker")
 				.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?"));
+		dev.tige.coaltracker.health.CheckList.init(dataDir, Health.version());
 		Mod.PRICE_HISTORY.load(dataDir.resolve("price-history.json"));
 		collectionStore = new dev.tige.coaltracker.storage.CollectionStore(dataDir.resolve("collections.json"));
 		collectionStore.sessionUuid = () -> Mod.sessions == null ? null : Mod.sessions.uuid();

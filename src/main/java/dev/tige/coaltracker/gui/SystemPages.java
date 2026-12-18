@@ -94,6 +94,11 @@ public final class SystemPages {
 				new Row.Card("Never seen", String.valueOf(c[1]), c[1] > 0 ? Theme.TEXT : Theme.MUTED),
 				new Row.Card("Errors", String.valueOf(c[2]), c[2] > 0 ? Theme.BAD : Theme.MUTED),
 				new Row.Card("Couldn't read", String.valueOf(unread), unread > 0 ? Theme.WARN : Theme.MUTED))));
+		// Check list (4.0.0-beta.32, QA2): features still to confirm in game, on their own page.
+		int toCheck = dev.tige.coaltracker.health.Checks.counts(shownChecks())[0];
+		rows.add(new Row.Buttons(List.of(new Row.Button("Check list: " + toCheck + " to check", () -> {
+			if (lastActions != null) lastActions.openPage(Page.CHECKS);
+		}))));
 		// "A reader broke" alert (3.106.0, idea G33)
 		List<dev.tige.coaltracker.health.BrokeRule.Broken> broken = dev.tige.coaltracker.health.Health.broken();
 		if (!broken.isEmpty()) {
@@ -192,6 +197,133 @@ public final class SystemPages {
 		}
 		if (shown == 0) rows.add(new Row.Note("Nothing here.", Theme.MUTED));
 		return rows;
+	}
+
+	// ---- Check list (4.0.0-beta.32, idea QA2) ----------------------------------------------------
+
+	static int checkFilter = 0;
+	/** The check answered last: it stays on "To check" with its Undo (and What's wrong) until the next answer or filter change. */
+	static String justAnswered = null;
+	/** Its place in the list before the answer ({@code Checks.rank}), so it does not move. */
+	static int justAnsweredRank = 0;
+	static final List<String> CHECK_FILTERS = List.of("To check", "Broken", "Works", "Skipped", "Everything");
+
+	/** General checks always show; a skill's checks show unless the skill is hidden, and only under All or that skill. */
+	static boolean checkShown(dev.tige.coaltracker.health.Checks.Check c, Group filter) {
+		if (c.activity() == null) return true;
+		Group g = Group.of(c.activity());
+		return !Pages.hiddenSkill(g) && (filter == null || filter == g);
+	}
+
+	/** The checks this page shows, in page order. */
+	static List<dev.tige.coaltracker.health.Checks.Line> shownChecks() {
+		Group f = Pages.skillFilter();
+		List<dev.tige.coaltracker.health.Checks.Line> out = new ArrayList<>();
+		for (var l : dev.tige.coaltracker.health.CheckList.lines(checkFilter == 0 ? justAnswered : null, justAnsweredRank)) if (checkShown(l.check(), f)) out.add(l);
+		return out;
+	}
+
+	static List<Row> checkList() {
+		List<Row> rows = new ArrayList<>();
+		List<dev.tige.coaltracker.health.Checks.Line> lines = shownChecks();
+		int[] c = dev.tige.coaltracker.health.Checks.counts(lines);
+		rows.add(new Row.Note("Every feature not yet confirmed in game, with how to check it. Answer as you play; an update that changes a feature brings its line back.", Theme.MUTED));
+		rows.add(new Row.Note("\"Seen in game\" means the text it reads has shown up on this PC, so there is something to look at. Answers stay on this PC (config/coaltracker/checks.json) and go in the Feature Health report.", Theme.MUTED));
+		rows.add(new Row.Cards(List.of(
+				new Row.Card("To check", String.valueOf(c[0]), c[0] > 0 ? Theme.TEXT : Theme.MUTED),
+				new Row.Card("Works", String.valueOf(c[1]), c[1] > 0 ? Theme.GOOD : Theme.MUTED),
+				new Row.Card("Broken", String.valueOf(c[2]), c[2] > 0 ? Theme.BAD : Theme.MUTED),
+				new Row.Card("Skipped", String.valueOf(c[3]), Theme.MUTED))));
+		rows.add(new Row.Dropdown("Show", CHECK_FILTERS, checkFilter, i -> {
+			checkFilter = i;
+			justAnswered = null;
+		}));
+		rows.add(new Row.Buttons(List.of(
+				new Row.Button("Write report file", () -> {
+					healthMessage = "Writing the report...";
+					dev.tige.coaltracker.health.Health.export(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir(),
+							path -> healthMessage = path == null ? "Could not write the report (see the log)." : "Report written: coaltracker-debug/" + path.getFileName());
+				}),
+				new Row.Button("Open Feature Health", () -> {
+					if (lastActions != null) lastActions.openPage(Page.HEALTH);
+				}))));
+		if (!healthMessage.isEmpty()) rows.add(new Row.Note(healthMessage, Theme.ACCENT));
+		dev.tige.coaltracker.data.Activity group = null;
+		boolean first = true;
+		int shown = 0;
+		for (var l : lines) {
+			boolean show = switch (checkFilter) {
+				case 0 -> l.status().open() || l.check().id().equals(justAnswered);
+				case 1 -> l.status() == dev.tige.coaltracker.health.CheckBook.Status.BROKEN;
+				case 2 -> l.status() == dev.tige.coaltracker.health.CheckBook.Status.WORKS;
+				case 3 -> l.status() == dev.tige.coaltracker.health.CheckBook.Status.SKIPPED;
+				default -> true;
+			};
+			if (!show) continue;
+			var k = l.check();
+			if (first || k.activity() != group) {
+				group = k.activity();
+				first = false;
+				rows.add(new Row.Title(group == null ? "General" : group.label));
+			}
+			shown++;
+			checkRows(rows, l);
+		}
+		if (shown == 0) rows.add(new Row.Note(checkFilter == 0 ? "Nothing left to check here. New features show up after an update." : "Nothing here.", Theme.MUTED));
+		return rows;
+	}
+
+	private static final float[] CHECK_COLS = {1.0f};
+
+	private static void checkRows(List<Row> rows, dev.tige.coaltracker.health.Checks.Line l) {
+		var k = l.check();
+		var a = l.answer();
+		String color = switch (l.status()) {
+			case OPEN -> "§f";
+			case CHANGED -> "§e";
+			case WORKS -> "§a";
+			case BROKEN -> "§c";
+			case SKIPPED -> "§7";
+		};
+		String seen = switch (l.ready()) {
+			case SEEN -> "§aseen in game";
+			case PARTLY -> "§e" + l.seenReaders() + " of " + k.readers().size() + " seen in game";
+			case NOT_SEEN -> "§7not seen in game yet";
+			case NO_READER -> "";
+		};
+		rows.add(new Row.Table(new String[]{color + k.name(), seen}, CHECK_COLS, false));
+		String how = "    How: " + k.howTo();
+		if (l.status() == dev.tige.coaltracker.health.CheckBook.Status.CHANGED && a != null)
+			how += "  ·  §eChanged in " + k.since() + " since you said " + a.answer.key;
+		rows.add(new Row.Note(how, Theme.DIM));
+		if (a != null && !l.status().open()) {
+			String said = switch (a.answer) {
+				case WORKS -> "Works";
+				case BROKEN -> "Broken" + (a.reason.isEmpty() ? "" : ": " + a.reason);
+				case SKIP -> "Skipped";
+			};
+			rows.add(new Row.Note("    " + said + ", answered on " + a.version.replaceFirst("\\+.*$", "") + ", " + dev.tige.coaltracker.health.Health.shortDate(a.at), Theme.MUTED));
+			if (a.answer == dev.tige.coaltracker.health.CheckBook.Answer.BROKEN) {
+				int r = Math.max(0, dev.tige.coaltracker.health.CheckBook.REASONS.indexOf(a.reason));
+				rows.add(new Row.Dropdown("What's wrong", dev.tige.coaltracker.health.CheckBook.REASONS, r,
+						i -> dev.tige.coaltracker.health.CheckList.reason(k, dev.tige.coaltracker.health.CheckBook.REASONS.get(i))));
+			}
+			rows.add(new Row.Buttons(List.of(new Row.Button("Undo", () -> {
+				dev.tige.coaltracker.health.CheckList.undo(k);
+				justAnswered = null;
+			}))));
+		} else {
+			rows.add(new Row.Buttons(List.of(
+					new Row.Button("Works", () -> answerCheck(l, dev.tige.coaltracker.health.CheckBook.Answer.WORKS)),
+					new Row.Button("Broken", () -> answerCheck(l, dev.tige.coaltracker.health.CheckBook.Answer.BROKEN)),
+					new Row.Button("Skip", () -> answerCheck(l, dev.tige.coaltracker.health.CheckBook.Answer.SKIP)))));
+		}
+	}
+
+	private static void answerCheck(dev.tige.coaltracker.health.Checks.Line l, dev.tige.coaltracker.health.CheckBook.Answer a) {
+		dev.tige.coaltracker.health.CheckList.answer(l.check(), a);
+		justAnswered = l.check().id();
+		justAnsweredRank = dev.tige.coaltracker.health.Checks.rank(l);
 	}
 
 	static boolean costShowAll = false;
