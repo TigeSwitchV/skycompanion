@@ -32,6 +32,11 @@ public final class ProfitPages {
 		return SkillColors.of(a, Mod.cfg == null || Mod.cfg.skillColors, Theme.ACCENT);
 	}
 
+	/** A skill's colour for text (V33): Hypixel's colour lightened when it would be hard to read. */
+	public static int skillTextColor(Activity a) {
+		return SkillColors.textOf(a, Mod.cfg == null || Mod.cfg.skillColors, Theme.ACCENT);
+	}
+
 	/** Local midnight today, where "today" starts under All skills (Tige's choice of 2026-12-06). */
 	static long midnight(long now, java.time.ZoneId zone) {
 		return java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli();

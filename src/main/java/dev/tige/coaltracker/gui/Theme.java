@@ -20,11 +20,17 @@ public final class Theme {
 	public static int BORDER = 0xFF2B303C;
 	public static int ACCENT = 0xFFFFB02E;
 	public static int ACCENT_SOFT = 0x30FFB02E;
+	/**
+	 * Accent text on an accent tint (V33): a selected drop-down row, the selected tab, the version pill. The
+	 * accent lightened just enough to read on its own tint up to {@link #TINT_ALPHA}; set by apply / useAccent.
+	 */
+	public static int ACCENT_ON_SOFT = 0xFFFFB02E;
 	public static final int TEXT = 0xFFE9E9EC;
 	public static int MUTED = 0xFF8D929C;
-	public static int DIM = 0xFF5D626D;
+	public static int DIM = 0xFF6F737D;
 	public static final int GOOD = 0xFF5BD68A;
-	public static final int BAD = 0xFFE0605E;
+	/** A hair lighter since V33 (was 0xFFE0605E, 4.1:1 on a hovered row). */
+	public static final int BAD = 0xFFE26B69;
 	public static final int WARN = 0xFFE6B450;
 	public static final int BLUE = 0xFF6AA8FF;
 	public static int TRACK = 0xFF2A2E38;
@@ -36,14 +42,18 @@ public final class Theme {
 	public static int HUD_BORDER = 0x1FFFFFFF;
 	public static final int HUD_LINE = 0x22FFFFFF;
 
-	/** The base themes (V1, 3.43.0). Dark is the 3.0.0 look. */
+	/**
+	 * The base themes (V1, 3.43.0). Dark is the 3.0.0 look. V33 (contrast test): DIM is lighter in every base
+	 * (was 0xFF5D626D, 0xFF5A647C, 0xFF5E5E64, about 2.4:1 on a hovered row) and Midnight's hover row a hair
+	 * darker (was 0xFF1D2944), so every pair in ThemeContrastTest reads.
+	 */
 	public enum Base {
 		DARK("Dark", 0x70000000, 0xF7111318, 0xFF0D0E12, 0xFF171A21, 0xFF1D212A, 0xFF232835, 0xFF262A34, 0xFF2B303C,
-				0xFF8D929C, 0xFF5D626D, 0xFF2A2E38, 0xD90E1015, 0x1FFFFFFF),
-		MIDNIGHT("Midnight", 0x78000008, 0xF80A0F1C, 0xFF070B16, 0xFF101727, 0xFF162036, 0xFF1D2944, 0xFF1C2740, 0xFF24314F,
-				0xFF8A94AB, 0xFF5A647C, 0xFF212C45, 0xD9080D1A, 0x24A0B4FF),
+				0xFF8D929C, 0xFF6F737D, 0xFF2A2E38, 0xD90E1015, 0x1FFFFFFF),
+		MIDNIGHT("Midnight", 0x78000008, 0xF80A0F1C, 0xFF070B16, 0xFF101727, 0xFF162036, 0xFF1B2640, 0xFF1C2740, 0xFF24314F,
+				0xFF8A94AB, 0xFF697288, 0xFF212C45, 0xD9080D1A, 0x24A0B4FF),
 		OLED("OLED black", 0x90000000, 0xFF000000, 0xFF000000, 0xFF000000, 0xFF0B0B0C, 0xFF141416, 0xFF1A1A1C, 0xFF242427,
-				0xFF8E8E94, 0xFF5E5E64, 0xFF26262A, 0xE6000000, 0x26FFFFFF);
+				0xFF8E8E94, 0xFF64646A, 0xFF26262A, 0xE6000000, 0x26FFFFFF);
 
 		public final String label;
 		final int backdrop, window, nav, panel, panel2, panelHover, line, border, muted, dim, track, hudCard, hudBorder;
@@ -64,6 +74,22 @@ public final class Theme {
 			this.track = track;
 			this.hudCard = hudCard;
 			this.hudBorder = hudBorder;
+		}
+
+		/**
+		 * The opaque colours text is drawn on in this base (V33): the window (as seen over a white world, its
+		 * worst case), the sidebar, panels, inner panels and a hovered row. A new surface for text goes here, so
+		 * ThemeContrastTest and the typed accent check cover it.
+		 */
+		public int[] surfaces() {
+			return new int[]{Contrast.over(window, 0xFFFFFF), nav & 0xFFFFFF, panel & 0xFFFFFF, panel2 & 0xFFFFFF, panelHover & 0xFFFFFF};
+		}
+
+		/** The surface with the most light, where light text has the least contrast. */
+		public int lightestSurface() {
+			int best = 0;
+			for (int s : surfaces()) if (Contrast.luminance(s) > Contrast.luminance(best)) best = s;
+			return best;
 		}
 	}
 
@@ -95,14 +121,26 @@ public final class Theme {
 		TRACK = b.track;
 		HUD_CARD = b.hudCard;
 		HUD_BORDER = b.hudBorder;
-		ACCENT = 0xFF000000 | (rgb & 0xFFFFFF);
-		ACCENT_SOFT = alpha(ACCENT, 0x30);
+		useAccent(rgb);
 	}
 
 	/** Changes only the accent (V25: the dashboard takes the sidebar skill's colour). Alpha ignored. */
 	public static void useAccent(int rgb) {
 		ACCENT = 0xFF000000 | (rgb & 0xFFFFFF);
 		ACCENT_SOFT = alpha(ACCENT, 0x30);
+		ACCENT_ON_SOFT = onTint(ACCENT, TINT_ALPHA);
+	}
+
+	/** The strongest accent tint text is drawn on (the item list's active tab, 0x40); ACCENT_SOFT is 0x30. */
+	private static final int TINT_ALPHA = 0x40;
+
+	/**
+	 * {@code rgb} lightened just enough to read on a tint of itself ({@code rgb} at {@code tintAlpha}) over the
+	 * lightest surface of the current base (V33). For coloured text on its own coloured chip or highlight.
+	 */
+	public static int onTint(int rgb, int tintAlpha) {
+		int bg = Contrast.over(alpha(rgb, tintAlpha), base.lightestSurface());
+		return Contrast.lift(rgb, bg, Contrast.TEXT);
 	}
 
 	/** Index of {@code rgb} in ACCENT_PRESETS, or -1 for a custom colour. */
@@ -132,11 +170,22 @@ public final class Theme {
 		return Integer.parseInt(t, 16);
 	}
 
-	/** Lowest allowed lightness (max of R, G, B, 0..255) for a typed accent. */
+	/**
+	 * Lowest allowed lightness (max of R, G, B, 0..255) for a typed colour. V33: Tige chose (2026-12-17) not
+	 * to refuse typed accents under 4.5:1, so a custom accent is the player's call; only presets are tested.
+	 */
 	public static final int MIN_ACCENT_LIGHTNESS = 90;
 
 	public static boolean tooDark(int rgb) {
 		return Math.max((rgb >> 16) & 0xFF, Math.max((rgb >> 8) & 0xFF, rgb & 0xFF)) < MIN_ACCENT_LIGHTNESS;
+	}
+
+	/**
+	 * {@code rgb} lightened just enough to read as text on the current base theme (V33), for colours the
+	 * player did not pick, such as Hypixel's dark red for Dungeons. Unchanged when it already reads.
+	 */
+	public static int readable(int rgb) {
+		return Contrast.lift(rgb, base.lightestSurface(), Contrast.TEXT);
 	}
 
 	public static final int NAV_WIDTH = 118;

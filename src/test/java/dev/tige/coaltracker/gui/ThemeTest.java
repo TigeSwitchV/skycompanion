@@ -33,7 +33,7 @@ class ThemeTest {
 		assertEquals(0xFF123456, Theme.ACCENT);
 		// Status colours never follow the theme.
 		assertEquals(0xFF5BD68A, Theme.GOOD);
-		assertEquals(0xFFE0605E, Theme.BAD);
+		assertEquals(0xFFE26B69, Theme.BAD); // V33: a hair lighter than 0xFFE0605E
 	}
 
 	@Test
