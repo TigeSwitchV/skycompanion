@@ -1,0 +1,139 @@
+# Next Minecraft version canary (idea MV1, decisions MV1-1 to MV1-6). Hypixel is dropping 26.2
+# support, so every PR that changes the mod also test-builds it on newer Minecraft versions and
+# lists what breaks in the job summary: compile errors grouped by cause and file, Mixin targets
+# that are gone, and the build settings the move needs. On a PR it also builds main the same way
+# and warns when the PR adds errors main doesn't have.
+#
+# It never blocks a merge: every step may fail without turning the job red, and nothing here
+# changes the mod, its version or a release. The mod's own build files are untouched; versions
+# are passed with -P and the extra javac/classpath settings come from .github/scripts/mc-canary.gradle.
+#
+# Targets: "26.3" and "newest" (the newest stable Minecraft release Fabric supports, read from
+# meta.fabricmc.net at run time). To change them, edit the matrix below.
+name: Minecraft canary
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'loader/**'
+      - '*.gradle'
+      - 'gradle.properties'
+      - 'gradle/**'
+      - '.github/workflows/mc-canary.yml'
+      - '.github/scripts/mc-canary.*'
+  schedule:
+    # Mondays 06:00 UTC: notices a new Minecraft release even in a week without PRs.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mc-canary-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  canary:
+    name: Next Minecraft canary (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['26.3', 'newest']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # A PR is checked out as its merge commit; HEAD^1 is main, built for the comparison.
+          fetch-depth: 2
+      - uses: actions/setup-java@v4
+        continue-on-error: true
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        continue-on-error: true
+        with:
+          cache-read-only: true
+      - name: Self-test
+        continue-on-error: true
+        run: node .github/scripts/mc-canary.mjs --self-test
+      - name: Pick versions
+        id: v
+        continue-on-error: true
+        run: node .github/scripts/mc-canary.mjs resolve "$TARGET"
+        env:
+          TARGET: ${{ matrix.target }}
+      - name: Nothing to test
+        if: steps.v.outputs.ok != 'true'
+        continue-on-error: true
+        run: node .github/scripts/mc-canary.mjs skipped --title "Next Minecraft canary ($TARGET)" --reason "${REASON:-Couldn't pick versions; see the Pick versions step.}"
+        env:
+          TARGET: ${{ matrix.target }}
+          REASON: ${{ steps.v.outputs.reason }}
+      - name: Build this PR on the new version
+        id: head
+        if: steps.v.outputs.ok == 'true'
+        continue-on-error: true
+        env:
+          MC: ${{ steps.v.outputs.minecraft }}
+          API: ${{ steps.v.outputs.fabric_api }}
+          LOOM: ${{ steps.v.outputs.loom }}
+        run: |
+          set +e
+          ./gradlew compileJava :loader:compileJava mcCanaryClasspath --continue --no-daemon --console=plain \
+            --init-script .github/scripts/mc-canary.gradle \
+            -Pminecraft_version="$MC" -Pfabric_api_version="$API" -Ploom_version="$LOOM" > canary-head.log 2>&1
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+          grep -E '^[0-9]+ errors?$|^BUILD ' canary-head.log || true
+      - name: Build main on the new version
+        id: base
+        if: steps.v.outputs.ok == 'true' && github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          MC: ${{ steps.v.outputs.minecraft }}
+          API: ${{ steps.v.outputs.fabric_api }}
+          LOOM: ${{ steps.v.outputs.loom }}
+        run: |
+          set +e
+          git worktree add --detach ../canary-base HEAD^1
+          cd ../canary-base
+          ./gradlew compileJava :loader:compileJava --continue --no-daemon --console=plain \
+            --init-script "$GITHUB_WORKSPACE/.github/scripts/mc-canary.gradle" \
+            -Pminecraft_version="$MC" -Pfabric_api_version="$API" -Ploom_version="$LOOM" > "$GITHUB_WORKSPACE/canary-base.log" 2>&1
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+          grep -E '^[0-9]+ errors?$|^BUILD ' "$GITHUB_WORKSPACE/canary-base.log" || true
+      - name: Report
+        if: steps.v.outputs.ok == 'true'
+        continue-on-error: true
+        env:
+          TARGET: ${{ matrix.target }}
+          MC: ${{ steps.v.outputs.minecraft }}
+          API: ${{ steps.v.outputs.fabric_api }}
+          LOOM: ${{ steps.v.outputs.loom }}
+          NEWEST_LOOM: ${{ steps.v.outputs.newest_loom }}
+          HEAD_EXIT: ${{ steps.head.outputs.exit }}
+          BASE_EXIT: ${{ steps.base.outputs.exit }}
+          IS_PR: ${{ github.event_name == 'pull_request' }}
+        run: |
+          NOTE="Weekly or manual run on main: no comparison."
+          if [ "$IS_PR" = "true" ]; then NOTE="Couldn't build main for the comparison."; fi
+          node .github/scripts/mc-canary.mjs report --root . --target "$TARGET" --minecraft "$MC" --fabric-api "$API" \
+            --loom "$LOOM" --newest-loom "$NEWEST_LOOM" --head canary-head.log --head-exit "${HEAD_EXIT:-1}" \
+            --base canary-base.log --base-exit "${BASE_EXIT:-1}" --base-note "$NOTE" \
+            --classpath build/mc-canary/classpath.txt --out canary-report.md
+      - name: Logs
+        if: always() && steps.v.outputs.ok == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: mc-canary-${{ matrix.target }}-${{ github.event.pull_request.number || github.run_id }}
+          path: |
+            canary-head.log
+            canary-base.log
+            canary-report.md
+          retention-days: 7
+          if-no-files-found: ignore
