@@ -24,21 +24,43 @@ public final class BlockWatch {
 		return lastBlockAt;
 	}
 
-	/** Called every client tick to note whether the player is mining right now. */
+	/** Called every client tick to note whether the player is mining right now, and to run the breaking check (M30). */
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || mc.gameMode == null) return;
-		if (mc.gameMode.isDestroying() || (mc.gui.screen() == null && mc.options.keyAttack.isDown())) lastMiningAt = System.currentTimeMillis();
+		boolean attack = mc.gui.screen() == null && mc.options.keyAttack.isDown();
+		long now = System.currentTimeMillis();
+		if (mc.gameMode.isDestroying() || attack) lastMiningAt = now;
+		if (!Mod.miningNow() || Mod.TRACKER.paused || Mod.TRACKER.stopped) return;
+		// Time hitting a block (not air, not a mob) with nothing counted: one notice per session after 60 s.
+		boolean hittingBlock = (attack || mc.gameMode.isDestroying()) && mc.hitResult != null && mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK;
+		if (Mod.BREAK_CHECK.onTick(hittingBlock, Mod.BLOCKS.total(), now))
+			dev.tige.coaltracker.toasts.Toasts.notify(mc, dev.tige.coaltracker.toasts.ToastKind.BREAKS,
+					"No blocks counted after 60 s of mining. Hypixel may have changed how blocks break; see Feature Health.");
 	}
 
-	/** Called by the hook just before the client applies a block change. Must stay cheap and must never throw. */
-	public static void onChange(ClientLevel level, BlockPos pos, BlockState newState) {
+	/**
+	 * Called by the hook just before the client applies a block change. {@code fromServer} is true for the server's
+	 * changes and false for the client's own (predicted breaks, refused breaks put back). Must stay cheap and must never throw.
+	 */
+	public static void onChange(ClientLevel level, BlockPos pos, BlockState newState, boolean fromServer) {
 		try {
 			Mod.BLOCKS.markHookSeen();
-			if (!newState.isAir()) return;
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player == null || mc.level != level || !mc.isSameThread()) return;
+			boolean newAir = newState.isAir();
+			if (!newAir && !newState.is(net.minecraft.world.level.block.Blocks.BEDROCK)) {
+				// A block appearing: the client putting back a break the server refused (ghost block, M30)?
+				if (!fromServer && level.getBlockState(pos).isAir()) {
+					String back = Mod.BREAK_CHECK.onClientPutBack(BuiltInRegistries.BLOCK.getKey(newState.getBlock()).getPath(), pos.asLong(), System.currentTimeMillis());
+					if (back != null) Mod.BLOCKS.unMined(back, pos.asLong());
+				}
+				return;
+			}
 			long now = System.currentTimeMillis();
-			if (now - lastMiningAt <= MINING_GRACE_MS && !Mod.TRACKER.stopped && Mod.FORAGING.isForagingArea(Mod.LOCATION.area())) {
+			// The key is read here too, so the first block of a single quick click counts before the next tick notes it (M30).
+			boolean swinging = now - lastMiningAt <= MINING_GRACE_MS || mc.gameMode != null && mc.gameMode.isDestroying()
+					|| mc.gui.screen() == null && mc.options.keyAttack.isDown();
+			if (newAir && swinging && !Mod.TRACKER.stopped && Mod.FORAGING.isForagingArea(Mod.LOCATION.area())) {
 				// Foraging (3.14.0): a tree block the player broke, close by, on a foraging island.
 				BlockState wood = level.getBlockState(pos);
 				if (dev.tige.coaltracker.foraging.ForagingText.isTreeBlock(BuiltInRegistries.BLOCK.getKey(wood.getBlock()).getPath())
@@ -49,12 +71,20 @@ public final class BlockWatch {
 					return;
 				}
 			}
-			if (now - lastMiningAt > MINING_GRACE_MS || !Mod.miningNow() || Mod.TRACKER.paused || Mod.TRACKER.stopped) return;
+			if (!swinging || !Mod.miningNow() || Mod.TRACKER.paused || Mod.TRACKER.stopped) return;
 			BlockState old = level.getBlockState(pos);
-			if (old.isAir() || !old.getFluidState().isEmpty()) return;
-			if (mc.player.getEyePosition().distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > REACH * REACH) return;
 			String id = BuiltInRegistries.BLOCK.getKey(old.getBlock()).getPath();
+			String newId = newAir ? "air" : "bedrock";
+			BreakCheck.Kind kind = BreakCheck.classify(id, !old.isAir() && old.getFluidState().isEmpty(), newId, newAir);
+			if (kind != BreakCheck.Kind.BROKEN && kind != BreakCheck.Kind.LEFT_BEDROCK) return;
+			if (mc.player.getEyePosition().distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > REACH * REACH) return;
+			if (kind == BreakCheck.Kind.LEFT_BEDROCK) {
+				// Not counted (Tige, 2026-12-17), only noted so the no-blocks warning stays quiet in the Dwarven Mines.
+				Mod.BREAK_CHECK.onLeftBedrock();
+				return;
+			}
 			if (Mod.BLOCKS.onMined(id, pos.asLong(), now)) {
+				Mod.BREAK_CHECK.onCounted(id, pos.asLong(), fromServer, now);
 				dev.tige.coaltracker.health.Health.hit("world.blocks");
 				lastBlockAt = now;
 				Mod.ACTIVITY.onBlockBroken(dev.tige.coaltracker.efficiency.GameSignals.now(), id);

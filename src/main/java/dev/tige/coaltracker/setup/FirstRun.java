@@ -51,7 +51,7 @@ public final class FirstRun {
 	/** The skill a notice belongs to, or null for notices of no skill (cookie, prices, goals ...). */
 	public static Group skillOf(ToastKind kind) {
 		return switch (kind) {
-			case ABILITY, FUEL, FORGE -> Group.MINING;
+			case ABILITY, FUEL, FORGE, BREAKS -> Group.MINING;
 			case FISHING -> Group.FISHING;
 			default -> null;
 		};

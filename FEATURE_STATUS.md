@@ -1112,3 +1112,8 @@ Status: built, compiles, unit tests pass (`LowFpsRuleTest`, 8 tests; `SparkKeysT
 
 Status: built, compiles, unit tests pass (`ThemeContrastTest`, 9 tests, fails with a list of every faint pair; `ThemeTest` updated). Decisions CT1 to CT7. Colours changed slightly (DIM, BAD, Midnight hover, Dungeons accent, accent text on tints); not yet seen in game. Scope answered by Tige 2026-12-17.
 - In-game check: open the dashboard in Dark, Midnight and OLED: sidebar section labels and search hints are a little lighter, Feature Health's "Feeds" lines are normal grey. Pick Dungeons in the sidebar with Hypixel skill colours on: headings and the selected page are a readable dusty red.
+
+## Client-side breaking check, M30 (mod 4.0.0-beta.31, 2026-12-17)
+
+Status: built, compiles, unit tests pass (`BreakCheckTest`, 9 tests, including predicted break plus server acknowledgement, refused break, bedrock not counted). Decisions CB1 to CB6. Not yet seen in game; Hypixel's client-side breaking is still Alpha only, so the "broken by your game" path can only be confirmed once it is live.
+- In-game check: mine coal or Hard Stone in the Crystal Hollows, then open Feature Health: "Broken by the server" grows with the blocks you mine. Mine Mithril in the Dwarven Mines: blocks mined stays the same (not counted, Tige's choice), "Left bedrock" grows, and no notice shows. Hit a block you can't break (too strong for your pickaxe) for a minute: one "No blocks counted" notice. Once Hypixel's client-side breaking is live, "Broken by your game" grows instead and the blocks mined count stays right.
