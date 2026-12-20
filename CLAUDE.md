@@ -55,6 +55,8 @@ Plan and idea documents named in this file (`*_PLAN.md`, `FEATURE_IDEAS*.md`, `V
 
 The cloud container can compile the mod and run unit tests on pure logic (parsers, accounting, pricing maths). It cannot log in to Hypixel. Anything that depends on real Hypixel chat, tab list, scoreboard or GUI contents needs a capture from Tige's game (see the diagnostic capture tool in the roadmap) and a confirmation run by Tige.
 
+Proof from play (QA1): `feature-health.json` in Tige's approved `config\coaltracker` folder shows which readers matched real Hypixel text and when. A thread may mark features "Reader seen in game" from it (rule and how to refresh: "Reader evidence from play, QA1" in `FEATURE_STATUS.md`), never "Verified in game". Never copy its sample lines anywhere or commit the file.
+
 ## Where things are
 
 Package layout and what each class does: see "Structure as of 1.4.0" in `PROJECT_ARCHITECTURE.md`. Shared services are static fields on `core.Mod`. Materials are defined in `src/main/resources/coaltracker/materials.json`; never reorder them or change a `key`. Real Hypixel text samples from Tige's game are in the shared folder under `captures/`.

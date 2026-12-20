@@ -8,9 +8,9 @@ Shipped items are struck through in the tables below.
 
 | State | Ideas |
 | --- | --- |
-| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32) |
-| **Left from the top 5** | U1 to U4 + U7 "Ready for 0.28", AC5 Bazaar-to-sack guard, QA1 proof report (QA2 reads Feature Health directly, so QA1 is optional now), G40 pet upgrade timers |
-| **Not started** | U7, U8, AC5, AC6, QA1, M31, S25 to S27, G40, G41, V34 |
+| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32), QA1 proof from play (sweep in FEATURE_STATUS.md + 3 reader fixes, beta.34) |
+| **Left from the top 5** | U1 to U4 + U7 "Ready for 0.28", AC5 Bazaar-to-sack guard, G40 pet upgrade timers |
+| **Not started** | U7, U8, AC5, AC6, M31, S25 to S27, G40, G41, V34 |
 
 Same brief as round 8: new features, ways to improve the features we already have, and ways to improve the mod in general (performance, accuracy, visual, usability). The headline is the same as last time, only louder: **SkyBlock 0.28 has been live for 9 days and the mod still isn't ready for it**, and the full patch notes show 0.28 changed more than round 8 knew (Sven Tier V, Slayer Fragments, the Fishing Outpost revamp, pets now drop as COMMON, Bazaar orders straight into sacks).
 
@@ -47,7 +47,7 @@ Same as every round: client-side only. Read what Hypixel already shows you (chat
 | --- | --- | --- | --- | --- |
 | 1 | **U1 to U4 + U7 "Ready for 0.28", finished** | Maintenance | M | Round 8's top pick is still not built, and 0.28 has been live for 9 days. U7 adds what round 8 missed: the two new sea creatures, Sven Tier V, Slayer Fragments and COMMON pet drops. Until this ships, new-island mining, Hub fishing and T5 slayer are wrong or missing |
 | 2 | **AC5 Bazaar-to-sack guard** | Accuracy | S | Stops a Bazaar claim into your sacks from counting as mined, fished or foraged. One wrong claim could put millions of fake coins into a session and your lifetime totals. Unclear gains go to the unresolved bucket (rule 3), never into a rate |
-| 3 | **QA1 Proof report** | Reliability | S | `/skycompanion proof` writes a short, scrubbed file listing which readers matched in real play, how often and when. A thread can then mark features "confirmed in game" from evidence, instead of you testing 51 features by hand |
+| 3 | ~~**QA1 Proof report**~~ **Done as a sweep, 4.0.0-beta.34** | Reliability | S | `/skycompanion proof` writes a short, scrubbed file listing which readers matched in real play, how often and when. A thread can then mark features "confirmed in game" from evidence, instead of you testing 51 features by hand |
 | 4 | ~~**M30 Client-side breaking check**~~ **Done 4.0.0-beta.31** | Accuracy | S | Hypixel is testing client-side instant breaks for Hard Stone and ores in the Hollows and mineshafts. Check now that our block counting still sees those blocks, with a test, so it doesn't silently drop to zero the day it goes live |
 | 5 | **G40 Pet upgrade timers** | New feature | S | Pets now drop COMMON and George upgrades them over 1 hour to 7 days. Read George's menu when you open it and show "Scatha to UNCOMMON ready 18:05" on the Calendar and as a notice, the same way the Forge timers work |
 
@@ -82,7 +82,7 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
-| QA1 | Proof report (top pick) | `/skycompanion proof` writes `coaltracker-debug/proof-<date>.txt`: mod version, and for every reader in `Readers` its hit count, first and last hit time, and the island it hit on. No chat text, no names, no coins, so it is safe to drop in the shared folder. A thread reads it and updates `FEATURE_STATUS.md` from it | S |
+| ~~QA1~~ | ~~Proof report (top pick)~~ Done 2026-12-20 as a sweep of `feature-health.json` into FEATURE_STATUS.md ("Reader seen in game") plus 3 reader fixes in 4.0.0-beta.34, no command (decisions QA1-1 to QA1-5) | `/skycompanion proof` writes `coaltracker-debug/proof-<date>.txt`: mod version, and for every reader in `Readers` its hit count, first and last hit time, and the island it hit on. No chat text, no names, no coins, so it is safe to drop in the shared folder. A thread reads it and updates `FEATURE_STATUS.md` from it | S |
 | ~~QA2~~ | ~~Check list on Feature Health~~ Done in 4.0.0-beta.32 (decisions CK1 to CK6; own Check list page, reads feature-health.json directly, so it does not need QA1) | Round 7's RT2 "Works / Broken" list, fed by QA1: every unconfirmed feature with a one-line "how to check it" (from `Readers`' existing "how to trigger" text), so a play session can tick several off. Builds on RT2 instead of repeating it | S |
 
 ## M: Mining
@@ -151,3 +151,4 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 - 2026-12-17: first version written (no code changed), against mod 4.0.0-beta.22.
 - 2026-12-17: PF6 built as "slow what actually costs" (4.0.0-beta.27): as written it would have saved almost nothing, see `TECHNICAL_DECISIONS.md` PF6-1 to PF6-7.
 - 2026-12-20: status table added; M30, PF6, V33, MV1 struck (U9 and QA2 were struck by their PRs).
+- 2026-12-20: QA1 done as a sweep (no proof command; the evidence was already in feature-health.json) plus 3 reader fixes in 4.0.0-beta.34.
