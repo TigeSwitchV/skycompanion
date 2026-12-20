@@ -146,6 +146,14 @@ public final class ProfitPages {
 
 	/** Things only one skill has, below its items. */
 	static void skillExtras(List<Row> rows, Group skill, boolean running) {
+		// Bazaar-to-sack guard (AC5): what this session left out because it was bought, not collected.
+		long since = running && Mod.sessions != null ? Mod.sessions.startedAt() : 0;
+		java.util.Map<String, Long> claimed = since > 0 ? Mod.BAZAAR_CLAIMS.skippedSince(since) : java.util.Map.of();
+		if (!claimed.isEmpty()) {
+			rows.add(new Row.Gap());
+			rows.add(new Row.Note("Not counted this session: " + dev.tige.coaltracker.tracking.BazaarClaims.describe(claimed)
+					+ ", claimed from Bazaar orders into your sacks. Bought items are not collected.", Theme.MUTED));
+		}
 		switch (skill) {
 			case MINING -> {
 				if (running && Mod.sessions != null && Mod.miningSession())

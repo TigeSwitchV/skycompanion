@@ -1124,3 +1124,9 @@ Status: built, compiles, unit tests pass (`CheckListTest`, 10 tests; 851 in all)
 - Me & Settings > Check list: 121 features not yet confirmed in game, each with one line on how to check it and whether the text it reads has shown up on this PC ("seen in game"). Works / Broken (with What's wrong) / Skip and Undo. Feature Health has a "Check list: N to check" button.
 - Answers are kept in `config/coaltracker/checks.json` and in the Feature Health report file. A thread reads that file to mark features "Verified in game" here.
 - In-game check: open the Check list, press Works on one line and Broken on another (pick a reason), restart the game: both answers are still there and in Feature Health > Write report file.
+
+## Bazaar-to-sack guard, AC5 (mod 4.0.0-beta.33, 2026-12-20)
+
+Status: built, compiles, unit tests pass (`BazaarClaimsTest`, 10 tests, built from Tige's capture of 2026-12-17). Decisions BZ1 to BZ6. Not yet seen in game.
+- Items from a Bazaar buy order Shift-clicked into sacks are not counted as collected: not on the tracker card, coins/hr, collection goals, fishing detection or other drops. A notice says what was left out, and the Profit Tracker lists it for the running session.
+- In-game check: mine with sacks on, then Shift-click a filled Coal buy order in Manage Orders: a "Not counted" notice shows, and the Coal on the tracker card and coins/hr do not jump.

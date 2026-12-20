@@ -43,6 +43,7 @@ public final class Readers {
 
 		// ---- mining collections and coins
 		r("chat.sacks", Kind.CHAT, "[Sacks] message", "Coal / Hard Stone tracking, collection counter, fishing detection", "Mine with sacks on for 30 s");
+		r("chat.bazaar.claim", Kind.CHAT, "Bazaar order claimed", "Bazaar-to-sack guard (bought items are not counted as collected)", "Shift-click a filled Bazaar buy order");
 		r("chat.stash", Kind.CHAT, "Material stash lines", "Collection tracking when sacks are full", "Pick up from the stash");
 		r("menu.stash", Kind.MENU, "Material stash menu", "Collection tracking when sacks are full", "Open /pickupstash");
 		r("menu.collection", Kind.MENU, "Collection item menu", "Collection goals and totals", "Open /collection, then an item");
