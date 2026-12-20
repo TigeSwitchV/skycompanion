@@ -10,7 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Bazaar-to-sack guard (AC5, 4.0.0-beta.33, decisions BZ1 to BZ6). Since SkyBlock 0.28 (2026-12-08) a
+ * Bazaar-to-sack guard (AC5, 4.0.0-beta.35, decisions BZ1 to BZ6). Since SkyBlock 0.28 (2026-12-08) a
  * Shift-click on a filled Bazaar order puts the items straight into your sacks. Hypixel first says
  * "[Bazaar] Claimed 576x Wheat worth 345.6 coins bought for 0.6 each!", and the next "[Sacks]" message
  * lists "+576 Wheat (Agronomy Sack, Agronomy Sack)" exactly like a pickup: its hover does not name the

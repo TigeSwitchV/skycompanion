@@ -44,6 +44,21 @@ class DungeonTest {
 		assertNull(DungeonText.line("[Sacks] +2 items."));
 	}
 
+	/** QA1: deaths and "not enough coins" lines happen all over SkyBlock; only those during a run or a chest buy are dungeon proof. */
+	@Test
+	void onlyDungeonLinesCountForFeatureHealth() {
+		DungeonText.Line death = DungeonText.line(" ☠ You were killed by Goblin.");
+		DungeonText.Line broke = DungeonText.line("You don't have enough coins!");
+		assertNull(DungeonText.readerId(death, false, false));
+		assertEquals("chat.dungeon.death", DungeonText.readerId(death, true, false));
+		assertNull(DungeonText.readerId(broke, true, false));
+		assertEquals("menu.dungeon.buy", DungeonText.readerId(broke, false, true));
+		// Lines only a dungeon prints always count.
+		assertEquals("chat.dungeon.start", DungeonText.readerId(new DungeonText.Started(), false, false));
+		assertEquals("chat.dungeon.score", DungeonText.readerId(new DungeonText.Score(300, "S+"), false, false));
+		assertEquals("chat.dungeon.xp", DungeonText.readerId(new DungeonText.Xp("Mage", 1), false, false));
+	}
+
 	@Test
 	void readsChestMenus() {
 		assertEquals(DungeonText.Chest.BEDROCK, DungeonText.chestMenu("Bedrock Chest"));

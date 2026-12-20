@@ -169,15 +169,9 @@ public final class Dungeons {
 		}
 		DungeonText.Line l = Mod.DUNGEONS.onChat(line, now);
 		if (l == null) return false;
-		Health.hit(switch (l) {
-			case DungeonText.Started s -> "chat.dungeon.start";
-			case DungeonText.Header h -> "chat.dungeon.score";
-			case DungeonText.Score s -> "chat.dungeon.score";
-			case DungeonText.Defeated d -> "chat.dungeon.defeated";
-			case DungeonText.Xp x -> "chat.dungeon.xp";
-			case DungeonText.Death d -> "chat.dungeon.death";
-			case DungeonText.NotEnough n -> "menu.dungeon.buy";
-		});
+		DungeonRun run = Mod.DUNGEONS.current();
+		String reader = DungeonText.readerId(l, run != null && !run.finished, pending != null);
+		if (reader != null) Health.hit(reader);
 		if (l instanceof DungeonText.NotEnough && pending != null) {
 			DebugCapture.log("dungeons", "chest buy cancelled: " + line);
 			pending = null;

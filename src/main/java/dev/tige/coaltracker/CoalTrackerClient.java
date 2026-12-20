@@ -294,7 +294,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 				Health.guard("chat.pet", line, () -> dev.tige.coaltracker.gear.Gear.onChat(line));
 				Health.guard("chat.loadout", line, () -> dev.tige.coaltracker.loadout.Loadouts.onChat(line));
 				Health.guard("chat.petlevel", line, () -> dev.tige.coaltracker.pets.Pets.onChat(line));
-				// Bazaar-to-sack guard (AC5, 4.0.0-beta.33): a claimed buy order is remembered, and its items are
+				// Bazaar-to-sack guard (AC5, 4.0.0-beta.35): a claimed buy order is remembered, and its items are
 				// taken out of the next [Sacks] messages before sack health, trackers or collections read them.
 				if (Health.guard("chat.bazaar.claim", line, () -> Mod.BAZAAR_CLAIMS.onChat(line, nowF), false)) {
 					Health.hit("chat.bazaar.claim");
