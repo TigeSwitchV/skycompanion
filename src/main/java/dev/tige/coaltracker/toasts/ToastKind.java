@@ -26,7 +26,7 @@ public enum ToastKind {
 	WISP("Left Will-o'-wisp range", Tone.WARN),
 	/** Hitting blocks for 60 s on a mining island with no block counted (M30, 4.0.0-beta.31). */
 	BREAKS("No blocks counted while mining", Tone.WARN),
-	/** The pet with Kat is ready to pick up (G40, 4.0.0-beta.35). */
+	/** The pet with Kat is ready to pick up (G40, 4.0.0-beta.36). */
 	PET_UPGRADE("Pet upgrade ready", Tone.GOOD);
 
 	/** The colour family of a kind's stripe, icon ring and timer bar. ACCENT follows the theme accent. */

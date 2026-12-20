@@ -248,7 +248,7 @@ public final class LivePages {
 		return rows;
 	}
 
-	/** Pet upgrade at Kat (4.0.0-beta.35, idea G40): the pet with her and when it is ready. */
+	/** Pet upgrade at Kat (4.0.0-beta.36, idea G40): the pet with her and when it is ready. */
 	static List<Row> katRows(long now) {
 		List<Row> rows = new ArrayList<>();
 		rows.add(new Row.Gap());

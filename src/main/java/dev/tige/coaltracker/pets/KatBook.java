@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The pet with Kat, per SkyBlock profile (4.0.0-beta.35, idea G40). Kat looks after one pet at a time, so a
+ * The pet with Kat, per SkyBlock profile (4.0.0-beta.36, idea G40). Kat looks after one pet at a time, so a
  * profile has at most one {@link Care}. Fed by {@link KatText}; the ready time is always the last time Kat
  * gave, so nothing is guessed from a table. A Kat Flower or Bouquet moves it forward by the wiki's 1 or 5
  * days and marks it an estimate until Kat names a time again.
