@@ -6,7 +6,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Reading Kat the Pet Sitter (4.0.0-beta.33, idea G40): her chat lines and her Pet Sitter menu.
+ * Reading Kat the Pet Sitter (4.0.0-beta.35, idea G40): her chat lines and her Pet Sitter menu.
  * Kat upgrades one pet's rarity at a time and tells you when to come back. A Kat Flower or Bouquet skips
  * time, so the ready time is always taken from what she says, never from a table.
  * <p>Every wording here is from the wiki's Kat page (dialogue section, read 2026-12-20) and stays

@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.function.ToDoubleFunction;
 
 /**
- * What Kat charges to take a pet to its next rarity (4.0.0-beta.33, idea G40), from the NEU repo's
+ * What Kat charges to take a pet to its next rarity (4.0.0-beta.35, idea G40), from the NEU repo's
  * "katgrade" recipes the item list already downloads. Coins drop 0.3% per pet level, at most 30% (wiki,
  * Kat: Costs). Items are priced with the caller's price (today's Bazaar buy price); an item without a
  * price leaves the total incomplete instead of guessing. Shows the cost only: no "is it worth it".

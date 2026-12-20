@@ -248,7 +248,7 @@ public final class LivePages {
 		return rows;
 	}
 
-	/** Pet upgrade at Kat (4.0.0-beta.33, idea G40): the pet with her and what the pet you have out would cost. */
+	/** Pet upgrade at Kat (4.0.0-beta.35, idea G40): the pet with her and what the pet you have out would cost. */
 	static List<Row> katRows(long now, dev.tige.coaltracker.pets.PetText.Reading out, dev.tige.coaltracker.pets.PetLevels.Rarity rar) {
 		List<Row> rows = new ArrayList<>();
 		rows.add(new Row.Gap());

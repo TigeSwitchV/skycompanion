@@ -14,7 +14,7 @@ import java.util.List;
  * </ul>
  * The free Rift infusion (every 4 h, up to 3 stored) and Experimentation Table charges (each back 24 h
  * after use) run on the player's own timers, so they are not listed until a capture shows their text.
- * <p>Since 4.0.0-beta.33 (idea G40) the pet with Kat is listed too, while its ready time is ahead and known
+ * <p>Since 4.0.0-beta.35 (idea G40) the pet with Kat is listed too, while its ready time is ahead and known
  * (Kat names it in chat), with the pet's name in place of the kind's note.
  */
 public final class Resets {

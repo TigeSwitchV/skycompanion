@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pet upgrade timer (4.0.0-beta.33, idea G40): game glue for {@link KatBook}. Reads Kat's chat lines and
+ * Pet upgrade timer (4.0.0-beta.35, idea G40): game glue for {@link KatBook}. Reads Kat's chat lines and
  * her Pet Sitter menu when the player opens it, saves pet-upgrade.json, and shows one notice when the pet
  * is ready. Never opens Kat's menu, clicks, claims or sends anything.
  */
