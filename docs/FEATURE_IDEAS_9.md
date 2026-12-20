@@ -2,6 +2,16 @@
 
 Ninth list of ideas (2026-12-17, SkyCompanion mod 4.0.0-beta.22 on main). Pick by code. No code changed.
 
+## Status on 2026-12-20 (mod 4.0.0-beta.32 on main)
+
+Shipped items are struck through in the tables below.
+
+| State | Ideas |
+| --- | --- |
+| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32) |
+| **Left from the top 5** | U1 to U4 + U7 "Ready for 0.28", AC5 Bazaar-to-sack guard, QA1 proof report (QA2 reads Feature Health directly, so QA1 is optional now), G40 pet upgrade timers |
+| **Not started** | U7, U8, AC5, AC6, QA1, M31, S25 to S27, G40, G41, V34 |
+
 Same brief as round 8: new features, ways to improve the features we already have, and ways to improve the mod in general (performance, accuracy, visual, usability). The headline is the same as last time, only louder: **SkyBlock 0.28 has been live for 9 days and the mod still isn't ready for it**, and the full patch notes show 0.28 changed more than round 8 knew (Sven Tier V, Slayer Fragments, the Fishing Outpost revamp, pets now drop as COMMON, Bazaar orders straight into sacks).
 
 ## How this list was made
@@ -38,10 +48,10 @@ Same as every round: client-side only. Read what Hypixel already shows you (chat
 | 1 | **U1 to U4 + U7 "Ready for 0.28", finished** | Maintenance | M | Round 8's top pick is still not built, and 0.28 has been live for 9 days. U7 adds what round 8 missed: the two new sea creatures, Sven Tier V, Slayer Fragments and COMMON pet drops. Until this ships, new-island mining, Hub fishing and T5 slayer are wrong or missing |
 | 2 | **AC5 Bazaar-to-sack guard** | Accuracy | S | Stops a Bazaar claim into your sacks from counting as mined, fished or foraged. One wrong claim could put millions of fake coins into a session and your lifetime totals. Unclear gains go to the unresolved bucket (rule 3), never into a rate |
 | 3 | **QA1 Proof report** | Reliability | S | `/skycompanion proof` writes a short, scrubbed file listing which readers matched in real play, how often and when. A thread can then mark features "confirmed in game" from evidence, instead of you testing 51 features by hand |
-| 4 | **M30 Client-side breaking check** | Accuracy | S | Hypixel is testing client-side instant breaks for Hard Stone and ores in the Hollows and mineshafts. Check now that our block counting still sees those blocks, with a test, so it doesn't silently drop to zero the day it goes live |
+| 4 | ~~**M30 Client-side breaking check**~~ **Done 4.0.0-beta.31** | Accuracy | S | Hypixel is testing client-side instant breaks for Hard Stone and ores in the Hollows and mineshafts. Check now that our block counting still sees those blocks, with a test, so it doesn't silently drop to zero the day it goes live |
 | 5 | **G40 Pet upgrade timers** | New feature | S | Pets now drop COMMON and George upgrades them over 1 hour to 7 days. Read George's menu when you open it and show "Scatha to UNCOMMON ready 18:05" on the Calendar and as a notice, the same way the Forge timers work |
 
-**Quick wins** (S, no capture needed): U1, U3, U7a (sea creature lines), AC5 (guard part), QA1, V33.
+**Quick wins** (S, no capture needed): U1, U3, U7a (sea creature lines), AC5 (guard part), QA1, ~~V33~~.
 
 ## Challenges before you pick
 
@@ -79,7 +89,7 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 
 | ID | Idea | What it does | Size | Rule note |
 | --- | --- | --- | --- | --- |
-| M30 | ~~Client-side breaking check (top pick)~~ Built in 4.0.0-beta.31 (decisions CB1 to CB6) | A unit test that feeds a predicted break plus the server's acknowledgement through the same path `ClientLevelMixin` reads, and checks the block is counted once. A Feature Health warning "mining in a mineshaft but no blocks counted for 60 s". Turn the test's expectations into the fix once the Alpha change goes live | S | Reads the same block updates as today; no new Mixin |
+| ~~M30~~ | ~~Client-side breaking check (top pick)~~ Built in 4.0.0-beta.31 (decisions CB1 to CB6) | A unit test that feeds a predicted break plus the server's acknowledgement through the same path `ClientLevelMixin` reads, and checks the block is counted once. A Feature Health warning "mining in a mineshaft but no blocks counted for 60 s". Turn the test's expectations into the fix once the Alpha change goes live | S | Reads the same block updates as today; no new Mixin |
 | M31 | Hard Stone rate in mineshafts after instant breaks | Once client-side breaking is live, Break Ticks shows Hard Stone in mineshafts as instant (0 ticks plus ping removed), and What to Mine re-ranks with it | S | None |
 
 ## S: Fishing and slayer
@@ -101,10 +111,10 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
-| PF6 | Low-FPS mode | When frame rate stays under 30 for 10 seconds, HUD sparklines and animations update once a second instead of every frame, and come back when it recovers. Uses PF2's per-card timings to pick what to slow down first. A Settings > HUD switch | S |
-| V33 | Contrast test for every theme | A unit test that checks every `Theme` text colour against its background in Dark, Midnight and OLED, and fails under a 4.5:1 contrast ratio. Catches unreadable grey-on-grey before a release | S |
+| ~~PF6~~ | ~~Low-FPS mode~~ Done in 4.0.0-beta.27 (as "slow what actually costs") | When frame rate stays under 30 for 10 seconds, HUD sparklines and animations update once a second instead of every frame, and come back when it recovers. Uses PF2's per-card timings to pick what to slow down first. A Settings > HUD switch | S |
+| ~~V33~~ | ~~Contrast test for every theme~~ Done in 4.0.0-beta.29 | A unit test that checks every `Theme` text colour against its background in Dark, Midnight and OLED, and fails under a 4.5:1 contrast ratio. Catches unreadable grey-on-grey before a release | S |
 | V34 | Patch badge on rates | A small "pre-0.28" tag next to averages and records that come only from sessions before the last patch that touched that skill. Lighter than round 8's AC3 (no second number) | S |
-| MV1 | Next Minecraft version canary | Hypixel is dropping 26.2 support in the coming months. A PR check (allowed to fail, never blocking) that tries to compile the mod against the next Minecraft version once Fabric publishes it, and lists what broke. Gives an early to-do list for the move. The one-jar-per-version loader plan stays on hold | S to M |
+| ~~MV1~~ | ~~Next Minecraft version canary~~ Done (CI only, PR 55) | Hypixel is dropping 26.2 support in the coming months. A PR check (allowed to fail, never blocking) that tries to compile the mod against the next Minecraft version once Fabric publishes it, and lists what broke. Gives an early to-do list for the move. The one-jar-per-version loader plan stays on hold | S to M |
 
 ## Still open from earlier rounds (not repeated)
 
@@ -140,3 +150,4 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 ## Log
 - 2026-12-17: first version written (no code changed), against mod 4.0.0-beta.22.
 - 2026-12-17: PF6 built as "slow what actually costs" (4.0.0-beta.27): as written it would have saved almost nothing, see `TECHNICAL_DECISIONS.md` PF6-1 to PF6-7.
+- 2026-12-20: status table added; M30, PF6, V33, MV1 struck (U9 and QA2 were struck by their PRs).
