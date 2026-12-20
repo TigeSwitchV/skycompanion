@@ -1228,6 +1228,12 @@ How to refresh it (QA1-4): read `feature-health.json` from Tige's approved `conf
 
 `chat.dungeon.death` (1,011 matches) and `menu.dungeon.buy` (3 matches) matched with no dungeon run in the file: any "☠ You were killed by ..." line and any "You don't have enough coins" line counted, wherever it showed up. The dungeon log itself was not affected (deaths only count during a run, and the coins line only cancels a pending chest buy). From 4.0.0-beta.34 they count for Feature Health only during a run or while a chest buy is waiting (`DungeonText.readerId`). The old matches stay in Tige's file until Feature Health's Clear button is used, so `dungeons.chests` above is not real evidence yet.
 
+## Bazaar-to-sack guard, AC5 (mod 4.0.0-beta.35, 2026-12-20)
+
+Status: built, compiles, unit tests pass (`BazaarClaimsTest`, 10 tests, built from Tige's capture of 2026-12-17). Decisions BZ1 to BZ6. Not yet seen in game.
+- Items from a Bazaar buy order Shift-clicked into sacks are not counted as collected: not on the tracker card, coins/hr, collection goals, fishing detection or other drops. A notice says what was left out, and the Profit Tracker lists it for the running session.
+- In-game check: mine with sacks on, then Shift-click a filled Coal buy order in Manage Orders: a "Not counted" notice shows, and the Coal on the tracker card and coins/hr do not jump.
+
 ## Pet upgrade timer, G40 (mod 4.0.0-beta.36, 2026-12-20)
 
 Status: built, compiles, unit tests pass (`KatTest`, 10 tests). Decisions PU1 to PU7. Scope answered by Tige 2026-12-20 (Pets page only, notice as proposed, no cost part). Kat's chat lines and menu are from the wiki and unconfirmed; no capture has Kat in it yet. Not yet seen in game.

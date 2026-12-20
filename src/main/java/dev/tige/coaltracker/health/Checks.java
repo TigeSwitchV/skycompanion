@@ -100,6 +100,7 @@ public final class Checks {
 		c(g, "items.newminions", "Minions renamed in 0.28", "Open a Cod, Sponge or Copper Minion: it gets an Est./day", "4.0.0-beta.24", "menu.minions");
 		c(g, "items.hoppers", "Golden hoppers", "Open a minion with an Enchanted Golden Hopper: hopper at 70% on Minions", "4.0.0-beta.24", "menu.minions");
 		c(g, "items.accessories", "Accessory Power plan", "Open /accessories, then Accessories: AP to max and the cheapest plan", "4.0.0-beta.14", "menu.accessories", "web.auctions");
+		c(g, "items.bazaarclaim", "Bazaar claims into sacks not counted", "Shift-click a filled Bazaar buy order: a notice says not counted, coins/hr stays", "4.0.0-beta.35", "chat.bazaar.claim", "chat.sacks");
 		// ---- now: dailies, calendar, buffs
 		c(g, "now.dailies", "Dailies", "Dailies card and page tick commissions, forge and quests as you do them", "3.39.0", "menu.commissions", "tab.forge");
 		c(g, "now.calendar", "Event calendar and reminders", "Calendar: set a reminder a minute before an event and wait for it", "3.10.0", "tab.mayor");
