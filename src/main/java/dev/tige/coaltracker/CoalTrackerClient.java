@@ -294,6 +294,13 @@ public class CoalTrackerClient implements ClientModInitializer {
 				Health.guard("chat.pet", line, () -> dev.tige.coaltracker.gear.Gear.onChat(line));
 				Health.guard("chat.loadout", line, () -> dev.tige.coaltracker.loadout.Loadouts.onChat(line));
 				Health.guard("chat.petlevel", line, () -> dev.tige.coaltracker.pets.Pets.onChat(line));
+				// Bazaar-to-sack guard (AC5, 4.0.0-beta.35): a claimed buy order is remembered, and its items are
+				// taken out of the next [Sacks] messages before sack health, trackers or collections read them.
+				if (Health.guard("chat.bazaar.claim", line, () -> Mod.BAZAAR_CLAIMS.onChat(line, nowF), false)) {
+					Health.hit("chat.bazaar.claim");
+					DebugCapture.log("bazaar-claim", line);
+				}
+				if (line.startsWith("[Sacks]")) Health.guard("chat.bazaar.claim", line, () -> skipBazaarClaims(hovers, nowF));
 				if (line.startsWith("[Sacks]")) Health.guard("chat.sacks", line, () -> sackHealth(trimmed, hovers));
 				boolean caught = Health.guard("chat.fish.creature", line, () -> Mod.FISHING.onChat(line, nowF), false);
 				// Foraging (3.14.0): tree gifts and the bonus drop / creature line after them.
@@ -502,10 +509,24 @@ public class CoalTrackerClient implements ClientModInitializer {
 		}
 	}
 
+	/**
+	 * Bazaar-to-sack guard (AC5): takes items claimed from Bazaar orders out of this [Sacks] message, so
+	 * every reader after this sees only what was collected, and says what was left out.
+	 */
+	static void skipBazaarClaims(Hovers hovers, long now) {
+		dev.tige.coaltracker.tracking.BazaarClaims.Result r = hovers.skipClaims(now);
+		if (!r.any()) return;
+		String items = dev.tige.coaltracker.tracking.BazaarClaims.describe(r.skipped());
+		DebugCapture.log("bazaar-skip", "not counted: " + items);
+		dev.tige.coaltracker.toasts.Toasts.notify(net.minecraft.client.Minecraft.getInstance(), dev.tige.coaltracker.toasts.ToastKind.BAZAAR,
+				"Not counted: " + items + " claimed from the Bazaar into your sacks");
+	}
+
 	/** Feature health (3.18.0): a [Sacks] line counts as read when its hover gives at least one item. */
 	static void sackHealth(String line, Hovers hovers) {
 		SackMessages.Parsed p = hovers.sacks();
-		boolean any = !p.untracked().isEmpty();
+		// A message that held only a Bazaar claim (AC5) was still read correctly.
+		boolean any = !p.untracked().isEmpty() || hovers.claimsSkipped();
 		for (long v : p.added()) any |= v != 0;
 		for (long v : p.removed()) any |= v != 0;
 		if (any) Health.hit("chat.sacks");
@@ -517,6 +538,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		private final Component message;
 		private String text;
 		private SackMessages.Parsed sacks;
+		private dev.tige.coaltracker.tracking.BazaarClaims.Result claims;
 
 		Hovers(Component message) {
 			this.message = message;
@@ -525,6 +547,24 @@ public class CoalTrackerClient implements ClientModInitializer {
 		String text() {
 			if (text == null) text = String.join("\n", TextUtil.distinctHovers(message));
 			return text;
+		}
+
+		/**
+		 * Takes Bazaar-claimed items out of this [Sacks] message's hover (AC5), once; {@link #text()} and
+		 * {@link #sacks()} give the rest from then on.
+		 */
+		dev.tige.coaltracker.tracking.BazaarClaims.Result skipClaims(long now) {
+			if (claims == null) {
+				claims = Mod.BAZAAR_CLAIMS.strip(text(), now);
+				text = claims.text();
+				sacks = null;
+			}
+			return claims;
+		}
+
+		/** True when Bazaar-claimed items were taken out of this message. */
+		boolean claimsSkipped() {
+			return claims != null && claims.any();
 		}
 
 		SackMessages.Parsed sacks() {

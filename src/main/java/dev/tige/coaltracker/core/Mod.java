@@ -17,6 +17,8 @@ public final class Mod {
 
 	public static final EventBus BUS = new EventBus();
 	public static final Tracker TRACKER = new Tracker();
+	/** Bazaar orders claimed into sacks, taken out of [Sacks] messages before anything counts them (AC5). */
+	public static final dev.tige.coaltracker.tracking.BazaarClaims BAZAAR_CLAIMS = new dev.tige.coaltracker.tracking.BazaarClaims();
 	public static final PriceManager PRICES = new PriceManager();
 	public static final PriceHistory PRICE_HISTORY = new PriceHistory();
 	/** Chat price alerts, checked on each Bazaar fetch (2.20.0). */
