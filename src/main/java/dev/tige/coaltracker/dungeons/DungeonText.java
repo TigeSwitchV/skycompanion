@@ -144,6 +144,23 @@ public final class DungeonText {
 		return null;
 	}
 
+	/**
+	 * The Feature Health reader a read line counts for, or null when it says nothing about dungeons
+	 * (QA1, 4.0.0-beta.33): death lines and "You don't have enough coins" show up all over SkyBlock, so they
+	 * count only during a run ({@code inRun}) or while a chest buy is waiting ({@code buyPending}).
+	 */
+	public static String readerId(Line l, boolean inRun, boolean buyPending) {
+		return switch (l) {
+			case Started s -> "chat.dungeon.start";
+			case Header h -> "chat.dungeon.score";
+			case Score s -> "chat.dungeon.score";
+			case Defeated d -> "chat.dungeon.defeated";
+			case Xp x -> "chat.dungeon.xp";
+			case Death d -> inRun ? "chat.dungeon.death" : null;
+			case NotEnough n -> buyPending ? "menu.dungeon.buy" : null;
+		};
+	}
+
 	static Floor floorOf(boolean master, String text) {
 		if (text == null) return null;
 		if (text.equals("Entrance")) return new Floor(false, 0);

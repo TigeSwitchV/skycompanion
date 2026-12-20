@@ -104,22 +104,31 @@ class HealthTest {
 		try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
 			for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
 				String src = Files.readString(f);
-				// Ids picked by a switch inside the call ("case X -> \"chat.fish.trophy\"") count as used.
-				if (src.contains("Health.hit(switch")) {
-					Matcher lit = Pattern.compile("-> \"([a-z0-9.]+)\"").matcher(src);
+				// Ids picked by a switch arm ("case X -> \"chat.fish.trophy\"", also "case X -> inRun ? \"a\" : null"), in the hit
+				// call or in a helper such as DungeonText.readerId, count as reported.
+				Matcher arm = Pattern.compile("case [^\\n]*?->([^;\\n]*)").matcher(src);
+				while (arm.find()) {
+					Matcher lit = Pattern.compile("\"([a-z0-9.]+)\"").matcher(arm.group(1));
 					while (lit.find()) if (Readers.known(lit.group(1))) used.add(lit.group(1));
+				}
+				// Ids inside a hit call, also when it picks one ("hit(buff != null ? \"a\" : \"b\")").
+				Matcher hit = Pattern.compile("Health\\.hit\\(([^;\\n]*)").matcher(src);
+				while (hit.find()) {
+					Matcher id = Pattern.compile("\"([a-z0-9.]+)\"").matcher(hit.group(1));
+					while (id.find()) if (Readers.known(id.group(1))) used.add(id.group(1));
 				}
 				Matcher m = call.matcher(src);
 				while (m.find()) {
-					used.add(m.group(1));
 					if (!Readers.known(m.group(1))) missing.add(m.group(1) + " in " + f.getFileName());
 				}
 			}
 		}
 		assertEquals(List.of(), missing);
+		// QA1 (4.0.0-beta.33): a reader that only runs inside Health.guard but never calls Health.hit can never
+		// show as seen (tab.progression did that until 4.0.0-beta.33), so guard, odd and error do not count.
 		List<String> unused = new ArrayList<>();
 		for (Readers.Reader r : Readers.ALL) if (!used.contains(r.id())) unused.add(r.id());
-		assertEquals(List.of(), unused, "catalog entries no reader reports");
+		assertEquals(List.of(), unused, "catalog entries that never report a match with Health.hit");
 	}
 
 	@Test
