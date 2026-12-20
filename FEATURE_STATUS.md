@@ -1233,3 +1233,10 @@ How to refresh it (QA1-4): read `feature-health.json` from Tige's approved `conf
 Status: built, compiles, unit tests pass (`BazaarClaimsTest`, 10 tests, built from Tige's capture of 2026-12-17). Decisions BZ1 to BZ6. Not yet seen in game.
 - Items from a Bazaar buy order Shift-clicked into sacks are not counted as collected: not on the tracker card, coins/hr, collection goals, fishing detection or other drops. A notice says what was left out, and the Profit Tracker lists it for the running session.
 - In-game check: mine with sacks on, then Shift-click a filled Coal buy order in Manage Orders: a "Not counted" notice shows, and the Coal on the tracker card and coins/hr do not jump.
+
+## Pet upgrade timer, G40 (mod 4.0.0-beta.36, 2026-12-20)
+
+Status: built, compiles, unit tests pass (`KatTest`, 10 tests). Decisions PU1 to PU7. Scope answered by Tige 2026-12-20 (Pets page only, notice as proposed, no cost part). Kat's chat lines and menu are from the wiki and unconfirmed; no capture has Kat in it yet. Not yet seen in game.
+- Pets page: "Pet upgrade at Kat" block (pet and target rarity, ready in, ready at, where the time came from).
+- Notice: "Pet upgrade ready" toast once when the time comes (Settings > Notices).
+- In-game check: with `/skycompanion debug` running, give Kat a pet (or talk to her while she has one), then open her menu once. The Pets page shows the pet and its ready time; send the capture so the wording can be confirmed.

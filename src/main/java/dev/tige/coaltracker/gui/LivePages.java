@@ -198,6 +198,8 @@ public final class LivePages {
 		else if (!max && !r.hasXp()) rows.add(new Row.Note("The tab list shows your pet but no XP line. Turn on the XP line of the Pet widget in /tab.", Theme.MUTED));
 		rows.add(new Row.Note("XP/hr is over the last 10 minutes, from the XP line under your pet in the tab list. Times assume you keep that rate.", Theme.MUTED));
 
+		rows.addAll(katRows(now));
+
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("This session"));
 		java.util.Map<String, dev.tige.coaltracker.pets.PetTracker.SessionStat> ses = t.sessionStats();
@@ -243,6 +245,49 @@ public final class LivePages {
 		if (ups.isEmpty()) rows.add(new Row.Note("None yet.", Theme.MUTED));
 		rows.add(new Row.Gap());
 		rows.add(new Row.Note("The \"Pet\" HUD card is off by default: switch it on in Settings → HUD (or the HUD editor). It hides while your pet is max level.", Theme.MUTED));
+		return rows;
+	}
+
+	/** Pet upgrade at Kat (4.0.0-beta.36, idea G40): the pet with her and when it is ready. */
+	static List<Row> katRows(long now) {
+		List<Row> rows = new ArrayList<>();
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Pet upgrade at Kat"));
+		dev.tige.coaltracker.pets.KatBook.Care c = dev.tige.coaltracker.pets.PetUpgrades.care();
+		if (c == null) {
+			rows.add(new Row.Note("No pet with Kat. Give her one in the Hub's Pet Care (or call her on the Abiphone) and the time she gives shows here.", Theme.MUTED));
+		} else {
+			boolean about = c.estimate || c.unitMs >= 3_600_000L;
+			String when, at;
+			int color;
+			if (c.readyAt <= 0) {
+				when = "not known";
+				at = "–";
+				color = Theme.MUTED;
+			} else if (c.ready(now)) {
+				when = "Ready";
+				at = "pick it up";
+				color = Theme.GOOD;
+			} else {
+				when = (about ? "~" : "") + dev.tige.coaltracker.calendar.EventCalendar.shortTime(c.readyAt - now);
+				at = dev.tige.coaltracker.calendar.EventCalendar.localTime(c.readyAt, now);
+				color = Theme.TEXT;
+			}
+			rows.add(new Row.Cards(List.of(
+					new Row.Card("With Kat", c.label(), Theme.ACCENT),
+					new Row.Card("Ready in", when, color),
+					new Row.Card("Ready at", at, Theme.TEXT))));
+			String src = switch (c.source) {
+				case "menu" -> "Kat's menu";
+				case "flower" -> "a Kat Flower or Bouquet (1 or 5 days off, from the wiki)";
+				default -> "Kat's chat";
+			};
+			if (c.readAt > 0) rows.add(new Row.Note("From " + src + ", " + dev.tige.coaltracker.calendar.EventCalendar.shortTime(now - c.readAt) + " ago."
+					+ (about && !c.estimate ? " Kat gave the time in whole hours or days, so it may be a little early or late." : "")
+					+ " Talk to Kat again to update it.", Theme.MUTED));
+			else rows.add(new Row.Note("Kat hasn't said when it is ready yet. Talk to her once and the time shows here.", Theme.MUTED));
+		}
+		rows.add(settingsLink(SystemPages.TAB_NOTICES, "Pet upgrade ready notice"));
 		return rows;
 	}
 

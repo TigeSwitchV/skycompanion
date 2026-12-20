@@ -112,6 +112,7 @@ public final class Checks {
 		// ---- pets, drops, gear, world
 		c(g, "pets.tracker", "Pet XP tracker", "Pets page: your pet's XP per hour and time to next level", "3.38.0", "tab.petxp");
 		c(g, "pets.levelup", "Pet level-up log", "Level up a pet: it shows in the log on the Pets page", "3.38.0", "chat.petlevel");
+		c(g, "pets.kat", "Pet upgrade timer", "Give Kat a pet: the Pets page shows when it is ready, then one notice", "4.0.0-beta.36", "chat.kat", "menu.kat");
 		c(g, "drops.log", "Rare drop log", "Get a rare drop: it shows on Rare Drops with its value", "4.0.0-beta.15", "chat.drop");
 		c(g, "gear.wrong", "Wrong gear warning", "Start mining in another skill's armor or pet: one warning", "3.17.0", "tab.pet", "menu.equipment");
 		c(g, "gear.loadout", "Loadout awareness", "Swap loadout with /loadout: the tracker card names it", "3.84.0", "chat.loadout");

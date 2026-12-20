@@ -61,6 +61,7 @@ public final class Toasts {
 			case WISP -> Items.SOUL_LANTERN;
 			case BREAKS -> Items.STONE_PICKAXE;
 			case BAZAAR -> Items.CHEST;
+			case PET_UPGRADE -> Items.LEAD;
 		}));
 	}
 
