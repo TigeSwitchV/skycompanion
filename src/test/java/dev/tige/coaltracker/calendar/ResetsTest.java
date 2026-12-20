@@ -53,4 +53,16 @@ class ResetsTest {
 		for (int i = 1; i < withCookie.size(); i++) assertTrue(withCookie.get(i - 1).at() <= withCookie.get(i).at());
 		assertTrue(Resets.upcoming(now, 0).stream().noneMatch(r -> r.kind() == Resets.Kind.COOKIE), "an ended cookie is not a reset");
 	}
+
+	@Test
+	void petAtKatIsListedWhileAhead() {
+		long now = et(2026, 12, 8, 21, 0);
+		List<Resets.Reset> list = Resets.upcoming(now, -1, now + 3_600_000L, "Scatha to Uncommon");
+		assertEquals(Resets.Kind.PET, list.get(0).kind(), "ready in 1 h comes before midnight");
+		assertEquals("Scatha to Uncommon", list.get(0).note());
+		assertEquals(Resets.Kind.DAILY.note, list.get(1).note(), "other rows keep their note");
+		assertTrue(Resets.upcoming(now, -1, now - 1, "Scatha").stream().noneMatch(r -> r.kind() == Resets.Kind.PET), "a ready pet is not ahead");
+		assertTrue(Resets.upcoming(now, -1, -1, null).stream().noneMatch(r -> r.kind() == Resets.Kind.PET), "no pet, no row");
+		assertEquals(Resets.Kind.PET.note, new Resets.Reset(Resets.Kind.PET, now, null).note());
+	}
 }

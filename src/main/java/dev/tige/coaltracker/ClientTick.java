@@ -201,6 +201,7 @@ final class ClientTick {
 				Health.guard("tab.pet", "tab list", () -> dev.tige.coaltracker.gear.Gear.onTab(tab));
 				Health.guard("tab.progression", "tab list", () -> dev.tige.coaltracker.progression.Progression.onTab(tab));
 				Health.guard("tab.petxp", "tab list", () -> dev.tige.coaltracker.pets.Pets.onTab(tab, nowMs));
+				TickGuard.run("petupgrade", "Pet upgrade timer", () -> dev.tige.coaltracker.pets.PetUpgrades.onTab(mc, nowMs));
 				dev.tige.coaltracker.fiesta.FiestaTracker.State before = Mod.FIESTA.state();
 				Health.guard("tab.mayor", "tab list", () -> Mod.FIESTA.onTab(tab, nowMs));
 				Health.guard("tab.jacob", "tab list", () -> dev.tige.coaltracker.calendar.EventCalendar.onTab(tab, Mod.FIESTA.mayor(), Mod.FIESTA.minister(), nowMs));
@@ -293,6 +294,8 @@ final class ClientTick {
 		// Wrong gear warning (3.17.0).
 		Health.guard("menu.equipment", () -> screenTitle(mc), () -> dev.tige.coaltracker.gear.Gear.tick(mc, onSb));
 		if (onSb) Health.guard("menu.loadout", () -> screenTitle(mc), () -> dev.tige.coaltracker.loadout.Loadouts.tick(mc));
+		// Pet upgrade timer (G40, 4.0.0-beta.33): Kat's Pet Sitter menu the player opens.
+		if (onSb) Health.guard("menu.kat", () -> screenTitle(mc), () -> dev.tige.coaltracker.pets.PetUpgrades.tick(mc));
 		// Progression guide (3.58.0): worn, inventory, /equipment, pets, HotM and attributes menus.
 		Health.guard("menu.progression", () -> screenTitle(mc), () -> dev.tige.coaltracker.progression.Progression.tick(mc, onSb));
 		if (onSb) TickGuard.run("notices.menus", "Dailies, forge and event notices", () -> {

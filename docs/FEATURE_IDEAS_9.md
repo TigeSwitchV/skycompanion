@@ -8,9 +8,9 @@ Shipped items are struck through in the tables below.
 
 | State | Ideas |
 | --- | --- |
-| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32) |
-| **Left from the top 5** | U1 to U4 + U7 "Ready for 0.28", AC5 Bazaar-to-sack guard, QA1 proof report (QA2 reads Feature Health directly, so QA1 is optional now), G40 pet upgrade timers |
-| **Not started** | U7, U8, AC5, AC6, QA1, M31, S25 to S27, G40, G41, V34 |
+| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32), G40 pet upgrade timer (beta.33, reads Kat, not George) |
+| **Left from the top 5** | U1 to U4 + U7 "Ready for 0.28", AC5 Bazaar-to-sack guard, QA1 proof report (QA2 reads Feature Health directly, so QA1 is optional now) |
+| **Not started** | U7, U8, AC5, AC6, QA1, M31, S25 to S27, G41, V34 |
 
 Same brief as round 8: new features, ways to improve the features we already have, and ways to improve the mod in general (performance, accuracy, visual, usability). The headline is the same as last time, only louder: **SkyBlock 0.28 has been live for 9 days and the mod still isn't ready for it**, and the full patch notes show 0.28 changed more than round 8 knew (Sven Tier V, Slayer Fragments, the Fishing Outpost revamp, pets now drop as COMMON, Bazaar orders straight into sacks).
 
@@ -49,7 +49,7 @@ Same as every round: client-side only. Read what Hypixel already shows you (chat
 | 2 | **AC5 Bazaar-to-sack guard** | Accuracy | S | Stops a Bazaar claim into your sacks from counting as mined, fished or foraged. One wrong claim could put millions of fake coins into a session and your lifetime totals. Unclear gains go to the unresolved bucket (rule 3), never into a rate |
 | 3 | **QA1 Proof report** | Reliability | S | `/skycompanion proof` writes a short, scrubbed file listing which readers matched in real play, how often and when. A thread can then mark features "confirmed in game" from evidence, instead of you testing 51 features by hand |
 | 4 | ~~**M30 Client-side breaking check**~~ **Done 4.0.0-beta.31** | Accuracy | S | Hypixel is testing client-side instant breaks for Hard Stone and ores in the Hollows and mineshafts. Check now that our block counting still sees those blocks, with a test, so it doesn't silently drop to zero the day it goes live |
-| 5 | **G40 Pet upgrade timers** | New feature | S | Pets now drop COMMON and George upgrades them over 1 hour to 7 days. Read George's menu when you open it and show "Scatha to UNCOMMON ready 18:05" on the Calendar and as a notice, the same way the Forge timers work |
+| 5 | ~~**G40 Pet upgrade timers**~~ **Done 4.0.0-beta.33** (correction: Kat upgrades pets, not George) | New feature | S | Pets now drop COMMON and George upgrades them over 1 hour to 7 days. Read George's menu when you open it and show "Scatha to UNCOMMON ready 18:05" on the Calendar and as a notice, the same way the Forge timers work |
 
 **Quick wins** (S, no capture needed): U1, U3, U7a (sea creature lines), AC5 (guard part), QA1, ~~V33~~.
 
@@ -59,7 +59,7 @@ Same as every round: client-side only. Read what Hypixel already shows you (chat
 - **AC5 needs one capture to be exact.** Until I see a Bazaar-to-sack message, the guard can only use timing: sack gains that arrive while, or a few seconds after, a Bazaar menu was open go to "unresolved" instead of the rate. That may hide a real pickup now and then. Better to be slightly under than to count a purchase.
 - **QA1 is not a replacement for you playing.** A reader matching proves the text still matches; it doesn't prove the number on screen is right. It would move features from "never checked" to "reader seen in game", and leave "confirmed by Tige" for you.
 - **M30 can't be fully tested until it's live.** What we can do now is write the test for the block update path the client uses for predicted breaks, and add a Feature Health line that warns when you swing at blocks in a mineshaft but no blocks are counted.
-- **G40 only reads George.** It never opens George's menu or claims a pet for you, and it doesn't advise which pet to upgrade.
+- **G40 only reads Kat** (corrected 2026-12-20: Kat the Pet Sitter upgrades pets; George only buys them). It never opens Kat's menu or claims a pet for you, and it doesn't advise which pet to upgrade.
 
 ## U: SkyBlock 0.28, part 2
 
@@ -104,7 +104,7 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 
 | ID | Idea | What it does | Size | Rule note |
 | --- | --- | --- | --- | --- |
-| G40 | Pet upgrade timers (top pick) | Read George's upgrade menu when you open it: pet, target rarity, ready time. Calendar entry and a notice when it's ready. Also show the upgrade cost in items next to the pet's value on the pet page | S | Never opens George or claims for you |
+| ~~G40~~ | ~~Pet upgrade timers (top pick)~~ Done in 4.0.0-beta.33 (decisions PU1 to PU7; reads Kat, who upgrades pets, not George) | Read George's upgrade menu when you open it: pet, target rarity, ready time. Calendar entry and a notice when it's ready. Also show the upgrade cost in items next to the pet's value on the pet page | S | Never opens George or claims for you |
 | G41 | Scatha pet odds since 0.28 | The Scatha pet is now a flat 0.75% COMMON drop. On the rare drop log, show Scathas killed since your last pet against your own average, like the trophy luck report. No wiki odds as the main number (luck rule) | S | Compares with your own average only |
 
 ## PF, V, MV: Whole mod

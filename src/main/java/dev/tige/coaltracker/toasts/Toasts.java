@@ -60,6 +60,7 @@ public final class Toasts {
 			case SAVES -> Items.PAPER;
 			case WISP -> Items.SOUL_LANTERN;
 			case BREAKS -> Items.STONE_PICKAXE;
+			case PET_UPGRADE -> Items.LEAD;
 		}));
 	}
 

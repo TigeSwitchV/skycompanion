@@ -77,6 +77,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		dev.tige.coaltracker.progression.Progression.init(dataDir);
 		dev.tige.coaltracker.dailies.Dailies.init(dataDir);
 		dev.tige.coaltracker.pets.Pets.init(dataDir);
+		dev.tige.coaltracker.pets.PetUpgrades.init(dataDir);
 		dev.tige.coaltracker.drops.RareDrops.init(dataDir);
 		dev.tige.coaltracker.gui.NewDots.init(dataDir);
 		dev.tige.coaltracker.gui.PageMemory.init(dataDir);
@@ -294,6 +295,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 				Health.guard("chat.pet", line, () -> dev.tige.coaltracker.gear.Gear.onChat(line));
 				Health.guard("chat.loadout", line, () -> dev.tige.coaltracker.loadout.Loadouts.onChat(line));
 				Health.guard("chat.petlevel", line, () -> dev.tige.coaltracker.pets.Pets.onChat(line));
+				Health.guard("chat.kat", line, () -> dev.tige.coaltracker.pets.PetUpgrades.onChat(line));
 				if (line.startsWith("[Sacks]")) Health.guard("chat.sacks", line, () -> sackHealth(trimmed, hovers));
 				boolean caught = Health.guard("chat.fish.creature", line, () -> Mod.FISHING.onChat(line, nowF), false);
 				// Foraging (3.14.0): tree gifts and the bonus drop / creature line after them.

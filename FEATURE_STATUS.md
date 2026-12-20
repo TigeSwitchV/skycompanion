@@ -1124,3 +1124,12 @@ Status: built, compiles, unit tests pass (`CheckListTest`, 10 tests; 851 in all)
 - Me & Settings > Check list: 121 features not yet confirmed in game, each with one line on how to check it and whether the text it reads has shown up on this PC ("seen in game"). Works / Broken (with What's wrong) / Skip and Undo. Feature Health has a "Check list: N to check" button.
 - Answers are kept in `config/coaltracker/checks.json` and in the Feature Health report file. A thread reads that file to mark features "Verified in game" here.
 - In-game check: open the Check list, press Works on one line and Broken on another (pick a reason), restart the game: both answers are still there and in Feature Health > Write report file.
+
+## Pet upgrade timer, G40 (mod 4.0.0-beta.33, 2026-12-20)
+
+Status: built, compiles, unit tests pass (`KatTest`, 12 tests; `ResetsTest` +1). Decisions PU1 to PU7. Kat's chat lines and menu are from the wiki and unconfirmed; no capture has Kat in it yet. Not yet seen in game.
+- Pets page: "Pet upgrade at Kat" block (pet and target rarity, ready in, ready at) and the next rarity's cost for the pet you have out (items at Bazaar buy price, coins after the level discount, wait).
+- Calendar Resets block and Home Resets card: a "Pet upgrade ready" row while the time is ahead.
+- Notice: "Pet upgrade ready" toast once when the time comes (Settings > Notices).
+- In-game check: with `/skycompanion debug` running, give Kat a pet (or talk to her while she has one), then open her menu once. The Pets page shows the pet and its ready time; send the capture so the wording can be confirmed.
+

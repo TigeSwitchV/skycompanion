@@ -503,6 +503,7 @@ public final class Pages {
 			dev.tige.coaltracker.itemlist.ItemList.refresh(false);
 			if (!dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS.fresh(now)) dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS.refresh(ok -> {});
 		}
+		if (page == Page.PETS) dev.tige.coaltracker.itemlist.ItemList.refresh(false); // Kat's costs (G40)
 		if (page == Page.AFFORD) {
 			dev.tige.coaltracker.itemlist.ItemList.refresh(false);
 			if (!dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS.fresh(System.currentTimeMillis())) dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS.refresh(ok -> {});

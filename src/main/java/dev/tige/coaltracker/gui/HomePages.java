@@ -240,9 +240,9 @@ public final class HomePages {
 					yield simple(c, top.label(), Theme.ACCENT, TextUtil.fmt(top.todayPerHour()) + "/h at today's prices");
 				}
 				case RESETS -> {
-					var list = dev.tige.coaltracker.calendar.Resets.upcoming(now, dev.tige.coaltracker.buffs.Buffs.BOOK.cookieLeft(now));
+					var list = LivePages.upcomingResets(now);
 					var first = list.get(0);
-					String sub = first.kind().label;
+					String sub = first.kind() == dev.tige.coaltracker.calendar.Resets.Kind.PET ? first.note() + " at Kat" : first.kind().label;
 					if (list.size() > 1) sub += " · then " + list.get(1).kind().label + " in " + dev.tige.coaltracker.calendar.EventCalendar.shortTime(list.get(1).at() - now);
 					long left = first.at() - now;
 					yield simple(c, dev.tige.coaltracker.calendar.EventCalendar.shortTime(left), left <= 3_600_000L ? Theme.WARN : Theme.TEXT, sub);
