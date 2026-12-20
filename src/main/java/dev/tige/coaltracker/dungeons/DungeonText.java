@@ -146,7 +146,7 @@ public final class DungeonText {
 
 	/**
 	 * The Feature Health reader a read line counts for, or null when it says nothing about dungeons
-	 * (QA1, 4.0.0-beta.33): death lines and "You don't have enough coins" show up all over SkyBlock, so they
+	 * (QA1, 4.0.0-beta.34): death lines and "You don't have enough coins" show up all over SkyBlock, so they
 	 * count only during a run ({@code inRun}) or while a chest buy is waiting ({@code buyPending}).
 	 */
 	public static String readerId(Line l, boolean inRun, boolean buyPending) {

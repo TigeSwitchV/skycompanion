@@ -1126,7 +1126,7 @@ Status: built, compiles, unit tests pass (`CheckListTest`, 10 tests; 851 in all)
 - Answers are kept in `config/coaltracker/checks.json` and in the Feature Health report file. A thread reads that file to mark features "Verified in game" here.
 - In-game check: open the Check list, press Works on one line and Broken on another (pick a reason), restart the game: both answers are still there and in Feature Health > Write report file.
 
-## Reader evidence from play, QA1 (2026-12-20, fixes in mod 4.0.0-beta.33)
+## Reader evidence from play, QA1 (2026-12-20, fixes in mod 4.0.0-beta.34)
 
 Status: sweep done from Tige's real play; reader fixes built, compile, unit tests pass (`DungeonTest` +1, `HealthTest` tightened). Decisions QA1-1 to QA1-5. Scope: Tige's pick on 2026-12-20 (see `TECHNICAL_DECISIONS.md`).
 
@@ -1222,8 +1222,8 @@ How to refresh it (QA1-4): read `feature-health.json` from Tige's approved `conf
 - **Nothing in the file shows this played since Nov 30**: fishing (`chat.fish.creature`, `chat.fish.treasure`, `chat.fish.trophy`) and dungeons (`chat.dungeon.start`, `chat.dungeon.score`, `chat.dungeon.xp`, `chat.dungeon.defeated`, `sidebar.dungeon.floor`, `sidebar.dungeon.time`, `tab.dungeon.secrets`, `menu.dungeon.chest`, `menu.dungeon.croesus`).
 - **Need a step that may not have happened**: `menu.effects` (open /effects), `menu.loadout` (open /loadout; its wording is still unconfirmed), `menu.slayer.rng` (open a slayer's RNG Meter), `tab.slayer` (Slayer tab widget on), `chat.filet.end` (let Filet O' Fortune run out), `chat.stash` (pick up from the stash), `world.nametag` (only runs with hitbox outlines set to special mobs).
 - **Worth a look, because Tige mined on all 14 days**: `bar.fuel` (drill fuel on the action bar: never matched and never saw a fuel line it could not read, so either no drill was held or Hypixel changed the text), `tab.stats` (needs the Stats tab widget; Break Ticks and Gem value per block use it). The "a reader broke" alert cannot catch these, because it only watches readers that matched at least once.
-- **Fixed in 4.0.0-beta.33**: `tab.progression` read the Pet and Powders tab lines fine (`tab.pet` and `tab.powder`, which read the same lines, matched over 100,000 times) but never called `Health.hit`, so the Progression guide could never show as seen. `HealthTest` now fails on any catalog reader that never reports a match.
+- **Fixed in 4.0.0-beta.34**: `tab.progression` read the Pet and Powders tab lines fine (`tab.pet` and `tab.powder`, which read the same lines, matched over 100,000 times) but never called `Health.hit`, so the Progression guide could never show as seen. `HealthTest` now fails on any catalog reader that never reports a match.
 
-### Evidence that was wrong (fixed in 4.0.0-beta.33)
+### Evidence that was wrong (fixed in 4.0.0-beta.34)
 
-`chat.dungeon.death` (1,011 matches) and `menu.dungeon.buy` (3 matches) matched with no dungeon run in the file: any "☠ You were killed by ..." line and any "You don't have enough coins" line counted, wherever it showed up. The dungeon log itself was not affected (deaths only count during a run, and the coins line only cancels a pending chest buy). From 4.0.0-beta.33 they count for Feature Health only during a run or while a chest buy is waiting (`DungeonText.readerId`). The old matches stay in Tige's file until Feature Health's Clear button is used, so `dungeons.chests` above is not real evidence yet.
+`chat.dungeon.death` (1,011 matches) and `menu.dungeon.buy` (3 matches) matched with no dungeon run in the file: any "☠ You were killed by ..." line and any "You don't have enough coins" line counted, wherever it showed up. The dungeon log itself was not affected (deaths only count during a run, and the coins line only cancels a pending chest buy). From 4.0.0-beta.34 they count for Feature Health only during a run or while a chest buy is waiting (`DungeonText.readerId`). The old matches stay in Tige's file until Feature Health's Clear button is used, so `dungeons.chests` above is not real evidence yet.

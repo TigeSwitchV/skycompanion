@@ -124,8 +124,8 @@ class HealthTest {
 			}
 		}
 		assertEquals(List.of(), missing);
-		// QA1 (4.0.0-beta.33): a reader that only runs inside Health.guard but never calls Health.hit can never
-		// show as seen (tab.progression did that until 4.0.0-beta.33), so guard, odd and error do not count.
+		// QA1 (4.0.0-beta.34): a reader that only runs inside Health.guard but never calls Health.hit can never
+		// show as seen (tab.progression did that until 4.0.0-beta.34), so guard, odd and error do not count.
 		List<String> unused = new ArrayList<>();
 		for (Readers.Reader r : Readers.ALL) if (!used.contains(r.id())) unused.add(r.id());
 		assertEquals(List.of(), unused, "catalog entries that never report a match with Health.hit");
