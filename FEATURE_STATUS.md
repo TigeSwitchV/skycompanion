@@ -7,6 +7,7 @@ Status words:
 - **Planned**: not started.
 - **Implemented**: code written and compiles.
 - **Unit tested**: automated tests pass.
+- **Reader seen in game**: every piece of Hypixel text the feature reads matched in Tige's real play after the feature last changed (from `feature-health.json`; see "Reader evidence from play, QA1" at the end). It shows the text still reads, not that the numbers are right, so it is not complete.
 - **Verified in game**: Tige confirmed it on Hypixel. Only this counts as complete.
 - **Partial** or **Blocked**: with a note saying why.
 
@@ -1124,6 +1125,108 @@ Status: built, compiles, unit tests pass (`CheckListTest`, 10 tests; 851 in all)
 - Me & Settings > Check list: 121 features not yet confirmed in game, each with one line on how to check it and whether the text it reads has shown up on this PC ("seen in game"). Works / Broken (with What's wrong) / Skip and Undo. Feature Health has a "Check list: N to check" button.
 - Answers are kept in `config/coaltracker/checks.json` and in the Feature Health report file. A thread reads that file to mark features "Verified in game" here.
 - In-game check: open the Check list, press Works on one line and Broken on another (pick a reason), restart the game: both answers are still there and in Feature Health > Write report file.
+
+## Reader evidence from play, QA1 (2026-12-20, fixes in mod 4.0.0-beta.34)
+
+Status: sweep done from Tige's real play; reader fixes built, compile, unit tests pass (`DungeonTest` +1, `HealthTest` tightened). Decisions QA1-1 to QA1-5. Scope: Tige's pick on 2026-12-20 (see `TECHNICAL_DECISIONS.md`).
+
+Source: `config/coaltracker/feature-health.json` on LOLZ (Prism instance 26.2), read 2026-12-20 with mod 4.0.0-beta.32 installed. The file was never cleared and starts on Nov 30, so it covers Nov 30 to Dec 20. 74 of the 96 readers in `health/Readers` matched real Hypixel text in that time; none ever threw an error. Active days are kept only since Dec 7 (3.106.0): mining on all 14 days since, Diana on 1, no fishing, foraging, slayer or dungeon day. kolee-laptop's file was not read.
+
+Rule (QA1-2): a feature from `health/Checks` gets **Reader seen in game** when every reader its line lists matched after its `since` version reached `main`. 71 of the 121 check lines name readers; the other 50 (dashboard, look, HUD, saves, settings) read no Hypixel text, so play alone can never show them and they need the Check list. Nothing here is "Verified in game": that is Tige's answer only.
+
+How to refresh it (QA1-4): read `feature-health.json` from Tige's approved `config\coaltracker` folder (only `count`, `first`, `last` and `days` per reader; never copy its `lastErrorLine` / `lastOddLine` samples anywhere, they are raw chat and menu text), compare each reader's `last` with the date its line's `since` version reached `main` (`git log --first-parent main -- gradle.properties`), and replace the two tables below. Never commit the file itself: the repo is public.
+
+### Reader seen in game (52 features)
+
+| Skill | Feature (check id) | Since | Readers |
+| --- | --- | --- | --- |
+| General | New-data dots (`dash.dots`) | 4.0.0-beta.10 | `chat.drop` 2,165x, last Dec 12 |
+| General | Account page (`account.page`) | 4.0.0-beta.17 | `tab.sblevel` 10,150x, last Dec 20; `menu.sbmenu` 1,633x, last Dec 20 |
+| General | Web hosts on Feature Health (`health.hosts`) | 4.0.0-beta.9 | `web.bazaar` 15,311x, last Dec 20 |
+| General | Per-profile totals (`profile.switch`) | 2.21.0 | `chat.profile` 651x, last Dec 20 |
+| General | Collection goals (`goals.collection`) | 3.16.0 | `menu.collection` 138x, last Dec 20 |
+| General | Every collection at once (`goals.overview`) | 3.16.0 | `menu.collection.overview` 451x, last Dec 20 |
+| General | Skill goals (`goals.skills`) | 3.29.0 | `menu.skills` 365x, last Dec 18 |
+| General | Item list and recipes (`items.list`) | 3.21.0 | `web.itemrepo` 11x, last Dec 20 |
+| General | Hours to Afford (`items.afford`) | 3.41.0 | `sidebar.purse` 126,728x, last Dec 20 |
+| General | Price alerts for any item (`items.alerts`) | 3.52.0 | `web.bazaar` 15,311x, last Dec 20 |
+| General | Craft Profit (`items.craft`) | 3.31.0 | `web.bazaar` 15,311x, last Dec 20 |
+| General | Storage memory (`items.storage`) | 3.20.0 | `menu.storage` 3,693x, last Dec 20 |
+| General | Storage preview in /storage (`items.storagegrid`) | 3.113.0 | `menu.storage` 3,693x, last Dec 20 |
+| General | Sack value (`items.sacks`) | 3.3.0 | `menu.sacks` 261x, last Dec 19 |
+| General | Minions (`items.minions`) | 3.28.1 | `menu.minions` 97x, last Dec 7 |
+| General | Accessory Power plan (`items.accessories`) | 4.0.0-beta.14 | `menu.accessories` 510x, last Dec 18; `web.auctions` 42x, last Dec 20 |
+| General | Dailies (`now.dailies`) | 3.39.0 | `menu.commissions` 47x, last Dec 12; `tab.forge` 148,019x, last Dec 20 |
+| General | Event calendar and reminders (`now.calendar`) | 3.10.0 | `tab.mayor` 14,910x, last Dec 17 |
+| General | Jacob's contest crops (`now.jacob`) | 3.10.0 | `menu.calendar` 120x, last Dec 19 |
+| General | Mayor perks card (`now.mayor`) | 3.42.0 | `web.election` 146x, last Dec 20 |
+| General | Booster Cookie warning (`buffs.cookie`) | 3.11.0 | `footer.cookie` 62,291x, last Dec 20 |
+| General | God Potion notice (`buffs.god`) | 3.11.0 | `footer.god` 62,861x, last Dec 20 |
+| General | Pet XP tracker (`pets.tracker`) | 3.38.0 | `tab.petxp` 1,623x, last Dec 11 |
+| General | Pet level-up log (`pets.levelup`) | 3.38.0 | `chat.petlevel` 139x, last Dec 19 |
+| General | Wrong gear warning (`gear.wrong`) | 3.17.0 | `tab.pet` 167,411x, last Dec 20; `menu.equipment` 60x, last Dec 11 |
+| General | Loadout awareness (`gear.loadout`) | 3.84.0 | `chat.loadout` 25x, last Dec 12 |
+| Mining | Tracking on every mining island (`mining.islands`) | 3.48.0 | `sidebar.area` 344,696x, last Dec 20; `chat.sacks` 11,677x, last Dec 20 |
+| Mining | Gemstones from sacks (`mining.gems`) | 3.48.0 | `chat.sacks` 11,677x, last Dec 20 |
+| Mining | Other drops valued (`mining.other`) | 3.48.0 | `chat.sacks` 11,677x, last Dec 20 |
+| Mining | Compactor in sacks (`mining.compact`) | 2.14.0 | `chat.sacks` 11,677x, last Dec 20 |
+| Mining | Efficiency and blocks mined (`mining.efficiency`) | 2.16.0 | `world.blocks` 9,091,494x, last Dec 20 |
+| Mining | Client-side breaking check (`mining.breakcheck`) | 4.0.0-beta.31 | `world.blocks` 9,091,494x, last Dec 20 |
+| Mining | Ability cooldown (`mining.cooldown`) | 2.22.0 | `chat.ability.used` 2,111x, last Dec 20; `chat.ability.ready` 2,047x, last Dec 20 |
+| Mining | Ability usage (`mining.ability`) | 2.18.0 | `chat.ability.used` 2,111x, last Dec 20 |
+| Mining | HotM perks in Break Ticks (`mining.hotm`) | 3.2.0 | `menu.hotm` 812x, last Dec 12 |
+| Mining | Coleweight (`mining.coleweight`) | 2.15.0 | `web.coleweight` 12x, last Dec 12; `tab.powder` 109,224x, last Dec 20 |
+| Mining | Mining Fiesta analyzer (`mining.fiesta`) | 2.10.0 | `tab.mayor` 14,910x, last Dec 17 |
+| Mining | Sky Mall log (`mining.skymall`) | 3.6.0 | `menu.skymall` 225x, last Dec 12; `chat.skymall.day` 726x, last Dec 20 |
+| Mining | Mining event log (`mining.events`) | 3.6.0 | `chat.events` 783x, last Dec 20; `sidebar.nearby` 9,984x, last Dec 20 |
+| Mining | Treasure chest loot (`mining.chests`) | 3.5.0 | `chat.chest` 42,208x, last Dec 20 |
+| Mining | Compact procs (`mining.compactprocs`) | 3.0.0 | `chat.compact` 49,733x, last Dec 20 |
+| Mining | Forge Ledger (`mining.forge`) | 3.25.0 | `tab.forge` 148,019x, last Dec 20; `menu.quickforge` 57x, last Dec 12 |
+| Mining | Upgrade calculator (`mining.upgrades`) | 2.19.0 | `web.auctions` 42x, last Dec 20 |
+| Mining | Will-o'-wisp range sphere (`mining.wisp`) | 4.0.0-beta.22 | `world.wisp` 1,698x, last Dec 20 |
+| Foraging | Foraging tracker (`foraging.tracker`) | 3.14.0 | `chat.forage.gift` 18x, last Dec 8; `world.blocks` 9,091,494x, last Dec 20 |
+| Foraging | Tree bonus drops (`foraging.bonus`) | 3.14.0 | `chat.forage.extra` 11x, last Dec 8 |
+| Slayer | Slayer tracker (`slayer.tracker`) | 3.36.0 | `chat.slayer.start` 3x, last Dec 6; `chat.slayer.slain` 2x, last Dec 6; `sidebar.slayer` 38,978x, last Dec 6 |
+| Slayer | Slayer XP to next level (`slayer.level`) | 3.36.0 | `chat.slayer.level` 2x, last Dec 6 |
+| Diana | Diana tracker (`diana.tracker`) | 3.66.0 | `chat.diana.burrow` 9,905x, last Dec 12 |
+| Diana | Burrow coins and treasure (`diana.treasure`) | 3.50.0 | `chat.diana.treasure` 2,354x, last Dec 12 |
+| Diana | Mobs since Inquisitor (`diana.mobs`) | 3.50.0 | `chat.diana.mob` 6,744x, last Dec 12 |
+| Diana | Diana shards (`diana.shards`) | 3.70.0 | `chat.diana.shard` 108x, last Dec 12 |
+
+### Not yet (19 features)
+
+| Skill | Feature (check id) | Since | Where it stands | Readers |
+| --- | --- | --- | --- | --- |
+| General | Minions renamed in 0.28 (`items.newminions`) | 4.0.0-beta.24 | Matched, but only before the feature last changed | `menu.minions` 97x, last Dec 7 |
+| General | Golden hoppers (`items.hoppers`) | 4.0.0-beta.24 | Matched, but only before the feature last changed | `menu.minions` 97x, last Dec 7 |
+| General | Rare drop log (`drops.log`) | 4.0.0-beta.15 | Matched, but only before the feature last changed | `chat.drop` 2,165x, last Dec 12 |
+| Slayer | Slayer drops in profit (`slayer.drops`) | 4.0.0-beta.15 | Matched, but only before the feature last changed | `chat.slayer.drop` 6x, last Dec 6 |
+| Diana | Diana drops in profit (`diana.drops`) | 4.0.0-beta.15 | Matched, but only before the feature last changed | `chat.diana.drop` 482x, last Dec 12 |
+| Mining | Break Ticks from your stats (`mining.breakticks`) | 3.2.0 | Some readers never matched | `tab.stats` never; `item.flowstate` 205,071x, last Dec 20 |
+| Mining | Progression guide (`mining.progression`) | 3.58.0 | Some readers never matched | `menu.progression` 188x, last Dec 12; `tab.progression` never |
+| Mining | Filet O' Fortune warning (`mining.filet`) | 3.11.0 | Some readers never matched | `footer.filet` 98,239x, last Dec 20; `menu.effects` never |
+| Fishing | Trophy Fish page (`fishing.trophy`) | 3.8.0 | Some readers never matched | `menu.trophy` 11x, last Dec 2; `chat.fish.trophy` never |
+| Slayer | RNG meter (`slayer.rng`) | 3.36.0 | Some readers never matched | `menu.slayer.rng` never; `chat.slayer.rng` 1x, last Dec 2 |
+| Dungeons | Dungeon chests (`dungeons.chests`) | 3.37.0 | Some readers never matched | `menu.dungeon.chest` never; `menu.dungeon.buy` 3x, last Dec 5 |
+| General | Hitboxes on special mobs only (`world.special`) | 3.114.0 | No reader matched | `world.nametag` never |
+| Mining | Low drill fuel notice (`mining.fuel`) | 2.22.0 | No reader matched | `bar.fuel` never |
+| Mining | Gem value per block (`mining.gemvalue`) | 4.0.0-beta.8 | No reader matched | `tab.stats` never |
+| Fishing | Fishing tracker (`fishing.tracker`) | 2.23.0 | No reader matched | `chat.fish.creature` never |
+| Fishing | Fishing treasure (`fishing.treasure`) | 2.23.0 | No reader matched | `chat.fish.treasure` never |
+| Fishing | Fishing luck (`fishing.luck`) | 3.8.0 | No reader matched | `chat.fish.creature` never |
+| Dungeons | Dungeon run log (`dungeons.runs`) | 3.37.0 | No reader matched | `chat.dungeon.start` never; `chat.dungeon.score` never; `sidebar.dungeon.floor` never |
+| Dungeons | Croesus claims (`dungeons.croesus`) | 3.37.0 | No reader matched | `menu.dungeon.croesus` never |
+
+### Readers that never matched (22)
+
+- **Nothing in the file shows this played since Nov 30**: fishing (`chat.fish.creature`, `chat.fish.treasure`, `chat.fish.trophy`) and dungeons (`chat.dungeon.start`, `chat.dungeon.score`, `chat.dungeon.xp`, `chat.dungeon.defeated`, `sidebar.dungeon.floor`, `sidebar.dungeon.time`, `tab.dungeon.secrets`, `menu.dungeon.chest`, `menu.dungeon.croesus`).
+- **Need a step that may not have happened**: `menu.effects` (open /effects), `menu.loadout` (open /loadout; its wording is still unconfirmed), `menu.slayer.rng` (open a slayer's RNG Meter), `tab.slayer` (Slayer tab widget on), `chat.filet.end` (let Filet O' Fortune run out), `chat.stash` (pick up from the stash), `world.nametag` (only runs with hitbox outlines set to special mobs).
+- **Worth a look, because Tige mined on all 14 days**: `bar.fuel` (drill fuel on the action bar: never matched and never saw a fuel line it could not read, so either no drill was held or Hypixel changed the text), `tab.stats` (needs the Stats tab widget; Break Ticks and Gem value per block use it). The "a reader broke" alert cannot catch these, because it only watches readers that matched at least once.
+- **Fixed in 4.0.0-beta.34**: `tab.progression` read the Pet and Powders tab lines fine (`tab.pet` and `tab.powder`, which read the same lines, matched over 100,000 times) but never called `Health.hit`, so the Progression guide could never show as seen. `HealthTest` now fails on any catalog reader that never reports a match.
+
+### Evidence that was wrong (fixed in 4.0.0-beta.34)
+
+`chat.dungeon.death` (1,011 matches) and `menu.dungeon.buy` (3 matches) matched with no dungeon run in the file: any "☠ You were killed by ..." line and any "You don't have enough coins" line counted, wherever it showed up. The dungeon log itself was not affected (deaths only count during a run, and the coins line only cancels a pending chest buy). From 4.0.0-beta.34 they count for Feature Health only during a run or while a chest buy is waiting (`DungeonText.readerId`). The old matches stay in Tige's file until Feature Health's Clear button is used, so `dungeons.chests` above is not real evidence yet.
 
 ## Pet upgrade timer, G40 (mod 4.0.0-beta.35, 2026-12-20)
 

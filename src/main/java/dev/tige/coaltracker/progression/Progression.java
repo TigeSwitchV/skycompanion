@@ -197,6 +197,8 @@ public final class Progression {
 				o.activePetLevel = lvl;
 			}
 		}
+		// QA1 (4.0.0-beta.34): this reader never reported a match, so the Check list could never show it as seen.
+		if (!pw.isEmpty() || pet != null) dev.tige.coaltracker.health.Health.hit("tab.progression");
 	}
 
 	public static void tick(Minecraft mc, boolean onSkyblock) {
