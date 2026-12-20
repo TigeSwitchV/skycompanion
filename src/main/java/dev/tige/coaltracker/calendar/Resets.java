@@ -14,8 +14,6 @@ import java.util.List;
  * </ul>
  * The free Rift infusion (every 4 h, up to 3 stored) and Experimentation Table charges (each back 24 h
  * after use) run on the player's own timers, so they are not listed until a capture shows their text.
- * <p>Since 4.0.0-beta.35 (idea G40) the pet with Kat is listed too, while its ready time is ahead and known
- * (Kat names it in chat), with the pet's name in place of the kind's note.
  */
 public final class Resets {
 	private Resets() {}
@@ -23,9 +21,7 @@ public final class Resets {
 	public enum Kind {
 		DAILY("Daily reset", "Commissions bonus, dailies, Daily Grind"),
 		COOKIE("Booster Cookie ends", "Bits and the cookie buffs stop"),
-		ELECTION("Election over", "New mayor and minister"),
-		/** The pet with Kat is ready (G40). Its row names the pet instead of this note. */
-		PET("Pet upgrade ready", "Pick it up at Kat");
+		ELECTION("Election over", "New mayor and minister");
 
 		public final String label, note;
 
@@ -35,16 +31,7 @@ public final class Resets {
 		}
 	}
 
-	/** One reset. {@code detail} replaces the kind's note when set (the pet with Kat). */
-	public record Reset(Kind kind, long at, String detail) {
-		public Reset(Kind kind, long at) {
-			this(kind, at, null);
-		}
-
-		public String note() {
-			return detail == null || detail.isEmpty() ? kind.note : detail;
-		}
-	}
+	public record Reset(Kind kind, long at) {}
 
 	/** Midnight US Eastern after {@code now} (the dailies' own reset). */
 	public static long nextDaily(long now) {
@@ -69,18 +56,7 @@ public final class Resets {
 	 * @param cookieLeft Booster Cookie time left in ms, or a negative number when not known or not active
 	 */
 	public static List<Reset> upcoming(long now, long cookieLeft) {
-		return upcoming(now, cookieLeft, -1, null);
-	}
-
-	/**
-	 * Every known reset after {@code now}, soonest first, with the pet upgrade.
-	 *
-	 * @param petReadyAt when the pet with Kat is ready, or a negative number when no pet is with her or the time is not known
-	 * @param petDetail  what to show for it ("Scatha to Uncommon")
-	 */
-	public static List<Reset> upcoming(long now, long cookieLeft, long petReadyAt, String petDetail) {
 		List<Reset> out = new ArrayList<>();
-		if (petReadyAt > now) out.add(new Reset(Kind.PET, petReadyAt, petDetail));
 		out.add(new Reset(Kind.DAILY, nextDaily(now)));
 		if (cookieLeft > 0) out.add(new Reset(Kind.COOKIE, now + cookieLeft));
 		long e = nextElection(now);

@@ -391,16 +391,11 @@ public final class Preview {
 			dev.tige.coaltracker.core.Mod.cfg.eventLeads.put("JACOB", 10);
 			dev.tige.coaltracker.core.Mod.cfg.eventLeads.put("CULT", 2);
 		}
-		if (page == Pages.Page.PETS || page == Pages.Page.CALENDAR) { // G40: an example pet with Kat and a pet out (made up, memory only)
+		if (page == Pages.Page.PETS) { // G40: an example pet with Kat (made up, memory only)
 			long now = System.currentTimeMillis();
 			String p = dev.tige.coaltracker.pets.PetUpgrades.profile();
 			dev.tige.coaltracker.pets.PetUpgrades.BOOK.onLine(p, dev.tige.coaltracker.pets.KatText.parse("[NPC] Kat: I'll get your Bal upgraded to EPIC in no time!"), now - 600_000L);
 			dev.tige.coaltracker.pets.PetUpgrades.BOOK.onLine(p, dev.tige.coaltracker.pets.KatText.parse("[NPC] Kat: You can pick it up in 3h 12m 40s."), now - 120_000L);
-			long need = dev.tige.coaltracker.pets.PetLevels.need(dev.tige.coaltracker.pets.PetLevels.Rarity.RARE, "Scatha", 54);
-			dev.tige.coaltracker.pets.Pets.TRACKER.onTab(now, dev.tige.coaltracker.pets.PetText.fromTab(java.util.List.of("[Lvl 54] Scatha",
-					String.format(java.util.Locale.ROOT, "%,d/%,d XP (50.0%%)", need / 2, need))), null, dev.tige.coaltracker.pets.Pets.profile());
-			dev.tige.coaltracker.itemlist.ItemList.refresh(false);
-			dev.tige.coaltracker.core.Mod.PRICES.bazaar.tick(10); // live public Bazaar prices
 		}
 		if (page == Pages.Page.WHAT_TO_FORGE || page == Pages.Page.FORGE_LEDGER || page == Pages.Page.CRAFT_PROFIT) dev.tige.coaltracker.core.Mod.PRICES.bazaar.tick(10); // live public Bazaar prices
 		if (page == Pages.Page.FORGE_LEDGER) { // example forges (made-up prices, held in memory only)

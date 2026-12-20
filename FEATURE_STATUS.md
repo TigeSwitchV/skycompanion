@@ -1127,9 +1127,7 @@ Status: built, compiles, unit tests pass (`CheckListTest`, 10 tests; 851 in all)
 
 ## Pet upgrade timer, G40 (mod 4.0.0-beta.35, 2026-12-20)
 
-Status: built, compiles, unit tests pass (`KatTest`, 12 tests; `ResetsTest` +1). Decisions PU1 to PU7. Kat's chat lines and menu are from the wiki and unconfirmed; no capture has Kat in it yet. Not yet seen in game.
-- Pets page: "Pet upgrade at Kat" block (pet and target rarity, ready in, ready at) and the next rarity's cost for the pet you have out (items at Bazaar buy price, coins after the level discount, wait).
-- Calendar Resets block and Home Resets card: a "Pet upgrade ready" row while the time is ahead.
+Status: built, compiles, unit tests pass (`KatTest`, 10 tests). Decisions PU1 to PU7. Scope answered by Tige 2026-12-20 (Pets page only, notice as proposed, no cost part). Kat's chat lines and menu are from the wiki and unconfirmed; no capture has Kat in it yet. Not yet seen in game.
+- Pets page: "Pet upgrade at Kat" block (pet and target rarity, ready in, ready at, where the time came from).
 - Notice: "Pet upgrade ready" toast once when the time comes (Settings > Notices).
 - In-game check: with `/skycompanion debug` running, give Kat a pet (or talk to her while she has one), then open her menu once. The Pets page shows the pet and its ready time; send the capture so the wording can be confirmed.
-

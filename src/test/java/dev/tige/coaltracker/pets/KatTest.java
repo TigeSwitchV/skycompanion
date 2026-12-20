@@ -2,16 +2,13 @@ package dev.tige.coaltracker.pets;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev.tige.coaltracker.itemlist.ItemRepo;
 import org.junit.jupiter.api.Test;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Pet upgrade timer (G40): Kat's lines from the wiki (unconfirmed), the per-profile book and Kat's costs. */
+/** Pet upgrade timer (G40): Kat's lines from the wiki (unconfirmed) and the per-profile book. */
 class KatTest {
 	static final long H = 3_600_000L, D = 86_400_000L;
 
@@ -198,57 +195,5 @@ class KatTest {
 		KatBook c = new KatBook();
 		c.load(new KatBook().toJson());
 		assertNull(c.care("a"));
-	}
-
-	// ---- KatCost
-
-	static final String SCATHA_1 = """
-			{"itemid":"minecraft:skull","displayname":"§7[Lvl {LVL}] §aScatha","damage":3,
-			 "nbttag":"{ExtraAttributes:{id:\\"SCATHA;1\\",petInfo:\\"{}\\"}}",
-			 "lore":["§8Mining Pet","§a§lUNCOMMON"],"internalname":"SCATHA;1",
-			 "recipes":[{"type":"katgrade","coins":50000,"time":3600,"input":"SCATHA;0","output":"SCATHA;1","items":["GEMSTONE_MIXTURE:4"]}]}
-			""";
-	static final String MIXTURE = """
-			{"itemid":"minecraft:skull","displayname":"§9Gemstone Mixture","damage":3,"nbttag":"{}","lore":["§9§lRARE"],"internalname":"GEMSTONE_MIXTURE"}
-			""";
-
-	static ItemRepo repo() {
-		Map<String, String> f = new LinkedHashMap<>();
-		f.put("SCATHA-1", SCATHA_1);
-		f.put("GEMSTONE_MIXTURE", MIXTURE);
-		return ItemRepo.parse(f, "test");
-	}
-
-	@Test
-	void costOfNextRarity() {
-		KatCost.Cost c = KatCost.next(repo(), "Scatha", PetLevels.Rarity.COMMON, 50, id -> id.equals("GEMSTONE_MIXTURE") ? 1_000_000 : Double.NaN);
-		assertNotNull(c);
-		assertEquals(PetLevels.Rarity.UNCOMMON, c.to());
-		assertEquals(50_000, c.baseCoins());
-		assertEquals(42_500, c.coins(), "15% off at level 50");
-		assertEquals(3600, c.seconds());
-		assertEquals(1, c.items().size());
-		assertEquals("Gemstone Mixture", c.items().get(0).name());
-		assertEquals(4_000_000, c.itemsValue(), 0.01);
-		assertTrue(c.complete());
-		assertEquals(4_042_500, c.total(), 0.01);
-
-		KatCost.Cost unpriced = KatCost.next(repo(), "Scatha", PetLevels.Rarity.COMMON, 0, id -> Double.NaN);
-		assertFalse(unpriced.complete());
-		assertEquals(50_000, unpriced.coins());
-		assertEquals(50_000, unpriced.total(), 0.01, "only what has a price");
-
-		assertNull(KatCost.next(repo(), "Scatha", PetLevels.Rarity.UNCOMMON, 50, id -> 1), "no recipe in the repo");
-		assertNull(KatCost.next(repo(), "Scatha", PetLevels.Rarity.MYTHIC, 50, id -> 1), "top rarity");
-		assertNull(KatCost.next(ItemRepo.EMPTY, "Scatha", PetLevels.Rarity.COMMON, 50, id -> 1));
-	}
-
-	@Test
-	void discountAndIds() {
-		assertEquals(0.30, KatCost.discount(100), 1e-9);
-		assertEquals(0.30, KatCost.discount(200), 1e-9, "Golden Dragon stays at 30%");
-		assertEquals(0.0, KatCost.discount(0), 1e-9);
-		assertEquals("GOLDEN_DRAGON", KatCost.petId("Golden Dragon"));
-		assertEquals("FLYING_FISH", KatCost.petId(" Flying Fish "));
 	}
 }

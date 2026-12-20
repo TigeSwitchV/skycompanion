@@ -68,12 +68,6 @@ public final class PetUpgrades {
 		return BOOK.care(profile());
 	}
 
-	/** The ready time for the Calendar's Resets list, or -1 when no pet is with Kat or its time is not known. */
-	public static long readyAt() {
-		KatBook.Care c = care();
-		return c == null ? -1 : c.readyAt;
-	}
-
 	/** Chat on SkyBlock. */
 	public static void onChat(String line) {
 		if (!KatText.isKat(line)) return;

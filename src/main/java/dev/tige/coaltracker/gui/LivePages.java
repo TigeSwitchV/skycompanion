@@ -198,7 +198,7 @@ public final class LivePages {
 		else if (!max && !r.hasXp()) rows.add(new Row.Note("The tab list shows your pet but no XP line. Turn on the XP line of the Pet widget in /tab.", Theme.MUTED));
 		rows.add(new Row.Note("XP/hr is over the last 10 minutes, from the XP line under your pet in the tab list. Times assume you keep that rate.", Theme.MUTED));
 
-		rows.addAll(katRows(now, r, rar));
+		rows.addAll(katRows(now));
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("This session"));
@@ -248,8 +248,8 @@ public final class LivePages {
 		return rows;
 	}
 
-	/** Pet upgrade at Kat (4.0.0-beta.35, idea G40): the pet with her and what the pet you have out would cost. */
-	static List<Row> katRows(long now, dev.tige.coaltracker.pets.PetText.Reading out, dev.tige.coaltracker.pets.PetLevels.Rarity rar) {
+	/** Pet upgrade at Kat (4.0.0-beta.35, idea G40): the pet with her and when it is ready. */
+	static List<Row> katRows(long now) {
 		List<Row> rows = new ArrayList<>();
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Pet upgrade at Kat"));
@@ -286,35 +286,6 @@ public final class LivePages {
 					+ (about && !c.estimate ? " Kat gave the time in whole hours or days, so it may be a little early or late." : "")
 					+ " Talk to Kat again to update it.", Theme.MUTED));
 			else rows.add(new Row.Note("Kat hasn't said when it is ready yet. Talk to her once and the time shows here.", Theme.MUTED));
-		}
-
-		if (out != null) {
-			dev.tige.coaltracker.itemlist.ItemRepo repo = dev.tige.coaltracker.itemlist.ItemList.repo();
-			dev.tige.coaltracker.pets.KatCost.Cost cost = rar == null ? null : dev.tige.coaltracker.pets.KatCost.next(repo, out.name(), rar, out.level(), id -> {
-				dev.tige.coaltracker.economy.BazaarPrices.Quote q = Mod.PRICES.bazaar.quote(id);
-				return q == null ? Double.NaN : q.buy();
-			});
-			if (cost != null) {
-				rows.add(new Row.Gap());
-				rows.add(new Row.Title("Next rarity for " + out.name() + ": " + cost.from().label() + " to " + cost.to().label()));
-				float[] edges = {0.55f, 0.75f, 1f};
-				rows.add(new Row.Table(new String[]{"Cost", "Amount", "Bazaar buy"}, edges, true));
-				for (dev.tige.coaltracker.pets.KatCost.Part p : cost.items())
-					rows.add(new Row.Table(new String[]{p.name(), TextUtil.fmt(p.amount()),
-							p.priced() ? "§6" + TextUtil.fmt(p.each() * p.amount()) : "§7no price"}, edges, false));
-				if (cost.baseCoins() > 0) {
-					String off = cost.coins() < cost.baseCoins() ? " §7(" + Math.round(dev.tige.coaltracker.pets.KatCost.discount(out.level()) * 1000) / 10.0 + "% off at level " + out.level() + ")" : "";
-					rows.add(new Row.Table(new String[]{"Coins" + off, "", "§6" + TextUtil.fmt(cost.coins())}, edges, false));
-				}
-				rows.add(new Row.Table(new String[]{"§fTotal", "", "§6" + TextUtil.fmt(cost.total()) + (cost.complete() ? "" : " §7+ unpriced")}, edges, false));
-				if (cost.seconds() > 0) rows.add(new Row.KeyValue("Wait at Kat", dev.tige.coaltracker.calendar.EventCalendar.shortTime(cost.seconds() * 1000L)
-						+ " §7(less with a Kat Flower, Bouquet or Kiwi Shard)"));
-				rows.add(new Row.Note("From the NEU item list's Kat recipes, priced at today's Bazaar buy price. Kat's own menu has the final word.", Theme.MUTED));
-			} else if (rar != null && repo.size() == 0) {
-				rows.add(new Row.Note("Kat's cost for " + out.name() + " shows once the item list has loaded.", Theme.MUTED));
-			} else if (rar != null) {
-				rows.add(new Row.Note("The item list has no Kat upgrade for " + rar.label() + " " + out.name() + ": it may be its top rarity, or Kat can't upgrade it.", Theme.MUTED));
-			}
 		}
 		rows.add(settingsLink(SystemPages.TAB_NOTICES, "Pet upgrade ready notice"));
 		return rows;
@@ -519,18 +490,11 @@ public final class LivePages {
 		rows.add(new Row.Title("Resets"));
 		float[] edges = {0.45f, 1f};
 		rows.add(new Row.Table(new String[]{"Reset", "What", "When"}, edges, true));
-		for (dev.tige.coaltracker.calendar.Resets.Reset r : upcomingResets(now))
-			rows.add(new Row.Table(new String[]{"§f" + r.kind().label, "§7" + r.note(),
+		for (dev.tige.coaltracker.calendar.Resets.Reset r : dev.tige.coaltracker.calendar.Resets.upcoming(now, dev.tige.coaltracker.buffs.Buffs.BOOK.cookieLeft(now)))
+			rows.add(new Row.Table(new String[]{"§f" + r.kind().label, "§7" + r.kind().note,
 					"§7in " + dev.tige.coaltracker.calendar.EventCalendar.shortTime(r.at() - now) + " §8" + dev.tige.coaltracker.calendar.EventCalendar.localTime(r.at(), now)}, edges, false));
-		rows.add(new Row.Note("The daily reset is midnight US Eastern. The cookie line shows once the tab list gives its time left. The pet upgrade line shows while Kat has a pet and has said when it is ready. The free Rift infusion and Experimentation Table charges run on your own timers, so they are not listed yet.", Theme.MUTED));
+		rows.add(new Row.Note("The daily reset is midnight US Eastern. The cookie line shows once the tab list gives its time left. The free Rift infusion and Experimentation Table charges run on your own timers, so they are not listed yet.", Theme.MUTED));
 		return rows;
-	}
-
-	/** The Resets list with the pet at Kat (G40), for the Calendar block and the Home card. */
-	static List<dev.tige.coaltracker.calendar.Resets.Reset> upcomingResets(long now) {
-		dev.tige.coaltracker.pets.KatBook.Care kat = dev.tige.coaltracker.pets.PetUpgrades.care();
-		return dev.tige.coaltracker.calendar.Resets.upcoming(now, dev.tige.coaltracker.buffs.Buffs.BOOK.cookieLeft(now),
-				kat == null ? -1 : kat.readyAt, kat == null ? null : kat.label() + (kat.estimate || kat.unitMs >= 3_600_000L ? " (about)" : ""));
 	}
 
 	/** Mayor perks block at the top of the Calendar page (3.42.0, idea G29). */

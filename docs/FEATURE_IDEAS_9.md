@@ -104,7 +104,7 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 
 | ID | Idea | What it does | Size | Rule note |
 | --- | --- | --- | --- | --- |
-| ~~G40~~ | ~~Pet upgrade timers (top pick)~~ Done in 4.0.0-beta.35 (decisions PU1 to PU7; reads Kat, who upgrades pets, not George) | Read George's upgrade menu when you open it: pet, target rarity, ready time. Calendar entry and a notice when it's ready. Also show the upgrade cost in items next to the pet's value on the pet page | S | Never opens George or claims for you |
+| ~~G40~~ | ~~Pet upgrade timers (top pick)~~ Done in 4.0.0-beta.35 (decisions PU1 to PU7; reads Kat, who upgrades pets, not George; Pets page only, cost part skipped by Tige) | Read George's upgrade menu when you open it: pet, target rarity, ready time. Calendar entry and a notice when it's ready. Also show the upgrade cost in items next to the pet's value on the pet page | S | Never opens George or claims for you |
 | G41 | Scatha pet odds since 0.28 | The Scatha pet is now a flat 0.75% COMMON drop. On the rare drop log, show Scathas killed since your last pet against your own average, like the trophy luck report. No wiki odds as the main number (luck rule) | S | Compares with your own average only |
 
 ## PF, V, MV: Whole mod
