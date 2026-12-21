@@ -2,7 +2,7 @@
 
 Ninth list of ideas (2026-12-17, SkyCompanion mod 4.0.0-beta.22 on main). Pick by code. No code changed.
 
-## Status on 2026-12-20 (mod 4.0.0-beta.32 on main)
+## Status on 2026-12-21 (mod 4.0.0-beta.36 on main)
 
 Shipped items are struck through in the tables below.
 
@@ -51,7 +51,7 @@ Same as every round: client-side only. Read what Hypixel already shows you (chat
 | 4 | ~~**M30 Client-side breaking check**~~ **Done 4.0.0-beta.31** | Accuracy | S | Hypixel is testing client-side instant breaks for Hard Stone and ores in the Hollows and mineshafts. Check now that our block counting still sees those blocks, with a test, so it doesn't silently drop to zero the day it goes live |
 | 5 | ~~**G40 Pet upgrade timers**~~ **Done 4.0.0-beta.36** (correction: Kat upgrades pets, not George) | New feature | S | Pets now drop COMMON and George upgrades them over 1 hour to 7 days. Read George's menu when you open it and show "Scatha to UNCOMMON ready 18:05" on the Calendar and as a notice, the same way the Forge timers work |
 
-**Quick wins** (S, no capture needed): U1, U3, U7a (sea creature lines), AC5 (guard part), QA1, ~~V33~~.
+**Quick wins** (S, no capture needed): U1, U3, U7a (sea creature lines), ~~AC5~~, ~~QA1~~, ~~V33~~.
 
 ## Challenges before you pick
 
@@ -152,3 +152,4 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 - 2026-12-17: PF6 built as "slow what actually costs" (4.0.0-beta.27): as written it would have saved almost nothing, see `TECHNICAL_DECISIONS.md` PF6-1 to PF6-7.
 - 2026-12-20: status table added; M30, PF6, V33, MV1 struck (U9 and QA2 were struck by their PRs).
 - 2026-12-20: QA1 done as a sweep (no proof command; the evidence was already in feature-health.json) plus 3 reader fixes in 4.0.0-beta.34.
+- 2026-12-21: status header moved to 4.0.0-beta.36; quick wins AC5 and QA1 struck (AC5, QA1, G40 rows were struck by their PRs).
