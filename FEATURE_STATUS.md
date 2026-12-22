@@ -1240,3 +1240,9 @@ Status: built, compiles, unit tests pass (`KatTest`, 10 tests). Decisions PU1 to
 - Pets page: "Pet upgrade at Kat" block (pet and target rarity, ready in, ready at, where the time came from).
 - Notice: "Pet upgrade ready" toast once when the time comes (Settings > Notices).
 - In-game check: with `/skycompanion debug` running, give Kat a pet (or talk to her while she has one), then open her menu once. The Pets page shows the pet and its ready time; send the capture so the wording can be confirmed.
+
+## Hub Fishing Challenge progress, S25 (mod 4.0.0-beta.37, 2026-12-22)
+
+Status: built, compiles, unit tests pass (`HubChallengeTest`, 7 tests), page checked in a preview screenshot. Decisions HF1 to HF6. The menu and chat wording are from the wiki and unconfirmed; the wiki does not show what a caught or claimed creature says. Not yet seen in game.
+- Fishing Luck page: "Hub Fishing Challenge" block (caught of 6, rewards to claim, next reward, each creature with its reward and status), one line once complete.
+- In-game check: with `/skycompanion debug` running, talk to Angler Marvin at the Hub's Fishing Outpost, then open Fishing Luck: it shows the same creatures as his menu. Send the capture, best with at least one creature caught, so the wording can be confirmed.

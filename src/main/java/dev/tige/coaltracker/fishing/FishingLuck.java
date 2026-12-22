@@ -56,7 +56,7 @@ public final class FishingLuck {
 		Mod.FISHING.onCatch = FishingLuck::onCatch;
 	}
 
-	private static void save() {
+	static void save() {
 		Path f = file;
 		if (f == null) return;
 		String json;
