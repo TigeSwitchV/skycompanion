@@ -1240,3 +1240,9 @@ Status: built, compiles, unit tests pass (`KatTest`, 10 tests). Decisions PU1 to
 - Pets page: "Pet upgrade at Kat" block (pet and target rarity, ready in, ready at, where the time came from).
 - Notice: "Pet upgrade ready" toast once when the time comes (Settings > Notices).
 - In-game check: with `/skycompanion debug` running, give Kat a pet (or talk to her while she has one), then open her menu once. The Pets page shows the pet and its ready time; send the capture so the wording can be confirmed.
+
+## Bait Box value, S27 (mod 4.0.0-beta.38, 2026-12-22)
+
+Status: built, compiles, unit tests pass (`BaitBoxesTest`), checked against the live Bazaar and the real item list in the cloud preview. Decisions BX1 to BX6. Not yet seen in game.
+- Craft Profit page: a Bait Boxes line says for how many boxes crafting beats buying the 160 bait, with buy orders and with instabuy. A click lists every box: craft cost, cost of the bait, what crafting saves, and the ready-made box; a click on a box lists its ingredients.
+- In-game check: open Craft Profit, click the Bait Boxes line, and compare one bait's price with the Bazaar (times 160).

@@ -411,6 +411,12 @@ public final class MoneyPages {
 	// ---- craft profit (3.31.0, idea E13) -----------------------------------------------------------
 
 	static final java.util.Set<String> craftOpen = new java.util.HashSet<>();
+
+	/** Preview only (S27): the Bait Boxes list opened. */
+	public static void previewBaitBoxes() {
+		craftOpen.add("bait");
+		craftOpen.add("bait:BOX_OF_FISHING_BAIT_WHALE");
+	}
 	static final List<Long> CRAFT_VOLUMES = List.of(0L, 100L, 1_000L, 10_000L, 100_000L);
 
 	static String craftSrc(dev.tige.coaltracker.crafts.CraftPrices.Source s) {
@@ -460,6 +466,7 @@ public final class MoneyPages {
 			if (dev.tige.coaltracker.backpacks.StorageMemory.STORE.pages(Mod.PROFILE.currentId()).isEmpty() && dev.tige.coaltracker.sacks.Sacks.STORE.sacks(Mod.PROFILE.currentId()).isEmpty())
 				rows.add(new Row.Note("Nothing remembered yet. Open your sacks, Ender Chest and backpacks once so the mod knows what you own.", Theme.BAD));
 		}
+		if (!stock) baitBoxes(rows);
 		rows.add(new Row.Title(stock ? "Made from your stock (click for ingredients)" : "Best crafts right now (click for ingredients)"));
 		float[] edges = stock ? new float[]{0.46f, 0.58f, 0.70f, 0.80f, 0.89f, 1f} : new float[]{0.46f, 0.58f, 0.70f, 0.80f, 0.89f, 1f};
 		rows.add(new Row.Table(stock ? new String[]{"Item", "Ingredients", "Sells for", "Gain", "Times", "Total"}
@@ -498,6 +505,43 @@ public final class MoneyPages {
 				+ "NPC shops limit how many you can buy a day. Read only: nothing is crafted, bought or clicked.", Theme.MUTED));
 		craftSettings(rows, stock);
 		return rows;
+	}
+
+	/** Bait Boxes (S27, 4.0.0-beta.38): craft a box, or buy the bait in it? One line, a click lists every box. */
+	private static void baitBoxes(List<Row> rows) {
+		var order = dev.tige.coaltracker.crafts.Crafts.baitBoxes(dev.tige.coaltracker.crafts.CraftPrices.Buy.BUY_ORDER);
+		var insta = dev.tige.coaltracker.crafts.Crafts.baitBoxes(dev.tige.coaltracker.crafts.CraftPrices.Buy.INSTABUY);
+		if (order.isEmpty()) return;
+		boolean instabuy = dev.tige.coaltracker.crafts.Crafts.buyMode() == dev.tige.coaltracker.crafts.CraftPrices.Buy.INSTABUY;
+		float[] edges = {0.46f, 0.62f, 0.81f, 1f};
+		boolean all = craftOpen.contains("bait");
+		rows.add(new Row.Title("Bait Boxes: craft one or buy the bait? (click for every box)"));
+		rows.add(new Row.Pick(new String[]{"Crafting is cheaper for", "", "", "",
+				"§f" + dev.tige.coaltracker.crafts.BaitBoxes.craftWins(order) + " of " + order.size() + " §7with buy orders, §f"
+						+ dev.tige.coaltracker.crafts.BaitBoxes.craftWins(insta) + " of " + insta.size() + " §7with instabuy"}, edges, all, () -> {
+			if (!craftOpen.remove("bait")) craftOpen.add("bait");
+		}));
+		if (all) {
+			rows.add(new Row.Table(new String[]{"Bait in the box", "Craft the box", "Buy the bait", "Crafting saves", "Buy the box"}, edges, true));
+			for (var b : instabuy ? insta : order) {
+				String key = "bait:" + b.id();
+				boolean open = craftOpen.contains(key), locked = b.unlock() == dev.tige.coaltracker.crafts.CraftPrices.Unlock.LOCKED;
+				rows.add(new Row.Pick(new String[]{TextUtil.fmt(b.count()) + "x " + b.bait() + (b.unlock() == dev.tige.coaltracker.crafts.CraftPrices.Unlock.UNKNOWN ? " §7?" : ""),
+						locked ? "§clocked" : coinsOr(b.craft()), coinsOr(b.buyBait()), profitText(b.saves()), coinsOr(b.buyBox())}, edges, open, () -> {
+					if (!craftOpen.remove(key)) craftOpen.add(key);
+				}));
+				if (!open) continue;
+				for (var l : b.lines())
+					rows.add(new Row.Table(new String[]{"    " + TextUtil.fmt(l.amount()) + "x " + l.name() + craftSrc(l.source()), coinsOr(l.coins()), "", "", ""}, edges, false));
+				var need = craftNeed(b.id());
+				if (need != null && b.unlock() != dev.tige.coaltracker.crafts.CraftPrices.Unlock.OPEN)
+					rows.add(new Row.Note("    Needs " + need.collection() + " " + dev.tige.coaltracker.collections.CollectionCatalog.roman(need.tier())
+							+ (locked ? "" : " (open that collection menu once so the mod knows your tier)"), Theme.MUTED));
+			}
+			rows.add(new Row.Note("At " + (instabuy ? "Bazaar instabuy" : "Bazaar buy order") + " prices (\"Buy ingredients with\" in the settings below). – = no price"
+					+ (Mod.cfg.craftMinWeekly > 0 ? ", or fewer than " + TextUtil.fmt(Mod.cfg.craftMinWeekly) + " a week traded" : "") + ".", Theme.MUTED));
+		}
+		rows.add(new Row.Gap());
 	}
 
 	static void craftSettings(List<Row> rows, boolean stock) {
