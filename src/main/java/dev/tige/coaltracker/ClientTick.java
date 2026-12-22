@@ -289,6 +289,8 @@ final class ClientTick {
 		// Event calendar (3.10.0): Jacob crops from open menus, chat reminders.
 		Health.guard("menu.calendar", () -> screenTitle(mc), () -> dev.tige.coaltracker.calendar.EventCalendar.tick(mc, onSb));
 		if (onSb) Health.guard("menu.trophy", () -> screenTitle(mc), () -> dev.tige.coaltracker.fishing.FishingLuck.tick(mc));
+		// Hub Fishing Challenge (S25): Angler Marvin's menu the player opens.
+		if (onSb) Health.guard("menu.hubfishing", () -> screenTitle(mc), () -> dev.tige.coaltracker.fishing.HubChallenge.tick(mc));
 		// Buff expiry and Booster Cookie warning (3.11.0).
 		Health.guard("menu.effects", () -> screenTitle(mc), () -> dev.tige.coaltracker.buffs.Buffs.tick(mc, onSb));
 		// Wrong gear warning (3.17.0).

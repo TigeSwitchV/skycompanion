@@ -82,7 +82,7 @@ Package layout and what each class does: see "Structure as of 1.4.0" in `PROJECT
 - Hitbox outlines: never `setAlwaysOnTop()` (never through walls) and never box invisible entities. "Special mobs only" (Diana included) is Tige's one exception to no-highlighting and no-Inquisitor-alerts (2026-12-06): never add an alert, sound or through-walls to it.
 - Wrong Gear only warns: never swap gear or open the wardrobe. Loadouts and minions are only read: nothing is opened, swapped or clicked (minion `UseEntityCallback` always returns PASS).
 - Menus are cosmetic: keep the game's and other mods' buttons working (move and draw widgets, never rebuild their actions); no account switcher, proxy manager or version selector.
-- Read inventories only from menus the player opens (sacks, storage, accessories, minions, HotM, forge, pets, Commissions, Odger, Jacob, Kat). Tab list footer by reflection, not a Mixin.
+- Read inventories only from menus the player opens (sacks, storage, accessories, minions, HotM, forge, pets, Commissions, Odger, Jacob, Kat, Angler Marvin). Tab list footer by reflection, not a Mixin.
 - Online: never call Hypixel's player API or poll for collections. Allowed, keyless: Bazaar, the public auctions endpoint (only when the player prices an item; AH alerts about hourly, lowest BIN only), the election and items resources, the NEU repo and SkyHanni-REPO (at most daily), ninjune.dev for Coleweight, GitHub Releases for the loader, Spotify and Discord only when set up.
 - Secrets (Spotify tokens, Discord webhook link, the loader token) are never logged, printed, exported or committed.
 - Event and buff logs only compare: never change averages or ETAs with them. Luck is compared with the player's own average, never wiki odds.

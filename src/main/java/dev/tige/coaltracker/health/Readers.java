@@ -103,6 +103,7 @@ public final class Readers {
 		r("menu.commissions", Kind.MENU, "Commissions", "Dailies", "Open the Commissions menu");
 		r("menu.calendar", Kind.MENU, "Calendar / Jacob menus", "Event calendar crops", "Open /calendar");
 		r("menu.trophy", Kind.MENU, "Odger's Trophy Fish", "Trophy Fish page", "Open Odger's Trophy Fish menu");
+		r("menu.hubfishing", Kind.MENU, "Angler Marvin's challenge menu (unconfirmed)", "Hub Fishing Challenge on Fishing Luck", "Talk to Angler Marvin at the Hub's Fishing Outpost");
 		r("menu.effects", Kind.MENU, "Active Effects", "Filet warning", "Open /effects");
 		r("menu.equipment", Kind.MENU, "Equipment", "Wrong gear warning", "Open /equipment");
 		r("menu.loadout", Kind.MENU, "Loadouts (unconfirmed)", "Loadout awareness, Wrong gear warning", "Open /loadout");
@@ -113,6 +114,7 @@ public final class Readers {
 		r("chat.fish.creature", Kind.CHAT, "Sea creature caught", "Fishing tracker, fishing luck", "Fish up a sea creature");
 		r("chat.fish.trophy", Kind.CHAT, "Trophy fish caught", "Trophy Fish page", "Catch a trophy fish");
 		r("chat.fish.treasure", Kind.CHAT, "Fishing treasure", "Fishing tracker", "Fish up treasure");
+		r("chat.hubfishing", Kind.CHAT, "HUB FISHING CHALLENGE! line (unconfirmed)", "Hub Fishing Challenge on Fishing Luck", "Catch a Hub Sea Creature for the first time");
 		r("chat.fish.rare", Kind.CHAT, "RARE DROP line", "Fishing tracker (rare drops while fishing)", "Get any rare drop");
 		r("chat.forage.gift", Kind.CHAT, "Tree gift", "Foraging tracker", "Fell a tree on Galatea");
 		r("chat.forage.extra", Kind.CHAT, "Tree bonus / creature", "Foraging tracker", "Get a bonus after a tree gift");
