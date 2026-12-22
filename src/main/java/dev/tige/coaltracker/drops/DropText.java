@@ -113,7 +113,7 @@ public final class DropText {
 		}
 	}
 
-	/** Item name used to price a pet drop: "Baby Yeti" is not an item id, so pets stay unpriced unless named plainly. */
+	/** Item name used to price a drop. Pets are priced by {@link dev.tige.coaltracker.pets.PetDrops} instead. */
 	public static String priceName(Drop d) {
 		return d.item();
 	}

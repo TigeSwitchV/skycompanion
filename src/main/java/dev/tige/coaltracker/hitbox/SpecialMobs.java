@@ -17,17 +17,21 @@ public final class SpecialMobs {
 	public enum Group { SLAYER, SEA, DIANA }
 
 	static final List<String> SLAYER_BOSSES = List.of("Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Conjoined Brood",
-			"Sven Packmaster", "Voidgloom Seraph", "Inferno Demonlord", "Riftstalker Bloodfiend");
+			"Sven Packmaster", "Packmaster Soul", "Voidgloom Seraph", "Inferno Demonlord", "Riftstalker Bloodfiend");
 	/** Longest first, so "Night Squid" is found before "Squid" (same group either way). */
 	private static final List<String> SEA = FishingText.creatureNames().stream()
 			.filter(n -> !n.startsWith("Unknown")).sorted((a, b) -> b.length() - a.length())
 			.map(n -> n.toLowerCase(Locale.ROOT)).toList();
+
+	/** A pet's nametag, "[Lv100] Name's Baby Yeti": pets share names with sea creatures (Squid, Yeti). */
+	private static final java.util.regex.Pattern OWNED = java.util.regex.Pattern.compile("(?:'s|s') ");
 
 	public static Group of(String name) {
 		if (name == null || name.isBlank()) return null;
 		String t = name.toLowerCase(Locale.ROOT);
 		for (String b : SLAYER_BOSSES) if (t.contains(b.toLowerCase(Locale.ROOT))) return Group.SLAYER;
 		if (DianaText.Mob.named(name) != null) return Group.DIANA;
+		if (OWNED.matcher(t).find()) return null;
 		for (String s : SEA) if (containsWord(t, s)) return Group.SEA;
 		return null;
 	}

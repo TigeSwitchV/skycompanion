@@ -54,4 +54,13 @@ class SpecialMobsTest {
 		assertFalse(HitboxRules.shows(HitboxRules.Show.ALL, true, true, HitboxRules.Kind.ITEM, false, true, false, 1, 24));
 		assertFalse(HitboxRules.shows(HitboxRules.Show.ALL, true, true, HitboxRules.Kind.MOB, false, true, true, 1, 24), "never invisible");
 	}
+
+	@Test
+	void theNewBossesAndPetsNamedLikeSeaCreatures() {
+		assertEquals(SLAYER, SpecialMobs.of("☠ Packmaster Soul 15M❤"));
+		assertEquals(SEA, SpecialMobs.of("[Lv160] Outpost Protector 8M/8M❤"));
+		assertEquals(SEA, SpecialMobs.of("[Lv175] Yeti 2M/2M❤"));
+		assertNull(SpecialMobs.of("[Lv100] Someone's Baby Yeti"));
+		assertNull(SpecialMobs.of("[Lv72] Chris' Squid"));
+	}
 }

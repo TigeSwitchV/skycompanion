@@ -19,7 +19,7 @@ public final class SlayerText {
 	public enum Type {
 		ZOMBIE("zombie", "Revenant Horror", "Zombie", new String[]{"Revenant Horror", "Atoned Horror"}),
 		SPIDER("spider", "Tarantula Broodfather", "Spider", new String[]{"Tarantula Broodfather", "Conjoined Brood"}),
-		WOLF("wolf", "Sven Packmaster", "Wolf", new String[]{"Sven Packmaster"}),
+		WOLF("wolf", "Sven Packmaster", "Wolf", new String[]{"Sven Packmaster", "Packmaster Soul"}),
 		ENDERMAN("enderman", "Voidgloom Seraph", "Enderman", new String[]{"Voidgloom Seraph"}),
 		BLAZE("blaze", "Inferno Demonlord", "Blaze", new String[]{"Inferno Demonlord"}),
 		VAMPIRE("vampire", "Riftstalker Bloodfiend", "Vampire", new String[]{"Riftstalker Bloodfiend", "Bloodfiend"});
@@ -77,7 +77,9 @@ public final class SlayerText {
 	/** A book drop: "Enchanted Book (Chimera I)", "Chimera I" or "Chimera 1" (beta.15). */
 	private static final Pattern BOOK = Pattern.compile("^(?:Enchanted Book \\()?([A-Za-z' ]+?) (\\d{1,2}|[IVX]{1,4})\\)?$");
 	private static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
-	private static final Pattern QUEST = Pattern.compile("(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend) (I|II|III|IV|V)\\b");
+	private static final Pattern QUEST = Pattern.compile("(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Packmaster Soul|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend) (I|II|III|IV|V)\\b");
+	/** Tier V bosses with a name of their own, on a line without a tier (Packmaster Soul: Sven V since 0.28). */
+	private static final Pattern TIER_FIVE = Pattern.compile("^\\W*(Atoned Horror|Conjoined Brood|Packmaster Soul)\\W*$");
 
 	/** Leading spaces, arrows and bullets removed; Hypixel indents most slayer lines. */
 	static String clean(String line) {
@@ -152,14 +154,27 @@ public final class SlayerText {
 		return java.util.List.of("ENCHANTMENT_" + base + "_" + n, "ENCHANTMENT_ULTIMATE_" + base + "_" + n);
 	}
 
+	/**
+	 * The Bazaar id of an attribute shard drop ("Packmaster Shard" gives SHARD_PACKMASTER), or null for other
+	 * names. The item list knows these only by an id no price list has (idea U7).
+	 */
+	public static String shardId(String name) {
+		if (name == null) return null;
+		String t = name.trim();
+		return t.length() > 6 && t.endsWith(" Shard") ? dev.tige.coaltracker.diana.DianaText.shardId(t.substring(0, t.length() - 6)) : null;
+	}
+
 	/** A quest named in a sidebar or tab line ("Revenant Horror V"), or null. */
 	public static Quest quest(String line) {
 		if (line == null) return null;
 		Matcher m = QUEST.matcher(line);
-		if (!m.find()) return null;
+		int tier;
+		if (m.find()) tier = tierOf(m.group(2));
+		else if ((m = TIER_FIVE.matcher(line)).matches()) tier = 5;
+		else return null;
 		Type type = null;
 		for (Type t : Type.values()) for (String n : t.names) if (n.equals(m.group(1))) type = t;
-		return type == null ? null : new Quest(type, tierOf(m.group(2)));
+		return type == null ? null : new Quest(type, tier);
 	}
 
 	/** The first quest named in any of these lines. */

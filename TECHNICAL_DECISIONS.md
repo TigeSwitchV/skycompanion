@@ -1490,6 +1490,18 @@ Tige picked G41 from round 9 on 2026-12-22. It asked for "Scathas killed since y
 - SO6: Its own file `scatha-luck.json`, per profile, because older versions rewrite `rare-drops.json` without fields they don't know. No HUD card, notice, session field or website part. Read-only: chat only, no Mixin, packet or entity reading, and it never points at a worm.
 - Fixed on the same page: both Rare Drops tables had one column position too many, so the drop's name was drawn over the date.
 
+## Fishing, slayer and pets after 0.28, idea U7 (mod 4.0.0-beta.40, 2026-12-22)
+
+Tige picked U7 from round 9 on 2026-12-22. Slayer Fragments, also in U7's text, are idea S26 and built in their own thread. The other 60 sea creatures (FX1) and pet drops in slayer profit (FX7) were not in U7; Tige chose to include both the same day. Facts are from the wiki, the 0.28 patch notes (December 8) and the Bazaar and Auction House prices, read 2026-12-22.
+- FX1: Catch lines come from the wiki's "Game Message" of each sea creature and are unconfirmed until a capture; only the six lava ones marked "seen" are confirmed. Added: Outpost Protector and Hub Guardian (0.28's names for Deep Sea Protector and Guardian Defender) and the 60 other creatures the mod did not know, which until now counted only on a double hook. Lines and names from before 0.28 stay, so nothing that worked stops working and old sessions keep their names.
+- FX2: A line is matched by its letters only (lower case, everything else one space), as a whole line. A changed capital, dash or dot no longer loses a catch, and chat quoting a line never counts, because the player's name is in front.
+- FX3: Sven tier V is quest cost 100,000 and 1,500 XP, which the tier tables already had. Its boss is named Packmaster Soul, so the quest reader takes "Sven Packmaster V", "Packmaster Soul V" and a line that is only "Packmaster Soul" (tier V, like Atoned Horror and Conjoined Brood). Which one the sidebar shows is unconfirmed.
+- FX4: An item called "<Name> Shard" with no other price is priced by its Bazaar id SHARD_<NAME>. The item list gives Packmaster and Paragon Shard an id that no price list has, so they were worth 0.
+- FX5: A pet drop is worth that pet in that rarity (lowest BIN), and a COMMON one never less than what George pays (0.28 patch notes). The rarity is the word in Hypixel's line. Without one, only the pets the patch notes list as COMMON drops (and Baby Yeti) are taken as COMMON; any other pet stays unpriced. The logged text is unchanged and old drops are not given a value.
+- FX6: Every pet drop still gets a toast, also when its value is under the "toast from" setting, because that is how it worked while pets had no price.
+- FX7: Pet drops during a slayer session count in its drops, value and profit, by the same rule as other drop lines. Other skills' sessions are not changed: a pet from fishing or mining still shows on Rare Drops only. Sessions saved before this keep their numbers, so new slayer and fishing sessions can read higher than old ones.
+- FX8: The pet tracker never took a rarity from a drop (it works it out from the XP line), but two pets with the same name were treated as one. Another rarity, a lower level, or max level straight from below the last step is now another pet: no XP and no level-up is logged for the swap, and a max level pet's rarity stays unknown unless it was seen at that level before.
+
 ## Slayer Fragments log, idea S26 (mod 4.0.0-beta.41, 2026-12-22)
 
 Tige picked S26 from round 9 on 2026-12-22 ("Do S25,26, and 27"). Facts read on 2026-12-22 from the wiki (Upgrade Fragments and each fragment's page, the December 8 patch notes), Hypixel's items resource and the item list repo's recipes.
