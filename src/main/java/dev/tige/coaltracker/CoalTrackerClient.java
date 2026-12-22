@@ -78,6 +78,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		dev.tige.coaltracker.dailies.Dailies.init(dataDir);
 		dev.tige.coaltracker.pets.Pets.init(dataDir);
 		dev.tige.coaltracker.pets.PetUpgrades.init(dataDir);
+		dev.tige.coaltracker.slayer.SlayerFragments.init(dataDir);
 		dev.tige.coaltracker.drops.RareDrops.init(dataDir);
 		dev.tige.coaltracker.gui.NewDots.init(dataDir);
 		dev.tige.coaltracker.gui.PageMemory.init(dataDir);

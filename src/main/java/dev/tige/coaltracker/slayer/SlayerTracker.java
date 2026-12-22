@@ -41,6 +41,8 @@ public final class SlayerTracker {
 	private SlayerText.Quest quest = null;
 	private boolean costCharged = false;
 	private SlayerText.Quest lastQuest = null;
+	/** Up to when the running quest's time was handed to {@link #onQuestTime}. */
+	private long questTimedTo = 0;
 
 	// ---- remembered between sessions (filled from the config by the caller)
 	private final Map<SlayerText.Type, SlayerText.Level> levels = new LinkedHashMap<>();
@@ -140,6 +142,11 @@ public final class SlayerTracker {
 		SlayerText.Drop d = SlayerText.drop(line);
 		if (d != null && inSession(now) && isSlaying(now)) {
 			dev.tige.coaltracker.health.Health.hit("chat.slayer.drop");
+			Fragments.Kind fragment = Fragments.Kind.of(d.item());
+			if (fragment != null) {
+				dev.tige.coaltracker.health.Health.hit("chat.slayer.fragment");
+				onFragment.accept(fragment, d.count());
+			}
 			drops.merge(d.item(), (long) d.count(), Long::sum);
 			if (rareDrops.size() < MAX_RARE) rareDrops.add(d.count() > 1 ? d.count() + "x " + d.item() : d.item());
 			if (!countedElsewhere.test(d.item())) {
@@ -152,23 +159,37 @@ public final class SlayerTracker {
 			}
 			return true;
 		}
+		// The fragment wording is not confirmed yet (S26): a line that names one but is not understood is kept as a sample.
+		if (d == null && isSlaying(now) && Fragments.unread(line)) dev.tige.coaltracker.health.Health.odd("chat.slayer.fragment", line);
 		return false;
 	}
 
 	/** Called with the coins of a valued drop line, so the session's coins include it. */
 	public java.util.function.DoubleConsumer onDropCoins = v -> {};
+	/** A Slayer Fragment dropped: which and how many (S26). */
+	public java.util.function.ObjIntConsumer<Fragments.Kind> onFragment = (k, n) -> {};
+	/** Time spent on a quest, booked when its boss dies or it ends (S26: fragments per hour by boss). */
+	public java.util.function.ObjLongConsumer<SlayerText.Quest> onQuestTime = (q, ms) -> {};
 
 	private void startQuest(long now) {
 		questActive = true;
 		questStartedAt = now;
+		questTimedTo = now;
 		bossUpAt = 0;
 		quest = null;
 		costCharged = false;
 		if (inSession(now)) started++;
 	}
 
+	/** Hands on the running quest's time since the last call (quest start to boss slain, then to the end line). */
+	private void timeQuest(long now) {
+		if (quest != null && inSession(now) && questRunning(now)) onQuestTime.accept(quest, Math.max(0, now - Math.max(questTimedTo, sessionStart)));
+		questTimedTo = now;
+	}
+
 	private void bossSlain(long now) {
 		if (!questActive) return;
+		timeQuest(now);
 		if (inSession(now)) {
 			slain++;
 			QuestStats q = stats();
@@ -184,6 +205,7 @@ public final class SlayerTracker {
 	}
 
 	private void endQuest(long now, boolean ok) {
+		if (questActive) timeQuest(now);
 		if (inSession(now)) {
 			if (ok) completed++;
 			else {

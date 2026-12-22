@@ -173,6 +173,8 @@ public final class CombatPages {
 		}
 		rows.add(new Row.Note("Levels and stored RNG XP come from the quest complete message. Open a slayer's RNG Meter menu (at Maddox or /rng) once so the mod knows the drop you picked and its goal. ETA uses " + (slayingNow ? "this session's" : "your last 10 sessions'") + " bosses per hour at the tier you did last.", Theme.MUTED));
 
+		FragmentRows.add(rows); // S26
+
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Compared with earlier slayer sessions"));
 		float[] cols = {0.5f, 0.75f, 1f};

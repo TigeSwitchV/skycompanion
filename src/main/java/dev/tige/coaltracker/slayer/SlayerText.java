@@ -112,6 +112,9 @@ public final class SlayerText {
 
 	public static Drop drop(String line) {
 		Matcher m = DROP.matcher(clean(line));
+		// Slayer Fragments (S26): any announcement that names one, whatever words stand around it.
+		Fragments.Found f = Fragments.drop(line);
+		if (f != null) return new Drop(f.kind().item, f.count(), m.matches() ? m.group(1) : "RARE");
 		if (!m.matches()) return null;
 		String item = MAGIC_FIND.matcher(m.group(2)).replaceAll("").trim();
 		if (item.startsWith("(") && item.endsWith(")")) item = item.substring(1, item.length() - 1).trim();

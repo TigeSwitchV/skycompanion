@@ -1240,3 +1240,10 @@ Status: built, compiles, unit tests pass (`KatTest`, 10 tests). Decisions PU1 to
 - Pets page: "Pet upgrade at Kat" block (pet and target rarity, ready in, ready at, where the time came from).
 - Notice: "Pet upgrade ready" toast once when the time comes (Settings > Notices).
 - In-game check: with `/skycompanion debug` running, give Kat a pet (or talk to her while she has one), then open her menu once. The Pets page shows the pet and its ready time; send the capture so the wording can be confirmed.
+
+## Slayer Fragments log, S26 (mod 4.0.0-beta.41, 2026-12-22)
+
+Status: built, compiles, unit tests pass (`FragmentsTest`, 7 tests), page checked in the preview client with made-up data. Decisions SF1 to SF9. **The drop line's wording is unconfirmed**: no capture has a fragment in it. Not yet seen in game.
+- Slayer Analytics: "Slayer Fragments" block with dropped, per hour, how many you have and how many more upgrade everything, per boss. Clicking a boss lists its upgrades with cost, what is upgraded, what is still needed and the time at your own rate.
+- A fragment is also a slayer drop (session drops and profit) and on Rare Drops.
+- In-game check: with the Packmaster Shard's Fragment Extract active and `/skycompanion debug` running, get a fragment from a tier IV or V miniboss. It is counted on Slayer Analytics; send the capture so the wording can be confirmed. If it is not counted, Feature Health shows the line it could not read.

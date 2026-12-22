@@ -42,6 +42,9 @@ public final class DropText {
 	/** The drop on this chat line (colour codes already removed), or null. */
 	public static Drop parse(String line) {
 		Matcher m = HEAD.matcher(clean(line));
+		// Slayer Fragments (S26): logged by item name whatever the announcement says around it.
+		dev.tige.coaltracker.slayer.Fragments.Found f0 = dev.tige.coaltracker.slayer.Fragments.drop(line);
+		if (f0 != null) return new Drop(m.matches() ? m.group(1).replace(" DROP", "") : "RARE", f0.kind().item, f0.count(), magicFindIn(line));
 		if (!m.matches()) return null;
 		String word = m.group(1);
 		String rarity = word.equals("PET DROP") ? "PET" : word.replace(" DROP", "");

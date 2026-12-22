@@ -168,6 +168,7 @@ public final class Checks {
 		c(s, "slayer.rng", "RNG meter", "Open a slayer's RNG Meter menu, finish a quest: % and time left", "3.36.0", "menu.slayer.rng", "chat.slayer.rng");
 		c(s, "slayer.level", "Slayer XP to next level", "Finish a quest: XP to next level on Slayer Analytics", "3.36.0", "chat.slayer.level");
 		c(s, "slayer.drops", "Slayer drops in profit", "Get a slayer drop: it is valued in profit", "4.0.0-beta.15", "chat.slayer.drop");
+		c(s, "slayer.fragments", "Slayer Fragments log", "Get a fragment from a miniboss: it is counted on Slayer Analytics", "4.0.0-beta.41", "chat.slayer.fragment");
 
 		Activity d = Activity.DUNGEONS;
 		c(d, "dungeons.runs", "Dungeon run log", "Finish a run: Dungeon Runs shows floor, score and time", "3.37.0", "chat.dungeon.start", "chat.dungeon.score", "sidebar.dungeon.floor");
