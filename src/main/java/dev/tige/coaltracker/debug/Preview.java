@@ -419,6 +419,21 @@ public final class Preview {
 			dev.tige.coaltracker.drops.DropLog log = dev.tige.coaltracker.drops.RareDrops.LOG;
 			for (int k = 0; k < 2; k++) log.onDrop(now - (60 - 20 * k) * h, dev.tige.coaltracker.drops.DropText.parse("PET DROP! COMMON Scatha (+212 Magic Find)"), "mining", -1, p);
 		}
+		if (page == Pages.Page.SLAYER_ANALYTICS) { // S26: example fragments (made up; saved in the dev client's own run folder)
+			long now = System.currentTimeMillis(), hour = 3_600_000L;
+			String p = dev.tige.coaltracker.slayer.SlayerFragments.profile();
+			dev.tige.coaltracker.slayer.FragmentBook book = dev.tige.coaltracker.slayer.SlayerFragments.BOOK;
+			dev.tige.coaltracker.slayer.SlayerText.Quest wolf = new dev.tige.coaltracker.slayer.SlayerText.Quest(dev.tige.coaltracker.slayer.SlayerText.Type.WOLF, 5);
+			for (int i = 40; i > 0; i -= 5) book.onDrop(p, dev.tige.coaltracker.slayer.Fragments.Kind.SVEN, i == 20 ? 2 : 1, wolf, now - i * hour);
+			book.onDrop(p, dev.tige.coaltracker.slayer.Fragments.Kind.REVENANT, 1, null, now - 30 * hour);
+			book.onQuestTime(p, wolf, 9 * hour, now);
+			book.onQuestTime(p, new dev.tige.coaltracker.slayer.SlayerText.Quest(dev.tige.coaltracker.slayer.SlayerText.Type.ZOMBIE, 5), 3 * hour, now);
+			String[][] items = {{"SVEN_FRAGMENT", "7"}, {"REVENANT_FRAGMENT", "1"}, {"STARRED_WOLFHOUND_HELMET", "1"}, {"WOLFHOUND_CHESTPLATE", "1"}, {"STARRED_POOCH_SWORD", "1"}};
+			java.util.List<dev.tige.coaltracker.backpacks.StorageStore.Slot> slots = new java.util.ArrayList<>();
+			for (String[] it : items) slots.add(new dev.tige.coaltracker.backpacks.StorageStore.Slot(slots.size(), it[0], it[0], Integer.parseInt(it[1]), it[0], "minecraft:paper", null));
+			dev.tige.coaltracker.backpacks.StorageMemory.STORE.record(p, new dev.tige.coaltracker.backpacks.StorageStore.Page("preview", "Preview", now, 1, slots));
+			dev.tige.coaltracker.gui.FragmentRows.open = dev.tige.coaltracker.slayer.Fragments.Kind.SVEN;
+		}
 		if (page == Pages.Page.PETS) { // G40: an example pet with Kat (made up, memory only)
 			long now = System.currentTimeMillis();
 			String p = dev.tige.coaltracker.pets.PetUpgrades.profile();

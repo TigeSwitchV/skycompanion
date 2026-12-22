@@ -150,7 +150,8 @@ public final class Slayer {
 	/** Coins one item is worth now, by its chat name: Bazaar (by the price setting), else lowest BIN, else NPC. */
 	public static double price(String name) {
 		if (name == null) return 0;
-		String id = idOf(name);
+		Fragments.Kind fragment = Fragments.Kind.of(name); // S26: priced without waiting for the item list
+		String id = fragment != null ? fragment.id : idOf(name);
 		double v = id == null ? 0 : priceOfId(id);
 		if (v > 0) return v;
 		// Enchanted book drops ("Enchanted Book (Chimera I)", "Chimera I"): priced by their book id (beta.15).

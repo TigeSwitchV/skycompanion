@@ -134,6 +134,7 @@ public final class Readers {
 		r("chat.slayer.level", Kind.CHAT, "Slayer LVL line", "Slayer XP to next level", "Finish a slayer quest");
 		r("chat.slayer.rng", Kind.CHAT, "RNG Meter stored XP", "RNG meter progress", "Finish a slayer quest");
 		r("chat.slayer.drop", Kind.CHAT, "Slayer drop line", "Slayer drops and profit", "Get a rare slayer drop");
+		r("chat.slayer.fragment", Kind.CHAT, "Slayer Fragment drop", "Slayer Fragments log", "Kill tier IV or V minibosses with Fragment Extract active");
 		r("sidebar.purse", Kind.SIDEBAR, "Purse / Piggy sidebar line", "Hours to Afford (coins still needed)", "Join SkyBlock");
 		r("sidebar.slayer", Kind.SIDEBAR, "Slayer Quest sidebar", "Slayer boss and tier, spawn time", "Start a slayer quest");
 		r("tab.slayer", Kind.TAB, "Tab Slayer widget", "Slayer boss and tier (fallback)", "Have the Slayer tab widget on");

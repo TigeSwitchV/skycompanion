@@ -1267,3 +1267,10 @@ Status: built, compiles, unit tests pass (`PetDropsTest` new; `FishingTest`, `Sl
 - Slayer: Sven Packmaster V is read under either of its names, Packmaster and Paragon Shard have a value, and pet drops count in slayer profit.
 - Pets: pet drops have a value by rarity on Rare Drops; swapping between two pets of one name no longer logs XP or a level-up.
 - In-game check: with `/skycompanion debug` running, fish in the Hub pool, do one Sven tier V quest, and send the capture. The Fishing card adds one per catch, the Slayer card says Sven Packmaster V, and a pet drop shows a value on Rare Drops.
+
+## Slayer Fragments log, S26 (mod 4.0.0-beta.41, 2026-12-22)
+
+Status: built, compiles, unit tests pass (`FragmentsTest`, 7 tests), page checked in the preview client with made-up data. Decisions SF1 to SF9. **The drop line's wording is unconfirmed**: no capture has a fragment in it. Not yet seen in game.
+- Slayer Analytics: "Slayer Fragments" block with dropped, per hour, how many you have and how many more upgrade everything, per boss. Clicking a boss lists its upgrades with cost, what is upgraded, what is still needed and the time at your own rate.
+- A fragment is also a slayer drop (session drops and profit) and on Rare Drops.
+- In-game check: with the Packmaster Shard's Fragment Extract active and `/skycompanion debug` running, get a fragment from a tier IV or V miniboss. It is counted on Slayer Analytics; send the capture so the wording can be confirmed. If it is not counted, Feature Health shows the line it could not read.
