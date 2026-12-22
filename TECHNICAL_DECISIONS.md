@@ -1459,7 +1459,7 @@ Tige picked G40 from round 9 on 2026-12-20. Round 9 said George upgrades pets; t
 - PU6: No upgrade cost or value. The next rarity's cost from the NEU repo's `katgrade` recipes was proposed and Tige skipped it; Kat's own menu shows the cost.
 - PU7: Read-only: the mod never opens Kat or her menu, clicks, claims or sends anything. No new Mixin, packet or web host.
 
-## Fishing, slayer and pets after 0.28, idea U7 (mod 4.0.0-beta.39, 2026-12-22)
+## Fishing, slayer and pets after 0.28, idea U7 (mod 4.0.0-beta.40, 2026-12-22)
 
 Tige picked U7 from round 9 on 2026-12-22. Slayer Fragments, also in U7's text, are idea S26 and built in their own thread. Facts are from the wiki, the 0.28 patch notes (December 8) and the Bazaar and Auction House prices, read 2026-12-22.
 - FX1: Catch lines come from the wiki's "Game Message" of each sea creature and are unconfirmed until a capture; only the six lava ones marked "seen" are confirmed. Added: Outpost Protector and Hub Guardian (0.28's names for Deep Sea Protector and Guardian Defender) and the 60 other creatures the mod did not know, which until now counted only on a double hook. Lines and names from before 0.28 stay, so nothing that worked stops working and old sessions keep their names.

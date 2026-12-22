@@ -1241,7 +1241,7 @@ Status: built, compiles, unit tests pass (`KatTest`, 10 tests). Decisions PU1 to
 - Notice: "Pet upgrade ready" toast once when the time comes (Settings > Notices).
 - In-game check: with `/skycompanion debug` running, give Kat a pet (or talk to her while she has one), then open her menu once. The Pets page shows the pet and its ready time; send the capture so the wording can be confirmed.
 
-## Fishing, slayer and pets after 0.28, U7 (mod 4.0.0-beta.39, 2026-12-22)
+## Fishing, slayer and pets after 0.28, U7 (mod 4.0.0-beta.40, 2026-12-22)
 
 Status: built, compiles, unit tests pass (`PetDropsTest` new; `FishingTest`, `SlayerTest`, `SpecialMobsTest`, `PetsTest` extended). Decisions FX1 to FX8. The new texts are from the wiki and unconfirmed: no capture has a Hub, Bayou, Galatea or festival catch, a Sven tier V quest or a pet drop from after 0.28. Not yet seen in game.
 - Fishing: 62 more sea creatures count, among them the Hub's Outpost Protector and Hub Guardian. The special-mob hitboxes know them too; pets with a sea creature's name are no longer mixed up with one.

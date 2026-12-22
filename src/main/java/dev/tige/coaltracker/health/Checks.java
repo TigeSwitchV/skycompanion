@@ -114,7 +114,7 @@ public final class Checks {
 		c(g, "pets.levelup", "Pet level-up log", "Level up a pet: it shows in the log on the Pets page", "3.38.0", "chat.petlevel");
 		c(g, "pets.kat", "Pet upgrade timer", "Give Kat a pet: the Pets page shows when it is ready, then one notice", "4.0.0-beta.36", "chat.kat", "menu.kat");
 		c(g, "drops.log", "Rare drop log", "Get a rare drop: it shows on Rare Drops with its value", "4.0.0-beta.15", "chat.drop");
-		c(g, "drops.pets", "Pet drop value", "Get a pet drop: Rare Drops shows a value for its rarity (COMMON since 0.28)", "4.0.0-beta.39", "chat.drop");
+		c(g, "drops.pets", "Pet drop value", "Get a pet drop: Rare Drops shows a value for its rarity (COMMON since 0.28)", "4.0.0-beta.40", "chat.drop");
 		c(g, "gear.wrong", "Wrong gear warning", "Start mining in another skill's armor or pet: one warning", "3.17.0", "tab.pet", "menu.equipment");
 		c(g, "gear.loadout", "Loadout awareness", "Swap loadout with /loadout: the tracker card names it", "3.84.0", "chat.loadout");
 		c(g, "world.hitboxes", "Hitbox outlines", "Settings > General > Hitboxes on: visible mobs boxed, never through walls", "3.114.0");
@@ -156,7 +156,7 @@ public final class Checks {
 
 		Activity f = Activity.FISHING;
 		c(f, "fishing.tracker", "Fishing tracker", "Fish up sea creatures: the Fishing card counts them per hour", "2.23.0", "chat.fish.creature");
-		c(f, "fishing.creatures", "New sea creatures", "Fish in the Hub, Bayou or Galatea: each catch adds one on the Fishing card", "4.0.0-beta.39", "chat.fish.creature");
+		c(f, "fishing.creatures", "New sea creatures", "Fish in the Hub, Bayou or Galatea: each catch adds one on the Fishing card", "4.0.0-beta.40", "chat.fish.creature");
 		c(f, "fishing.treasure", "Fishing treasure", "Fish up treasure: it counts on the Fishing card", "2.23.0", "chat.fish.treasure");
 		c(f, "fishing.trophy", "Trophy Fish page", "Open Odger's Trophy Fish menu, then the Trophy Fish page", "3.8.0", "menu.trophy", "chat.fish.trophy");
 		c(f, "fishing.luck", "Fishing luck", "Fishing Luck: creatures since your last rare one, against your average", "3.8.0", "chat.fish.creature");
@@ -169,8 +169,8 @@ public final class Checks {
 		c(s, "slayer.tracker", "Slayer tracker", "Do a slayer quest: Slayer card with bosses per hour and kill time", "3.36.0", "chat.slayer.start", "chat.slayer.slain", "sidebar.slayer");
 		c(s, "slayer.rng", "RNG meter", "Open a slayer's RNG Meter menu, finish a quest: % and time left", "3.36.0", "menu.slayer.rng", "chat.slayer.rng");
 		c(s, "slayer.level", "Slayer XP to next level", "Finish a quest: XP to next level on Slayer Analytics", "3.36.0", "chat.slayer.level");
-		c(s, "slayer.drops", "Slayer drops in profit", "Get a slayer drop, pets included: it is valued in profit", "4.0.0-beta.39", "chat.slayer.drop");
-		c(s, "slayer.sven", "Sven tier V", "Do a Sven tier V quest: the Slayer card says Sven Packmaster V, cost 100k", "4.0.0-beta.39", "sidebar.slayer");
+		c(s, "slayer.drops", "Slayer drops in profit", "Get a slayer drop, pets included: it is valued in profit", "4.0.0-beta.40", "chat.slayer.drop");
+		c(s, "slayer.sven", "Sven tier V", "Do a Sven tier V quest: the Slayer card says Sven Packmaster V, cost 100k", "4.0.0-beta.40", "sidebar.slayer");
 
 		Activity d = Activity.DUNGEONS;
 		c(d, "dungeons.runs", "Dungeon run log", "Finish a run: Dungeon Runs shows floor, score and time", "3.37.0", "chat.dungeon.start", "chat.dungeon.score", "sidebar.dungeon.floor");
