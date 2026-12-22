@@ -24,7 +24,10 @@ public final class RareDrops {
 	private RareDrops() {}
 
 	public static final DropLog LOG = new DropLog();
+	/** Worm spawns per Scatha pet (G41, 4.0.0-beta.39); its own file, so older versions never drop it. */
+	public static final ScathaLuck SCATHA = new ScathaLuck();
 	private static Path file;
+	private static Path scathaFile;
 	private static Path sessionsDir;
 	private static volatile boolean loaded;
 	private static int ticks;
@@ -33,8 +36,14 @@ public final class RareDrops {
 
 	public static void init(Path dataDir) {
 		file = dataDir.resolve("rare-drops.json");
+		scathaFile = dataDir.resolve("scatha-luck.json");
 		sessionsDir = dataDir.resolve("sessions");
 		IoThread.run(() -> {
+			try {
+				if (Files.exists(scathaFile)) SCATHA.load(Files.readString(scathaFile));
+			} catch (Exception e) {
+				Mod.LOG.warn("Ignoring unreadable scatha-luck.json", e);
+			}
 			try {
 				if (Files.exists(file)) {
 					String json = Files.readString(file);
@@ -121,6 +130,28 @@ public final class RareDrops {
 		IoThread.run(RareDrops::saveNow);
 	}
 
+	private static void saveScatha() {
+		Path f = scathaFile;
+		if (f == null) return;
+		String json = SCATHA.toJson();
+		IoThread.run(() -> {
+			try {
+				dev.tige.coaltracker.core.SafeFiles.write(f, json);
+			} catch (Exception e) {
+				Mod.LOG.warn("Could not save scatha-luck.json", e);
+			}
+		});
+	}
+
+	/** A chat line in the Crystal Hollows: true if it says a Stoneworm or Scatha is coming (G41). */
+	public static boolean onWormLine(String line, long now) {
+		if (!ScathaLuck.isSpawn(line) || !Mod.LOCATION.inHollows()) return false;
+		SCATHA.onSpawn(profile(), now);
+		DebugCapture.log("scatha", "worm spawn, " + SCATHA.luck(profile()).since() + " since the last pet");
+		saveScatha();
+		return true;
+	}
+
 	static String profile() {
 		return Mod.PROFILE == null ? null : Mod.PROFILE.currentId();
 	}
@@ -168,6 +199,10 @@ public final class RareDrops {
 		DebugCapture.log("drops", d.rarity() + " " + d.count() + "x " + d.item() + " mf " + d.magicFind() + " act " + e.activity
 				+ " value " + e.value + " since " + e.since + " " + DropLog.unit(e.activity));
 		save();
+		if (ScathaLuck.isPet(d.item())) {
+			SCATHA.onPet(profile(), d.count(), now);
+			saveScatha();
+		}
 		dev.tige.coaltracker.gui.NewDots.mark(dev.tige.coaltracker.gui.Pages.Page.RARE_DROPS, e.activity); // NV3
 		notice(e);
 		if (Mod.cfg.rareDropScreenshot && e.value >= Mod.cfg.rareDropScreenshotMin) screenshotPending = true;

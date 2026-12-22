@@ -116,6 +116,7 @@ public final class Checks {
 		c(g, "pets.kat", "Pet upgrade timer", "Give Kat a pet: the Pets page shows when it is ready, then one notice", "4.0.0-beta.36", "chat.kat", "menu.kat");
 		c(g, "drops.log", "Rare drop log", "Get a rare drop: it shows on Rare Drops with its value", "4.0.0-beta.15", "chat.drop");
 		c(g, "drops.pets", "Pet drop value", "Get a pet drop: Rare Drops shows a value for its rarity (COMMON since 0.28)", "4.0.0-beta.40", "chat.drop");
+		c(Activity.MINING, "drops.scatha", "Scatha pet luck", "Let a worm spawn in a Crystal Hollows tunnel: Rare Drops counts it at the end", "4.0.0-beta.39", "chat.worm", "chat.drop");
 		c(g, "gear.wrong", "Wrong gear warning", "Start mining in another skill's armor or pet: one warning", "3.17.0", "tab.pet", "menu.equipment");
 		c(g, "gear.loadout", "Loadout awareness", "Swap loadout with /loadout: the tracker card names it", "3.84.0", "chat.loadout");
 		c(g, "world.hitboxes", "Hitbox outlines", "Settings > General > Hitboxes on: visible mobs boxed, never through walls", "3.114.0");

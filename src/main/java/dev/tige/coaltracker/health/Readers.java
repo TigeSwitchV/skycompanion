@@ -87,6 +87,7 @@ public final class Readers {
 		r("chat.loadout", Kind.CHAT, "Loadout swapped (unconfirmed)", "Loadout awareness, Wrong gear warning", "Swap loadout with /loadout");
 		r("chat.petlevel", Kind.CHAT, "Pet level up", "Pet tracker level-up log", "Level up a pet");
 		r("chat.drop", Kind.CHAT, "RARE / PET DROP line", "Rare drop log", "Get any rare drop");
+		r("chat.worm", Kind.CHAT, "Worm spawn line (unconfirmed)", "Scatha pet luck on Rare Drops", "Mine Hard Stone in a Crystal Hollows tunnel until a Stoneworm or Scatha spawns");
 		r("chat.kat", Kind.CHAT, "Kat pet sitter lines (unconfirmed)", "Pet upgrade timer", "Give Kat a pet, or talk to her while she has one");
 
 		// ---- menus
