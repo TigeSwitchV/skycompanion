@@ -1459,6 +1459,16 @@ Tige picked G40 from round 9 on 2026-12-20. Round 9 said George upgrades pets; t
 - PU6: No upgrade cost or value. The next rarity's cost from the NEU repo's `katgrade` recipes was proposed and Tige skipped it; Kat's own menu shows the cost.
 - PU7: Read-only: the mod never opens Kat or her menu, clicks, claims or sends anything. No new Mixin, packet or web host.
 
+## Hub Fishing Challenge progress, idea S25 (mod 4.0.0-beta.37, 2026-12-22)
+
+Tige picked S25 from round 9 on 2026-12-22. SkyBlock 0.28 added Angler Marvin at the Hub's Fishing Outpost: one reward for each of the 6 Hub Sea Creatures you catch (wiki, Angler Marvin and Angler Marvin/UI, read 2026-12-22).
+- HF1: Mirrors the menu, no table of our own. Creature names, rarities, order and rewards are read from Marvin's menu while the player has it open (again every second, because claiming changes it in place) and kept per profile. Before the first read the page only says where to find him. "Next reward" is the first creature in the menu's order that is not caught; no advice on what or where to fish (round 9 marked that Skip).
+- HF2: The wiki only shows creatures that are not caught yet ("CATCH TO CLAIM REWARDS", red pane). The wording of a caught or claimed one is not known, so: "catch to claim" = not caught, "claimed" = claimed, any other "claim" = waiting at Marvin, else a green or lime pane = caught (claim not known) and a red one = not caught. Anything else shows as "Not read", never as caught. Unconfirmed until a capture shows it; the capture logs the menu and the pane colours.
+- HF3: The chat line "HUB FISHING CHALLENGE! You caught your first <creature>! Talk to Angler Marvin to claim your Rewards!" marks it caught with a reward waiting, so the page is right between two visits. The menu wins over chat. A menu that does not say keeps a claimed reward claimed, and turns a waiting one into plain "Caught" (it may have been claimed since).
+- HF4: Saved in `fishing-book.json` as `hubChallenge` on the profile, not a new file: 3.8.0 and later keep profile fields they don't know. Written only once the player has met Marvin or caught a first creature.
+- HF5: On the Fishing Luck page (Fishing has no single page of its own; this is its sea creature page), between the followed creatures and the full list. When every creature is caught and nothing waits, the block shrinks to one "Complete" line. No HUD line and no notice: Hypixel's own chat line already announces a first catch.
+- HF6: Read-only: never talks to Marvin, opens his menu, claims, clicks or sends anything. No new Mixin, packet or web host. The catch lines of the Outpost Protector and Hub Guardian for the fishing tracker are idea U7, not part of this.
+
 ## Bait Box value, idea S27 (mod 4.0.0-beta.38, 2026-12-22)
 
 Tige picked S27 from round 9 on 2026-12-22. SkyBlock 0.28 added 12 Bait Boxes (item ids BOX_OF_FISHING_BAIT_*): Enchanted Raw Cod plus an enchanted item or a creature drop makes a box that opens into 160 bait. Contents and recipes checked on 2026-12-22 against the NEU repo and the wiki's Box of Whale Bait page.
