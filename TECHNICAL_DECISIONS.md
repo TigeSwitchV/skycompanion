@@ -1469,6 +1469,16 @@ Tige picked S25 from round 9 on 2026-12-22. SkyBlock 0.28 added Angler Marvin at
 - HF5: On the Fishing Luck page (Fishing has no single page of its own; this is its sea creature page), between the followed creatures and the full list. When every creature is caught and nothing waits, the block shrinks to one "Complete" line. No HUD line and no notice: Hypixel's own chat line already announces a first catch.
 - HF6: Read-only: never talks to Marvin, opens his menu, claims, clicks or sends anything. No new Mixin, packet or web host. The catch lines of the Outpost Protector and Hub Guardian for the fishing tracker are idea U7, not part of this.
 
+## Bait Box value, idea S27 (mod 4.0.0-beta.38, 2026-12-22)
+
+Tige picked S27 from round 9 on 2026-12-22. SkyBlock 0.28 added 12 Bait Boxes (item ids BOX_OF_FISHING_BAIT_*): Enchanted Raw Cod plus an enchanted item or a creature drop makes a box that opens into 160 bait. Contents and recipes checked on 2026-12-22 against the NEU repo and the wiki's Box of Whale Bait page.
+- BX1: Contents and amounts come from the box's lore in the item list, recipes from the same repo. Nothing is hard-coded, so a new box or a changed amount shows up with the daily item list refresh.
+- BX2: The comparison is craft cost against `count` times the bait's Bazaar price. Both sides follow the Craft Profit settings (buy order or instabuy, craft ingredients when cheaper, weekly minimum, locked recipes). The ready-made box's price is a column of its own and does not decide the verdict, because S27 asks about crafting.
+- BX3: The closed line gives the count for buy orders and for instabuy side by side. The answer flips between them: with the prices of 2026-12-22, crafting won for 4 of 12 boxes with buy orders and 10 of 12 with instabuy, because most bait has buy orders of a few coins and sell offers of hundreds.
+- BX4: No price, or fewer traded a week than the setting: a dash and no verdict (rule 3). A box whose recipe is locked shows "locked" and never counts as cheaper; a collection the mod has not read is compared and marked "?", as in the ranking (CP5).
+- BX5: One line above the ranking that opens on a click, so the page stays the ranking it was. Not shown in "What I can make from my stock", where ingredients count at their selling price (CP6). No new setting.
+- BX6: Read only: no new web host, packet, Mixin or click; nothing is crafted, bought or opened.
+
 ## Slayer Fragments log, idea S26 (mod 4.0.0-beta.41, 2026-12-22)
 
 Tige picked S26 from round 9 on 2026-12-22 ("Do S25,26, and 27"). Facts read on 2026-12-22 from the wiki (Upgrade Fragments and each fragment's page, the December 8 patch notes), Hypixel's items resource and the item list repo's recipes.

@@ -1247,6 +1247,12 @@ Status: built, compiles, unit tests pass (`HubChallengeTest`, 7 tests), page che
 - Fishing Luck page: "Hub Fishing Challenge" block (caught of 6, rewards to claim, next reward, each creature with its reward and status), one line once complete.
 - In-game check: with `/skycompanion debug` running, talk to Angler Marvin at the Hub's Fishing Outpost, then open Fishing Luck: it shows the same creatures as his menu. Send the capture, best with at least one creature caught, so the wording can be confirmed.
 
+## Bait Box value, S27 (mod 4.0.0-beta.38, 2026-12-22)
+
+Status: built, compiles, unit tests pass (`BaitBoxesTest`), checked against the live Bazaar and the real item list in the cloud preview. Decisions BX1 to BX6. Not yet seen in game.
+- Craft Profit page: a Bait Boxes line says for how many boxes crafting beats buying the 160 bait, with buy orders and with instabuy. A click lists every box: craft cost, cost of the bait, what crafting saves, and the ready-made box; a click on a box lists its ingredients.
+- In-game check: open Craft Profit, click the Bait Boxes line, and compare one bait's price with the Bazaar (times 160).
+
 ## Slayer Fragments log, S26 (mod 4.0.0-beta.41, 2026-12-22)
 
 Status: built, compiles, unit tests pass (`FragmentsTest`, 7 tests), page checked in the preview client with made-up data. Decisions SF1 to SF9. **The drop line's wording is unconfirmed**: no capture has a fragment in it. Not yet seen in game.
