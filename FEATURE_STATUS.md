@@ -1240,3 +1240,10 @@ Status: built, compiles, unit tests pass (`KatTest`, 10 tests). Decisions PU1 to
 - Pets page: "Pet upgrade at Kat" block (pet and target rarity, ready in, ready at, where the time came from).
 - Notice: "Pet upgrade ready" toast once when the time comes (Settings > Notices).
 - In-game check: with `/skycompanion debug` running, give Kat a pet (or talk to her while she has one), then open her menu once. The Pets page shows the pet and its ready time; send the capture so the wording can be confirmed.
+
+## Scatha pet luck, G41 (mod 4.0.0-beta.39, 2026-12-22)
+
+Status: built, compiles, unit tests pass (`ScathaLuckTest`, 7 tests), page checked in the cloud client with example data. Decisions SO1 to SO6. The worm spawn line is from the wiki and unconfirmed. Not yet seen in game.
+- Rare Drops (All or Mining): "Scatha pet luck" block with worm spawns since your last pet, your own average and your pets. Hidden until the first worm.
+- Rare Drops tables: the drop's name no longer covers the date.
+- In-game check: mine Hard Stone in a Crystal Hollows tunnel until a worm spawns, then open Rare Drops: the block shows 1 spawn.

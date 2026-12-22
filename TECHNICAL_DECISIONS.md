@@ -1459,3 +1459,14 @@ Tige picked G40 from round 9 on 2026-12-20. Round 9 said George upgrades pets; t
 - PU6: No upgrade cost or value. The next rarity's cost from the NEU repo's `katgrade` recipes was proposed and Tige skipped it; Kat's own menu shows the cost.
 - PU7: Read-only: the mod never opens Kat or her menu, clicks, claims or sends anything. No new Mixin, packet or web host.
 
+
+## Scatha pet luck, idea G41 (mod 4.0.0-beta.39, 2026-12-22)
+
+Tige picked G41 from round 9 on 2026-12-22. It asked for "Scathas killed since your last pet", but the mod has no Scatha kill count: that was M6 (`docs/SCATHA_PLAN.md`), which Tige skipped on 2026-11-29. Facts from the wiki's Scatha and Scatha Pet pages (read 2026-12-22): about 1 in 600 Hard Stone blocks broken in a Crystal Hollows tunnel spawns a worm, 80% Stoneworm and 20% Scatha, 30 s cooldown, one chat line for both ("You hear the sound of something approaching..."), no line for a kill. The pet has been one COMMON drop at 0.75% since 0.28.
+- SO1: The unit is worm spawns, not Scatha kills. A spawn is one chat line; a kill would need name tags read and guessed at (missed kills, another player's kill). For luck it is as fair: about 1 spawn in 5 is a Scatha, and that share evens out long before a pet drops (133 Scathas on average, about 667 spawns). Worms left alive count too, on both sides of the comparison.
+- SO2: The spawn line counts only in the Crystal Hollows and only when it is the whole line, so player chat never matches. Its wording is from the wiki and unconfirmed: none of the 14 captures up to 2026-11-26 has it. Reader `chat.worm`.
+- SO3: Counting starts with this version, after 0.28, so pets from the old odds (and the x2.5 of 2026-10-15) are never in the average. Older Scatha drops in the rare drop log stay there but are not used.
+- SO4: Own average only, never the wiki's odds (the luck rule). It is spawns up to the last pet divided by pets, so a dry streak is compared with what came before it and does not raise its own yardstick (Fishing Luck divides all sea creatures by the count, which hides a streak while there are only one or two). Grey and called rough under 3 pets, like Fishing Luck.
+- SO5: The pet is a RARE or PET DROP line whose item is Scatha once "[Lvl N]", a rarity word and a trailing "Pet" are taken off ("COMMON Scatha"). The Albino Scatha Skin does not count.
+- SO6: Its own file `scatha-luck.json`, per profile, because older versions rewrite `rare-drops.json` without fields they don't know. No HUD card, notice, session field or website part. Read-only: chat only, no Mixin, packet or entity reading, and it never points at a worm.
+- Fixed on the same page: both Rare Drops tables had one column position too many, so the drop's name was drawn over the date.

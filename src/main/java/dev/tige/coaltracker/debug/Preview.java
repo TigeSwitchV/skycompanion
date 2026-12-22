@@ -391,6 +391,17 @@ public final class Preview {
 			dev.tige.coaltracker.core.Mod.cfg.eventLeads.put("JACOB", 10);
 			dev.tige.coaltracker.core.Mod.cfg.eventLeads.put("CULT", 2);
 		}
+		if (page == Pages.Page.RARE_DROPS) { // G41: example worm spawns and drops (made up, memory only)
+			long now = System.currentTimeMillis(), h = 3_600_000L;
+			String p = dev.tige.coaltracker.core.Mod.PROFILE.currentId();
+			dev.tige.coaltracker.drops.ScathaLuck l = dev.tige.coaltracker.drops.RareDrops.SCATHA;
+			for (int k = 0; k < 2480; k++) {
+				l.onSpawn(p, now - 90 * h + k * 60_000L);
+				if (k == 520 || k == 1310) l.onPet(p, 1, now - 90 * h + k * 60_000L);
+			}
+			dev.tige.coaltracker.drops.DropLog log = dev.tige.coaltracker.drops.RareDrops.LOG;
+			for (int k = 0; k < 2; k++) log.onDrop(now - (60 - 20 * k) * h, dev.tige.coaltracker.drops.DropText.parse("PET DROP! COMMON Scatha (+212 Magic Find)"), "mining", -1, p);
+		}
 		if (page == Pages.Page.PETS) { // G40: an example pet with Kat (made up, memory only)
 			long now = System.currentTimeMillis();
 			String p = dev.tige.coaltracker.pets.PetUpgrades.profile();

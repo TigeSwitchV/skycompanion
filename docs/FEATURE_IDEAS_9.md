@@ -2,15 +2,15 @@
 
 Ninth list of ideas (2026-12-17, SkyCompanion mod 4.0.0-beta.22 on main). Pick by code. No code changed.
 
-## Status on 2026-12-21 (mod 4.0.0-beta.36 on main)
+## Status on 2026-12-22 (mod 4.0.0-beta.39 on main)
 
 Shipped items are struck through in the tables below.
 
 | State | Ideas |
 | --- | --- |
-| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32), QA1 proof from play (sweep in FEATURE_STATUS.md + 3 reader fixes, beta.34), AC5 Bazaar-to-sack guard (beta.35), G40 pet upgrade timer (beta.36, reads Kat, not George) |
+| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32), QA1 proof from play (sweep in FEATURE_STATUS.md + 3 reader fixes, beta.34), AC5 Bazaar-to-sack guard (beta.35), G40 pet upgrade timer (beta.36, reads Kat, not George), G41 Scatha pet luck (beta.39, counts worm spawns) |
 | **Left from the top 5** | U1 to U4 + U7 "Ready for 0.28" |
-| **Not started** | U7, U8, AC6, M31, S25 to S27, G41, V34 |
+| **Not started** | U7, U8, AC6, M31, S25 to S27, V34 |
 
 Same brief as round 8: new features, ways to improve the features we already have, and ways to improve the mod in general (performance, accuracy, visual, usability). The headline is the same as last time, only louder: **SkyBlock 0.28 has been live for 9 days and the mod still isn't ready for it**, and the full patch notes show 0.28 changed more than round 8 knew (Sven Tier V, Slayer Fragments, the Fishing Outpost revamp, pets now drop as COMMON, Bazaar orders straight into sacks).
 
@@ -105,7 +105,7 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 | ID | Idea | What it does | Size | Rule note |
 | --- | --- | --- | --- | --- |
 | ~~G40~~ | ~~Pet upgrade timers (top pick)~~ Done in 4.0.0-beta.36 (decisions PU1 to PU7; reads Kat, who upgrades pets, not George; Pets page only, cost part skipped by Tige) | Read George's upgrade menu when you open it: pet, target rarity, ready time. Calendar entry and a notice when it's ready. Also show the upgrade cost in items next to the pet's value on the pet page | S | Never opens George or claims for you |
-| G41 | Scatha pet odds since 0.28 | The Scatha pet is now a flat 0.75% COMMON drop. On the rare drop log, show Scathas killed since your last pet against your own average, like the trophy luck report. No wiki odds as the main number (luck rule) | S | Compares with your own average only |
+| ~~G41~~ | ~~Scatha pet odds since 0.28~~ Done in 4.0.0-beta.39 (decisions SO1 to SO6; counts worm spawns, because the game has no line for a kill) | The Scatha pet is now a flat 0.75% COMMON drop. On the rare drop log, show Scathas killed since your last pet against your own average, like the trophy luck report. No wiki odds as the main number (luck rule) | S | Compares with your own average only |
 
 ## PF, V, MV: Whole mod
 
