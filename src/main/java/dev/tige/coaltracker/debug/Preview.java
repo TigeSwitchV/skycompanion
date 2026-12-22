@@ -408,7 +408,7 @@ public final class Preview {
 			dev.tige.coaltracker.core.Mod.cfg.eventLeads.put("JACOB", 10);
 			dev.tige.coaltracker.core.Mod.cfg.eventLeads.put("CULT", 2);
 		}
-		if (page == Pages.Page.SLAYER_ANALYTICS) { // S26: example fragments (made up, memory only)
+		if (page == Pages.Page.SLAYER_ANALYTICS) { // S26: example fragments (made up; saved in the dev client's own run folder)
 			long now = System.currentTimeMillis(), hour = 3_600_000L;
 			String p = dev.tige.coaltracker.slayer.SlayerFragments.profile();
 			dev.tige.coaltracker.slayer.FragmentBook book = dev.tige.coaltracker.slayer.SlayerFragments.BOOK;
