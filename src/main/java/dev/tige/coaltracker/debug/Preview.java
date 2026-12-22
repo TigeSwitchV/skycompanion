@@ -371,6 +371,23 @@ public final class Preview {
 			for (int k = 0; k < 30; k++) b.onTrophy(p, "Gusher", dev.tige.coaltracker.fishing.TrophyFish.Tier.BRONZE, now);
 			b.onTrophy(p, "Gusher", dev.tige.coaltracker.fishing.TrophyFish.Tier.GOLD, now);
 			for (int k = 0; k < 12; k++) b.onTrophy(p, "Gusher", dev.tige.coaltracker.fishing.TrophyFish.Tier.SILVER, now);
+			// S25: Angler Marvin's menu with 2 claimed, then a third caught in chat.
+			java.util.List<dev.tige.coaltracker.fishing.HubChallengeText.MenuItem> hub = new java.util.ArrayList<>();
+			String[][] sc = {{"[Lvl 1] Sea Walker (COMMON)", "[Lvl 1] Dolphin", "Box of Common Bait Recipe", "+100 Fishing Experience", "+1 SkyBlock XP"},
+					{"[Lvl 1] Sea Archer (UNCOMMON)", "Small Dolphin Charm", "Box of Uncommon Bait Recipe", "+250 Fishing Experience", "+2 SkyBlock XP"},
+					{"[Lvl 1] Sea Leech (RARE)", "Medium Dolphin Charm", "Box of Rare Bait Recipe", "+500 Fishing Experience", "+3 SkyBlock XP"},
+					{"[Lvl 2] Outpost Protector (EPIC)", "Large Dolphin Charm", "Box of Epic Bait Recipe", "+750 Fishing Experience", "+4 SkyBlock XP"},
+					{"[Lvl 83] Hub Guardian (LEGENDARY)", "Giant Dolphin Charm", "Box of Legendary Bait Recipe", "+1,000 Fishing Experience", "+5 SkyBlock XP"},
+					{"[Lvl 124] Water Hydra (MYTHIC)", "Massive Dolphin Charm", "Box of Mythic Bait Recipe", "+1,500 Fishing Experience", "+6 SkyBlock XP"}};
+			for (String[] c : sc) {
+				java.util.List<String> lore = new java.util.ArrayList<>(java.util.List.of("unlock the following rewards:"));
+				lore.addAll(java.util.List.of(c).subList(1, c.length));
+				lore.add("");
+				lore.add(hub.size() < 2 ? "REWARDS CLAIMED" : "CATCH TO CLAIM REWARDS");
+				hub.add(new dev.tige.coaltracker.fishing.HubChallengeText.MenuItem(c[0], "", lore));
+			}
+			b.onHubMenu(p, dev.tige.coaltracker.fishing.HubChallengeText.menu(hub), now - 7_500_000L);
+			b.onHubCatch(p, "Sea Leech", now - 60_000L);
 			String[] common = {"Lava Leech", "Magma Slug", "Moogma", "Pyroclastic Worm", "Lava Flame", "Fire Eel", "Taurus"};
 			for (int k = 0; k < 1800; k++) {
 				b.onSeaCreature(p, common[k % common.length], 1, now - (1800 - k) * 20_000L);
