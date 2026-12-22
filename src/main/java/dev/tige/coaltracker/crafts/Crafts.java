@@ -13,6 +13,7 @@ import dev.tige.coaltracker.sacks.SackStore;
 import dev.tige.coaltracker.sacks.Sacks;
 import dev.tige.coaltracker.upgrade.Upgrades;
 
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,16 +53,30 @@ public final class Crafts {
 		String key = buyMode() + "|" + sellMode() + "|" + c.bazaarTaxPercent + "|" + c.craftSubCraft + "|" + c.craftHideLocked + "|" + c.craftMinWeekly + "|"
 				+ Mod.PRICES.bazaar.fetchedAt() + "|" + Upgrades.AUCTIONS.fetchedAt() + "|" + collectionsKey();
 		if (cached == null || repo != cachedRepo || !key.equals(cachedKey)) {
-			Map<String, Integer> tiers = tiers();
-			cached = new CraftPrices(repo, Crafts::quote, id -> Upgrades.AUCTIONS.lowestBin(id), id -> Sacks.index().npc(id),
-					text -> CraftUnlock.state(CraftUnlock.parse(text), reached(tiers, CraftUnlock.parse(text))), Crafts::volume,
-					new CraftPrices.Settings(buyMode(), sellMode(), c.bazaarTaxPercent, c.craftSubCraft, c.craftHideLocked, c.craftMinWeekly));
+			cached = pricer(repo, buyMode());
 			cachedRepo = repo;
 			cachedKey = key;
 			rankKey = "";
 			tips.clear();
+			baitBoxes.clear();
 		}
 		return cached;
+	}
+
+	private static CraftPrices pricer(ItemRepo repo, CraftPrices.Buy buy) {
+		Config c = Mod.cfg;
+		Map<String, Integer> tiers = tiers();
+		return new CraftPrices(repo, Crafts::quote, id -> Upgrades.AUCTIONS.lowestBin(id), id -> Sacks.index().npc(id),
+				text -> CraftUnlock.state(CraftUnlock.parse(text), reached(tiers, CraftUnlock.parse(text))), Crafts::volume,
+				new CraftPrices.Settings(buy, sellMode(), c.bazaarTaxPercent, c.craftSubCraft, c.craftHideLocked, c.craftMinWeekly));
+	}
+
+	private static final Map<CraftPrices.Buy, List<BaitBoxes.Box>> baitBoxes = new EnumMap<>(CraftPrices.Buy.class);
+
+	/** Bait Boxes priced with a way of buying (S27); kept until prices or settings change. */
+	public static synchronized List<BaitBoxes.Box> baitBoxes(CraftPrices.Buy buy) {
+		CraftPrices now = prices();
+		return baitBoxes.computeIfAbsent(buy, b -> BaitBoxes.of(cachedRepo, b == buyMode() ? now : pricer(cachedRepo, b)));
 	}
 
 	private static CraftPrices.Quote quote(String id) {

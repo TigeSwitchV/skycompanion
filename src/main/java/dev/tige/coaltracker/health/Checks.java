@@ -93,6 +93,7 @@ public final class Checks {
 		c(g, "items.afford", "Hours to Afford", "Hover an item in the item list: Afford line; A adds it to the page", "3.41.0", "sidebar.purse");
 		c(g, "items.alerts", "Price alerts for any item", "Item list: P over an item, type a price, Enter", "3.52.0", "web.bazaar");
 		c(g, "items.craft", "Craft Profit", "Craft Profit ranks crafts; click one for its ingredients", "3.31.0", "web.bazaar");
+		c(g, "items.baitbox", "Bait Boxes on Craft Profit", "Craft Profit: click the Bait Boxes line; prices match the Bazaar", "4.0.0-beta.38", "web.bazaar");
 		c(g, "items.storage", "Storage memory", "Open /storage and a backpack, then the Storage page", "3.20.0", "menu.storage");
 		c(g, "items.storagegrid", "Storage preview in /storage", "Open /storage: the preview covers it, pages in a grid; click one", "3.113.0", "menu.storage");
 		c(g, "items.sacks", "Sack value", "Open /sacks, then a sack: a value panel beside it", "3.3.0", "menu.sacks");
