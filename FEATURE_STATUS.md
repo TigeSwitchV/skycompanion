@@ -1259,3 +1259,11 @@ Status: built, compiles, unit tests pass (`ScathaLuckTest`, 7 tests), page check
 - Rare Drops (All or Mining): "Scatha pet luck" block with worm spawns since your last pet, your own average and your pets. Hidden until the first worm.
 - Rare Drops tables: the drop's name no longer covers the date.
 - In-game check: mine Hard Stone in a Crystal Hollows tunnel until a worm spawns, then open Rare Drops: the block shows 1 spawn.
+
+## Fishing, slayer and pets after 0.28, U7 (mod 4.0.0-beta.40, 2026-12-22)
+
+Status: built, compiles, unit tests pass (`PetDropsTest` new; `FishingTest`, `SlayerTest`, `SpecialMobsTest`, `PetsTest` extended). Decisions FX1 to FX8. The new texts are from the wiki and unconfirmed: no capture has a Hub, Bayou, Galatea or festival catch, a Sven tier V quest or a pet drop from after 0.28. Not yet seen in game.
+- Fishing: 62 more sea creatures count, among them the Hub's Outpost Protector and Hub Guardian. The special-mob hitboxes know them too; pets with a sea creature's name are no longer mixed up with one.
+- Slayer: Sven Packmaster V is read under either of its names, Packmaster and Paragon Shard have a value, and pet drops count in slayer profit.
+- Pets: pet drops have a value by rarity on Rare Drops; swapping between two pets of one name no longer logs XP or a level-up.
+- In-game check: with `/skycompanion debug` running, fish in the Hub pool, do one Sven tier V quest, and send the capture. The Fishing card adds one per catch, the Slayer card says Sven Packmaster V, and a pet drop shows a value on Rare Drops.

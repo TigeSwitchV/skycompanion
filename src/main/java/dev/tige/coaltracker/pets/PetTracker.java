@@ -89,15 +89,15 @@ public final class PetTracker {
 		}
 		ProfileData d = data(profile);
 		PetStat st = d.pets.computeIfAbsent(r.name(), k -> new PetStat());
-		boolean same = current != null && current.name().equals(r.name());
+		PetLevels.Rarity found = r.hasXp() ? PetLevels.rarityFromNeed(r.name(), r.level(), r.shownNeed()) : null;
+		boolean same = current != null && current.name().equals(r.name()) && !swapped(r, found);
 		if (!same) {
 			samples.clear();
 			lastTotal = -1;
 			rarity = null;
 		}
-		PetLevels.Rarity found = r.hasXp() ? PetLevels.rarityFromNeed(r.name(), r.level(), r.shownNeed()) : null;
 		if (found != null) rarity = found;
-		else if (rarity == null && !st.rarity.isEmpty()) {
+		else if (rarity == null && !st.rarity.isEmpty() && st.level == r.level()) { // the same pet as last time
 			try {
 				rarity = PetLevels.Rarity.valueOf(st.rarity);
 			} catch (IllegalArgumentException ignored) {}
@@ -135,6 +135,17 @@ public final class PetTracker {
 		st.lastSeen = now;
 		current = r;
 		return changed;
+	}
+
+	/**
+	 * True when this reading is another pet with the same name as the one before: another rarity, a lower level, or
+	 * max level straight from below the last step. A COMMON pet next to an older EPIC one is usual since 0.28 (U7),
+	 * and the difference between two pets is not XP earned.
+	 */
+	private boolean swapped(PetText.Reading r, PetLevels.Rarity found) {
+		if (found != null && rarity != null && found != rarity) return true;
+		if (r.level() < current.level()) return true;
+		return r.max() && !current.max() && current.level() < PetLevels.maxLevel(r.name()) - 1;
 	}
 
 	/** The level-up chat line. Returns true when it was logged (not already seen from the tab list). */

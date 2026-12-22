@@ -193,4 +193,46 @@ class SlayerTest {
 		assertTrue(SlayerText.bookIds("Daedalus Stick").isEmpty());
 		assertTrue(SlayerText.bookIds(null).isEmpty());
 	}
+
+	/** Sven Packmaster V (0.28): the sidebar may name the quest or the boss's own name; texts unconfirmed (U7). */
+	@Test
+	void readsSvenTierFive() {
+		SlayerText.Quest sven5 = new SlayerText.Quest(SlayerText.Type.WOLF, 5);
+		assertEquals(sven5, SlayerText.quest("Sven Packmaster V"));
+		assertEquals(sven5, SlayerText.quest("Packmaster Soul V"));
+		assertEquals(sven5, SlayerText.quest(" Packmaster Soul "));
+		assertEquals(5, SlayerText.quest("Atoned Horror").tier());
+		assertNull(SlayerText.quest("Sven Packmaster"), "tiers I to IV always show their tier");
+		assertNull(SlayerText.quest("Bestiary: Packmaster Soul 3"));
+		assertEquals("Sven Packmaster V", sven5.label());
+		assertEquals(100_000, SlayerText.cost(sven5));
+		assertEquals(1500, SlayerText.xp(sven5));
+	}
+
+	@Test
+	void shardIdsFromDropNames() {
+		assertEquals("SHARD_PACKMASTER", SlayerText.shardId("Packmaster Shard"));
+		assertEquals("SHARD_PARAGON", SlayerText.shardId(" Paragon Shard "));
+		assertNull(SlayerText.shardId("Shard"));
+		assertNull(SlayerText.shardId("Overflux Capacitor"));
+		assertNull(SlayerText.shardId(null));
+	}
+
+	@Test
+	void petDropsWhileSlayingCountInTheProfit() {
+		SlayerTracker t = new SlayerTracker();
+		t.petPriceOf = item -> item.equals("COMMON Hound") ? 27_000 : 0;
+		double[] coins = {0};
+		t.onDropCoins = v -> coins[0] += v;
+		assertFalse(t.onChat("PET DROP! COMMON Hound (+150 ✯ Magic Find)", 5_000), "not slaying");
+		t.onChat("SLAYER QUEST STARTED!", 10_000);
+		t.startSession(10_000);
+		assertTrue(t.onChat("PET DROP! COMMON Hound (+150 ✯ Magic Find)", 11_000));
+		assertTrue(t.onChat("PET DROP! Ender Dragon", 12_000));
+		assertEquals(27_000, coins[0], 1e-9);
+		assertEquals(27_000, t.dropCoins(), 1e-9);
+		assertEquals(List.of("COMMON Hound", "Ender Dragon"), t.rareDrops());
+		assertEquals(1, t.drops().get("COMMON Hound"));
+		assertFalse(t.dropValue().containsKey("Ender Dragon"));
+	}
 }
