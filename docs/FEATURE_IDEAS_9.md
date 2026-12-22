@@ -8,9 +8,9 @@ Shipped items are struck through in the tables below.
 
 | State | Ideas |
 | --- | --- |
-| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32), QA1 proof from play (sweep in FEATURE_STATUS.md + 3 reader fixes, beta.34), AC5 Bazaar-to-sack guard (beta.35), G40 pet upgrade timer (beta.36, reads Kat, not George) |
-| **Left from the top 5** | U1 to U4 + U7 "Ready for 0.28" |
-| **Not started** | U7, U8, AC6, M31, S25 to S27, G41, V34 |
+| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32), QA1 proof from play (sweep in FEATURE_STATUS.md + 3 reader fixes, beta.34), AC5 Bazaar-to-sack guard (beta.35), G40 pet upgrade timer (beta.36, reads Kat, not George), U7 fishing, slayer and pets after 0.28 (beta.39) |
+| **Left from the top 5** | U1 to U4 "Ready for 0.28" (U7 done) |
+| **Not started** | U8, AC6, M31, S25 to S27, G41, V34 |
 
 Same brief as round 8: new features, ways to improve the features we already have, and ways to improve the mod in general (performance, accuracy, visual, usability). The headline is the same as last time, only louder: **SkyBlock 0.28 has been live for 9 days and the mod still isn't ready for it**, and the full patch notes show 0.28 changed more than round 8 knew (Sven Tier V, Slayer Fragments, the Fishing Outpost revamp, pets now drop as COMMON, Bazaar orders straight into sacks).
 
@@ -67,7 +67,7 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 
 | ID | Idea | What it does | Size |
 | --- | --- | --- | --- |
-| U7 | Fishing, slayer and pets after 0.28 | (a) Add the Outpost Protector and Hub Guardian catch lines to `FishingText` (wiki text) and mark them unconfirmed until a capture. (b) Sven Tier V: the quest pattern in `SlayerText` already accepts "V"; check every per-tier table in the slayer tracker has a T5 row (needs a capture of a T5 quest), and the new Wolf drops (Packmaster Shard, Slayer Fragments) to the slayer drop list and rare drop log. (c) Pets drop as COMMON: rare drop value uses the COMMON price for the listed pets, and the pet tracker stops guessing rarity from the drop | S to M |
+| ~~U7~~ | ~~Fishing, slayer and pets after 0.28~~ Done in 4.0.0-beta.39 (decisions FX1 to FX8; also 60 older sea creatures and pet drops in slayer profit; Slayer Fragments are S26) | (a) Add the Outpost Protector and Hub Guardian catch lines to `FishingText` (wiki text) and mark them unconfirmed until a capture. (b) Sven Tier V: the quest pattern in `SlayerText` already accepts "V"; check every per-tier table in the slayer tracker has a T5 row (needs a capture of a T5 quest), and the new Wolf drops (Packmaster Shard, Slayer Fragments) to the slayer drop list and rare drop log. (c) Pets drop as COMMON: rare drop value uses the COMMON price for the listed pets, and the pet tracker stops guessing rarity from the drop | S to M |
 | U8 | Wolf RNG meter is off | Show "Hypixel has paused the Wolf RNG meter" on the RNG meter row instead of a meter that never moves, until the meter line shows up again in chat. Reads the same chat as today | S |
 | ~~U9~~ | ~~Renamed items, minions and recipes~~ Done in 4.0.0-beta.24 (decisions RI1 to RI6; also Golden Hopper names, the 70% Enchanted Hopper rate and 7 new minions) | Enchanted Sponge now takes 160 Sponge (was 40) and Enchanted Wet Sponge 160 Enchanted Sponge (was 40): `collection-catalog.json` still has the old 40 and 1,600 units, so sponge collection and goals count 4x too little. Enchanted Clay Block to Enchanted Clay, Fishing Minion to Raw Cod Minion, Hunter Talisman/Ring to Ethologist Talisman/Ring, wherever we match names (minion snapshot, accessories finder, craft profit). Old names stay readable in saves | S |
 

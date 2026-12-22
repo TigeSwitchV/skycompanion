@@ -46,6 +46,7 @@ public final class Slayer {
 		SlayerTracker t = Mod.SLAYER;
 		t.endMinutes = () -> Mod.cfg.slayerEndMinutes;
 		t.priceOf = Slayer::price;
+		t.petPriceOf = item -> dev.tige.coaltracker.pets.PetDrops.value(item, Slayer::priceOfId);
 		t.countedElsewhere = Slayer::isTrackedItem;
 		t.onDropCoins = v -> {
 			if (Mod.sessions != null && Mod.sessions.activity() == Activity.SLAYER) Mod.TRACKER.addOtherCoins(v);
@@ -157,7 +158,9 @@ public final class Slayer {
 			v = priceOfId(book);
 			if (v > 0) return v;
 		}
-		return 0;
+		// Attribute shards (Packmaster Shard, Paragon Shard) are on the Bazaar as SHARD_<name> (U7).
+		String shard = SlayerText.shardId(name);
+		return shard == null ? 0 : priceOfId(shard);
 	}
 
 	/** Coins one item is worth now, by its SkyBlock id: Bazaar (by the price setting), else lowest BIN, else NPC (3.37.0). */

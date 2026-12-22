@@ -117,4 +117,46 @@ class PetsTest {
 		t.newSession();
 		assertNull(t.sessionJson());
 	}
+
+	private static PetText.Reading slug(PetLevels.Rarity r, int level, double xp) {
+		return new PetText.Reading("Slug", level, xp, PetLevels.need(r, "Slug", level), false);
+	}
+
+	private static PetText.Reading maxSlug() {
+		return new PetText.Reading("Slug", 100, -1, 0, true);
+	}
+
+	/** Two pets of one name (a COMMON drop next to an old EPIC): the difference between them is not XP (U7). */
+	@Test
+	void anotherPetOfTheSameNameIsNotXpOrALevelUp() {
+		PetTracker t = new PetTracker();
+		t.onTab(1000, slug(PetLevels.Rarity.COMMON, 10, 50), "mining", "p1");
+		t.onTab(3000, slug(PetLevels.Rarity.EPIC, 60, 1000), "mining", "p1");
+		assertEquals(PetLevels.Rarity.EPIC, t.rarity());
+		assertEquals(0, t.pets("p1").get(0).getValue().xp, 1e-9);
+		assertTrue(t.levelUps("p1").isEmpty());
+		t.onTab(5000, slug(PetLevels.Rarity.EPIC, 60, 1500), "mining", "p1");
+		assertEquals(500, t.pets("p1").get(0).getValue().xp, 1e-9);
+		// Swapped to a lower one of the same rarity, then to one at max level.
+		t.onTab(7000, slug(PetLevels.Rarity.EPIC, 20, 100), "mining", "p1");
+		t.onTab(9000, maxSlug(), "mining", "p1");
+		assertEquals(500, t.pets("p1").get(0).getValue().xp, 1e-9);
+		assertTrue(t.levelUps("p1").isEmpty());
+		assertNull(t.rarity(), "the max level one's rarity is not known, so it is not guessed from the other pet");
+	}
+
+	@Test
+	void reachingMaxLevelIsStillALevelUp() {
+		PetTracker t = new PetTracker();
+		t.onTab(1000, slug(PetLevels.Rarity.EPIC, 99, 1000), "mining", "p1");
+		t.onTab(3000, maxSlug(), "mining", "p1");
+		assertEquals(1, t.levelUps("p1").size());
+		assertEquals(PetLevels.Rarity.EPIC, t.rarity());
+		assertEquals(PetLevels.need(PetLevels.Rarity.EPIC, "Slug", 99) - 1000, t.pets("p1").get(0).getValue().xp, 1e-6);
+		// After a restart the same pet keeps its rarity.
+		PetTracker back = new PetTracker();
+		back.load(t.toJson());
+		back.onTab(5000, maxSlug(), "mining", "p1");
+		assertEquals(PetLevels.Rarity.EPIC, back.rarity());
+	}
 }

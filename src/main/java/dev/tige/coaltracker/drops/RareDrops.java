@@ -159,7 +159,8 @@ public final class RareDrops {
 		DropText.Drop d = DropText.parse(line);
 		if (d == null) return false;
 		observeTotals();
-		double price = dev.tige.coaltracker.slayer.Slayer.price(DropText.priceName(d));
+		double price = d.pet() ? dev.tige.coaltracker.pets.PetDrops.value(d.item(), dev.tige.coaltracker.economy.ItemPricer::each)
+				: dev.tige.coaltracker.slayer.Slayer.price(DropText.priceName(d));
 		DropLog.Entry e;
 		synchronized (LOG) {
 			e = LOG.onDrop(now, d, activityNow(), price > 0 ? price : -1, profile());
@@ -197,9 +198,9 @@ public final class RareDrops {
 	private static void notice(DropLog.Entry e) {
 		long min = Mod.cfg.rareDropToastMin;
 		if (min < 0) return;
-		// Unpriced drops (most pets) still get a toast unless they are plain RARE drops.
-		boolean unpricedBig = e.value < 0 && !"RARE".equals(e.rarity);
-		if (min > 0 && e.value < min && !unpricedBig) return;
+		// Every pet gets a toast, and so do unpriced drops unless they are plain RARE drops.
+		boolean always = "PET".equals(e.rarity) || e.value < 0 && !"RARE".equals(e.rarity);
+		if (min > 0 && e.value < min && !always) return;
 		String text = rarityColor(e.rarity) + "§l" + e.rarity + " DROP! " + "§f" + (e.count > 1 ? e.count + "x " : "") + e.item
 				+ (e.value > 0 ? " §6" + TextUtil.fmt(e.value) : "") + " §7" + sinceText(e);
 		dev.tige.coaltracker.toasts.Toasts.notify(Minecraft.getInstance(), dev.tige.coaltracker.toasts.ToastKind.DROP, text);

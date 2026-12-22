@@ -104,4 +104,28 @@ class FishingTest {
 		assertFalse(f.isFishing(t + 3000));
 		assertFalse(f.castRecently(t + 3000));
 	}
+
+	/** The two 0.28 Hub lines (idea U7), and small wording changes that must not lose a catch. */
+	@Test
+	void readsTheHubPoolAndToleratesCapitalsAndDashes() {
+		assertEquals(new FishingText.SeaCreature("Outpost Protector", false), FishingText.parse("You have awoken the Outpost Protector, prepare for a battle!"));
+		assertEquals(new FishingText.SeaCreature("Hub Guardian", true), FishingText.parse("DOUBLE HOOK! You've discovered a Hub Guardian of the sea."));
+		assertEquals("Hub Guardian", ((FishingText.SeaCreature) FishingText.parse("You've discovered a Hub Guardian of the Sea.")).name());
+		assertEquals("Night Squid", ((FishingText.SeaCreature) FishingText.parse("Pitch Darkness reveals a Night Squid.")).name());
+		assertEquals("Puddle Jumper", ((FishingText.SeaCreature) FishingText.parse("A Puddle Jumper is preparing for liftoff - cast your rod into it and hold on tight!")).name());
+		assertEquals("Yeti", ((FishingText.SeaCreature) FishingText.parse("What is this creature!?")).name());
+		assertEquals("Mithril Grubber", ((FishingText.SeaCreature) FishingText.parse("A leech of the mines surfaces... you've caught a Bloated Mithril Grubber.")).name());
+		assertNull(FishingText.parse("[MVP+] Someone: You've discovered a Hub Guardian of the sea."));
+		assertNull(FishingText.parse("You've discovered a Hub Guardian of the sea. nice"));
+	}
+
+	@Test
+	void everyCreatureLineIsReadAsItsOwnCreature() {
+		assertEquals(89, FishingText.creatureNames().size(), "the wiki's 86 catchable creatures plus 3 old names");
+		java.util.Set<String> letters = new java.util.HashSet<>();
+		for (String[] sp : FishingText.SPAWNS) {
+			assertEquals(new FishingText.SeaCreature(sp[1], false), FishingText.parse(sp[0]), sp[0]);
+			if (!letters.add(FishingText.letters(sp[0]))) fail("the same line twice: " + sp[0]);
+		}
+	}
 }

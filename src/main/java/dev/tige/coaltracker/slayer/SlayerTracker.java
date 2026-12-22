@@ -30,6 +30,8 @@ public final class SlayerTracker {
 	public java.util.function.IntSupplier endMinutes = () -> 5;
 	/** Coins one item is worth now, by its chat name (0 when unknown). */
 	public ToDoubleFunction<String> priceOf = name -> 0;
+	/** Coins a pet drop is worth now, by the text of its PET DROP line (0 when unknown). */
+	public ToDoubleFunction<String> petPriceOf = item -> 0;
 	/** True for items the normal sack / inventory reader already counts (their drop lines are not valued twice). */
 	public Predicate<String> countedElsewhere = name -> false;
 
@@ -140,19 +142,28 @@ public final class SlayerTracker {
 		SlayerText.Drop d = SlayerText.drop(line);
 		if (d != null && inSession(now) && isSlaying(now)) {
 			dev.tige.coaltracker.health.Health.hit("chat.slayer.drop");
-			drops.merge(d.item(), (long) d.count(), Long::sum);
-			if (rareDrops.size() < MAX_RARE) rareDrops.add(d.count() > 1 ? d.count() + "x " + d.item() : d.item());
-			if (!countedElsewhere.test(d.item())) {
-				double v = Math.max(0, priceOf.applyAsDouble(d.item())) * d.count();
-				if (v > 0) {
-					dropValue.merge(d.item(), v, Double::sum);
-					dropCoins += v;
-					onDropCoins.accept(v);
-				}
-			}
+			addDrop(d.item(), d.count(), countedElsewhere.test(d.item()) ? 0 : priceOf.applyAsDouble(d.item()));
+			return true;
+		}
+		// "PET DROP! COMMON Hound" while slaying: part of this session's profit since U7.
+		dev.tige.coaltracker.drops.DropText.Drop pet = dev.tige.coaltracker.drops.DropText.parse(line);
+		if (pet != null && pet.pet() && inSession(now) && isSlaying(now)) {
+			dev.tige.coaltracker.health.Health.hit("chat.slayer.drop");
+			addDrop(pet.item(), pet.count(), petPriceOf.applyAsDouble(pet.item()));
 			return true;
 		}
 		return false;
+	}
+
+	/** Counts a drop line; {@code each} is 0 when it has no price or another reader already values it. */
+	private void addDrop(String item, int count, double each) {
+		drops.merge(item, (long) count, Long::sum);
+		if (rareDrops.size() < MAX_RARE) rareDrops.add(count > 1 ? count + "x " + item : item);
+		double v = Math.max(0, each) * count;
+		if (v <= 0) return;
+		dropValue.merge(item, v, Double::sum);
+		dropCoins += v;
+		onDropCoins.accept(v);
 	}
 
 	/** Called with the coins of a valued drop line, so the session's coins include it. */

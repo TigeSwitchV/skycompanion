@@ -169,7 +169,7 @@ public final class LivePages {
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Notices"));
 		rows.add(settingsLink(SystemPages.TAB_NOTICES, "Drop toasts and screenshots"));
-		rows.add(new Row.Note("Value is the price when the drop happened. \"Since last\" counts bosses (slayer), sea creatures (fishing), burrows (Diana), runs (dungeons), blocks (mining) or logs (foraging) since your last drop of the same item, from 3.54.0 on. Drops outside a tracked skill show the time since the last one. Unpriced drops (most pets) show –; their toast still shows unless they are plain RARE drops. ~ marks drops copied from older sessions.", Theme.MUTED));
+		rows.add(new Row.Note("Value is the price when the drop happened. \"Since last\" counts bosses (slayer), sea creatures (fishing), burrows (Diana), runs (dungeons), blocks (mining) or logs (foraging) since your last drop of the same item, from 3.54.0 on. Drops outside a tracked skill show the time since the last one. Pets are priced by the rarity in their message; the ones Hypixel made COMMON in 0.28 count as COMMON when it names none. Unpriced drops show –. Every pet gets a toast, and unpriced drops do too unless they are plain RARE drops. ~ marks drops copied from older sessions.", Theme.MUTED));
 		return rows;
 	}
 
