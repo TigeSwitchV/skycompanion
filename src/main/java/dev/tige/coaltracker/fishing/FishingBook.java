@@ -18,6 +18,8 @@ import java.util.Map;
  * "since" counts catches of that fish since its last catch of each tier; "known" says a catch of that tier
  * was seen since tracking began (otherwise "since" is only a lower bound). For creatures and drops, "at" is
  * the sea creature total right after the last one, so "since last" = total - at.
+ * "hubChallenge" (idea S25) holds the Hub Fishing Challenge as Angler Marvin's menu last showed it:
+ * {"readAt":0,"creatures":{"Sea Walker":{"rarity":"COMMON","state":"CLAIMED","rewards":["[Lvl 1] Dolphin"]}}}.
  * Unknown fields are kept when saving, so older and newer versions can share the file.
  */
 public final class FishingBook {
@@ -38,8 +40,17 @@ public final class FishingBook {
 		JsonObject extra = new JsonObject();
 	}
 
+	/** Hub Fishing Challenge (idea S25), in the menu's order. */
+	static final class Hub {
+		long readAt;
+		final Map<String, HubChallengeText.Creature> creatures = new LinkedHashMap<>();
+		final Map<String, JsonObject> extras = new LinkedHashMap<>();
+		JsonObject extra = new JsonObject();
+	}
+
 	static final class Profile {
 		long startedAt, seaCreatures, odgerReadAt;
+		Hub hub;
 		final Map<String, Trophy> trophy = new LinkedHashMap<>();
 		final Map<String, Tally> creatures = new LinkedHashMap<>();
 		final Map<String, Tally> drops = new LinkedHashMap<>();
@@ -121,7 +132,81 @@ public final class FishingBook {
 		return changed;
 	}
 
+	/**
+	 * Angler Marvin's challenge menu was read. The menu wins over what was known, except that a menu that does
+	 * not say keeps "caught" and "claimed" (see {@link #merged}). Returns true if there is something new to save.
+	 */
+	public boolean onHubMenu(String profile, List<HubChallengeText.Creature> read, long now) {
+		if (read.isEmpty()) return false;
+		Profile p = profile(profile, now);
+		if (p.hub == null) p.hub = new Hub();
+		Map<String, HubChallengeText.Creature> next = new LinkedHashMap<>();
+		for (HubChallengeText.Creature c : read) {
+			HubChallengeText.Creature had = p.hub.creatures.get(c.name());
+			next.put(c.name(), new HubChallengeText.Creature(c.name(), c.rarity(), merged(had == null ? null : had.state(), c.state()),
+					c.rewards().isEmpty() && had != null ? had.rewards() : c.rewards()));
+		}
+		boolean changed = p.hub.readAt == 0 || now - p.hub.readAt > 60_000L || !new ArrayList<>(next.values()).equals(new ArrayList<>(p.hub.creatures.values()));
+		p.hub.creatures.clear();
+		p.hub.creatures.putAll(next);
+		p.hub.readAt = now;
+		return changed;
+	}
+
+	/**
+	 * What to believe after a menu read. Where the menu could not tell, a claimed reward stays claimed, but a
+	 * waiting one becomes plain "caught": it may have been claimed since, so it is not called waiting any more.
+	 */
+	static HubChallengeText.State merged(HubChallengeText.State had, HubChallengeText.State menu) {
+		if (had == null || menu != HubChallengeText.State.UNKNOWN && menu != HubChallengeText.State.CAUGHT) return menu;
+		if (had == HubChallengeText.State.CLAIMED) return had;
+		if (menu == HubChallengeText.State.CAUGHT || had == HubChallengeText.State.READY) return HubChallengeText.State.CAUGHT;
+		return had;
+	}
+
+	/** Chat said this Hub Sea Creature was caught for the first time: its rewards wait at Angler Marvin. */
+	public boolean onHubCatch(String profile, String name, long now) {
+		Profile p = profile(profile, now);
+		if (p.hub == null) p.hub = new Hub();
+		HubChallengeText.Creature had = p.hub.creatures.get(name);
+		if (had != null && had.state().caught()) return false;
+		p.hub.creatures.put(name, new HubChallengeText.Creature(name, had == null ? "" : had.rarity(), HubChallengeText.State.READY,
+				had == null ? List.of() : had.rewards()));
+		return true;
+	}
+
 	// ---- output ------------------------------------------------------------------------------------
+
+	/** The Hub Fishing Challenge as known now. {@code readAt} is 0 until Angler Marvin's menu was read. */
+	public record HubProgress(long readAt, List<HubChallengeText.Creature> creatures) {
+		public int caught() {
+			int n = 0;
+			for (HubChallengeText.Creature c : creatures) if (c.state().caught()) n++;
+			return n;
+		}
+
+		public int toClaim() {
+			int n = 0;
+			for (HubChallengeText.Creature c : creatures) if (c.state() == HubChallengeText.State.READY) n++;
+			return n;
+		}
+
+		/** The first creature in the menu that is not caught yet, or null. */
+		public HubChallengeText.Creature next() {
+			for (HubChallengeText.Creature c : creatures) if (c.state() == HubChallengeText.State.MISSING) return c;
+			return null;
+		}
+
+		/** Every creature of the menu caught and nothing known to be waiting. */
+		public boolean done() {
+			return readAt > 0 && caught() == creatures.size() && toClaim() == 0;
+		}
+	}
+
+	public HubProgress hub(String profile) {
+		Profile p = peek(profile);
+		return p == null || p.hub == null ? new HubProgress(0, List.of()) : new HubProgress(p.hub.readAt, List.copyOf(p.hub.creatures.values()));
+	}
 
 	/** One trophy fish as known now. {@code since[i]} is a lower bound unless {@code known[i]}. */
 	public record TrophyRow(String fish, long[] counts, long[] since, boolean[] known, long lastAt) {
@@ -256,9 +341,51 @@ public final class FishingBook {
 			}
 			readTallies(po, "creatures", p.creatures);
 			readTallies(po, "drops", p.drops);
-			p.extra = rest(po, "startedAt", "seaCreatures", "odgerReadAt", "trophy", "creatures", "drops");
+			if (po.has("hubChallenge") && po.get("hubChallenge").isJsonObject()) p.hub = readHub(po.getAsJsonObject("hubChallenge"));
+			p.extra = rest(po, "startedAt", "seaCreatures", "odgerReadAt", "trophy", "creatures", "drops", "hubChallenge");
 			profiles.put(pe.getKey(), p);
 		}
+	}
+
+	private static Hub readHub(JsonObject o) {
+		Hub h = new Hub();
+		h.readAt = num(o, "readAt");
+		if (o.has("creatures") && o.get("creatures").isJsonObject()) {
+			for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("creatures").entrySet()) {
+				if (!e.getValue().isJsonObject()) continue;
+				JsonObject c = e.getValue().getAsJsonObject();
+				List<String> rewards = new ArrayList<>();
+				if (c.has("rewards") && c.get("rewards").isJsonArray())
+					for (JsonElement r : c.getAsJsonArray("rewards")) if (r.isJsonPrimitive()) rewards.add(r.getAsString());
+				HubChallengeText.State st = HubChallengeText.State.UNKNOWN;
+				for (HubChallengeText.State v : HubChallengeText.State.values()) if (v.name().equals(text(c, "state"))) st = v;
+				h.creatures.put(e.getKey(), new HubChallengeText.Creature(e.getKey(), text(c, "rarity"), st, rewards));
+				h.extras.put(e.getKey(), rest(c, "rarity", "state", "rewards"));
+			}
+		}
+		h.extra = rest(o, "readAt", "creatures");
+		return h;
+	}
+
+	private static JsonObject hubJson(Hub h) {
+		JsonObject o = h.extra.deepCopy();
+		o.addProperty("readAt", h.readAt);
+		JsonObject cs = new JsonObject();
+		for (HubChallengeText.Creature c : h.creatures.values()) {
+			JsonObject e = h.extras.containsKey(c.name()) ? h.extras.get(c.name()).deepCopy() : new JsonObject();
+			e.addProperty("rarity", c.rarity());
+			e.addProperty("state", c.state().name());
+			com.google.gson.JsonArray r = new com.google.gson.JsonArray();
+			for (String x : c.rewards()) r.add(x);
+			e.add("rewards", r);
+			cs.add(c.name(), e);
+		}
+		o.add("creatures", cs);
+		return o;
+	}
+
+	private static String text(JsonObject o, String k) {
+		return o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsString() : "";
 	}
 
 	private static void readTallies(JsonObject po, String key, Map<String, Tally> into) {
@@ -304,6 +431,7 @@ public final class FishingBook {
 			po.add("trophy", tr);
 			po.add("creatures", tallies(p.creatures));
 			po.add("drops", tallies(p.drops));
+			if (p.hub != null) po.add("hubChallenge", hubJson(p.hub));
 			ps.add(pe.getKey(), po);
 		}
 		root.add("profiles", ps);
