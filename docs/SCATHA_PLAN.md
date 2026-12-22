@@ -19,3 +19,4 @@ Plan for counting Worm and Scatha spawns and kills in the Crystal Hollows. Not b
 ## Log
 - 2026-11-29: plan written, questions sent.
 - 2026-11-29: Tige skipped it for now. Not built.
+- 2026-12-22: idea G41 (4.0.0-beta.39) counts worm spawns per Scatha pet from the spawn chat line. The kill counter in this plan is still not built.
