@@ -426,6 +426,7 @@ public final class Preview {
 			dev.tige.coaltracker.pets.PetUpgrades.BOOK.onLine(p, dev.tige.coaltracker.pets.KatText.parse("[NPC] Kat: You can pick it up in 3h 12m 40s."), now - 120_000L);
 		}
 		if (page == Pages.Page.WHAT_TO_FORGE || page == Pages.Page.FORGE_LEDGER || page == Pages.Page.CRAFT_PROFIT) dev.tige.coaltracker.core.Mod.PRICES.bazaar.tick(10); // live public Bazaar prices
+		if (page == Pages.Page.CRAFT_PROFIT && Boolean.getBoolean("coaltracker.previewBait")) dev.tige.coaltracker.gui.MoneyPages.previewBaitBoxes(); // S27
 		if (page == Pages.Page.FORGE_LEDGER) { // example forges (made-up prices, held in memory only)
 			dev.tige.coaltracker.forge.ForgeBook b = dev.tige.coaltracker.forge.Forge.BOOK;
 			String p = dev.tige.coaltracker.forge.Forge.profile();

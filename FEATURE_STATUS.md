@@ -1247,6 +1247,12 @@ Status: built, compiles, unit tests pass (`HubChallengeTest`, 7 tests), page che
 - Fishing Luck page: "Hub Fishing Challenge" block (caught of 6, rewards to claim, next reward, each creature with its reward and status), one line once complete.
 - In-game check: with `/skycompanion debug` running, talk to Angler Marvin at the Hub's Fishing Outpost, then open Fishing Luck: it shows the same creatures as his menu. Send the capture, best with at least one creature caught, so the wording can be confirmed.
 
+## Bait Box value, S27 (mod 4.0.0-beta.38, 2026-12-22)
+
+Status: built, compiles, unit tests pass (`BaitBoxesTest`), checked against the live Bazaar and the real item list in the cloud preview. Decisions BX1 to BX6. Not yet seen in game.
+- Craft Profit page: a Bait Boxes line says for how many boxes crafting beats buying the 160 bait, with buy orders and with instabuy. A click lists every box: craft cost, cost of the bait, what crafting saves, and the ready-made box; a click on a box lists its ingredients.
+- In-game check: open Craft Profit, click the Bait Boxes line, and compare one bait's price with the Bazaar (times 160).
+
 ## Scatha pet luck, G41 (mod 4.0.0-beta.39, 2026-12-22)
 
 Status: built, compiles, unit tests pass (`ScathaLuckTest`, 7 tests), page checked in the cloud client with example data. Decisions SO1 to SO6. The worm spawn line is from the wiki and unconfirmed. Not yet seen in game.

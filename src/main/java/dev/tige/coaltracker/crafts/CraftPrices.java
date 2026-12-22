@@ -358,6 +358,29 @@ public final class CraftPrices {
 				cost > 0 ? profit / cost : Double.NaN, volume.apply(priceId(id)), List.copyOf(lines), times);
 	}
 
+	// ---- cost only (Bait Boxes, S27) ---------------------------------------------------------------
+
+	/** What one craft of an item costs, without a selling side. NaN coins: an ingredient has no price, or the recipe is locked and hidden. */
+	public record Cost(double coins, Unlock unlock, List<Line> lines) {}
+
+	/** The cheapest crafting recipe for an item, one the player can make before a locked one; null when it has none. */
+	public Cost craftCost(String id) {
+		Cost best = null;
+		for (Recipe r : repo.recipesFor(id)) {
+			if (!(r instanceof Recipe.Crafting)) continue;
+			Option o = option(r, id, 1, new HashSet<>());
+			Cost c = o == null ? new Cost(Double.NaN, unlockOf(r), List.of()) : new Cost(o.cost / o.perCraft, unlockOf(r), List.copyOf(o.lines));
+			if (best == null || better(c, best)) best = c;
+		}
+		return best;
+	}
+
+	private static boolean better(Cost a, Cost b) {
+		boolean lockedA = a.unlock == Unlock.LOCKED, lockedB = b.unlock == Unlock.LOCKED;
+		if (lockedA != lockedB) return lockedB;
+		return Double.isNaN(b.coins) || a.coins < b.coins;
+	}
+
 	// ---- tooltip ----------------------------------------------------------------------------------
 
 	/** Cheapest crafting recipe for an item (cost of one craft and its profit), or null. */
