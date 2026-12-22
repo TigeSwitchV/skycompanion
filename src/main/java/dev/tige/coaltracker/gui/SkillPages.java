@@ -284,6 +284,8 @@ public final class SkillPages {
 				+ "because those change with Sea Creature Chance, bait, area and events (grey = fewer than 3 caught, so still rough). "
 				+ "Since last is green while under your average, yellow up to 2x, red beyond: a dry streak.", Theme.MUTED));
 
+		rows.addAll(hubChallenge(book.hub(p), now));
+
 		List<dev.tige.coaltracker.fishing.FishingBook.Luck> creatures = book.creatures(p);
 		if (!creatures.isEmpty()) {
 			rows.add(new Row.Gap());
@@ -328,6 +330,46 @@ public final class SkillPages {
 			})));
 		}
 		rows.add(new Row.Note("The \"Fishing Luck\" HUD line is off by default: switch it on in Settings → HUD (or the HUD editor).", Theme.MUTED));
+		return rows;
+	}
+
+	/** Hub Fishing Challenge (idea S25): Angler Marvin's menu as last read, plus first catches from chat. */
+	static List<Row> hubChallenge(dev.tige.coaltracker.fishing.FishingBook.HubProgress h, long now) {
+		List<Row> rows = new ArrayList<>();
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Hub Fishing Challenge"));
+		String open = "Talk to Angler Marvin at the Fishing Outpost in the Hub once, and his menu's progress shows here.";
+		if (h.creatures().isEmpty()) {
+			rows.add(new Row.Note(open, Theme.MUTED));
+			return rows;
+		}
+		String read = h.readAt() == 0 ? "From chat so far. " + open
+				: "From Angler Marvin's menu, read " + dev.tige.coaltracker.fishing.FishingLuck.ago(h.readAt(), now) + ", plus first catches from chat since. Talk to him again to update it.";
+		if (h.done()) {
+			rows.add(new Row.Note("Complete: all " + h.creatures().size() + " Hub Sea Creatures caught.", Theme.GOOD));
+			rows.add(new Row.Note(read, Theme.MUTED));
+			return rows;
+		}
+		var next = h.next();
+		rows.add(new Row.Cards(List.of(
+				new Row.Card("Caught", h.readAt() == 0 ? String.valueOf(h.caught()) : h.caught() + " / " + h.creatures().size(), Theme.ACCENT),
+				new Row.Card("Rewards to claim", String.valueOf(h.toClaim()), h.toClaim() > 0 ? Theme.GOOD : Theme.MUTED),
+				new Row.Card("Next reward", next == null || next.mainReward().isEmpty() ? "–" : next.mainReward(), Theme.TEXT))));
+		float[] edges = {0.78f, 1f};
+		rows.add(new Row.Table(new String[]{"Hub Sea Creature", "Reward", "Status"}, edges, true));
+		for (var c : h.creatures()) {
+			String status = switch (c.state()) {
+				case MISSING -> "§7Not caught";
+				case READY -> "§6Claim at Marvin";
+				case CAUGHT -> "§aCaught";
+				case CLAIMED -> "§aClaimed";
+				case UNKNOWN -> "§7Not read";
+			};
+			rows.add(new Row.Table(new String[]{dev.tige.coaltracker.accessories.AccessoryCatalog.tierColor(c.rarity()) + c.name(),
+					c.mainReward().isEmpty() ? "§7–" : c.mainReward(), status}, edges, false));
+		}
+		if (next != null && next.rewards().size() > 1) rows.add(new Row.Note("The next reward in full: " + String.join(", ", next.rewards()) + ".", Theme.MUTED));
+		rows.add(new Row.Note(read, Theme.MUTED));
 		return rows;
 	}
 

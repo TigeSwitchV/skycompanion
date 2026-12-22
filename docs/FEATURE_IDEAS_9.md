@@ -8,9 +8,9 @@ Shipped items are struck through in the tables below.
 
 | State | Ideas |
 | --- | --- |
-| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32), QA1 proof from play (sweep in FEATURE_STATUS.md + 3 reader fixes, beta.34), AC5 Bazaar-to-sack guard (beta.35), G40 pet upgrade timer (beta.36, reads Kat, not George), U7 fishing, slayer and pets after 0.28 (beta.40) |
+| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32), QA1 proof from play (sweep in FEATURE_STATUS.md + 3 reader fixes, beta.34), AC5 Bazaar-to-sack guard (beta.35), G40 pet upgrade timer (beta.36, reads Kat, not George), S25 Hub Fishing Challenge progress (beta.37), U7 fishing, slayer and pets after 0.28 (beta.40) |
 | **Left from the top 5** | U1 to U4 "Ready for 0.28" (U7 done) |
-| **Not started** | U8, AC6, M31, S25 to S27, G41, V34 |
+| **Not started** | U8, AC6, M31, S26, S27, G41, V34 |
 
 Same brief as round 8: new features, ways to improve the features we already have, and ways to improve the mod in general (performance, accuracy, visual, usability). The headline is the same as last time, only louder: **SkyBlock 0.28 has been live for 9 days and the mod still isn't ready for it**, and the full patch notes show 0.28 changed more than round 8 knew (Sven Tier V, Slayer Fragments, the Fishing Outpost revamp, pets now drop as COMMON, Bazaar orders straight into sacks).
 
@@ -96,7 +96,7 @@ Round 8's U1 to U6 stay open as written in `FEATURE_IDEAS_8.md`. These are what 
 
 | ID | Idea | What it does | Size | Rule note |
 | --- | --- | --- | --- | --- |
-| S25 | Hub Fishing Challenge progress | Read Angler Marvin's challenge menu when you open it: which Hub Sea Creature tiers you've caught and which reward is next. A small block on the Fishing page | S | Read-only, like Commissions |
+| ~~S25~~ | ~~Hub Fishing Challenge progress~~ Done in 4.0.0-beta.37 (decisions HF1 to HF6; on the Fishing Luck page) | Read Angler Marvin's challenge menu when you open it: which Hub Sea Creature tiers you've caught and which reward is next. A small block on the Fishing page | S | Read-only, like Commissions |
 | S26 | Slayer Fragments log | Count Slayer Fragments per boss type and per hour from the drop line, and how many you still need for each upgrade (16 for armour, 18 for weapons, 20 for the chase items, from the patch notes) | S | None |
 | S27 | Bait Box value | Bait Boxes give 160 bait for an enchanted item plus a creature drop. In craft profit, show whether crafting a box beats buying 160 bait at Bazaar prices | S | None |
 

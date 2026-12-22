@@ -122,7 +122,7 @@ public final class Pages {
 		UTILITIES("Mining Tools", Group.MINING, "Pickaxe ability, drill fuel, forge and mining notices."),
 		MINING_SETTINGS("Mining Settings", Group.MINING, "Where mining is tracked, the idle pause and the efficiency analyzer."),
 		TROPHY_FISH("Trophy Fish", Group.FISHING, "Every trophy fish and tier you have or still need."),
-		FISHING_LUCK("Fishing Luck", Group.FISHING, "Rare sea creatures and drops, against your own average."),
+		FISHING_LUCK("Fishing Luck", Group.FISHING, "Rare sea creatures and drops against your own average, and the Hub Fishing Challenge."),
 		DUNGEON_RUNS("Dungeon Runs", Group.DUNGEONS, "Every dungeon run: floor, score, time, chests bought and profit."),
 		FORGE_LEDGER("Forge Ledger", Group.MINING, "Your forge slots and every forge you collected, with cost, value and profit."),
 		WHAT_TO_FORGE("What to Forge", Group.MINING, "Every forge recipe ranked by profit per slot-hour at today's prices."),

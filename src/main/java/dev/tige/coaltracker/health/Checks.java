@@ -160,6 +160,7 @@ public final class Checks {
 		c(f, "fishing.treasure", "Fishing treasure", "Fish up treasure: it counts on the Fishing card", "2.23.0", "chat.fish.treasure");
 		c(f, "fishing.trophy", "Trophy Fish page", "Open Odger's Trophy Fish menu, then the Trophy Fish page", "3.8.0", "menu.trophy", "chat.fish.trophy");
 		c(f, "fishing.luck", "Fishing luck", "Fishing Luck: creatures since your last rare one, against your average", "3.8.0", "chat.fish.creature");
+		c(f, "fishing.hubchallenge", "Hub Fishing Challenge", "Talk to Angler Marvin in the Hub, then Fishing Luck shows the same progress", "4.0.0-beta.37", "menu.hubfishing");
 
 		Activity fo = Activity.FORAGING;
 		c(fo, "foraging.tracker", "Foraging tracker", "Fell trees on Galatea: Foraging card with logs per hour and trees", "3.14.0", "chat.forage.gift", "world.blocks");
