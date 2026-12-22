@@ -332,6 +332,8 @@ public class CoalTrackerClient implements ClientModInitializer {
 				// Dungeons (3.37.0): end-of-run summary, deaths, and sack refills during a run.
 				String sackHover = line.startsWith("[Sacks]") ? hovers.text() : null;
 				Health.guard("chat.dungeon.score", line, () -> dev.tige.coaltracker.dungeons.Dungeons.onChat(line, sackHover, nowF), false);
+				// Scatha pet luck (G41, 4.0.0-beta.39): a Stoneworm or Scatha spawned near you in the Crystal Hollows.
+				if (Health.guard("chat.worm", line, () -> dev.tige.coaltracker.drops.RareDrops.onWormLine(line, nowF), false)) Health.hit("chat.worm");
 				// Rare drop log (3.54.0): every RARE / CRAZY RARE / PET DROP line, after the trackers above counted the kill.
 				if (Health.guard("chat.drop", line, () -> dev.tige.coaltracker.drops.RareDrops.onChat(line, nowF), false)) Health.hit("chat.drop");
 				// Switch now, so this line's items already count in the right session.

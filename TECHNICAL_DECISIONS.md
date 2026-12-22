@@ -1479,6 +1479,17 @@ Tige picked S27 from round 9 on 2026-12-22. SkyBlock 0.28 added 12 Bait Boxes (i
 - BX5: One line above the ranking that opens on a click, so the page stays the ranking it was. Not shown in "What I can make from my stock", where ingredients count at their selling price (CP6). No new setting.
 - BX6: Read only: no new web host, packet, Mixin or click; nothing is crafted, bought or opened.
 
+## Scatha pet luck, idea G41 (mod 4.0.0-beta.39, 2026-12-22)
+
+Tige picked G41 from round 9 on 2026-12-22. It asked for "Scathas killed since your last pet", but the mod has no Scatha kill count: that was M6 (`docs/SCATHA_PLAN.md`), which Tige skipped on 2026-11-29. Facts from the wiki's Scatha and Scatha Pet pages (read 2026-12-22): about 1 in 600 Hard Stone blocks broken in a Crystal Hollows tunnel spawns a worm, 80% Stoneworm and 20% Scatha, 30 s cooldown, one chat line for both ("You hear the sound of something approaching..."), no line for a kill. The pet has been one COMMON drop at 0.75% since 0.28.
+- SO1: The unit is worm spawns, not Scatha kills. A spawn is one chat line; a kill would need name tags read and guessed at (missed kills, another player's kill). For luck it is as fair: about 1 spawn in 5 is a Scatha, and that share evens out long before a pet drops (133 Scathas on average, about 667 spawns). Worms left alive count too, on both sides of the comparison.
+- SO2: The spawn line counts only in the Crystal Hollows and only when it is the whole line, so player chat never matches. Its wording is from the wiki and unconfirmed: none of the 14 captures up to 2026-11-26 has it. Reader `chat.worm`.
+- SO3: Counting starts with this version, after 0.28, so pets from the old odds (and the x2.5 of 2026-10-15) are never in the average. Older Scatha drops in the rare drop log stay there but are not used.
+- SO4: Own average only, never the wiki's odds (the luck rule). It is spawns up to the last pet divided by pets, so a dry streak is compared with what came before it and does not raise its own yardstick (Fishing Luck divides all sea creatures by the count, which hides a streak while there are only one or two). Grey and called rough under 3 pets, like Fishing Luck.
+- SO5: The pet is a RARE or PET DROP line whose item is Scatha once "[Lvl N]", a rarity word and a trailing "Pet" are taken off ("COMMON Scatha"). The Albino Scatha Skin does not count.
+- SO6: Its own file `scatha-luck.json`, per profile, because older versions rewrite `rare-drops.json` without fields they don't know. No HUD card, notice, session field or website part. Read-only: chat only, no Mixin, packet or entity reading, and it never points at a worm.
+- Fixed on the same page: both Rare Drops tables had one column position too many, so the drop's name was drawn over the date.
+
 ## Slayer Fragments log, idea S26 (mod 4.0.0-beta.41, 2026-12-22)
 
 Tige picked S26 from round 9 on 2026-12-22 ("Do S25,26, and 27"). Facts read on 2026-12-22 from the wiki (Upgrade Fragments and each fragment's page, the December 8 patch notes), Hypixel's items resource and the item list repo's recipes.
@@ -1490,4 +1501,4 @@ Tige picked S26 from round 9 on 2026-12-22 ("Do S25,26, and 27"). Facts read on 
 - SF6: Per hour is fragments per hour of tier IV and V quests at that boss (quest start to its end). The mod cannot see when the attribute was switched on, so time counts from the profile's first fragment, and that first one is left out of the rate (it started the clock; counting it would show the rate too high). No rate under 10 minutes.
 - SF7: Totals live in their own file, not in the session history (the dashboard reads the last 200 sessions) or the rare drop log (capped), so they never shrink. Old sessions are not searched: no fragment existed in them. Session files and the website are unchanged; a fragment is in the session's slayer drops like any other.
 - SF8: "Still need" counts each upgrade on its own with all the fragments held; "To upgrade everything" is the sum for all pieces not upgraded yet, minus what is held. Buying fragments (they are on the Bazaar) is not priced here.
-- SF9: Read-only: chat, the sidebar and pages the player opened. No new Mixin, packet, web host, setting or HUD line.
+- SF9: Shown as a block on Slayer Analytics (Tige's pick of 2026-12-22, over its own Slayer page or an extra HUD line). Read-only: chat, the sidebar and pages the player opened. No new Mixin, packet, web host or setting.

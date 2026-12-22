@@ -132,7 +132,7 @@ public final class LivePages {
 
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Every drop"));
-		float[] edges = {0.22f, 0.58f, 0.70f, 0.80f, 1f};
+		float[] edges = {0.55f, 0.67f, 0.77f, 1f}; // one per cell after the first
 		rows.add(new Row.Table(new String[]{"When", "Drop", "Skill", "Value", "Since last"}, edges, true));
 		java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("MMM d, h:mm a", java.util.Locale.ENGLISH);
 		int n = 0;
@@ -156,7 +156,7 @@ public final class LivePages {
 		if (!items.isEmpty()) {
 			rows.add(new Row.Gap());
 			rows.add(new Row.Title("By item"));
-			float[] e2 = {0.46f, 0.58f, 0.76f, 1f};
+			float[] e2 = {0.58f, 0.76f, 1f};
 			rows.add(new Row.Table(new String[]{"Item", "Drops", "Worth", "Average since last"}, e2, true));
 			int k = 0;
 			for (dev.tige.coaltracker.drops.DropLog.ItemStat st : items) {
@@ -166,11 +166,37 @@ public final class LivePages {
 			}
 		}
 
+		String act = dropActivity();
+		if (act == null || act.equals(dev.tige.coaltracker.data.Activity.MINING.key)) scathaLuck(rows, profile, now);
+
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Notices"));
 		rows.add(settingsLink(SystemPages.TAB_NOTICES, "Drop toasts and screenshots"));
 		rows.add(new Row.Note("Value is the price when the drop happened. \"Since last\" counts bosses (slayer), sea creatures (fishing), burrows (Diana), runs (dungeons), blocks (mining) or logs (foraging) since your last drop of the same item, from 3.54.0 on. Drops outside a tracked skill show the time since the last one. Unpriced drops (most pets) show –; their toast still shows unless they are plain RARE drops. ~ marks drops copied from older sessions.", Theme.MUTED));
 		return rows;
+	}
+
+	/**
+	 * Scatha pet luck (G41, 4.0.0-beta.39): worm spawns since the last pet against your own average, never the
+	 * wiki's odds (SO4). Left out until the first worm or pet, so it only shows to players who farm them.
+	 */
+	private static void scathaLuck(List<Row> rows, String profile, long now) {
+		dev.tige.coaltracker.drops.ScathaLuck book = dev.tige.coaltracker.drops.RareDrops.SCATHA;
+		long started = book.startedAt(profile);
+		if (started == 0) return;
+		dev.tige.coaltracker.fishing.FishingBook.Luck l = book.luck(profile);
+		double d = l.dryness();
+		String vc = Double.isNaN(d) ? "§7" : d < 1 ? "§a" : d < 2 ? "§e" : "§c";
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Scatha pet luck"));
+		rows.add(new Row.KeyValue(l.count() == 0 ? "Worm spawns, no pet yet" : "Worm spawns since your last pet",
+				vc + TextUtil.fmt(l.since()) + (Double.isNaN(d) ? "" : " §7(" + dev.tige.coaltracker.fishing.FishingBook.verdict(l) + ")")));
+		rows.add(new Row.KeyValue("Your average", l.average() <= 0 ? "§7–"
+				: (l.count() < dev.tige.coaltracker.drops.ScathaLuck.ROUGH_UNDER ? "§7" : "") + "1 pet in " + TextUtil.fmt(Math.round(l.average())) + " spawns"));
+		rows.add(new Row.KeyValue("Pets", TextUtil.fmt(l.count()) + (l.lastAt() > 0 ? " §7last " + dev.tige.coaltracker.fishing.FishingLuck.ago(l.lastAt(), now) : "")));
+		rows.add(new Row.Note("Counts Stoneworms and Scathas together: the game says a worm is coming, not which one, and has no line for a kill. "
+				+ "Your average is your own, from the first worm counted " + dev.tige.coaltracker.fishing.FishingLuck.ago(started, now) + ", up to your last pet"
+				+ (l.count() < dev.tige.coaltracker.drops.ScathaLuck.ROUGH_UNDER ? " (rough until you have 3)" : "") + ". Pets from before SkyBlock 0.28 had other odds and are not in it.", Theme.MUTED));
 	}
 
 	/** Pet tracker (3.38.0, idea G7): PT1 live pet, PT2 time per pet, PT3 level-ups. */
