@@ -144,6 +144,16 @@ const TRACKED: Record<string, { name: string; materials: string[] }> = {
 	COBBLESTONE: { name: 'Cobblestone', materials: ['COBBLESTONE'] },
 	OBSIDIAN: { name: 'Obsidian', materials: ['OBSIDIAN'] },
 	SULPHUR_ORE: { name: 'Sulphur', materials: ['SULPHUR'] },
+	COPPER_INGOT: { name: 'Copper Ingot', materials: ['COPPER'] },
+	// Mining drops tracked since mod 3.48.0; the mod's pickup counter stopped counting them then.
+	GLOWSTONE_DUST: { name: 'Glowstone Dust', materials: ['GLOWSTONE'] },
+	ENDER_STONE: { name: 'End Stone', materials: ['END_STONE'] },
+	NETHERRACK: { name: 'Netherrack', materials: ['NETHERRACK'] },
+	MYCEL: { name: 'Mycelium', materials: ['MYCELIUM'] },
+	SAND: { name: 'Sand', materials: ['SAND'] },
+	'SAND:1': { name: 'Red Sand', materials: ['RED_SAND'] },
+	ICE: { name: 'Ice', materials: ['ICE'] },
+	GRAVEL: { name: 'Gravel', materials: ['GRAVEL'] },
 };
 
 /**

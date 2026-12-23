@@ -163,24 +163,15 @@ public final class Mod {
 		return sessions == null || sessions.isMining();
 	}
 
-	/**
-	 * Islands where mining is tracked besides the Crystal Hollows when {@code Config.miningIslands} is on (3.48.0),
-	 * as the tab list "Area:" line names them. The Glacite Tunnels are part of the Dwarven Mines.
-	 */
-	public static final java.util.List<String> MINING_ISLANDS = java.util.List.of(
-			"Dwarven Mines", "Mineshaft", "Gold Mine", "Deep Caverns", "The End", "Crimson Isle");
-
-	/** True if this tab list area is one of {@link #MINING_ISLANDS}. */
+	/** True if this tab list area is a mining island of {@link dev.tige.coaltracker.data.Islands} (tracked when {@code Config.miningIslands} is on). */
 	public static boolean isMiningIsland(String area) {
-		if (area == null) return false;
-		for (String a : MINING_ISLANDS) if (a.equalsIgnoreCase(area.trim())) return true;
-		return false;
+		return dev.tige.coaltracker.data.Islands.isMining(area);
 	}
 
 	/** True if the player added this area with /skycompanion area. */
 	public static boolean isExtraArea(String area) {
 		if (area == null) return false;
-		for (String a : cfg.extraAreas) if (a.equalsIgnoreCase(area)) return true;
+		for (String a : cfg.extraAreas) if (dev.tige.coaltracker.data.Islands.same(a, area)) return true;
 		return false;
 	}
 

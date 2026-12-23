@@ -18,7 +18,7 @@ public class Config {
 	/** Only track and show the HUD while in the Crystal Hollows. Old config files load this as true. */
 	public boolean hollowsOnly = true;
 	/**
-	 * While hollowsOnly is on, also track on the other mining islands in {@code Mod.MINING_ISLANDS} (3.48.0).
+	 * While hollowsOnly is on, also track on the other mining islands in {@code data.Islands} (3.48.0).
 	 * Before 3.48.0 only the Crystal Hollows counted, so Glacite Tunnels, Dwarven Mines and glowstone mining
 	 * were never tracked. Old config files load this as true.
 	 */

@@ -21,6 +21,7 @@ public final class BlockCounter {
 	/** Vanilla block names that are one SkyBlock material when mined. Others are counted but not matched. */
 	private static final Map<String, String> ORE = Map.ofEntries(
 			Map.entry("coal_ore", "COAL"), Map.entry("deepslate_coal_ore", "COAL"),
+			Map.entry("copper_ore", "COPPER"), Map.entry("deepslate_copper_ore", "COPPER"),
 			Map.entry("iron_ore", "IRON"), Map.entry("deepslate_iron_ore", "IRON"),
 			Map.entry("gold_ore", "GOLD"), Map.entry("deepslate_gold_ore", "GOLD"),
 			Map.entry("redstone_ore", "REDSTONE"), Map.entry("deepslate_redstone_ore", "REDSTONE"),
@@ -46,8 +47,7 @@ public final class BlockCounter {
 		total = 0;
 	}
 
-	/** A block near the mining player turned to air. */
-	/** Returns true if this counted as a new block break. */
+	/** The player mined a block close by ({@link BreakCheck}). Returns true if this counted as a new block break. */
 	public boolean onMined(String block, long posKey, long now) {
 		Long last = recent.get(posKey);
 		if (last != null && now - last < SAME_BLOCK_MS) return false;

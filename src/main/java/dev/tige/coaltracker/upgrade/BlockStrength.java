@@ -5,7 +5,7 @@ import java.util.Map;
 /**
  * Block strengths for the blocks of the coal and gemstone methods, by vanilla block id.
  * Values from the Hypixel SkyBlock Wiki (Fandom) page "Block Strength", read 2026-11-21, content
- * under CC BY-SA. Gemstone values are marked "needs confirmation" on that page. Ores, gemstones and
+ * under CC BY-SA; Copper and the raw metal blocks from the 0.28 pages of the Hypixel SkyBlock Wiki, read 2026-12-23. Gemstone values are marked "needs confirmation" on that page. Ores, gemstones and
  * Dwarven Metals need 60x their strength in Mining Speed to break instantly, plain blocks 30x (the
  * {@code ore} flag means "60x"; gemstones moved to 60x in 3.2.0 to match SkyHanni, decision BT3). Update this table when Hypixel
  * changes strengths (the website has the same table in services/upgrade.ts; keep them in step).
@@ -21,6 +21,10 @@ public final class BlockStrength {
 			Map.entry("coal_ore", new Info("Coal Ore", 30, true, true)),
 			Map.entry("deepslate_coal_ore", new Info("Coal Ore", 30, true, true)),
 			Map.entry("coal_block", new Info("Pure Coal", 600, true, true)),
+			Map.entry("copper_ore", new Info("Copper Ore", 30, true, true)),
+			Map.entry("raw_copper_block", new Info("Pure Copper", 300, true, true)),
+			Map.entry("raw_iron_block", new Info("Pure Iron", 600, true, true)),
+			Map.entry("raw_gold_block", new Info("Pure Gold", 600, true, true)),
 			Map.entry("iron_ore", new Info("Iron Ore", 30, true, true)),
 			Map.entry("gold_ore", new Info("Gold Ore", 30, true, true)),
 			Map.entry("redstone_ore", new Info("Redstone Ore", 30, true, true)),

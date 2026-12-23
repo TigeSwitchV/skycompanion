@@ -66,6 +66,7 @@ public final class BreakTicks {
 			new Block("GLACITE", "Glacite", "Dwarven Metals", 6000, Category.METAL),
 
 			new Block("COAL_ORE", "Coal Ore", "Ores", 30, Category.ORE),
+			new Block("COPPER_ORE", "Copper Ore", "Ores", 30, Category.ORE),
 			new Block("IRON_ORE", "Iron Ore", "Ores", 30, Category.ORE),
 			new Block("GOLD_ORE", "Gold Ore", "Ores", 30, Category.ORE),
 			new Block("LAPIS_ORE", "Lapis Ore", "Ores", 30, Category.ORE),
@@ -75,6 +76,7 @@ public final class BreakTicks {
 			new Block("QUARTZ_ORE", "Quartz Ore", "Ores", 30, Category.ORE),
 
 			new Block("PURE_COAL", "Pure Coal", "Pure ores", 600, Category.ORE),
+			new Block("PURE_COPPER", "Pure Copper", "Pure ores", 300, Category.ORE),
 			new Block("PURE_IRON", "Pure Iron", "Pure ores", 600, Category.ORE),
 			new Block("PURE_GOLD", "Pure Gold", "Pure ores", 600, Category.ORE),
 			new Block("PURE_LAPIS", "Pure Lapis", "Pure ores", 600, Category.ORE),

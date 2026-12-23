@@ -22,6 +22,8 @@ class BreakCheckTest {
 		final Map<Long, String> blocks = new HashMap<>();
 		final BlockCounter counter = new BlockCounter();
 		final BreakCheck check = new BreakCheck();
+		/** The Golemforge and the Deep Caverns: a mined ore turns into stone. */
+		boolean oresLeaveBlock = false;
 
 		void change(long pos, String newId, boolean fromServer, long now) {
 			String old = blocks.getOrDefault(pos, "air");
@@ -31,8 +33,9 @@ class BreakCheckTest {
 					String back = check.onClientPutBack(newId, pos, now);
 					if (back != null) counter.unMined(back, pos);
 				}
-			} else {
-				BreakCheck.Kind kind = BreakCheck.classify(old, !old.equals("air"), newId, newAir);
+			}
+			if (newAir || newId.equals("bedrock") || oresLeaveBlock) {
+				BreakCheck.Kind kind = BreakCheck.classify(old, !old.equals("air"), newId, newAir, oresLeaveBlock);
 				if (kind == BreakCheck.Kind.LEFT_BEDROCK) check.onLeftBedrock();
 				else if (kind == BreakCheck.Kind.BROKEN && counter.onMined(old, pos, now)) check.onCounted(old, pos, fromServer, now);
 			}
@@ -174,5 +177,50 @@ class BreakCheckTest {
 		c.onTick(true, total, t);
 		c.onTick(true, total, t + 120_000);
 		assertTrue(c.hitWithoutCountMs() <= before + BreakCheck.MAX_STEP_MS);
+	}
+
+	@Test
+	void oreTurningIntoStoneCountsOnlyWhereOresDoThat() {
+		assertEquals(BreakCheck.Kind.BROKEN, BreakCheck.classify("copper_ore", true, "stone", false, true));
+		assertEquals(BreakCheck.Kind.BROKEN, BreakCheck.classify("raw_copper_block", true, "stone", false, true));
+		assertEquals(BreakCheck.Kind.BROKEN, BreakCheck.classify("iron_ore", true, "bedrock", false, true));
+		assertEquals(BreakCheck.Kind.BROKEN, BreakCheck.classify("copper_ore", true, "air", true, true));
+		assertEquals(BreakCheck.Kind.OTHER, BreakCheck.classify("copper_ore", true, "stone", false, false)); // any other island
+		assertEquals(BreakCheck.Kind.OTHER, BreakCheck.classify("stone", true, "copper_ore", false, true)); // growing back
+		assertEquals(BreakCheck.Kind.OTHER, BreakCheck.classify("stone", true, "cobblestone", false, true)); // not an ore
+		assertEquals(BreakCheck.Kind.OTHER, BreakCheck.classify("redstone_ore", true, "redstone_ore", false, true)); // only lights up
+		assertEquals(BreakCheck.Kind.LEFT_BEDROCK, BreakCheck.classify("polished_diorite", true, "bedrock", false, true));
+	}
+
+	@Test
+	void golemforgeOreCountsOncePerBreak() {
+		World w = new World();
+		w.oresLeaveBlock = true;
+		w.blocks.put(1L, "copper_ore");
+		w.change(1L, "stone", true, 1_000);        // the server breaks it: stone until it grows back
+		assertEquals(1, w.counter.total());
+		w.change(1L, "copper_ore", true, 6_000);   // grown back
+		assertEquals(1, w.counter.total());
+		w.change(1L, "stone", true, 7_000);        // mined again
+		assertEquals(2, w.counter.total());
+		assertEquals(2, w.counter.byBlock().get("copper_ore"));
+		assertEquals(0, w.check.bedrockBreaks());
+	}
+
+	@Test
+	void golemforgeOreBrokenByTheClientFirstCountsOnce() {
+		World w = new World();
+		w.oresLeaveBlock = true;
+		w.blocks.put(1L, "iron_ore");
+		w.change(1L, "air", false, 1_000);         // the client's own break
+		w.change(1L, "stone", false, 1_080);       // the server's answer: stone, put in place by the client
+		assertEquals(1, w.counter.total());
+		assertEquals(0, w.check.ghosts());
+		// A refused break still comes off the count.
+		w.blocks.put(2L, "iron_ore");
+		w.change(2L, "air", false, 2_000);
+		w.change(2L, "iron_ore", false, 2_080);
+		assertEquals(1, w.counter.total());
+		assertEquals(1, w.check.ghosts());
 	}
 }

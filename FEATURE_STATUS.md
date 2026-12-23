@@ -1274,3 +1274,11 @@ Status: built, compiles, unit tests pass (`FragmentsTest`, 7 tests), page checke
 - Slayer Analytics: "Slayer Fragments" block with dropped, per hour, how many you have and how many more upgrade everything, per boss. Clicking a boss lists its upgrades with cost, what is upgraded, what is still needed and the time at your own rate.
 - A fragment is also a slayer drop (session drops and profit) and on Rare Drops.
 - In-game check: with the Packmaster Shard's Fragment Extract active and `/skycompanion debug` running, get a fragment from a tier IV or V miniboss. It is counted on Slayer Analytics; send the capture so the wording can be confirmed. If it is not counted, Feature Health shows the line it could not read.
+
+## Golemforge and Deep Caverns, U1 and U2 (mod 4.0.0-beta.42, app 1.42.0, 2026-12-23)
+
+Status: built, compiles, unit tests pass (`IslandsTest`, `GolemforgeTest`, 3 new cases in `BreakCheckTest`; website tests). Decisions GF1 to GF9. **Nothing from these islands has been captured yet**: the tab list name "Golemforge", what a mined ore turns into, and the sack and pickup lines for Copper and Raw Iron / Gold come from the wiki and Hypixel's item list. Not yet seen in game.
+- Tracker, HUD, efficiency and blocks mined work on the Golemforge; ores that turn into stone count there and in the Deep Caverns.
+- Copper, Golemheart Chambers, Raw Iron and Raw Gold are counted and valued; Copper Ingot is a collection goal with its 9 tiers; bundled NPC prices and collection tiers follow 0.28.
+- Copper Ore and Pure Copper on Break Ticks (43 blocks now). Website: Copper on the heatmap, Collections, Break Ticks and labels; the nine mining drops added in 3.48.0 (Glowstone Dust, End Stone and so on) also get their labels and collection totals there, which were missing.
+- In-game check: with `/skycompanion debug` running, mine Copper, Iron and Gold on the Golemforge for ten minutes. The tracker card shows with Copper on it, and Feature Health > Block counting grows and says how many ores turned into stone. Open the Copper Ingot collection once. If the card stays hidden or blocks stay 0, send the capture.

@@ -9,7 +9,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Receives block changes from the read-only hook and passes on the ones that look like the
- * player mining: a solid block turning to air, close by, while the player is breaking blocks.
+ * player mining: a solid block turning to air, close by, while the player is breaking blocks. On the Golemforge and
+ * in the Deep Caverns also an ore turning into another block (4.0.0-beta.42, see {@link BreakCheck}).
  */
 public final class BlockWatch {
 	private BlockWatch() {}
@@ -19,6 +20,8 @@ public final class BlockWatch {
 	private static volatile long lastMiningAt = 0;
 	/** When the last counted block broke (3.2.0: the Break Ticks page waits for the Flow State streak to end). */
 	private static volatile long lastBlockAt = 0;
+	/** Set every tick: the player is mining on an island where a mined ore turns into stone (Islands.oresLeaveBlock). */
+	private static boolean oresLeaveBlock = false;
 
 	public static long lastBlockAt() {
 		return lastBlockAt;
@@ -30,7 +33,9 @@ public final class BlockWatch {
 		boolean attack = mc.gui.screen() == null && mc.options.keyAttack.isDown();
 		long now = System.currentTimeMillis();
 		if (mc.gameMode.isDestroying() || attack) lastMiningAt = now;
-		if (!Mod.miningNow() || Mod.TRACKER.paused || Mod.TRACKER.stopped) return;
+		boolean mining = Mod.miningNow();
+		oresLeaveBlock = mining && dev.tige.coaltracker.data.Islands.oresLeaveBlock(Mod.LOCATION.area());
+		if (!mining || Mod.TRACKER.paused || Mod.TRACKER.stopped) return;
 		// Time hitting a block (not air, not a mob) with nothing counted: one notice per session after 60 s.
 		boolean hittingBlock = (attack || mc.gameMode.isDestroying()) && mc.hitResult != null && mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK;
 		if (Mod.BREAK_CHECK.onTick(hittingBlock, Mod.BLOCKS.total(), now))
@@ -54,7 +59,7 @@ public final class BlockWatch {
 					String back = Mod.BREAK_CHECK.onClientPutBack(BuiltInRegistries.BLOCK.getKey(newState.getBlock()).getPath(), pos.asLong(), System.currentTimeMillis());
 					if (back != null) Mod.BLOCKS.unMined(back, pos.asLong());
 				}
-				return;
+				if (!oresLeaveBlock) return;
 			}
 			long now = System.currentTimeMillis();
 			// The key is read here too, so the first block of a single quick click counts before the next tick notes it (M30).
@@ -74,8 +79,8 @@ public final class BlockWatch {
 			if (!swinging || !Mod.miningNow() || Mod.TRACKER.paused || Mod.TRACKER.stopped) return;
 			BlockState old = level.getBlockState(pos);
 			String id = BuiltInRegistries.BLOCK.getKey(old.getBlock()).getPath();
-			String newId = newAir ? "air" : "bedrock";
-			BreakCheck.Kind kind = BreakCheck.classify(id, !old.isAir() && old.getFluidState().isEmpty(), newId, newAir);
+			String newId = newAir ? "air" : BuiltInRegistries.BLOCK.getKey(newState.getBlock()).getPath();
+			BreakCheck.Kind kind = BreakCheck.classify(id, !old.isAir() && old.getFluidState().isEmpty(), newId, newAir, oresLeaveBlock);
 			if (kind != BreakCheck.Kind.BROKEN && kind != BreakCheck.Kind.LEFT_BEDROCK) return;
 			if (mc.player.getEyePosition().distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > REACH * REACH) return;
 			if (kind == BreakCheck.Kind.LEFT_BEDROCK) {
@@ -85,6 +90,7 @@ public final class BlockWatch {
 			}
 			if (Mod.BLOCKS.onMined(id, pos.asLong(), now)) {
 				Mod.BREAK_CHECK.onCounted(id, pos.asLong(), fromServer, now);
+				if (!newAir) Mod.BREAK_CHECK.onLeftStone();
 				dev.tige.coaltracker.health.Health.hit("world.blocks");
 				lastBlockAt = now;
 				Mod.ACTIVITY.onBlockBroken(dev.tige.coaltracker.efficiency.GameSignals.now(), id);

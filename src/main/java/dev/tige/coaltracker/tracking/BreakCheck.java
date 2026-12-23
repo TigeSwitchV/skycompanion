@@ -12,6 +12,8 @@ import java.util.Map;
  * <ul>
  * <li>A block turning to air is a break. A block turning to bedrock (Dwarven Mines and Glacite Tunnels leave bedrock
  * behind) is not counted (Tige, 2026-12-17), but it shows mining works, so it resets the warning timer.</li>
+ * <li>On the Golemforge and in the Deep Caverns ({@code Islands.oresLeaveBlock}) a mined ore turns into stone until it
+ * grows back, so there an ore turning into any block that is not an ore is a break too (4.0.0-beta.42).</li>
  * <li>A break the client made counts at once. If the client then puts the <i>same</i> block back within
  * {@link #GHOST_MS} (the server refused the break: a ghost block), the count is taken back so mining it again
  * is not counted twice. Rule 3: never invent quantities.</li>
@@ -29,7 +31,7 @@ public final class BreakCheck {
 
 	/** What a block change means. */
 	public enum Kind {
-		/** A solid block turned to air: a break. */
+		/** A solid block turned to air (or an ore to stone, where ores do that): a break. */
 		BROKEN,
 		/** A solid block turned to bedrock: mined, but not counted. */
 		LEFT_BEDROCK,
@@ -41,6 +43,12 @@ public final class BreakCheck {
 
 	/** Block ids are registry paths ("hard_stone" is "stone" etc.); {@code oldSolid} is false for air and fluids. */
 	public static Kind classify(String oldId, boolean oldSolid, String newId, boolean newAir) {
+		return classify(oldId, oldSolid, newId, newAir, false);
+	}
+
+	/** {@code oresLeaveBlock}: this island's ores turn into another block when mined ({@code Islands.oresLeaveBlock}). */
+	public static Kind classify(String oldId, boolean oldSolid, String newId, boolean newAir, boolean oresLeaveBlock) {
+		if (oresLeaveBlock && !newAir && isOre(oldId) && !isOre(newId)) return Kind.BROKEN;
 		boolean newBedrock = "bedrock".equals(newId);
 		boolean oldGone = !oldSolid || "bedrock".equals(oldId);
 		if (newAir && !oldGone) return Kind.BROKEN;
@@ -49,10 +57,19 @@ public final class BreakCheck {
 		return Kind.OTHER;
 	}
 
+	/** True for ore blocks and the pure ore blocks (vanilla ids), the blocks that can turn into stone when mined. */
+	static boolean isOre(String id) {
+		return id.endsWith("_ore") || switch (id) {
+			case "coal_block", "iron_block", "gold_block", "lapis_block", "redstone_block", "diamond_block", "emerald_block",
+					"copper_block", "raw_copper_block", "raw_iron_block", "raw_gold_block" -> true;
+			default -> false;
+		};
+	}
+
 	private record Predicted(String block, long at) {}
 
 	private final Map<Long, Predicted> predicted = new HashMap<>();
-	private long clientBreaks, serverBreaks, bedrockBreaks, ghosts;
+	private long clientBreaks, serverBreaks, bedrockBreaks, stoneBreaks, ghosts;
 	private long lastClientBreakAt, lastGhostAt;
 	private long hitMs, lastHitAt, lastTotal = -1, warnedAt;
 
@@ -66,6 +83,11 @@ public final class BreakCheck {
 		lastClientBreakAt = now;
 		if (predicted.size() > 256) predicted.values().removeIf(p -> now - p.at >= GHOST_MS);
 		predicted.put(posKey, new Predicted(block, now));
+	}
+
+	/** A counted break that left another block in the ore's place. */
+	public void onLeftStone() {
+		stoneBreaks++;
 	}
 
 	/** A block next to the player turned to bedrock: not counted, but mining works, so the warning timer starts again. */
@@ -108,7 +130,7 @@ public final class BreakCheck {
 	/** New session: counts and the one warning start again. */
 	public void reset() {
 		predicted.clear();
-		clientBreaks = serverBreaks = bedrockBreaks = ghosts = 0;
+		clientBreaks = serverBreaks = bedrockBreaks = stoneBreaks = ghosts = 0;
 		lastClientBreakAt = lastGhostAt = 0;
 		hitMs = lastHitAt = warnedAt = 0;
 		lastTotal = -1;
@@ -120,6 +142,8 @@ public final class BreakCheck {
 	public long serverBreaks() { return serverBreaks; }
 	/** Blocks that turned to bedrock (not counted). */
 	public long bedrockBreaks() { return bedrockBreaks; }
+	/** Ores that turned into stone or another block (counted; part of the client and server numbers). */
+	public long stoneBreaks() { return stoneBreaks; }
 	/** Client breaks the server refused, taken back off the count. */
 	public long ghosts() { return ghosts; }
 	public long lastClientBreakAt() { return lastClientBreakAt; }

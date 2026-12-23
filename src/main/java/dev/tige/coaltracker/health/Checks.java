@@ -127,6 +127,7 @@ public final class Checks {
 
 		Activity m = Activity.MINING;
 		c(m, "mining.islands", "Tracking on every mining island", "Mine in the Dwarven Mines or a Mineshaft: the tracker card counts it", "3.48.0", "sidebar.area", "chat.sacks");
+		c(m, "mining.golemforge", "Golemforge and Deep Caverns", "Mine Copper there: the card shows, Copper counts, Feature Health blocks grow", "4.0.0-beta.42", "sidebar.area", "chat.sacks", "world.blocks");
 		c(m, "mining.gems", "Gemstones from sacks", "Mine gems with sacks on: the gems show on the tracker card", "3.48.0", "chat.sacks");
 		c(m, "mining.other", "Other drops valued", "Mine with sacks on: untracked drops go in Misc with a value", "3.48.0", "chat.sacks");
 		c(m, "mining.compact", "Compactor in sacks", "Mine with a compactor in your sacks: nothing is counted twice", "2.14.0", "chat.sacks");

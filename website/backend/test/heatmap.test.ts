@@ -62,6 +62,8 @@ describe('heatmap parsing', () => {
 	it('maps blocks to materials', () => {
 		expect(materialOfBlock('coal_ore')).toBe('COAL');
 		expect(materialOfBlock('stone')).toBe('HARD_STONE');
+		expect(materialOfBlock('copper_ore')).toBe('COPPER');
+		expect(materialOfBlock('raw_iron_block')).toBe('IRON');
 		expect(materialOfBlock('light_blue_stained_glass_pane')).toBe('SAPPHIRE');
 		expect(materialOfBlock('cobweb')).toBeNull();
 	});
