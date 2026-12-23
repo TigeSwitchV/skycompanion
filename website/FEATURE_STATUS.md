@@ -620,3 +620,6 @@ Status: built, all tests pass (new dungeons.test.ts). Activity switch shows Dung
 ## Accessory Power per coin, honest version (app 1.37.0, mod 3.72.0, 2026-12-05)
 Status: built, all tests pass (shared golden `plans` with extras). Accessories page target card: bag slots and Jacobus +2 price boxes (default to what the mod saved), highest tier only and sell the old tier switches (kept in the browser), stat multiplier / Tuning Points / slot cards, a Stats column, skipped double buys. Decisions AP1 to AP7 in the root TECHNICAL_DECISIONS.md. Not yet checked by Tige.
 - App 1.38.0 (mod 3.75.0, 2026-12-06): "Accessory Power to max" replaces "to gain" (best tier of everything, recombobulated); planner buy-and-recomb moves (AP8, AP9).
+
+## Copper and the 0.28 mining items (app 1.42.0, mod 4.0.0-beta.42, 2026-12-23)
+Status: built, all tests pass. Copper and Golemheart Chamber have labels; Copper Ingot counts from sessions on Collections and Goals (as do Glowstone Dust, End Stone, Netherrack, Mycelium, Sand, Red Sand, Ice and Gravel, which the mod has counted in sessions since 3.48.0); copper ore and the raw metal blocks carry coins on the heatmap; Copper Ore and Pure Copper on Break Ticks; collection tiers from 0.28. Not yet checked by Tige.

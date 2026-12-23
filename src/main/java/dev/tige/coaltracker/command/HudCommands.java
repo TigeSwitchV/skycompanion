@@ -54,7 +54,7 @@ final class HudCommands {
 			.then(literal("miningislands").executes(c -> {
 				Mod.cfg.miningIslands = !Mod.cfg.miningIslands;
 				Mod.cfg.save();
-				return say(c.getSource(), "Mining islands " + (Mod.cfg.miningIslands ? "on: also tracking in " + String.join(", ", Mod.MINING_ISLANDS) + "." : "off: only the Crystal Hollows and your added areas."));
+				return say(c.getSource(), "Mining islands " + (Mod.cfg.miningIslands ? "on: also tracking in " + String.join(", ", dev.tige.coaltracker.data.Islands.MINING) + "." : "off: only the Crystal Hollows and your added areas."));
 			}))
 			.then(literal("skyblockonly").executes(c -> {
 				Mod.cfg.skyblockOnly = !Mod.cfg.skyblockOnly;
@@ -129,7 +129,7 @@ final class HudCommands {
 		}
 		String here = Mod.LOCATION.area();
 		java.util.List<String> in = new java.util.ArrayList<>(java.util.List.of("Crystal Hollows"));
-		if (Mod.cfg.miningIslands) in.addAll(Mod.MINING_ISLANDS);
+		if (Mod.cfg.miningIslands) in.addAll(dev.tige.coaltracker.data.Islands.MINING);
 		in.addAll(Mod.cfg.extraAreas);
 		return say(src, "Tracking in: " + String.join(", ", in)
 				+ ". You are in: " + (here == null ? "unknown" : here) + ". Add this area with /skycompanion area here.");

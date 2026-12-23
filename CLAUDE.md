@@ -45,7 +45,7 @@ Plan and idea documents named in this file (`*_PLAN.md`, `FEATURE_IDEAS*.md`, `V
 ## Rules that must not be broken
 
 1. `coaltracker-lifetime.json` (in the Minecraft game folder) keeps its name and stays readable and writable by every version, old and new. It is created only when missing. Only add fields; never rename or change the meaning of `units`, `coins`, `activeMs`, `formatVersion`. Unknown fields are preserved on save.
-2. Existing behaviour is kept unless Tige approves a change: HUD only in the mining areas by default (Crystal Hollows, plus the mining islands in `Mod.MINING_ISLANDS` since 3.48.0), coal and Hard Stone tracked, clock pauses after 30 s without mining, HUD draggable.
+2. Existing behaviour is kept unless Tige approves a change: HUD only in the mining areas by default (Crystal Hollows, plus the mining islands in `data/Islands` since 3.48.0), coal and Hard Stone tracked, clock pauses after 30 s without mining, HUD draggable.
 3. Never invent quantities. If something cannot be attributed, it goes into the unresolved bucket and is shown as such. Confirmed and estimated numbers are stored separately.
 4. No network or disk work on the client thread. (One exception: the loader's update check in preLaunch, before the game window exists, capped by `maxWaitSeconds`.)
 5. No per-tick work that could be event-driven, and no per-frame string building in HUD rendering. Keep the number of drawn pieces per frame small (see UI9).
@@ -105,7 +105,8 @@ Package layout and what each class does: see "Structure as of 1.4.0" in `PROJECT
 - **Long job** (download, multi-page read, slow file work): `Jobs.start` or `Jobs.startQuiet`, then `progress` / `label`, and always `finish` or `fail`.
 - **Save file:** files under `config/coaltracker/` are backed up automatically; re-downloadable caches go in `BackupCore.SKIP_FILES` or `SKIP_DIRS`. `Backups.startup` stays first in `onInitializeClient`; a restore never replaces `coaltracker-lifetime.json` unless the player ticks its own box. Per-profile data is add-only and readable by older versions.
 - **Big picture or art:** in `src/art/` (the art pack the loader caches, PF1), never in `src/main/resources`; read it with `updater/ArtFiles.find` on the IO thread and draw a plain fallback while it is missing.
-- **Material:** at the end of `materials.json`; never reorder or change a `key`. Collection ids are Hypixel's (Lapis = INK_SACK:4).
+- **Island:** `data/Islands` only; a renamed island keeps its old name in `oldNames`.
+- **Material:** at the end of `materials.json`; never reorder or change a `key`; also in `website/backend/src/materials.json` (`GolemforgeTest` checks). Collection ids are Hypixel's (Lapis = INK_SACK:4).
 - **Time:** game times only from the SkyBlock clock (`calendar/SkyblockClock`); the Hypixel day starts at midnight US Eastern.
 - **Activity tracker:** feed its action count to `RareDrops.observeTotals`.
 - **Web request or host:** always through `Net.send` / `Net.sendAsync`; a new host or Hypixel path is a `core/NetRules.ALLOWED` entry, only after Tige approves it. `RuleGuardTest` fails on packet sends, extra Mixins, slot clicks, through-walls drawing and unlisted web addresses; an exception goes in it with its reason, only after Tige approves it.

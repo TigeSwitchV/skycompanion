@@ -5,6 +5,7 @@ import dev.tige.coaltracker.config.Config.PriceMode;
 import dev.tige.coaltracker.core.Events;
 import dev.tige.coaltracker.core.Mod;
 import dev.tige.coaltracker.core.TextUtil;
+import dev.tige.coaltracker.data.Islands;
 import dev.tige.coaltracker.data.Material;
 import dev.tige.coaltracker.data.MaterialRegistry;
 import dev.tige.coaltracker.economy.PriceManager;
@@ -118,6 +119,7 @@ public final class SystemPages {
 				new Row.Card("Broken by your game", String.valueOf(bc.clientBreaks()), bc.clientBreaks() > 0 ? Theme.ACCENT : Theme.MUTED),
 				new Row.Card("Ghost blocks taken back", String.valueOf(bc.ghosts()), bc.ghosts() > 0 ? Theme.WARN : Theme.MUTED),
 				new Row.Card("Left bedrock", String.valueOf(bc.bedrockBreaks()), Theme.MUTED))));
+		if (bc.stoneBreaks() > 0) rows.add(new Row.Note(bc.stoneBreaks() + (bc.stoneBreaks() == 1 ? " ore" : " ores") + " turned into stone when mined (Golemforge and Deep Caverns). Counted above.", Theme.MUTED));
 		if (bc.warnedAt() > 0) rows.add(new Row.Note("You hit blocks for 60 s with none counted (" + dev.tige.coaltracker.health.Health.when(bc.warnedAt())
 				+ "). If this keeps happening, Hypixel may have changed how blocks break: save a capture and send it.", Theme.BAD));
 		else if (bc.hitWithoutCountMs() >= 10_000) rows.add(new Row.Note("Hitting blocks for " + bc.hitWithoutCountMs() / 1000 + " s with none counted yet.", Theme.WARN));
@@ -1200,16 +1202,16 @@ public final class SystemPages {
 				saving(i -> cfg.spotifyOnlyPickedIslands = i == 1)));
 		if (cfg.spotifyOnlyPickedIslands) {
 			List<String> names = new ArrayList<>(dev.tige.coaltracker.spotify.SpotifyIslands.KNOWN);
-			for (String own : cfg.spotifyIslands) if (names.stream().noneMatch(n -> n.equalsIgnoreCase(own))) names.add(names.size() - 1, own);
+			for (String own : cfg.spotifyIslands) if (names.stream().noneMatch(n -> Islands.same(n, own))) names.add(names.size() - 1, own);
 			for (String name : names) {
-				boolean on = cfg.spotifyIslands.stream().anyMatch(n -> n.equalsIgnoreCase(name));
+				boolean on = cfg.spotifyIslands.stream().anyMatch(n -> Islands.same(n, name));
 				rows.add(new Row.Toggle(name, on, saving(() -> {
-					if (on) cfg.spotifyIslands.removeIf(n -> n.equalsIgnoreCase(name));
+					if (on) cfg.spotifyIslands.removeIf(n -> Islands.same(n, name));
 					else cfg.spotifyIslands.add(name);
 				})));
 			}
 			String here = Mod.LOCATION.onSkyblock() ? Mod.LOCATION.area() : null;
-			if (here != null && names.stream().noneMatch(n -> n.equalsIgnoreCase(here))) {
+			if (here != null && names.stream().noneMatch(n -> Islands.same(n, here))) {
 				rows.add(new Row.Buttons(List.of(new Row.Button("Add the island you are on (" + here + ")", saving(() -> cfg.spotifyIslands.add(here))))));
 			}
 		}

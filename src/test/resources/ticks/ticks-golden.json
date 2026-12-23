@@ -791,6 +791,150 @@
    "flow": 600,
    "speed": 12600,
    "ticks": 1
+  },
+  {
+   "block": "COPPER_ORE",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 4
+  },
+  {
+   "block": "PURE_COPPER",
+   "base": 1500,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 1500,
+   "ticks": 6
+  },
+  {
+   "block": "COPPER_ORE",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2100,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COPPER",
+   "base": 1500,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 2100,
+   "ticks": 4
+  },
+  {
+   "block": "COPPER_ORE",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COPPER",
+   "base": 4000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 4000,
+   "ticks": 4
+  },
+  {
+   "block": "COPPER_ORE",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 4600,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COPPER",
+   "base": 4000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 4600,
+   "ticks": 4
+  },
+  {
+   "block": "COPPER_ORE",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COPPER",
+   "base": 8444,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 8444,
+   "ticks": 4
+  },
+  {
+   "block": "COPPER_ORE",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9044,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COPPER",
+   "base": 8444,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 9044,
+   "ticks": 4
+  },
+  {
+   "block": "COPPER_ORE",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COPPER",
+   "base": 12000,
+   "professional": 0,
+   "strongArm": 0,
+   "flow": 0,
+   "speed": 12000,
+   "ticks": 4
+  },
+  {
+   "block": "COPPER_ORE",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 12600,
+   "ticks": 1
+  },
+  {
+   "block": "PURE_COPPER",
+   "base": 12000,
+   "professional": 750,
+   "strongArm": 500,
+   "flow": 600,
+   "speed": 12600,
+   "ticks": 4
   }
  ]
 }

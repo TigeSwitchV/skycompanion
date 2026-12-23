@@ -125,7 +125,8 @@ public enum MiningMethod {
 			case "gray_wool", "light_blue_wool", "cyan_terracotta", "prismarine", "prismarine_bricks", "dark_prismarine", "polished_diorite" -> { return MITHRIL; }
 			// Glacite Tunnels: Glacite (packed ice), Tungsten (clay), Umber (terracotta, brown terracotta, smooth red sandstone).
 			case "packed_ice", "clay", "terracotta", "brown_terracotta", "smooth_red_sandstone" -> { return GLACITE; }
-			case "iron_ore", "deepslate_iron_ore", "gold_ore", "deepslate_gold_ore", "redstone_ore", "deepslate_redstone_ore",
+			case "copper_ore", "deepslate_copper_ore", "raw_copper_block", "raw_iron_block", "raw_gold_block", "redstone_block", "lapis_block",
+					"iron_ore", "deepslate_iron_ore", "gold_ore", "deepslate_gold_ore", "redstone_ore", "deepslate_redstone_ore",
 					"lapis_ore", "deepslate_lapis_ore", "diamond_ore", "deepslate_diamond_ore", "emerald_ore", "deepslate_emerald_ore",
 					"nether_quartz_ore", "obsidian", "gold_block", "diamond_block", "emerald_block", "iron_block" -> { return OTHER; }
 			default -> {

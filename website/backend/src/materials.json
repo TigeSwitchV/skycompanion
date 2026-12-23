@@ -51,73 +51,73 @@
     "key": "AMBER",
     "label": "Amber",
     "group": "Gemstone",
-    "npcPerUnit": 3.0
+    "npcPerUnit": 4.0
   },
   {
     "key": "SAPPHIRE",
     "label": "Sapphire",
     "group": "Gemstone",
-    "npcPerUnit": 3.0
+    "npcPerUnit": 4.0
   },
   {
     "key": "JADE",
     "label": "Jade",
     "group": "Gemstone",
-    "npcPerUnit": 3.0
+    "npcPerUnit": 4.0
   },
   {
     "key": "AMETHYST",
     "label": "Amethyst",
     "group": "Gemstone",
-    "npcPerUnit": 3.0
+    "npcPerUnit": 4.0
   },
   {
     "key": "TOPAZ",
     "label": "Topaz",
     "group": "Gemstone",
-    "npcPerUnit": 3.0
+    "npcPerUnit": 5.0
   },
   {
     "key": "JASPER",
     "label": "Jasper",
     "group": "Gemstone",
-    "npcPerUnit": 4.0
+    "npcPerUnit": 6.0
   },
   {
     "key": "OPAL",
     "label": "Opal",
     "group": "Gemstone",
-    "npcPerUnit": 3.0
+    "npcPerUnit": 4.0
   },
   {
     "key": "AQUAMARINE",
     "label": "Aquamarine",
     "group": "Gemstone",
-    "npcPerUnit": 4.0
+    "npcPerUnit": 6.0
   },
   {
     "key": "CITRINE",
     "label": "Citrine",
     "group": "Gemstone",
-    "npcPerUnit": 4.0
+    "npcPerUnit": 6.0
   },
   {
     "key": "ONYX",
     "label": "Onyx",
     "group": "Gemstone",
-    "npcPerUnit": 4.0
+    "npcPerUnit": 6.0
   },
   {
     "key": "PERIDOT",
     "label": "Peridot",
     "group": "Gemstone",
-    "npcPerUnit": 4.0
+    "npcPerUnit": 6.0
   },
   {
     "key": "IRON",
     "label": "Iron",
     "group": "Ore",
-    "npcPerUnit": 2.0
+    "npcPerUnit": 3.0
   },
   {
     "key": "GOLD",
@@ -135,7 +135,7 @@
     "key": "LAPIS",
     "label": "Lapis",
     "group": "Ore",
-    "npcPerUnit": 1.0
+    "npcPerUnit": 0.5
   },
   {
     "key": "DIAMOND",
@@ -147,7 +147,7 @@
     "key": "EMERALD",
     "label": "Emerald",
     "group": "Ore",
-    "npcPerUnit": 4.0
+    "npcPerUnit": 6.0
   },
   {
     "key": "QUARTZ",
@@ -165,7 +165,7 @@
     "key": "OBSIDIAN",
     "label": "Obsidian",
     "group": "Ore",
-    "npcPerUnit": 9.0
+    "npcPerUnit": 7.0
   },
   {
     "key": "SULPHUR",
@@ -213,7 +213,7 @@
     "key": "SPONGE",
     "label": "Sponge",
     "group": "Fishing",
-    "npcPerUnit": 50.0
+    "npcPerUnit": 20.0
   },
   {
     "key": "INK_SAC",
@@ -406,5 +406,71 @@
     "label": "Ancient Claw",
     "group": "Diana",
     "npcPerUnit": 1.0
+  },
+  {
+    "key": "GLOWSTONE",
+    "label": "Glowstone Dust",
+    "group": "Ore",
+    "npcPerUnit": 2.0
+  },
+  {
+    "key": "END_STONE",
+    "label": "End Stone",
+    "group": "Ore",
+    "npcPerUnit": 2.0
+  },
+  {
+    "key": "NETHERRACK",
+    "label": "Netherrack",
+    "group": "Ore",
+    "npcPerUnit": 1.0
+  },
+  {
+    "key": "MYCELIUM",
+    "label": "Mycelium",
+    "group": "Ore",
+    "npcPerUnit": 5.0
+  },
+  {
+    "key": "SAND",
+    "label": "Sand",
+    "group": "Ore",
+    "npcPerUnit": 2.0
+  },
+  {
+    "key": "RED_SAND",
+    "label": "Red Sand",
+    "group": "Ore",
+    "npcPerUnit": 5.0
+  },
+  {
+    "key": "ICE",
+    "label": "Ice",
+    "group": "Ore",
+    "npcPerUnit": 0.5
+  },
+  {
+    "key": "GRAVEL",
+    "label": "Gravel",
+    "group": "Ore",
+    "npcPerUnit": 3.0
+  },
+  {
+    "key": "FLINT",
+    "label": "Flint",
+    "group": "Ore",
+    "npcPerUnit": 4.0
+  },
+  {
+    "key": "COPPER",
+    "label": "Copper",
+    "group": "Ore",
+    "npcPerUnit": 0.5
+  },
+  {
+    "key": "GOLEMHEART",
+    "label": "Golemheart Chamber",
+    "group": "Ore",
+    "npcPerUnit": 100.0
   }
 ]

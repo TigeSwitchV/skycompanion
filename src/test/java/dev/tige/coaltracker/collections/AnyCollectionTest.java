@@ -29,7 +29,7 @@ class AnyCollectionTest {
 
 	@Test
 	void catalogHasEveryCollection() {
-		assertEquals(90, CollectionCatalog.all().size());
+		assertEquals(91, CollectionCatalog.all().size());
 		assertEquals(6, CollectionCatalog.categories().size());
 		assertEquals("INK_SACK:4", CollectionCatalog.byName("Lapis Lazuli").id());
 		assertEquals("INK_SACK", CollectionCatalog.byName("ink sac").id());

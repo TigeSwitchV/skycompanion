@@ -1,5 +1,5 @@
 {
-  "_comment": "Tracked materials. 'units' is how many base items one of that form is worth. 'npc' is the NPC sell price of one item of that form. 'name' is the item name as it appears in sack messages (Hypixel's own item names); 'aliases' are other spellings to accept. 'pinned' materials always show on the HUD; the rest appear once collected. Never reorder the first entries or change a 'key': the lifetime save file stores totals by key. Add new materials at the end. 'activity' (2.23.0) is the activity the material is collected in (default mining); 'alsoIn' lists other activities it also counts in (e.g. Sulphur caught while fishing). 'foraging' materials added in 3.14.0 (Galatea and Torrhus Canyon). 'slayer' materials added in 3.36.0 (slayer boss tokens; rarer drops are valued from their drop lines). Mining collections Glowstone Dust, End Stone, Netherrack, Mycelium, Sand, Red Sand, Ice, Gravel, Flint and the Block of X forms added in 3.48.0.",
+  "_comment": "Tracked materials. 'units' is how many base items one of that form is worth. 'npc' is the NPC sell price of one item of that form. 'name' is the item name as it appears in sack messages (Hypixel's own item names); 'aliases' are other spellings to accept. 'pinned' materials always show on the HUD; the rest appear once collected. Never reorder the first entries or change a 'key': the lifetime save file stores totals by key. Add new materials at the end. 'activity' (2.23.0) is the activity the material is collected in (default mining); 'alsoIn' lists other activities it also counts in (e.g. Sulphur caught while fishing). 'foraging' materials added in 3.14.0 (Galatea and Torrhus Canyon). 'slayer' materials added in 3.36.0 (slayer boss tokens; rarer drops are valued from their drop lines). Mining collections Glowstone Dust, End Stone, Netherrack, Mycelium, Sand, Red Sand, Ice, Gravel, Flint and the Block of X forms added in 3.48.0. Copper, Golemheart Chambers, Raw Iron and Raw Gold (one ingot each) added in 4.0.0-beta.42 for SkyBlock 0.28, with its new NPC prices.",
   "materials": [
     {
       "key": "COAL",
@@ -642,13 +642,19 @@
           "id": "IRON_INGOT",
           "name": "Iron Ingot",
           "units": 1,
-          "npc": 2
+          "npc": 3
+        },
+        {
+          "id": "RAW_IRON",
+          "name": "Raw Iron",
+          "units": 1,
+          "npc": 3
         },
         {
           "id": "IRON_BLOCK",
           "name": "Block of Iron",
           "units": 9,
-          "npc": 18,
+          "npc": 27,
           "aliases": [
             "Iron Block"
           ]
@@ -657,13 +663,13 @@
           "id": "ENCHANTED_IRON",
           "name": "Enchanted Iron Ingot",
           "units": 160,
-          "npc": 320
+          "npc": 480
         },
         {
           "id": "ENCHANTED_IRON_BLOCK",
           "name": "Enchanted Iron Block",
           "units": 25600,
-          "npc": 51200
+          "npc": 76800
         }
       ]
     },
@@ -675,6 +681,12 @@
         {
           "id": "GOLD_INGOT",
           "name": "Gold Ingot",
+          "units": 1,
+          "npc": 3
+        },
+        {
+          "id": "RAW_GOLD",
+          "name": "Raw Gold",
           "units": 1,
           "npc": 3
         },
@@ -744,13 +756,13 @@
           "id": "INK_SACK:4",
           "name": "Lapis Lazuli",
           "units": 1,
-          "npc": 1
+          "npc": 0.5
         },
         {
           "id": "LAPIS_BLOCK",
           "name": "Block of Lapis Lazuli",
           "units": 9,
-          "npc": 9,
+          "npc": 4.5,
           "aliases": [
             "Lapis Lazuli Block"
           ]
@@ -759,13 +771,13 @@
           "id": "ENCHANTED_LAPIS_LAZULI",
           "name": "Enchanted Lapis Lazuli",
           "units": 160,
-          "npc": 160
+          "npc": 80
         },
         {
           "id": "ENCHANTED_LAPIS_LAZULI_BLOCK",
           "name": "Enchanted Lapis Lazuli Block",
           "units": 25600,
-          "npc": 25600
+          "npc": 12800
         }
       ]
     },
@@ -812,13 +824,13 @@
           "id": "EMERALD",
           "name": "Emerald",
           "units": 1,
-          "npc": 4
+          "npc": 6
         },
         {
           "id": "EMERALD_BLOCK",
           "name": "Block of Emerald",
           "units": 9,
-          "npc": 36,
+          "npc": 54,
           "aliases": [
             "Emerald Block"
           ]
@@ -827,13 +839,13 @@
           "id": "ENCHANTED_EMERALD",
           "name": "Enchanted Emerald",
           "units": 160,
-          "npc": 640
+          "npc": 960
         },
         {
           "id": "ENCHANTED_EMERALD_BLOCK",
           "name": "Enchanted Emerald Block",
           "units": 25600,
-          "npc": 102400
+          "npc": 153600
         }
       ]
     },
@@ -899,7 +911,7 @@
           "id": "ENCHANTED_OBSIDIAN",
           "name": "Enchanted Obsidian",
           "units": 160,
-          "npc": 1440
+          "npc": 1120
         }
       ]
     },
@@ -1834,6 +1846,65 @@
           "name": "Enchanted Ancient Claw",
           "units": 160,
           "npc": 160
+        }
+      ]
+    },
+    {
+      "key": "COPPER",
+      "label": "Copper",
+      "color": "§6",
+      "forms": [
+        {
+          "id": "COPPER_INGOT",
+          "name": "Copper Ingot",
+          "units": 1,
+          "npc": 0.5
+        },
+        {
+          "id": "RAW_COPPER",
+          "name": "Raw Copper",
+          "units": 1,
+          "npc": 0.5
+        },
+        {
+          "id": "COPPER_BLOCK",
+          "name": "Block of Copper",
+          "units": 9,
+          "npc": 4.5,
+          "aliases": [
+            "Copper Block"
+          ]
+        },
+        {
+          "id": "ENCHANTED_COPPER_INGOT",
+          "name": "Enchanted Copper Ingot",
+          "units": 160,
+          "npc": 80
+        },
+        {
+          "id": "ENCHANTED_COPPER_BLOCK",
+          "name": "Enchanted Copper Block",
+          "units": 25600,
+          "npc": 12800
+        }
+      ]
+    },
+    {
+      "key": "GOLEMHEART",
+      "label": "Golemheart Chamber",
+      "color": "§c",
+      "forms": [
+        {
+          "id": "GOLEMHEART_CHAMBER",
+          "name": "Golemheart Chamber",
+          "units": 1,
+          "npc": 100
+        },
+        {
+          "id": "GOLEMHEART",
+          "name": "Reassembled Golemheart",
+          "units": 9,
+          "npc": 900
         }
       ]
     }

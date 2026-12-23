@@ -25,6 +25,7 @@ const BLOCKS: Record<string, string> = {
 	gray_wool: 'MITHRIL', light_blue_wool: 'MITHRIL', cyan_terracotta: 'MITHRIL', prismarine: 'MITHRIL', prismarine_bricks: 'MITHRIL', dark_prismarine: 'MITHRIL',
 	polished_diorite: 'TITANIUM',
 	packed_ice: 'GLACITE', clay: 'TUNGSTEN', terracotta: 'UMBER', brown_terracotta: 'UMBER', smooth_red_sandstone: 'UMBER',
+	copper_ore: 'COPPER', deepslate_copper_ore: 'COPPER', raw_copper_block: 'COPPER', raw_iron_block: 'IRON', raw_gold_block: 'GOLD',
 	iron_ore: 'IRON', deepslate_iron_ore: 'IRON', gold_ore: 'GOLD', deepslate_gold_ore: 'GOLD', redstone_ore: 'REDSTONE', deepslate_redstone_ore: 'REDSTONE',
 	lapis_ore: 'LAPIS', deepslate_lapis_ore: 'LAPIS', diamond_ore: 'DIAMOND', deepslate_diamond_ore: 'DIAMOND', emerald_ore: 'EMERALD', deepslate_emerald_ore: 'EMERALD',
 	nether_quartz_ore: 'QUARTZ', obsidian: 'OBSIDIAN', cobblestone: 'COBBLESTONE',

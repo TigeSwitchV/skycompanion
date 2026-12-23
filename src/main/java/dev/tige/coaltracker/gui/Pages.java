@@ -855,12 +855,12 @@ public final class Pages {
 		List<Row> rows = new ArrayList<>();
 		rows.add(new Row.Title("Tracking"));
 		rows.add(new Row.Dropdown("Track mining in", MINING_AREAS, miningAreaChoice(cfg), saving(i -> setMiningArea(cfg, i))));
-		rows.add(new Row.Note("Mining islands: Dwarven Mines, Glacite, Mineshafts, Gold Mine, Deep Caverns, End, Crimson Isle. Extra areas below are always tracked.", Theme.MUTED));
+		rows.add(new Row.Note("Mining islands: Dwarven Mines, Glacite, Mineshafts, Golemforge, Deep Caverns, End, Crimson Isle. Extra areas below are always tracked.", Theme.MUTED));
 		String area = Mod.LOCATION.area();
 		if (area != null && !area.isEmpty() && !area.equalsIgnoreCase("Crystal Hollows") && !(cfg.miningIslands && Mod.isMiningIsland(area))) {
 			boolean tracked = Mod.isExtraArea(area);
 			rows.add(new Row.Toggle("Track this area: " + area, tracked, saving(() -> {
-				if (tracked) cfg.extraAreas.removeIf(a -> a.equalsIgnoreCase(area));
+				if (tracked) cfg.extraAreas.removeIf(a -> dev.tige.coaltracker.data.Islands.same(a, area));
 				else cfg.extraAreas.add(area);
 			})));
 		}

@@ -335,25 +335,11 @@ public final class ItemRepo {
 		};
 	}
 
-	private static String islandName(String island) {
-		return switch (island) {
-			case "hub" -> "Hub";
-			case "mining_3" -> "Dwarven Mines";
-			case "crystal_hollows" -> "Crystal Hollows";
-			case "mining_1" -> "Gold Mine";
-			case "mining_2" -> "Deep Caverns";
-			case "combat_1" -> "Spider's Den";
-			case "combat_3" -> "The End";
-			case "crimson_isle" -> "Crimson Isle";
-			case "foraging_1" -> "The Park";
-			case "farming_1" -> "The Barn";
-			case "dungeon_hub" -> "Dungeon Hub";
-			case "garden" -> "Garden";
-			case "rift" -> "The Rift";
-			case "fishing_1" -> "Backwater Bayou";
-			case "foraging_2" -> "Galatea";
-			default -> island.replace('_', ' ');
-		};
+	static String islandName(String island) {
+		// The people the item list points to on the Farming Islands stand at the Barn.
+		if ("farming_1".equals(island)) return "The Barn";
+		String name = dev.tige.coaltracker.data.Islands.nameOfId(island);
+		return name != null ? name : island.replace('_', ' ');
 	}
 
 	// ---- helpers -----------------------------------------------------------------------------------

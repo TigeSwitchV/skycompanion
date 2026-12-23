@@ -2,14 +2,14 @@
 
 Ninth list of ideas (2026-12-17, SkyCompanion mod 4.0.0-beta.22 on main). Pick by code. No code changed.
 
-## Status on 2026-12-22 (mod 4.0.0-beta.39 on main)
+## Status on 2026-12-23 (mod 4.0.0-beta.42)
 
 Shipped items are struck through in the tables below.
 
 | State | Ideas |
 | --- | --- |
-| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32), QA1 proof from play (sweep in FEATURE_STATUS.md + 3 reader fixes, beta.34), AC5 Bazaar-to-sack guard (beta.35), G40 pet upgrade timer (beta.36, reads Kat, not George), S25 Hub Fishing Challenge progress (beta.37), S27 Bait Box value (beta.38), G41 Scatha pet luck (beta.39, counts worm spawns), U7 fishing, slayer and pets after 0.28 (beta.40), S26 Slayer Fragments log (beta.41) |
-| **Left from the top 5** | U1 to U4 "Ready for 0.28" (U7 done) |
+| **Done** | U9 renamed items, minions and recipes (4.0.0-beta.24), PF6 low-FPS mode (beta.27), V33 contrast test (beta.29), MV1 next Minecraft version canary (CI only, PR 55), M30 client-side breaking check (beta.31), QA2 check list (beta.32), QA1 proof from play (sweep in FEATURE_STATUS.md + 3 reader fixes, beta.34), AC5 Bazaar-to-sack guard (beta.35), G40 pet upgrade timer (beta.36, reads Kat, not George), S25 Hub Fishing Challenge progress (beta.37), S27 Bait Box value (beta.38), G41 Scatha pet luck (beta.39, counts worm spawns), U7 fishing, slayer and pets after 0.28 (beta.40), S26 Slayer Fragments log (beta.41), U1 and U2 Golemforge, Copper and 0.28 prices (beta.42; U4 needed nothing) |
+| **Left from the top 5** | U3 fractional break ticks |
 | **Not started** | U8, AC6, M31, V34 |
 
 Same brief as round 8: new features, ways to improve the features we already have, and ways to improve the mod in general (performance, accuracy, visual, usability). The headline is the same as last time, only louder: **SkyBlock 0.28 has been live for 9 days and the mod still isn't ready for it**, and the full patch notes show 0.28 changed more than round 8 knew (Sven Tier V, Slayer Fragments, the Fishing Outpost revamp, pets now drop as COMMON, Bazaar orders straight into sacks).
