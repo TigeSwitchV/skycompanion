@@ -63,6 +63,7 @@ public final class Checks {
 		c(g, "look.motion", "Animations", "Pages and drop-downs glide; Settings > General > Animations off stops it", "3.46.0");
 		c(g, "look.graphs", "Graph hover", "Hover a graph on Analytics: its value and when", "3.45.0");
 		c(g, "look.menus", "SkyCompanion title and pause screens", "Start the game: our loading and title screens; Esc in game: pause menu", "4.0.0-beta.2");
+		c(g, "look.cursor", "Menu cursor", "Turn on in Settings > General; click through SkyBlock menus: the cursor stays", "4.0.0-beta.44");
 		c(g, "look.beta", "Beta version label", "The dashboard pill and title screen say v4.0.0 Beta and a number", "4.0.0-beta.1");
 		// ---- HUD
 		c(g, "hud.cards", "Card HUD", "Mine a bit: tracker card with coins/hr, trend, top 2 and Misc", "3.18.1");

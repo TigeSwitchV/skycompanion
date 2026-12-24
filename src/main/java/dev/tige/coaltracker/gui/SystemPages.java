@@ -867,10 +867,19 @@ public final class SystemPages {
 					cfg.save();
 					actions.lookChanged();
 				}))));
+		cursorRows(cfg, rows);
 		fullbrightRows(cfg, rows);
 		hitboxRows(cfg, actions, rows);
 		wispRows(cfg, actions, rows);
 		return rows;
+	}
+
+	/** Menu cursor (CU1, 4.0.0-beta.44). */
+	private static void cursorRows(Config cfg, List<Row> rows) {
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Menu cursor"));
+		rows.add(new Row.Toggle("Keep the cursor between menus", cfg.keepCursor, saving(() -> cfg.keepCursor = !cfg.keepCursor)));
+		rows.add(new Row.Note("When a menu opens within 2 seconds of the last one closing, the cursor stays where you left it instead of jumping to the middle. Off in dungeon runs. Hypixel's rules do not mention this either way.", Theme.MUTED));
 	}
 
 	/** Fullbright (FB1, 4.0.0-beta.43). */

@@ -18,6 +18,7 @@ public final class Preview {
 	private static final String PAGE = System.getProperty("coaltracker.preview", "");
 	private static boolean done = false, worldStarted = false;
 	private static double[] mouseAt;
+	private static net.minecraft.client.gui.screens.Screen cursorScreen;
 
 	public static void tick(Minecraft mc) {
 		if (PAGE.equals("ROUTE3D")) { // example route around the player in a singleplayer world (3.4.0)
@@ -60,6 +61,35 @@ public final class Preview {
 			double ahead = System.getProperty("coaltracker.previewWisp", "").equals("OUTSIDE") ? 45 : 22;
 			double yaw = Math.toRadians(mc.player.getYRot()), fx = -Math.sin(yaw), fz = Math.cos(yaw);
 			dev.tige.coaltracker.wisp.WispSphere.previewAt(new net.minecraft.world.phys.Vec3(mc.player.getX() + fx * ahead, mc.player.getY() + 2, mc.player.getZ() + fz * ahead));
+			return;
+		}
+		if (PAGE.equals("CURSOR3D")) { // menu cursor (CU1): every 3 s the server closes the open chest and opens the next; -Dcoaltracker.previewCursor=OFF shows the game's own behaviour
+			if (mc.player == null) {
+				if (!worldStarted && mc.gui.screen() instanceof TitleScreen) {
+					worldStarted = true;
+					String name = "preview-" + System.currentTimeMillis() % 100000;
+					mc.createWorldOpenFlows().createFreshLevel(name,
+							new net.minecraft.world.level.LevelSettings(name, net.minecraft.world.level.GameType.CREATIVE, net.minecraft.world.level.LevelSettings.DifficultySettings.DEFAULT, true, net.minecraft.world.level.WorldDataConfiguration.DEFAULT),
+							new net.minecraft.world.level.levelgen.WorldOptions(1L, false, false),
+							net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions, new TitleScreen());
+				}
+				return;
+			}
+			if (mc.gui.screen() != cursorScreen) {
+				cursorScreen = mc.gui.screen();
+				dev.tige.coaltracker.core.Mod.LOG.info("[cursor] {} at {},{} in {}x{}", cursorScreen == null ? "no menu" : cursorScreen.getTitle().getString(),
+						mc.mouseHandler.xpos(), mc.mouseHandler.ypos(), mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight());
+			}
+			if (mc.player.tickCount < 60 || mc.player.tickCount % 60 != 0 || mc.getSingleplayerServer() == null) return;
+			dev.tige.coaltracker.core.Mod.cfg.keepCursor = !System.getProperty("coaltracker.previewCursor", "").equals("OFF");
+			int n = mc.player.tickCount / 60;
+			net.minecraft.server.MinecraftServer server = mc.getSingleplayerServer();
+			server.execute(() -> {
+				net.minecraft.world.SimpleContainer box = new net.minecraft.world.SimpleContainer(54);
+				for (int i = 0; i < 54; i++) box.setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL, i + 1));
+				server.getPlayerList().getPlayers().getFirst().openMenu(new net.minecraft.world.SimpleMenuProvider(
+						(id, inv, p) -> net.minecraft.world.inventory.ChestMenu.sixRows(id, inv, box), net.minecraft.network.chat.Component.literal("Menu " + n)));
+			});
 			return;
 		}
 		if (PAGE.equals("FULLBRIGHT3D")) { // a sealed, unlit stone room (FB1); -Dcoaltracker.previewFullbright=OFF shows the game's own light

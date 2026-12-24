@@ -156,6 +156,8 @@ public class Config {
 	public boolean waypointBeaconSaved = true;
 	/** Fullbright (FB1, 4.0.0-beta.43, Tige's request of 2026-12-24): dark places drawn bright, on every server and island. */
 	public boolean fullbright = false;
+	/** The cursor stays put when one menu follows another (CU1, 4.0.0-beta.44, Tige's request of 2026-12-24). */
+	public boolean keepCursor = false;
 	// Hitbox outlines (3.114.0, Tige's request of 2026-12-06). Never through walls; invisible entities never shown.
 	public boolean hitboxes = false;
 	/** Which entities get a box: mobs, players, dropped items or all. */

@@ -56,6 +56,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 				FabricLoader.getInstance().getModContainer("coaltracker").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?"));
 		Mod.cfg = Config.load();
 		Mod.cfg.applyTheme();
+		dev.tige.coaltracker.menus.CursorKeeper.init(); // before Menus, which swaps some screens as they open
 		dev.tige.coaltracker.menus.Menus.init(); // SkyCompanion menus (3.92.0)
 		Mod.PROFILE.load(Mod.cfg);
 		Mod.TRACKER.price = Mod.PRICES::perUnit;

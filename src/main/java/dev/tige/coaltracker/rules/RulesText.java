@@ -42,6 +42,7 @@ public final class RulesText {
 			new Line("Server card ping", "While the Server card shows on SkyBlock, one ping every 5 seconds: the same packet the game's own F3 ping graph sends."),
 			new Line("Storage preview", "When you click a page in the storage preview, your click is passed on as one click on that page's icon in the menu you opened."),
 			new Line("Route waypoints", "Waypoints you placed yourself can be shown through walls if you turn that on. Never mobs, chests or players."),
+			new Line("Menu cursor", "Optional: when one menu follows another within 2 seconds, the cursor goes back to where you left it instead of the middle. Never to a button or slot the mod picks, never a click, and not in dungeon runs. Hypixel's rules do not mention it."),
 			new Line("Fullbright", "Optional: dark places are drawn bright on your screen. Hypixel's rules name brightness and gamma mods as allowed. It shows nothing through walls."),
 			new Line("Hitbox outlines", "Optional outlines like F3+B on things you can already see (mobs, players, dropped items, or only slayer bosses, sea creatures and Diana mobs). Never through walls, never invisible mobs, no alerts or sounds."),
 			new Line("Will-o'-wisp range", "Optional sphere of the 30-block range around the Will-o'-wisp you placed, with one notice when you step outside it. A range indicator, which Hypixel's HUD rules mention; never through walls, only your own wisp."),
