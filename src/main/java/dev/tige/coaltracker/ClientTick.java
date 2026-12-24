@@ -120,6 +120,7 @@ final class ClientTick {
 			// Action bar, like vanilla's F3+B message; client only.
 			if (mc.player != null) mc.player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Hitboxes: " + (Mod.cfg.hitboxes ? "§ashown" : "§chidden")));
 		}
+		while (fullbrightKey.consumeClick()) dev.tige.coaltracker.light.Fullbright.toggle(mc);
 		if (Commands.openItemListRequested) {
 			Commands.openItemListRequested = false;
 			mc.gui.setScreen(new dev.tige.coaltracker.itemlist.ItemBrowserScreen(null));

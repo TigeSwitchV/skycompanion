@@ -43,7 +43,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 	static final dev.tige.coaltracker.ticks.TickReader tickReader = new dev.tige.coaltracker.ticks.TickReader();
 	static dev.tige.coaltracker.storage.CollectionStore collectionStore;
 	static final int GLFW_KEY_M = 77;
-	static KeyMapping dashboardKey, nextWaypointKey, previousWaypointKey, addWaypointKey, hitboxKey;
+	static KeyMapping dashboardKey, nextWaypointKey, previousWaypointKey, addWaypointKey, hitboxKey, fullbrightKey;
 	/** True until the first world join after connecting; that join starts a new session. */
 	static boolean freshConnection = true;
 	/** Efficiency thresholds from the config, refreshed once a second. */
@@ -376,6 +376,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(ctx -> dev.tige.coaltracker.health.Costs.draw("draw.hitboxes", "Hitbox outlines", () -> dev.tige.coaltracker.hitbox.HitboxRenderer.render(ctx)));
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(ctx -> dev.tige.coaltracker.health.Costs.draw("draw.wisp", "Will-o'-wisp sphere", () -> dev.tige.coaltracker.wisp.WispSphere.render(ctx)));
 		dev.tige.coaltracker.wisp.WispSphere.init();
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents.END_EXTRACTION.register(dev.tige.coaltracker.light.Fullbright::onExtracted);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
 				Identifier.fromNamespaceAndPath("coaltracker", "cooldown"), (g, d) -> dev.tige.coaltracker.health.Costs.draw("draw.cooldown", "Cooldown overlay", () -> dev.tige.coaltracker.hud.CooldownOverlay.draw(g, d)));
 		// Booster Cookie warning and Filet countdown (3.11.0): drawn over the HUD, under menus.
@@ -393,6 +394,8 @@ public class CoalTrackerClient implements ClientModInitializer {
 		addWaypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.waypoint_add", -1, keys));
 		// Hitbox outlines on/off (3.114.0): unbound until set in Controls.
 		hitboxKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.hitboxes", -1, keys));
+		// Fullbright on/off (FB4, 4.0.0-beta.43): unbound until set in Controls.
+		fullbrightKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.fullbright", -1, keys));
 		// Item list (3.21.0): only read inside menus, where it shows or hides the list. O by default.
 		dev.tige.coaltracker.itemlist.ItemPanel.toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.item_list", 79, keys));
 

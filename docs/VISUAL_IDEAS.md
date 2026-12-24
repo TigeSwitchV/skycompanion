@@ -60,7 +60,8 @@ Every idea only draws on Tige's own screen from data the client already has. No 
 | Armor skin / dye changer | Skip | Skyblocker, and Tige already passed |
 | Hide damage splashes, particle hiders | Skip | SkyHanni; also not a "look" for this mod |
 | World particles (fireworks) for goals | Weak | Looks cheap next to the card style; V12 does it on screen instead |
-| Fullbright / remove fog in caves | Avoid | Grey area for advantage in dark mining areas and already in other mods |
+| Fullbright | Built | Tige asked for it on 2026-12-24 (4.0.0-beta.43); Hypixel's rules name brightness and gamma mods as allowed (FB1) |
+| Remove fog in caves | Avoid | Grey area for advantage in dark mining areas and already in other mods |
 | Ore or mob highlighting, outlines through walls, X-ray textures | Never | Unfair advantage (ESP) |
 
 ## Open questions for Tige
@@ -78,3 +79,4 @@ Every idea only draws on Tige's own screen from data the client already has. No 
 - 2026-12-01: V7 built in mod 3.47.0 (item icons beside sidebar pages, section titles and HUD card titles; accent chip; Icons switch on by default).
 - 2026-12-01: V3 marked built (mod 3.45.0). Built ideas (V1, V2, V3, V5, V7) marked ✅ in the tables.
 - 2026-12-01: V9 marked built (mod 3.49.0, Home page).
+- 2026-12-24: Fullbright moved from "Avoid" to built (mod 4.0.0-beta.43); removing fog stays out.
