@@ -867,9 +867,18 @@ public final class SystemPages {
 					cfg.save();
 					actions.lookChanged();
 				}))));
+		fullbrightRows(cfg, rows);
 		hitboxRows(cfg, actions, rows);
 		wispRows(cfg, actions, rows);
 		return rows;
+	}
+
+	/** Fullbright (FB1, 4.0.0-beta.43). */
+	private static void fullbrightRows(Config cfg, List<Row> rows) {
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Fullbright"));
+		rows.add(new Row.Toggle("Fullbright", cfg.fullbright, saving(() -> cfg.fullbright = !cfg.fullbright)));
+		rows.add(new Row.Note("Draws caves, tunnels and night as bright as day, everywhere. The game's own Brightness setting is not changed. A toggle key can be set in Controls.", Theme.MUTED));
 	}
 
 	/** Hitbox outlines (3.114.0). */

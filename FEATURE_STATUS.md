@@ -1282,3 +1282,9 @@ Status: built, compiles, unit tests pass (`IslandsTest`, `GolemforgeTest`, 3 new
 - Copper, Golemheart Chambers, Raw Iron and Raw Gold are counted and valued; Copper Ingot is a collection goal with its 9 tiers; bundled NPC prices and collection tiers follow 0.28.
 - Copper Ore and Pure Copper on Break Ticks (43 blocks now). Website: Copper on the heatmap, Collections, Break Ticks and labels; the nine mining drops added in 3.48.0 (Glowstone Dust, End Stone and so on) also get their labels and collection totals there, which were missing.
 - In-game check: with `/skycompanion debug` running, mine Copper, Iron and Gold on the Golemforge for ten minutes. The tracker card shows with Copper on it, and Feature Health > Block counting grows and says how many ores turned into stone. Open the Copper Ingot collection once. If the card stays hidden or blocks stay 0, send the capture.
+
+## Fullbright (mod 4.0.0-beta.43, 2026-12-24)
+
+Status: built, compiles, unit tests pass (`FullbrightTest`), checked in the cloud test client (preview FULLBRIGHT3D: a sealed, unlit room is bright with it on and near black with it off, the key flips it, the Brightness option stays as it was, and the Darkness effect still pulses). Decisions FB1 to FB4. Not yet seen in game.
+- Settings > General > Fullbright (off by default), and a key in Controls (not set by default). Works everywhere.
+- In-game check: turn it on in a dark tunnel in the Crystal Hollows: the tunnel is bright. Turn it off: dark again. With a shader pack on, say whether it still works.

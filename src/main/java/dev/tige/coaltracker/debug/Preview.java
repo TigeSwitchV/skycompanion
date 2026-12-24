@@ -62,6 +62,30 @@ public final class Preview {
 			dev.tige.coaltracker.wisp.WispSphere.previewAt(new net.minecraft.world.phys.Vec3(mc.player.getX() + fx * ahead, mc.player.getY() + 2, mc.player.getZ() + fz * ahead));
 			return;
 		}
+		if (PAGE.equals("FULLBRIGHT3D")) { // a sealed, unlit stone room (FB1); -Dcoaltracker.previewFullbright=OFF shows the game's own light
+			if (done) return;
+			if (mc.player == null) {
+				if (!worldStarted && mc.gui.screen() instanceof TitleScreen) {
+					worldStarted = true;
+					String name = "preview-" + System.currentTimeMillis() % 100000;
+					mc.createWorldOpenFlows().createFreshLevel(name,
+							new net.minecraft.world.level.LevelSettings(name, net.minecraft.world.level.GameType.CREATIVE, net.minecraft.world.level.LevelSettings.DifficultySettings.DEFAULT, true, net.minecraft.world.level.WorldDataConfiguration.DEFAULT),
+							new net.minecraft.world.level.levelgen.WorldOptions(1L, false, false),
+							net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions, new TitleScreen());
+				}
+				return;
+			}
+			if (mc.player.tickCount < 60 || mc.getSingleplayerServer() == null) return;
+			done = true;
+			dev.tige.coaltracker.core.Mod.cfg.fullbright = !System.getProperty("coaltracker.previewFullbright", "").equals("OFF");
+			net.minecraft.server.MinecraftServer server = mc.getSingleplayerServer();
+			server.execute(() -> {
+				for (String c : new String[] {"fill ~-8 ~-1 ~-8 ~8 ~6 ~8 stone hollow", "fill ~-8 ~ ~7 ~8 ~2 ~7 coal_ore", "fill ~-8 ~ ~-7 ~8 ~2 ~-7 coal_ore",
+						"fill ~7 ~ ~-8 ~7 ~2 ~8 gold_ore", "fill ~-7 ~ ~-8 ~-7 ~2 ~8 gold_ore"})
+					server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withPosition(mc.player.position()), c);
+			});
+			return;
+		}
 		if (PAGE.equals("HITBOX3D")) { // mob hitbox outlines (3.114.0): a fresh singleplayer world with mobs in front
 			if (done) return;
 			if (mc.player == null) {

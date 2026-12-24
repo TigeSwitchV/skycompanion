@@ -119,6 +119,7 @@ public final class Checks {
 		c(Activity.MINING, "drops.scatha", "Scatha pet luck", "Let a worm spawn in a Crystal Hollows tunnel: Rare Drops counts it at the end", "4.0.0-beta.39", "chat.worm", "chat.drop");
 		c(g, "gear.wrong", "Wrong gear warning", "Start mining in another skill's armor or pet: one warning", "3.17.0", "tab.pet", "menu.equipment");
 		c(g, "gear.loadout", "Loadout awareness", "Swap loadout with /loadout: the tracker card names it", "3.84.0", "chat.loadout");
+		c(g, "world.fullbright", "Fullbright", "Settings > General > Fullbright on: a dark tunnel is bright; off: dark again", "4.0.0-beta.43");
 		c(g, "world.hitboxes", "Hitbox outlines", "Settings > General > Hitboxes on: visible mobs boxed, never through walls", "3.114.0");
 		c(g, "world.special", "Hitboxes on special mobs only", "Switch to special mobs only: a slayer boss or sea creature is boxed", "3.114.0", "world.nametag");
 		// ---- connections

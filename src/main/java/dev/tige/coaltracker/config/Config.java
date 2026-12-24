@@ -154,6 +154,8 @@ public class Config {
 			waypointColorLine = 0, waypointColorSaved = 0xFF55FFFF;
 	/** Beam of light up from each saved waypoint (the group not in a route, 3.4.1; Tige mainly wants it there). */
 	public boolean waypointBeaconSaved = true;
+	/** Fullbright (FB1, 4.0.0-beta.43, Tige's request of 2026-12-24): dark places drawn bright, on every server and island. */
+	public boolean fullbright = false;
 	// Hitbox outlines (3.114.0, Tige's request of 2026-12-06). Never through walls; invisible entities never shown.
 	public boolean hitboxes = false;
 	/** Which entities get a box: mobs, players, dropped items or all. */
