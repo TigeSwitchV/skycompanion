@@ -1288,3 +1288,9 @@ Status: built, compiles, unit tests pass (`IslandsTest`, `GolemforgeTest`, 3 new
 Status: built, compiles, unit tests pass (`FullbrightTest`), checked in the cloud test client (preview FULLBRIGHT3D: a sealed, unlit room is bright with it on and near black with it off, the key flips it, the Brightness option stays as it was, and the Darkness effect still pulses). Decisions FB1 to FB4. Not yet seen in game.
 - Settings > General > Fullbright (off by default), and a key in Controls (not set by default). Works everywhere.
 - In-game check: turn it on in a dark tunnel in the Crystal Hollows: the tunnel is bright. Turn it off: dark again. With a shader pack on, say whether it still works.
+
+## Menu cursor (mod 4.0.0-beta.44, 2026-12-24)
+
+Status: built, compiles, unit tests pass (`CursorKeeperTest`), checked in the cloud test client with a real pointer (preview CURSOR3D: the server closes a chest and opens the next; with it on the cursor stays, with it off it jumps to the middle; closing with Esc and opening the inventory 0.7 s later keeps it, 3 s later does not). Decisions CU1 to CU5. Not yet seen in game.
+- Settings > General > Keep the cursor between menus (off by default). Off in dungeon runs.
+- In-game check: turn it on and click through SkyBlock Menu pages, then open a storage page from the Storage menu: the cursor stays where you clicked. If it still jumps on a slow menu, say which one: the limit is 2 seconds.
