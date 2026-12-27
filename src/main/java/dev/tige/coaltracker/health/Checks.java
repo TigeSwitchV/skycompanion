@@ -137,6 +137,7 @@ public final class Checks {
 		c(m, "mining.method", "Session named by method", "Mine gems: the tracker card is titled Gemstone Session", "3.108.0");
 		c(m, "mining.efficiency", "Efficiency and blocks mined", "Mine 5 minutes: Efficiency % on Analytics", "2.16.0", "world.blocks");
 		c(m, "mining.mayors", "Rates by mayor", "Mining > History: mayors and dates match; Coal/block is higher with Fiesta on", "4.0.0-beta.45", "web.election", "world.blocks");
+		c(m, "mining.change", "Why your rate changed", "Mining > History: click a clearly good or bad session; the reason fits", "4.0.0-beta.46", "world.blocks");
 		c(m, "mining.breakcheck", "Client-side breaking check", "Mine in CH: Feature Health > Block counting, Broken by the server grows", "4.0.0-beta.31", "world.blocks");
 		c(m, "mining.sellas", "Sells as, Rough and Flawed left out", "Profit Tracker > selling methods: pick what Ruby sells as", "3.59.0");
 		c(m, "mining.cooldown", "Ability cooldown", "Use your drill ability: the cooldown card counts down", "2.22.0", "chat.ability.used", "chat.ability.ready");

@@ -1302,3 +1302,9 @@ Status: built, compiles, unit tests pass (`TermsTest`, `MayorRatesTest`, new cas
 - Goals: "Without Mining Fiesta" time under a mining goal when some of its last 10 sessions had it on. The main time and the HUD are unchanged.
 - What to Mine: F marks a row with Fiesta sessions; click it for how many.
 - In-game check: Mining > History: do the mayors and dates match what you remember? Goals: the 1B coal goal shows two times.
+
+## Why did my rate change? (A20, mod 4.0.0-beta.46, 2026-12-27)
+
+Status: built, compiles, unit tests pass (`RateChangeTest`), checked in the cloud test client with made-up sessions. Decisions WR1 to WR7. Not yet seen in game.
+- Mining History, under the Coach: "Why 22% below the 10 sessions before it?" with blocks per hour, share that was ore, items per ore block, price per item and other drops, each with what it changed coins/hr by. Below it what else was different (Fiesta, pet, loadout...).
+- In-game check: click a clearly good or bad session in Mining > History and see whether the reason fits what you remember.
