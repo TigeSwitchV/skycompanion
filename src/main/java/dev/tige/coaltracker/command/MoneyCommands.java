@@ -38,6 +38,10 @@ final class MoneyCommands {
 				for (String line : dev.tige.coaltracker.gui.MoneyPages.mineNowLines()) c.getSource().sendFeedback(Component.literal(line));
 				return 1;
 			}))
+			.then(literal("now").executes(c -> {
+				for (String line : dev.tige.coaltracker.gui.WhatNowPages.lines()) c.getSource().sendFeedback(Component.literal(line));
+				return 1;
+			}))
 			.then(literal("price")
 					.then(priceMode("instasell", Config.PriceMode.INSTASELL))
 					.then(priceMode("selloffer", Config.PriceMode.SELL_OFFER))

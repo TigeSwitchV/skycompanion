@@ -376,6 +376,8 @@ public class Config {
 	public int mineNowMinMinutes = 10;
 	/** "What to mine": rows per mining method instead of per main material. */
 	public boolean mineNowByMethod = false;
+	/** "What now" (idea G37, 4.0.0-beta.47): how long the player has, in minutes. */
+	public int whatNowMinutes = 60;
 	/** Craft profit (3.31.0, idea E13): ingredient buying price, "BUY_ORDER" (default) or "INSTABUY". */
 	public String craftBuy = "BUY_ORDER";
 	/** Craft an ingredient when that is cheaper than buying it (Tige's answer, 2026-11-29). */

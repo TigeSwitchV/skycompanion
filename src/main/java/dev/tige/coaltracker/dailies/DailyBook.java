@@ -185,6 +185,19 @@ public final class DailyBook {
 		return new Status(Daily.FORGE, false, true, String.join(", ", parts), false);
 	}
 
+	/**
+	 * Was any daily other than the forge ticked off in the last {@code days} days, today included? Someone who
+	 * stopped doing them is not told to (idea G37). Each daily only keeps its newest day, which is enough here.
+	 */
+	public synchronized boolean doneWithin(String profile, int days, long now) {
+		Profile pr = profiles.get(p(profile));
+		if (pr == null) return false;
+		String from = DailyText.day(now).minusDays(days - 1L).toString(); // ISO dates sort as text
+		for (Map.Entry<Daily, Mark> e : pr.marks.entrySet())
+			if (e.getKey() != Daily.FORGE && e.getValue().done() && e.getValue().day().compareTo(from) >= 0) return true;
+		return false;
+	}
+
 	/** Every item that is switched on, in checklist order. */
 	public List<Status> statuses(String profile, Collection<String> off, long now) {
 		List<Status> out = new ArrayList<>();

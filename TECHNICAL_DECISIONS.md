@@ -1567,3 +1567,16 @@ Tige picked item 1 of the idea round 10 list (A19 and A20) on 2026-12-27.
 - WR5: "Also different" lists Fiesta, Fiesta Flask, pet, loadout, island and tool when half or more of the usual sessions had something else (Mining Fiesta: a quarter, because a few Fiesta sessions already lift "usual"). It always says that this doesn't prove the cause. The mod version is not listed: it changes almost daily.
 - WR6: Nothing shows for sessions whose blocks were not counted or with fewer than 200 ore blocks, rather than a split with a hole in it.
 - WR7: The Coach's "in line with your usual numbers" line changes to "No tips: ..." when the rate was clearly off, so the two blocks don't contradict. The Coach's rules and the website are unchanged.
+
+## What should I do now? (G37, mod 4.0.0-beta.47, 2026-12-27)
+
+Tige's pick on the decision card: waiting jobs first, then the best skill (not a plain coins per hour list).
+
+- WN1: Order: jobs with a coin value, biggest first, then jobs without one (Kat, dailies), then the skill that pays the player most per hour. Every rate comes from the player's own saved sessions, never from a wiki.
+- WN2: Each valued job also shows how many minutes of the best skill pay the same. Under 2 minutes it moves to "Can wait", because getting there takes about that long.
+- WN3: Jobs are only what the mod has seen: finished forges (tab list or their end time), empty forge slots (only when a forge was collected in the last 14 days; worth = the profit of the last item forged), minions worked out to be full, a pet ready at Kat, open dailies (only when one was done in the last 7 days, so someone who stopped is not nagged). A value that is worked out has a "~"; a job without a price says so.
+- WN4: Skill rates: the newest 10 sessions of 10 minutes or longer on this profile, odd ones left out, after costs, at the prices they were saved with. Mining is ranked like What to Mine (today's prices, same settings). Fewer than 3 sessions gets a "*" and a note.
+- WN5: Mining uses only sessions whose Mining Fiesta state is the same as today's, so a rate from Cole's term is not promised after he left. With no such session it uses all of them and says to expect more or less. This is this page's own choice of sessions: What to Mine, goal times and every other average are unchanged.
+- WN6: Diana is suggested only when the Mythological Ritual is known to be on. Otherwise its row is grey, last, and says why.
+- WN7: The time the player has (15 minutes to 4 hours, `Config.whatNowMinutes`) sets what the skills and the pinned goal bring in that time and what is listed under "In the next ...": forges finishing, the Kat pet, resets, and events the player set a reminder for. It does not reorder skills, because a rate per hour is the same for any length.
+- WN8: Nothing is opened, claimed, fetched or sent. A click opens the mod's own page for that job. No notice and no HUD card; the Home card is added by the player like any other. Skills hidden in the setup are left out.

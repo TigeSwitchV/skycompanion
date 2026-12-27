@@ -36,7 +36,7 @@ public class DashboardScreen extends Screen implements Pages.Actions {
 			Pages.Page.SETTINGS, Pages.Page.MINING_SETTINGS, Pages.Page.PROGRESSION, Pages.Page.ITEM_LIST, Pages.Page.STORAGE,
 			Pages.Page.BACKUPS, Pages.Page.HEALTH, Pages.Page.CHECKS, Pages.Page.RULES, Pages.Page.ACCESSORIES, Pages.Page.CRAFT_PROFIT, Pages.Page.WHAT_TO_FORGE,
 			Pages.Page.FORGE_LEDGER, Pages.Page.ROUTES, Pages.Page.WRONG_GEAR, Pages.Page.ACCOUNT, Pages.Page.SACKS, Pages.Page.MINIONS,
-			Pages.Page.TROPHY_FISH, Pages.Page.COMPARE, Pages.Page.AFFORD, Pages.Page.MINE_NOW, Pages.Page.UPGRADES,
+			Pages.Page.TROPHY_FISH, Pages.Page.COMPARE, Pages.Page.AFFORD, Pages.Page.MINE_NOW, Pages.Page.WHAT_NOW, Pages.Page.UPGRADES,
 			Pages.Page.HISTORY, Pages.Page.ANALYTICS, Pages.Page.ACCOUNT_HISTORY, Pages.Page.FISHING_HISTORY, Pages.Page.FISHING_ANALYTICS,
 			Pages.Page.FORAGING_HISTORY, Pages.Page.FORAGING_ANALYTICS, Pages.Page.SLAYER_HISTORY, Pages.Page.SLAYER_ANALYTICS,
 			Pages.Page.DUNGEON_HISTORY, Pages.Page.DUNGEON_ANALYTICS, Pages.Page.DIANA_HISTORY, Pages.Page.DIANA_ANALYTICS);
