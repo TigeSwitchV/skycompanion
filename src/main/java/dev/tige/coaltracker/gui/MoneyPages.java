@@ -156,6 +156,16 @@ public final class MoneyPages {
 		return m / 1440 + " days ago";
 	}
 
+	/** The second goal time (A19, MR2): the same goal at your rate from only the sessions with, or without, the Mining Fiesta. */
+	private static void fiestaTime(List<Row> rows, Goal g, Goals.Context ctx, Goals.Progress p, dev.tige.coaltracker.mayor.Terms.Fiesta want, String label) {
+		Goals.Progress alt = Goals.alternative(g, ctx, p, s -> MayorRows.fiesta(s) == want, dev.tige.coaltracker.mayor.Terms.fiesta(ctx.now(), ctx.now()) == want);
+		if (alt == null) return;
+		String date = Goals.date(alt, ctx.now());
+		int n = alt.rate().sessions();
+		rows.add(new Row.Note(label + ": §f" + Goals.eta(g, alt) + (date.isEmpty() ? "" : " §7" + date) + " §7(" + TextUtil.fmt(alt.perHour()) + "/hr, your last "
+				+ (n == 1 ? "session" : n + " sessions") + " like that)", Theme.MUTED));
+	}
+
 	static List<Row> goals() {
 		List<Row> rows = new ArrayList<>();
 		List<Goal> goals = Mod.cfg.goals;
@@ -191,6 +201,8 @@ public final class MoneyPages {
 					(p.done() ? "§a" : p.known() ? "§f" : "§e") + Goals.eta(g, p) + (date.isEmpty() || skill ? "" : " §7" + date)},
 					cols, i == selectedGoal, () -> selectedGoal = selectedGoal == index ? -1 : index));
 			rows.add(new Row.Bar("", "", new double[]{p.fraction()}, new int[]{p.done() ? Theme.GOOD : Theme.ACCENT}));
+			fiestaTime(rows, g, ctx, p, dev.tige.coaltracker.mayor.Terms.Fiesta.OFF, "Without Mining Fiesta");
+			if (i == selectedGoal) fiestaTime(rows, g, ctx, p, dev.tige.coaltracker.mayor.Terms.Fiesta.ON, "With Mining Fiesta");
 			if (i == selectedGoal) {
 				String rate = Goals.rateText(p);
 				if (skill) {
@@ -224,6 +236,7 @@ public final class MoneyPages {
 			rows.add(new Row.Note("Columns: amount so far, progress, hours of mining left, rough date (skills: days left).", Theme.MUTED));
 			rows.add(new Row.Note("Time left uses your average over your last " + Goals.RATE_SESSIONS + " sessions that mined it (other collections: last "
 					+ dev.tige.coaltracker.collections.CollectionCounter.RATE_DAYS + " days you collected it).", Theme.MUTED));
+			rows.add(new Row.Note("Mining goals show a second time without Cole's Mining Fiesta when some of those sessions had it on.", Theme.MUTED));
 			rows.add(new Row.Note("§e~§7 = rounded total from a skill's collection overview: open the item's own menu for the exact number.", Theme.MUTED));
 			rows.add(new Row.Note("The date assumes your usual hours a day (last " + Goals.DAY_WINDOW_DAYS + " days). Click a goal to pin or remove it.", Theme.MUTED));
 		}
@@ -305,16 +318,17 @@ public final class MoneyPages {
 				new Row.Card(rank.size() > 1 ? "Ahead of " + rank.get(1).label() : "Only one ranked", rank.size() > 1 ? "+" + TextUtil.fmt(top.todayPerHour() - rank.get(1).todayPerHour()) + "/h" : "–", Theme.TEXT))));
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Ranked by coins per hour today (click for what each one drops)"));
-		float[] edges = {0.30f, 0.45f, 0.60f, 0.70f, 0.80f, 1f};
+		float[] edges = {0.30f, 0.45f, 0.57f, 0.73f, 1f};
 		rows.add(new Row.Table(new String[]{"What", "Today /h", "When mined /h", "Change", "Sessions", "Usually on"}, edges, true));
-		boolean few = false, unpriced = false;
+		boolean few = false, unpriced = false, fiesta = false;
 		int i = 0;
 		for (var e : rank) {
 			i++;
 			boolean open = mineNowOpen.contains(e.key());
 			few |= e.sessions() < 3;
 			unpriced |= e.unpriced();
-			String name = "§f" + i + ". " + e.label() + (e.sessions() < 3 ? " §7*" : "") + (e.unpriced() ? " §e!" : "");
+			fiesta |= e.fiesta() > 0;
+			String name = "§f" + i + ". " + e.label() + (e.sessions() < 3 ? " §7*" : "") + (e.unpriced() ? " §e!" : "") + (e.fiesta() > 0 ? " §dF" : "");
 			rows.add(new Row.Pick(new String[]{name, profitText(e.todayPerHour()), "§7" + TextUtil.fmt(e.thenPerHour()), changeText(e.change()),
 					e.sessions() + " §7(" + petHours(e.activeMs()) + ")", e.island() == null ? "§7–" : e.island()}, edges, open, () -> {
 				if (!mineNowOpen.remove(e.key())) mineNowOpen.add(e.key());
@@ -329,11 +343,14 @@ public final class MoneyPages {
 			}
 			if (e.otherPerHour() > 0) rows.add(new Row.Table(new String[]{"    Other drops §7(old value)", TextUtil.fmt(e.otherPerHour()), "§7" + TextUtil.fmt(e.otherPerHour()), "", "", ""}, edges, false));
 			if (e.expensesPerHour() > 0) rows.add(new Row.Table(new String[]{"    Costs (fuel...)", "§c-" + TextUtil.fmt(e.expensesPerHour()), "§7-" + TextUtil.fmt(e.expensesPerHour()), "", "", ""}, edges, false));
+			if (e.fiesta() > 0) rows.add(new Row.Note("    §dF§7 " + (e.fiesta() == e.sessions() ? "All " + e.sessions() : e.fiesta() + " of the " + e.sessions())
+					+ (e.sessions() == 1 ? " session" : " sessions") + " had the Mining Fiesta on.", Theme.MUTED));
 			rows.add(new Row.Note("    Last mined " + ago(e.lastStartedAt(), now) + ".", Theme.MUTED));
 		}
 		rows.add(new Row.Gap());
 		if (few) rows.add(new Row.Note("* fewer than 3 sessions: one lucky or bad session moves this a lot.", Theme.MUTED));
 		if (unpriced) rows.add(new Row.Note("! something it drops has no price today, so it counts at the value it had when mined.", Theme.MUTED));
+		if (fiesta) rows.add(new Row.Note("F some of its sessions had the Mining Fiesta on (more items per block), so without it expect less. Click the row for how many; History has your rates by mayor.", Theme.MUTED));
 		rows.add(new Row.Note("Your rates come from your gear and buffs when you mined it, so an upgrade since then is not counted. Events (Mining Fiesta, Sky Mall) in those sessions are, so a group mined mostly during an event can look better than it usually is.", Theme.MUTED));
 		gemEstimate(rows);
 		return rows;
@@ -367,14 +384,15 @@ public final class MoneyPages {
 		static synchronized List<dev.tige.coaltracker.analytics.MineNow.Entry> get() {
 			Config cfg = Mod.cfg;
 			long now = System.currentTimeMillis();
-			String k = Mod.HISTORY.version() + "|" + dev.tige.coaltracker.analytics.OddSessions.stamp() + "|" + Mod.PRICES.bazaar.fetchedAt() + "|" + cfg.mineNowSessions + "|" + cfg.mineNowMinMinutes + "|"
+			String k = Mod.HISTORY.version() + "|" + dev.tige.coaltracker.analytics.OddSessions.stamp() + "|" + dev.tige.coaltracker.mayor.Terms.stamp() + "|" + Mod.PRICES.bazaar.fetchedAt() + "|" + cfg.mineNowSessions + "|" + cfg.mineNowMinMinutes + "|"
 					+ cfg.mineNowByMethod + "|" + Mod.PROFILE.currentId() + "|" + cfg.priceMode + "|" + cfg.priceModeByMaterial + "|" + cfg.sellExactByMaterial
 					+ "|" + cfg.sellFromByMaterial + "|" + cfg.skipFlawedGems + "|" + cfg.bazaarTaxPercent;
 			if (k.equals(key) && now - at < 60_000) return list;
 			List<dev.tige.coaltracker.analytics.SessionSummary> mine = dev.tige.coaltracker.goals.Goals.forProfile(Mod.HISTORY.sessions(), Mod.PROFILE.currentId(), Mod.PROFILE.legacyId());
 			list = dev.tige.coaltracker.analytics.MineNow.rank(mine, Mod.PRICES::perUnit, new dev.tige.coaltracker.analytics.MineNow.Settings(
 					cfg.mineNowSessions, cfg.mineNowMinMinutes * 60_000L,
-					cfg.mineNowByMethod ? dev.tige.coaltracker.analytics.MineNow.GroupBy.METHOD : dev.tige.coaltracker.analytics.MineNow.GroupBy.MATERIAL));
+					cfg.mineNowByMethod ? dev.tige.coaltracker.analytics.MineNow.GroupBy.METHOD : dev.tige.coaltracker.analytics.MineNow.GroupBy.MATERIAL),
+					s -> MayorRows.fiesta(s) == dev.tige.coaltracker.mayor.Terms.Fiesta.ON);
 			key = k;
 			at = now;
 			return list;

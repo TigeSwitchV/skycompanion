@@ -120,4 +120,28 @@ class GoalEtaTest {
 		Goals.togglePin(goals, goals.get(1));
 		assertNull(Goals.pinned(goals));
 	}
+
+	/** A19: a second time from only some sessions; the main one stays as it was. */
+	@Test
+	void secondTimeUsesOnlyTheSessionsKept() {
+		List<SessionSummary> history = new ArrayList<>();
+		for (int i = 0; i < 6; i++) history.add(session("plain" + i, NOW - (2 + i) * D, H, "COAL", 100_000));
+		for (int i = 0; i < 8; i++) history.add(session("cole" + i, NOW - (10 + i) * D, H, "COAL", 150_000));
+		for (int i = 0; i < 8; i++) history.add(session("old" + i, NOW - (20 + i) * D, H, "COAL", 90_000));
+		Stats lifetime = new Stats();
+		Goals.Context c = new Goals.Context(new Stats(), lifetime, history, null, null, 0, Map.of(), null, NOW);
+		Goal g = new Goal("COAL", 1_200_000, true);
+		Goals.Progress main = Goals.progress(g, c);
+		assertEquals((6 * 100_000 + 4 * 150_000) / 10.0, main.perHour(), 1e-6);
+		Goals.Progress without = Goals.alternative(g, c, main, s -> !s.id().startsWith("s-cole"), true);
+		assertEquals(10, without.rate().sessions(), "reaches further back for ten sessions");
+		assertEquals((6 * 100_000 + 4 * 90_000) / 10.0, without.perHour(), 1e-6);
+		assertEquals(12.5 * H, without.etaMs(), 1);
+		assertTrue(without.dateMs() > main.dateMs());
+		assertEquals(main.perHour(), Goals.progress(g, c).perHour(), 0, "the main time never changes");
+		assertEquals(8 * H, Goals.alternative(g, c, main, s -> s.id().startsWith("s-cole"), false).etaMs(), 1);
+		assertNull(Goals.alternative(g, c, main, s -> true, true), "same sessions: nothing to add");
+		assertNull(Goals.alternative(g, c, main, s -> false, false), "no such session");
+		assertNull(Goals.alternative(new Goal("COAL", 0, true), c, Goals.progress(new Goal("COAL", 0, true), c), s -> !s.id().startsWith("s-cole"), true), "done");
+	}
 }

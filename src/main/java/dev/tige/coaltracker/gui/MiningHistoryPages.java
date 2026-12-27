@@ -344,6 +344,8 @@ public final class MiningHistoryPages {
 			return rows;
 		}
 		recapRows(rows, all);
+		rows.addAll(MayorRows.block(dev.tige.coaltracker.data.Activity.MINING, historyMethod)); // above the list: 200 sessions would bury it
+		rows.add(new Row.Gap());
 		float[] cols = {0.4f, 0.58f, 0.76f, 1f};
 		rows.add(new Row.Table(new String[]{"Started", "Mining time", "Coins", "Coins/hr", "Method"}, cols, true));
 		SessionSummary selected = null;

@@ -238,10 +238,15 @@ public final class Goals {
 
 	/** Average over the last sessions of this method (null = any) that collected the goal's item. */
 	static Rate rate(Goal g, Context c, dev.tige.coaltracker.data.MiningMethod method) {
+		return rate(g, c, method, s -> true, true);
+	}
+
+	/** The same average over only the saved sessions {@code keep} takes; {@code keepLive}: the running one counts too. */
+	private static Rate rate(Goal g, Context c, dev.tige.coaltracker.data.MiningMethod method, java.util.function.Predicate<SessionSummary> keep, boolean keepLive) {
 		double total = 0;
 		long ms = 0;
 		int n = 0;
-		double live = amount(g, c.session());
+		double live = keepLive ? amount(g, c.session()) : 0;
 		if (c.session().activeMs >= MIN_SESSION_MS && live > 0 && (method == null || method == c.liveMethod())) {
 			total += live;
 			ms += c.session().activeMs;
@@ -252,7 +257,7 @@ public final class Goals {
 			if (isLive(s, c) || s.activeMs() < MIN_SESSION_MS) continue;
 			if (method != null && s.method() != method) continue;
 			double a = amount(g, s);
-			if (a <= 0) continue;
+			if (a <= 0 || !keep.test(s)) continue;
 			total += a;
 			ms += s.activeMs();
 			n++;
@@ -305,6 +310,31 @@ public final class Goals {
 		double fraction = g.target <= 0 ? 1 : Math.min(1, have / g.target);
 		var reading = g.isCollection() ? c.readings().get(g.collectionId()) : null;
 		return new Progress(known, have, fraction, remaining, rate, eta, perDay, date, reading != null && reading.approx());
+	}
+
+	/**
+	 * A second time left for a mining goal, at the average of only some of its sessions (idea A19: with or without
+	 * the Mining Fiesta). The main time never changes. Null when there is nothing to add: the goal is done or not
+	 * known, it isn't mined, no such session was saved, or the rate is the main one's anyway (within 2%).
+	 */
+	public static Progress alternative(Goal g, Context c, Progress main, java.util.function.Predicate<SessionSummary> keep, boolean keepLive) {
+		if (g.isSkill() || !main.known() || main.remaining() <= 0 || main.rate().byDays()) return null;
+		if (g.isCollection() && dev.tige.coaltracker.collections.CollectionCounter.counts(g.collectionId())) return null;
+		dev.tige.coaltracker.data.MiningMethod m = methodFor(g, c);
+		if (m == null) return null; // coins over every skill: the Mining Fiesta is only part of that rate
+		if (!Goal.COINS.equals(g.what) && !g.isColeweight() && !mined(g)) return null;
+		Rate r = rate(g, c, m, keep, keepLive);
+		if (r.perHour() <= 0 || (main.perHour() > 0 && Math.abs(r.perHour() / main.perHour() - 1) < 0.02)) return null;
+		long eta = (long) (main.remaining() / r.perHour() * HOUR_MS);
+		long date = main.hoursPerDay() <= 0 ? -1 : c.now() + (long) (eta / (double) HOUR_MS / main.hoursPerDay() * DAY_MS);
+		return new Progress(true, main.have(), main.fraction(), main.remaining(), r, eta, main.hoursPerDay(), date, main.approx());
+	}
+
+	/** True when the goal's item is mined (not fished, chopped...). */
+	private static boolean mined(Goal g) {
+		List<Material> mats = g.isCollection() ? CollectionStore.materialsFor(g.collectionId()) : List.of();
+		Material m = g.isCollection() ? (mats.isEmpty() ? null : mats.get(0)) : MaterialRegistry.byKey(g.what);
+		return m != null && m.activity == dev.tige.coaltracker.data.Activity.MINING;
 	}
 
 	/**

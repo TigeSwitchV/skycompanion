@@ -433,6 +433,8 @@ public final class Pages {
 		if (lo == null) return rows;
 		// Loadout awareness (3.84.0): every skill's history ends with coins/hr per loadout.
 		List<Row> out = new ArrayList<>(rows);
+		// Rates by mayor (A19): mining shows it above its session list instead.
+		if (lo != dev.tige.coaltracker.data.Activity.MINING) out.addAll(MayorRows.block(lo, null));
 		out.addAll(HistoryPages.loadoutBlock(lo));
 		return out;
 	}

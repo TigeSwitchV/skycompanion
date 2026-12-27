@@ -63,6 +63,7 @@ public final class Mayors {
 			}
 			try {
 				if (Files.exists(historyFile)) history = JsonParser.parseString(Files.readString(historyFile)).getAsJsonObject();
+				Terms.load(history);
 			} catch (Exception e) {
 				Mod.LOG.warn("Ignoring unreadable election-history.json", e);
 			}
@@ -156,7 +157,10 @@ public final class Mayors {
 				o.add("response", JsonParser.parseString(body));
 				Files.createDirectories(f.getParent());
 				dev.tige.coaltracker.core.SafeFiles.write(f, o.toString());
-				if (addToHistory(history, e, at)) dev.tige.coaltracker.core.SafeFiles.write(h, history.toString());
+				if (addToHistory(history, e, at)) {
+					Terms.load(history);
+					dev.tige.coaltracker.core.SafeFiles.write(h, history.toString());
+				}
 			} catch (Exception ex) {
 				Mod.LOG.warn("Could not save election.json", ex);
 			}
