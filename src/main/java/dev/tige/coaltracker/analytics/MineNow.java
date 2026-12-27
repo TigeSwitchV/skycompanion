@@ -36,9 +36,10 @@ public final class MineNow {
 	/**
 	 * A ranked row. {@code todayPerHour} is the materials at today's prices plus other drops at their
 	 * old value, less expenses; {@code thenPerHour} is the same with the prices of the day it was mined.
+	 * {@code fiesta} counts the sessions with the Mining Fiesta on (A19), which raised their amounts.
 	 */
 	public record Entry(String key, String label, int sessions, long activeMs, double todayPerHour, double thenPerHour,
-			double otherPerHour, double expensesPerHour, String island, long lastStartedAt, List<Part> parts, boolean unpriced) {
+			double otherPerHour, double expensesPerHour, String island, long lastStartedAt, List<Part> parts, boolean unpriced, int fiesta) {
 		/** Change from then to today, as a fraction (0.12 = 12% more today); NaN when nothing earned then. */
 		public double change() {
 			return thenPerHour > 0 ? todayPerHour / thenPerHour - 1 : Double.NaN;
@@ -51,6 +52,11 @@ public final class MineNow {
 	 * old value of that material is used and the row is marked).
 	 */
 	public static List<Entry> rank(List<SessionSummary> sessions, ToDoubleFunction<Material> priceToday, Settings st) {
+		return rank(sessions, priceToday, st, s -> false);
+	}
+
+	/** The same ranking, counting in each row the sessions {@code fiesta} says had the Mining Fiesta on. The numbers don't change. */
+	public static List<Entry> rank(List<SessionSummary> sessions, ToDoubleFunction<Material> priceToday, Settings st, java.util.function.Predicate<SessionSummary> fiesta) {
 		Map<String, List<SessionSummary>> groups = new LinkedHashMap<>();
 		for (SessionSummary s : sessions) {
 			if (s.activity() != Activity.MINING || s.activeMs() < Math.max(1, st.minActiveMs())) continue;
@@ -62,7 +68,7 @@ public final class MineNow {
 		Map<Material, Double> priceCache = new HashMap<>();
 		List<Entry> out = new ArrayList<>();
 		for (Map.Entry<String, List<SessionSummary>> e : groups.entrySet()) {
-			out.add(entry(e.getKey(), e.getValue(), m -> priceCache.computeIfAbsent(m, priceToday::applyAsDouble)));
+			out.add(entry(e.getKey(), e.getValue(), m -> priceCache.computeIfAbsent(m, priceToday::applyAsDouble), fiesta));
 		}
 		out.sort(Comparator.comparingDouble(Entry::todayPerHour).reversed());
 		return out;
@@ -112,14 +118,16 @@ public final class MineNow {
 		return m == null ? key : m.label;
 	}
 
-	static Entry entry(String key, List<SessionSummary> list, ToDoubleFunction<Material> price) {
+	static Entry entry(String key, List<SessionSummary> list, ToDoubleFunction<Material> price, java.util.function.Predicate<SessionSummary> fiesta) {
 		long ms = 0, last = 0;
+		int fiestas = 0;
 		double other = 0, expenses = 0;
 		long[] units = new long[MaterialRegistry.size()];
 		double[] then = new double[MaterialRegistry.size()];
 		Map<String, Long> islandMs = new HashMap<>();
 		for (SessionSummary s : list) {
 			ms += s.activeMs();
+			if (fiesta.test(s)) fiestas++;
 			last = Math.max(last, s.startedAt());
 			expenses += Math.max(0, s.expenses());
 			other += otherCoins(s.raw());
@@ -155,7 +163,7 @@ public final class MineNow {
 		for (Map.Entry<String, Long> e : islandMs.entrySet()) if (e.getValue() > bestIsland) { bestIsland = e.getValue(); island = e.getKey(); }
 		double otherH = other / hours, expH = expenses / hours;
 		return new Entry(key, label(key), list.size(), ms, todaySum / hours + otherH - expH, thenSum / hours + otherH - expH,
-				otherH, expH, island, last, List.copyOf(parts), unpriced);
+				otherH, expH, island, last, List.copyOf(parts), unpriced, fiestas);
 	}
 
 	/** Coins of the session's other drops (3.48.0), at the value they had when picked up. */

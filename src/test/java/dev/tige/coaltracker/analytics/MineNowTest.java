@@ -111,4 +111,14 @@ class MineNowTest {
 		units[MaterialRegistry.byKey("COAL").index] = 1;
 		assertEquals("COAL", MineNow.mainMaterial(coins, units).key);
 	}
+
+	@Test
+	void fiestaSessionsAreCountedButChangeNoNumber() {
+		List<SessionSummary> list = List.of(s("a", null, 60, 0, "COAL", 100, 100.0), s("b", null, 60, 0, "COAL", 200, 200.0));
+		var plain = MineNow.rank(list, prices(Map.of("COAL", 2.0)), TEN).get(0);
+		var marked = MineNow.rank(list, prices(Map.of("COAL", 2.0)), TEN, x -> x.id().equals("b")).get(0);
+		assertEquals(0, plain.fiesta());
+		assertEquals(1, marked.fiesta());
+		assertEquals(plain.todayPerHour(), marked.todayPerHour(), 0);
+	}
 }

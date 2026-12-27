@@ -1294,3 +1294,11 @@ Status: built, compiles, unit tests pass (`FullbrightTest`), checked in the clou
 Status: built, compiles, unit tests pass (`CursorKeeperTest`), checked in the cloud test client with a real pointer (preview CURSOR3D: the server closes a chest and opens the next; with it on the cursor stays, with it off it jumps to the middle; closing with Esc and opening the inventory 0.7 s later keeps it, 3 s later does not). Decisions CU1 to CU5. Not yet seen in game.
 - Settings > General > Keep the cursor between menus (off by default). Off in dungeon runs.
 - In-game check: turn it on and click through SkyBlock Menu pages, then open a storage page from the Storage menu: the cursor stays where you clicked. If it still jumps on a slow menu, say which one: the limit is 2 seconds.
+
+## Rates by mayor (A19, mod 4.0.0-beta.45, 2026-12-27)
+
+Status: built, compiles, unit tests pass (`TermsTest`, `MayorRatesTest`, new cases in `GoalEtaTest` and `MineNowTest`), checked in the cloud test client with made-up sessions. Decisions MR1 to MR8. Not yet seen in game.
+- History of every skill: "By mayor", one row per term with the mayor, the minister, the perks that help that skill, time, coins/hr and the skill's own rate. Mining also compares Mining Fiesta on and off, with items per ore block.
+- Goals: "Without Mining Fiesta" time under a mining goal when some of its last 10 sessions had it on. The main time and the HUD are unchanged.
+- What to Mine: F marks a row with Fiesta sessions; click it for how many.
+- In-game check: Mining > History: do the mayors and dates match what you remember? Goals: the 1B coal goal shows two times.
