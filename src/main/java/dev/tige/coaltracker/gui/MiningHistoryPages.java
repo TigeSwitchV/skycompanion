@@ -16,6 +16,7 @@ import dev.tige.coaltracker.routes.Waypoint;
 import dev.tige.coaltracker.hud.HudManager;
 import dev.tige.coaltracker.hud.HudPlacement;
 import dev.tige.coaltracker.analytics.Analytics;
+import dev.tige.coaltracker.analytics.RateChange;
 import dev.tige.coaltracker.analytics.SessionSummary;
 import dev.tige.coaltracker.core.IoThread;
 import dev.tige.coaltracker.economy.PriceHistory;
@@ -216,7 +217,9 @@ public final class MiningHistoryPages {
 		List<String> lines = dev.tige.coaltracker.analytics.RecapLive.lines(pick.id().equals(selectedSession) ? "Session recap" : "Last session", pick);
 		rows.add(new Row.Title(TextUtil.strip(lines.get(0))));
 		for (int i = 1; i < lines.size(); i++) rows.add(new Row.Note(lines.get(i), Theme.TEXT));
-		coachRows(rows, pick);
+		RateChange.Result change = change(pick);
+		coachRows(rows, pick, change != null);
+		if (change != null) changeRows(rows, change);
 		com.google.gson.JsonObject raw = pick.raw();
 		if (raw != null && raw.has("events") && raw.get("events").isJsonObject())
 			eventRows(rows, dev.tige.coaltracker.events.EventLog.fromJson(raw.getAsJsonObject("events")), "Buffs and events");
@@ -227,8 +230,8 @@ public final class MiningHistoryPages {
 	static String coachKey = "";
 	static List<dev.tige.coaltracker.analytics.Coach.Tip> coachTips = List.of();
 
-	/** Up to three coach tips for a finished mining session, the same ones the website shows. */
-	static void coachRows(List<Row> rows, SessionSummary pick) {
+	/** Up to three coach tips for a finished mining session, the same ones the website shows. {@code changed}: its rate was clearly off. */
+	static void coachRows(List<Row> rows, SessionSummary pick, boolean changed) {
 		if (pick.activeMs() < dev.tige.coaltracker.analytics.Coach.MIN_SESSION_MS) return;
 		String key = pick.id() + "#" + Mod.HISTORY.version() + "#" + dev.tige.coaltracker.analytics.OddSessions.stamp();
 		if (!key.equals(coachKey)) {
@@ -244,7 +247,8 @@ public final class MiningHistoryPages {
 		rows.add(new Row.Gap());
 		rows.add(new Row.Title("Coach"));
 		if (coachTips.isEmpty()) {
-			rows.add(new Row.Note("Nothing stood out. This session was in line with your usual numbers.", Theme.MUTED));
+			rows.add(new Row.Note(changed ? "No tips: ability use, idle and inventory time, warps and fading were as usual."
+					: "Nothing stood out. This session was in line with your usual numbers.", Theme.MUTED));
 			return;
 		}
 		int n = 1;
@@ -253,6 +257,69 @@ public final class MiningHistoryPages {
 			rows.add(new Row.Note(t.text(), Theme.TEXT));
 		}
 		rows.add(new Row.Note("Compared with your last 10 earlier sessions of the same mining method. The website's Coach page shows tips that keep coming back.", Theme.MUTED));
+	}
+
+	/** The rate change (4.0.0-beta.46, idea A20) of the last session shown, so the page rebuild does not redo it. */
+	private static String changeKey = "";
+	private static RateChange.Result change;
+
+	/** What made this session's coins per hour different, or null when it was in line or can't be split. */
+	private static RateChange.Result change(SessionSummary pick) {
+		String key = pick.id() + "#" + Mod.HISTORY.version() + "#" + dev.tige.coaltracker.analytics.OddSessions.stamp() + "#" + dev.tige.coaltracker.mayor.Terms.stamp();
+		if (!key.equals(changeKey)) {
+			try {
+				change = RateChange.of(pick, Mod.HISTORY.miningSessions());
+			} catch (RuntimeException e) {
+				change = null;
+			}
+			changeKey = key;
+		}
+		return change;
+	}
+
+	/** "Why 22% below the 10 sessions before it?" */
+	static void changeRows(List<Row> rows, RateChange.Result r) {
+		String item = dev.tige.coaltracker.analytics.OreYield.itemName(r.method());
+		rows.add(new Row.Gap());
+		rows.add(new Row.Title("Why " + RateChange.percent(r.change()) + (r.change() < 0 ? " below" : " above") + " the " + r.sessions() + " sessions before it?"));
+		RateChange.Part big = r.biggest();
+		rows.add(new Row.Note("Mostly §f" + changeName(big.id(), item).toLowerCase(java.util.Locale.ROOT) + "§7: " + changeValue(big.id(), big.now()) + " instead of "
+				+ changeValue(big.id(), big.usual()) + ".", Theme.MUTED));
+		float[] cols = {0.55f, 0.75f, 1f};
+		rows.add(new Row.Table(new String[]{"", "This session", "Usual", "Changed coins/hr by"}, cols, true));
+		for (RateChange.Part p : r.parts()) rows.add(new Row.Table(new String[]{changeName(p.id(), item), changeValue(p.id(), p.now()),
+				"§7" + changeValue(p.id(), p.usual()), signed(p.coinsPerHour())}, cols, false));
+		rows.add(new Row.Table(new String[]{"§fCoins per hour", "§6" + TextUtil.fmt(r.now()), "§6" + TextUtil.fmt(r.usual()), signed(r.now() - r.usual())}, cols, false));
+		if (!r.others().isEmpty()) {
+			List<String> o = new ArrayList<>();
+			for (RateChange.Other x : r.others()) o.add(x.what() + " §f" + x.now() + "§7 (before: " + x.usual() + ")");
+			rows.add(new Row.Note("Also different: " + String.join(", ", o) + ". That doesn't prove it was the cause.", Theme.MUTED));
+		}
+		rows.add(new Row.Note("Usual = those " + r.sessions() + " sessions of the same mining method, at the prices of their days. The parts add up to the whole change.", Theme.MUTED));
+	}
+
+	private static String changeName(String id, String item) {
+		return switch (id) {
+			case "blocks" -> "Blocks broken per hour";
+			case "share" -> "Share of blocks that were ore";
+			case "yield" -> item + " per ore block";
+			case "price" -> item.equals("Gems") ? "Price per gem, and which gems" : item.equals("Items") ? "Price per item, and which items" : "Price per " + item.toLowerCase(java.util.Locale.ROOT);
+			default -> "Hard Stone and other drops per hour";
+		};
+	}
+
+	private static String changeValue(String id, double v) {
+		return switch (id) {
+			case "share" -> Math.round(v * 100) + "%";
+			case "yield" -> MayorRows.perBlock(v);
+			case "price" -> v >= 1000 ? TextUtil.fmt(v) : String.format(java.util.Locale.ROOT, "%.2f", v);
+			default -> TextUtil.fmt(v);
+		};
+	}
+
+	/** "+1.2M" green, "-300.0k" red, grey when it rounds to nothing. */
+	private static String signed(double v) {
+		return Math.abs(v) < 1 ? "§70" : (v > 0 ? "§a+" : "§c-") + TextUtil.fmt(Math.abs(v));
 	}
 
 	// ---- graph hover times (3.45.0, idea V3) ----------------------------------------------------

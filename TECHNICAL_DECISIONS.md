@@ -1556,3 +1556,14 @@ Tige picked A19 of idea round 10 on 2026-12-27.
 - MR6: Mining compares one method at a time (the one picked on the page, else the most mined), because coal under one mayor against gems under another says nothing about the mayor. "Coal/block" is that method's items per ore block, so price and speed can't change it; blocks are only known where the block counter ran.
 - MR7: The table sits above the session list on Mining History (200 sessions would bury it) and at the end on the other skills, with that skill's own rate. Six newest terms, older ones on a click. Odd sessions are left out, like in the averages.
 - MR8: What to Mine only marks rows (F) and says how many sessions had the Fiesta on; its numbers don't change. Hours to Afford and the website are unchanged.
+
+## Why did my rate change? (idea A20, mod 4.0.0-beta.46, 2026-12-27)
+
+Tige picked item 1 of the idea round 10 list (A19 and A20) on 2026-12-27.
+- WR1: Mining sessions only, on Mining History under the Coach, for the last finished session or the one clicked. Shown when coins/hr is 15% or more above or below usual; smaller differences are normal ups and downs and show nothing.
+- WR2: Usual = the Coach's baseline: up to 10 earlier sessions of the same mining method and profile, 10 minutes or longer, odd ones left out, at least 3. The recap's own percentage compares with every session of that method, so the two can differ by a few points; the title says "the 10 sessions before it".
+- WR3: Four measured parts: blocks per hour x share that was ore x items per ore block x price per item, plus Hard Stone and other drops. Each part gets the share its logarithm has of the change (logarithmic mean), so the parts add up exactly and their order doesn't matter.
+- WR4: Coins keep the prices they were saved with; nothing is repriced. For gems the price part also holds which gems were mined, and says so.
+- WR5: "Also different" lists Fiesta, Fiesta Flask, pet, loadout, island and tool when half or more of the usual sessions had something else (Mining Fiesta: a quarter, because a few Fiesta sessions already lift "usual"). It always says that this doesn't prove the cause. The mod version is not listed: it changes almost daily.
+- WR6: Nothing shows for sessions whose blocks were not counted or with fewer than 200 ore blocks, rather than a split with a hole in it.
+- WR7: The Coach's "in line with your usual numbers" line changes to "No tips: ..." when the rate was clearly off, so the two blocks don't contradict. The Coach's rules and the website are unchanged.
