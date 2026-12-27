@@ -1308,3 +1308,9 @@ Status: built, compiles, unit tests pass (`TermsTest`, `MayorRatesTest`, new cas
 Status: built, compiles, unit tests pass (`RateChangeTest`), checked in the cloud test client with made-up sessions. Decisions WR1 to WR7. Not yet seen in game.
 - Mining History, under the Coach: "Why 22% below the 10 sessions before it?" with blocks per hour, share that was ore, items per ore block, price per item and other drops, each with what it changed coins/hr by. Below it what else was different (Fiesta, pet, loadout...).
 - In-game check: click a clearly good or bad session in Mining > History and see whether the reason fits what you remember.
+
+## What should I do now? (G37, mod 4.0.0-beta.47, 2026-12-27)
+
+Status: built, compiles, unit tests pass (`WhatNowTest`, new case in `DailiesTest`), page and Home card checked in the cloud test client with made-up sessions, forges, dailies, minions and Kat pet. Decisions WN1 to WN8. Not yet seen in game; `/skycompanion now` was not run in the cloud (its chat lines come from the same plan). Kat's text is still unconfirmed (G40), so the pet job is too.
+- Now > What Now: "I have" (15 minutes to 4 hours), then what is waiting for you, your best skill right now, and what happens in that time. Home > Add a card has "What should I do now?".
+- In-game check: leave a finished forge, open What Now: is it first, with a worth that fits, and is the best skill the one you would pick?

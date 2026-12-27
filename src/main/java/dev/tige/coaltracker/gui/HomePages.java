@@ -239,6 +239,7 @@ public final class HomePages {
 					var top = rank.get(0);
 					yield simple(c, top.label(), Theme.ACCENT, TextUtil.fmt(top.todayPerHour()) + "/h at today's prices");
 				}
+				case WHAT_NOW -> WhatNowPages.tile(c, now);
 				case RESETS -> {
 					var list = dev.tige.coaltracker.calendar.Resets.upcoming(now, dev.tige.coaltracker.buffs.Buffs.BOOK.cookieLeft(now));
 					var first = list.get(0);
@@ -274,6 +275,7 @@ public final class HomePages {
 			case MINIONS -> simple(c, "5h 20m", Theme.TEXT, "Snow XI");
 			case MINE_NOW -> simple(c, "Ruby", Theme.ACCENT, "8.42M/h at today's prices");
 			case RESETS -> simple(c, "6h 48m", Theme.TEXT, "Daily reset · then Election over in 1d 2h");
+			case WHAT_NOW -> simple(c, "Collect 3 forges", Theme.ACCENT, "2.5M · then mine Ruby");
 		};
 	}
 

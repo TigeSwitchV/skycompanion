@@ -139,4 +139,16 @@ class DailiesTest {
 		d.load("{\"formatVersion\":1,\"profiles\":{\"p\":{\"marks\":{\"NEW_THING\":{\"day\":\"2026-11-23\",\"done\":true}}}}}");
 		assertFalse(d.status("p", DailyBook.Daily.COMM_CH, t).done());
 	}
+
+	@Test
+	void doneWithinLooksAtTheLastDaysAndNotAtTheForge() {
+		DailyBook b = new DailyBook();
+		long day1 = chicago(2026, 12, 12, 12, 0, 0);
+		assertFalse(b.doneWithin("p", 7, day1), "nothing seen yet");
+		assertTrue(b.mark("p", DailyBook.Daily.COMM_GT, true, "", false, day1));
+		assertTrue(b.doneWithin("p", 7, day1));
+		assertTrue(b.doneWithin("p", 7, day1 + 6 * 86_400_000L));
+		assertFalse(b.doneWithin("p", 7, day1 + 7 * 86_400_000L), "a week without one");
+		assertFalse(b.doneWithin("other", 7, day1));
+	}
 }

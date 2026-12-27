@@ -488,15 +488,15 @@ public final class Preview {
 			dev.tige.coaltracker.backpacks.StorageMemory.STORE.record(p, new dev.tige.coaltracker.backpacks.StorageStore.Page("preview", "Preview", now, 1, slots));
 			dev.tige.coaltracker.gui.FragmentRows.open = dev.tige.coaltracker.slayer.Fragments.Kind.SVEN;
 		}
-		if (page == Pages.Page.PETS) { // G40: an example pet with Kat (made up, memory only)
-			long now = System.currentTimeMillis();
+		if (page == Pages.Page.PETS || page == Pages.Page.WHAT_NOW) { // G40: an example pet with Kat (made up, memory only)
+			long now = System.currentTimeMillis() - (page == Pages.Page.WHAT_NOW ? 4 * 3_600_000L : 0); // ready by now on What Now
 			String p = dev.tige.coaltracker.pets.PetUpgrades.profile();
 			dev.tige.coaltracker.pets.PetUpgrades.BOOK.onLine(p, dev.tige.coaltracker.pets.KatText.parse("[NPC] Kat: I'll get your Bal upgraded to EPIC in no time!"), now - 600_000L);
 			dev.tige.coaltracker.pets.PetUpgrades.BOOK.onLine(p, dev.tige.coaltracker.pets.KatText.parse("[NPC] Kat: You can pick it up in 3h 12m 40s."), now - 120_000L);
 		}
 		if (page == Pages.Page.WHAT_TO_FORGE || page == Pages.Page.FORGE_LEDGER || page == Pages.Page.CRAFT_PROFIT) dev.tige.coaltracker.core.Mod.PRICES.bazaar.tick(10); // live public Bazaar prices
 		if (page == Pages.Page.CRAFT_PROFIT && Boolean.getBoolean("coaltracker.previewBait")) dev.tige.coaltracker.gui.MoneyPages.previewBaitBoxes(); // S27
-		if (page == Pages.Page.FORGE_LEDGER) { // example forges (made-up prices, held in memory only)
+		if (page == Pages.Page.FORGE_LEDGER || page == Pages.Page.WHAT_NOW) { // example forges (made-up prices, held in memory only)
 			dev.tige.coaltracker.forge.ForgeBook b = dev.tige.coaltracker.forge.Forge.BOOK;
 			String p = dev.tige.coaltracker.forge.Forge.profile();
 			long now = System.currentTimeMillis(), h = 3_600_000L;
@@ -523,8 +523,16 @@ public final class Preview {
 			b.onSlots(p, java.util.List.of(dev.tige.coaltracker.dailies.DailyText.forgeSlot("1) Refined Diamond: Ready!"), dev.tige.coaltracker.dailies.DailyText.forgeSlot("2) Gemstone Mixture: 1h 12m"),
 					dev.tige.coaltracker.dailies.DailyText.forgeSlot("3) EMPTY"), dev.tige.coaltracker.dailies.DailyText.forgeSlot("4) Fuel Tank: 3h 4m"), dev.tige.coaltracker.dailies.DailyText.forgeSlot("5) EMPTY")), now - 2 * h, pr);
 			b.onSlots(p, java.util.List.of(dev.tige.coaltracker.dailies.DailyText.forgeSlot("1) Refined Diamond: Ready!")), now, pr);
+			if (page == Pages.Page.WHAT_NOW) { // G37: the made-up values as Bazaar prices, so the jobs show a worth
+				java.util.Map<String, dev.tige.coaltracker.economy.BazaarPrices.Quote> q = new java.util.HashMap<>();
+				fake.forEach((k, v) -> q.put(k, new dev.tige.coaltracker.economy.BazaarPrices.Quote(v[1], v[1])));
+				q.put("COAL", new dev.tige.coaltracker.economy.BazaarPrices.Quote(3.1, 3.4));
+				dev.tige.coaltracker.core.Mod.PRICES.bazaar.set(q, now);
+				for (int i = 0; i < 2; i++) dev.tige.coaltracker.minions.Minions.BOOK.record(dev.tige.coaltracker.core.Mod.PROFILE.currentId(), i + ",70,0", // two minions, full by now
+						new dev.tige.coaltracker.minions.MinionText.Reading("Coal", 11, new java.util.LinkedHashMap<>(java.util.Map.of("COAL", 200L)), java.util.List.of(), 15, 7, null, java.util.List.of(), null, 0, 0), now - 72 * h);
+			}
 		}
-		if (page == Pages.Page.DAILIES) { // example readings (made up, held in memory only)
+		if (page == Pages.Page.DAILIES || page == Pages.Page.WHAT_NOW) { // example readings (made up, held in memory only)
 			dev.tige.coaltracker.dailies.DailyBook b = dev.tige.coaltracker.dailies.Dailies.BOOK;
 			long now = System.currentTimeMillis();
 			String p = dev.tige.coaltracker.core.Mod.PROFILE.currentId();

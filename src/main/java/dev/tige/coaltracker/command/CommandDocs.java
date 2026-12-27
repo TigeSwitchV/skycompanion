@@ -52,6 +52,7 @@ public final class CommandDocs {
 			new Cmd("Session", "/skycompanion resume", "Unpause the session clock."),
 			new Cmd("Session", "/skycompanion reset", "Clear the current session (lifetime totals are kept)."),
 			new Cmd("Session", "/skycompanion recap [on|off]", "Show your last session's recap; on/off for the automatic one in chat."),
+			new Cmd("Session", "/skycompanion now", "What should I do now: jobs waiting for you, then your best skill."),
 			new Cmd("Session", "/skycompanion discord", "Discord summary status (the webhook link stays hidden)."),
 			new Cmd("Session", "/skycompanion discord set [url]", "Save your Discord webhook; with no link it reads the one you copied."),
 			new Cmd("Session", "/skycompanion discord test | clear", "Send a test message, or remove the webhook."),

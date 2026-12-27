@@ -94,6 +94,7 @@ public final class Pages {
 	/** Pages in sidebar order: each section's pages together. Pages in {@link #MERGED} keep their builders but are reached through History / Analytics. */
 	public enum Page {
 		HOME("Home", Group.NOW, "Your cards at a glance. Drag to move, click to open, × to remove."),
+		WHAT_NOW("What Now", Group.NOW, "What is waiting for you, then your best skill for the time you have."),
 		OVERVIEW("Overview", Group.NOW, "Live numbers for this session or your lifetime."),
 		PROFIT("Profit Tracker", Group.NOW, "Coins and profit of the skill picked in the sidebar; every skill under All."),
 		COLLECTION("Collection", Group.NOW, "What the skill picked in the sidebar collected, by item."),
@@ -442,6 +443,7 @@ public final class Pages {
 	private static List<Row> buildRows(Page page, Actions actions) {
 		return switch (page) {
 			case HOME -> home(System.currentTimeMillis());
+			case WHAT_NOW -> WhatNowPages.page(System.currentTimeMillis());
 			case OVERVIEW -> overview();
 			case PROFIT -> profit();
 			case COLLECTION -> collection();
@@ -515,7 +517,7 @@ public final class Pages {
 			dev.tige.coaltracker.accessories.Accessories.refreshIfStale(now);
 			if (!dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS.fresh(now)) dev.tige.coaltracker.upgrade.Upgrades.AUCTIONS.refresh(ok -> {});
 		}
-		if ((page == Page.ANALYTICS || page == Page.HISTORY || page == Page.MINING_ANALYTICS || page == Page.MINING_HISTORY || page == Page.ACCOUNT_HISTORY || page == Page.FISHING_HISTORY || page == Page.FISHING_ANALYTICS || page == Page.FORAGING_HISTORY || page == Page.FORAGING_ANALYTICS || page == Page.SLAYER_HISTORY || page == Page.SLAYER_ANALYTICS || page == Page.DUNGEON_HISTORY || page == Page.DUNGEON_ANALYTICS || page == Page.DIANA_HISTORY || page == Page.DIANA_ANALYTICS || page == Page.GOALS || page == Page.PROFIT || page == Page.COLLECTION || page == Page.UPGRADES || page == Page.MINE_NOW || page == Page.HOME) && Mod.sessionSink instanceof SessionStorage st) Mod.HISTORY.reload(st, false);
+		if ((page == Page.ANALYTICS || page == Page.HISTORY || page == Page.MINING_ANALYTICS || page == Page.MINING_HISTORY || page == Page.ACCOUNT_HISTORY || page == Page.FISHING_HISTORY || page == Page.FISHING_ANALYTICS || page == Page.FORAGING_HISTORY || page == Page.FORAGING_ANALYTICS || page == Page.SLAYER_HISTORY || page == Page.SLAYER_ANALYTICS || page == Page.DUNGEON_HISTORY || page == Page.DUNGEON_ANALYTICS || page == Page.DIANA_HISTORY || page == Page.DIANA_ANALYTICS || page == Page.GOALS || page == Page.PROFIT || page == Page.COLLECTION || page == Page.UPGRADES || page == Page.MINE_NOW || page == Page.WHAT_NOW || page == Page.HOME) && Mod.sessionSink instanceof SessionStorage st) Mod.HISTORY.reload(st, false);
 		if ((page == Page.COMPARE || page == Page.HOME || page == Page.ANALYTICS) && Mod.sessionSink instanceof SessionStorage st) Mod.COMPARE.reload(st.dir(), false);
 	}
 

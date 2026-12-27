@@ -39,6 +39,7 @@ public final class Checks {
 		// ---- dashboard and settings
 		c(g, "dash.sidebar", "Dashboard sidebar and pins", "Open the dashboard; right-click a page to pin it under Pinned", "4.0.0-beta.18");
 		c(g, "dash.home", "Home page cards", "Open Home: drag a card, add one from the list, click one to open its page", "3.49.0");
+		c(g, "now.whatnow", "What should I do now?", "What Now under Now: jobs you left waiting first, then your best skill", "4.0.0-beta.47", "tab.forge");
 		c(g, "dash.back", "Back and Forward", "Open a few pages, then Alt+Left or the mouse back button steps back", "4.0.0-beta.11");
 		c(g, "dash.scroll", "Scroll kept per page", "Scroll down on History, open another page and come back", "4.0.0-beta.20");
 		c(g, "dash.search", "Dashboard search", "Press Ctrl+F in the dashboard and type a setting or page name", "3.0.0");

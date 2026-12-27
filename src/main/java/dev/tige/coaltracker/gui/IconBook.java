@@ -15,6 +15,7 @@ public final class IconBook {
 	public static String page(Pages.Page p) {
 		return switch (p) {
 			case HOME -> "red_bed";
+			case WHAT_NOW -> "oak_sign";
 			case OVERVIEW -> "spyglass";
 			case PROFIT -> "gold_ingot";
 			case COLLECTION -> "book";
