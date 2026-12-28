@@ -92,6 +92,21 @@ public final class Preview {
 			});
 			return;
 		}
+		if (PAGE.equals("KITMENU3D")) { // kit viewer (4.0.0-beta.48): made-up equipment and pets menus, read like Hypixel's
+			if (mc.player == null) {
+				if (!worldStarted && mc.gui.screen() instanceof TitleScreen) {
+					worldStarted = true;
+					String name = "preview-" + System.currentTimeMillis() % 100000;
+					mc.createWorldOpenFlows().createFreshLevel(name,
+							new net.minecraft.world.level.LevelSettings(name, net.minecraft.world.level.GameType.CREATIVE, net.minecraft.world.level.LevelSettings.DifficultySettings.DEFAULT, true, net.minecraft.world.level.WorldDataConfiguration.DEFAULT),
+							new net.minecraft.world.level.levelgen.WorldOptions(1L, false, false),
+							net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions, new TitleScreen());
+				}
+				return;
+			}
+			if (mc.player.tickCount >= 60) dev.tige.coaltracker.kit.KitPreview.menus(mc);
+			return;
+		}
 		if (PAGE.equals("FULLBRIGHT3D")) { // a sealed, unlit stone room (FB1); -Dcoaltracker.previewFullbright=OFF shows the game's own light
 			if (done) return;
 			if (mc.player == null) {
@@ -230,7 +245,8 @@ public final class Preview {
 					mc.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
 					mc.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
 				}
-				if (rest.equals("PAUSE")) { // SkyCompanion pause menu (3.92.0), with made-up card values
+				if (rest.startsWith("KIT")) dev.tige.coaltracker.kit.KitPreview.show(mc, rest); // kit viewer (4.0.0-beta.48): W_KIT, W_KIT_OPEN, W_KIT_EMPTY
+				else if (rest.equals("PAUSE")) { // SkyCompanion pause menu (3.92.0), with made-up card values
 					HomePages.homePreview = true;
 					mc.pauseGame(false);
 				}

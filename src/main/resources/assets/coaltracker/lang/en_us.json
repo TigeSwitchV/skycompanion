@@ -6,5 +6,6 @@
 	"key.coaltracker.waypoint_add": "Add/remove looked-at block as route waypoint",
 	"key.coaltracker.hitboxes": "Hitbox outlines on/off",
 	"key.coaltracker.fullbright": "Fullbright on/off",
+	"key.coaltracker.kit": "Kit viewer",
 	"key.category.coaltracker.main": "SkyCompanion"
 }

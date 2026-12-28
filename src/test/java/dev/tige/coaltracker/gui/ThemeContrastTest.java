@@ -109,6 +109,23 @@ class ThemeContrastTest {
 	}
 
 	@Test
+	void kitViewerHeadingsReadOnTheBackdrop() {
+		List<String> bad = new ArrayList<>();
+		int veil = dev.tige.coaltracker.kit.KitScreen.VEIL_ALPHA;
+		for (Theme.Base b : Theme.Base.values()) {
+			Theme.apply(b, Theme.DEFAULT_ACCENT);
+			int bg = Contrast.over(Theme.alpha(Theme.NAV, veil), 0xFFFFFF); // the picture's brightest spot
+			check(bad, b.label, "TEXT", Theme.TEXT, "veiled backdrop", bg, Contrast.TEXT);
+			check(bad, b.label, "MUTED (veiled)", Theme.veiled(Theme.MUTED, veil), "veiled backdrop", bg, Contrast.TEXT);
+			// Item tooltips keep the game's sixteen colours, lightened where they have to be.
+			for (char c : "0123456789abcdef".toCharArray())
+				for (int i = 0; i < b.surfaces().length; i++)
+					check(bad, b.label, "tooltip §" + c, Theme.readable(Theme.legacy("§" + c)), SURFACE_NAMES[i], b.surfaces()[i], Contrast.TEXT);
+		}
+		assertTrue(bad.isEmpty(), "Kit viewer text too faint:\n" + String.join("\n", bad));
+	}
+
+	@Test
 	void hudTextReadsAtDefaultOpacityOverAGreyWorld() {
 		List<String> bad = new ArrayList<>();
 		for (Theme.Base b : Theme.Base.values()) {

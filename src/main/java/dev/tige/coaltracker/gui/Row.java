@@ -166,7 +166,7 @@ public sealed interface Row {
 	 * page is on screen; nothing is read or sent beyond the local player the game already has.
 	 */
 	record Avatar(List<Card> cards) implements Row {
-		public int height() { return 2 * 38 + 8; }
+		public int height() { return 2 * 38 + 8 + 8 + 18; }
 	}
 
 	/** The Home page grid: cards the player picked, in their order; drag to move, click to open (V9, 3.49.0). */

@@ -108,6 +108,7 @@ public final class Readers {
 		r("menu.equipment", Kind.MENU, "Equipment", "Wrong gear warning", "Open /equipment");
 		r("menu.loadout", Kind.MENU, "Loadouts (unconfirmed)", "Loadout awareness, Wrong gear warning", "Open /loadout");
 		r("menu.progression", Kind.MENU, "Pets, HotM, attributes", "Progression guide", "Open your pets menu, /hotm and the attributes menu");
+		r("menu.kit", Kind.MENU, "Equipment and pets with their tooltips", "Kit viewer", "Open /equipment, then your pets menu");
 		r("menu.kat", Kind.MENU, "Kat's Pet Sitter menu (unconfirmed)", "Pet upgrade timer", "Open Kat's menu in the Hub's Pet Care, or call her on the Abiphone");
 
 		// ---- fishing and foraging

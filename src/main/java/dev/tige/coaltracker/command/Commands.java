@@ -38,6 +38,7 @@ public final class Commands {
 	public static boolean openEditorRequested = false;
 	/** Set by "/skycompanion gui", "/skycompanion" and "/miningsuite"; the dashboard opens on the next tick. */
 	public static boolean openItemListRequested;
+	public static boolean openKitRequested;
 	public static boolean openDashboardRequested = false;
 
 	public static void register() {

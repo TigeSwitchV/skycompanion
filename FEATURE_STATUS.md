@@ -1314,3 +1314,9 @@ Status: built, compiles, unit tests pass (`RateChangeTest`), checked in the clou
 Status: built, compiles, unit tests pass (`WhatNowTest`, new case in `DailiesTest`), page and Home card checked in the cloud test client with made-up sessions, forges, dailies, minions and Kat pet. Decisions WN1 to WN8. Not yet seen in game; `/skycompanion now` was not run in the cloud (its chat lines come from the same plan). Kat's text is still unconfirmed (G40), so the pet job is too.
 - Now > What Now: "I have" (15 minutes to 4 hours), then what is waiting for you, your best skill right now, and what happens in that time. Home > Add a card has "What should I do now?".
 - In-game check: leave a finished forge, open What Now: is it first, with a worth that fits, and is the best skill the one you would pick?
+
+## Kit viewer (mod 4.0.0-beta.48, 2026-12-28)
+
+Status: built, compiles, unit tests pass (`KitTextTest`, `KitStoreTest`, `KitLayoutTest`, `ThemeContrastTest`), checked in the cloud test client with a made-up kit at four window sizes: cards, an opened tooltip with scrolling, a full hotbar, empty slots, the Account page button, the command, and made-up equipment and pets menus read, saved and loaded again after a restart. Decisions KV1 to KV9. Not yet seen in game: the equipment and pets menus were not opened for real, so reader `menu.kit` is unconfirmed.
+- Account page: "Open your kit" beside your character. Also `/skycompanion kit` and a key you can set in Controls ("Kit viewer").
+- In-game check: open /equipment and your pets menu once each, then the kit viewer: are the four equipment pieces and the pet right, and does a click on a card show the same tooltip as the game?

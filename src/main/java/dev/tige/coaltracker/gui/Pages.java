@@ -904,7 +904,7 @@ public final class Pages {
 	// ---- Account (3.0.0, Tige's request of 2026-11-22; more to come) --------------------------
 
 	/** How long ago, in words: "just now", "5 min ago", "3 h ago", "2 days ago". */
-	static String ago(long then, long now) {
+	public static String ago(long then, long now) {
 		long s = Math.max(0, (now - then) / 1000);
 		if (s < 60) return "just now";
 		if (s < 3600) return (s / 60) + " min ago";

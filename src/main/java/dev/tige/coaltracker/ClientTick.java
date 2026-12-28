@@ -121,6 +121,13 @@ final class ClientTick {
 			if (mc.player != null) mc.player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Hitboxes: " + (Mod.cfg.hitboxes ? "§ashown" : "§chidden")));
 		}
 		while (fullbrightKey.consumeClick()) dev.tige.coaltracker.light.Fullbright.toggle(mc);
+		while (dev.tige.coaltracker.kit.Kit.key.consumeClick()) {
+			if (mc.gui.screen() == null) dev.tige.coaltracker.kit.Kit.open(mc, null);
+		}
+		if (Commands.openKitRequested) {
+			Commands.openKitRequested = false;
+			dev.tige.coaltracker.kit.Kit.open(mc, null);
+		}
 		if (Commands.openItemListRequested) {
 			Commands.openItemListRequested = false;
 			mc.gui.setScreen(new dev.tige.coaltracker.itemlist.ItemBrowserScreen(null));
@@ -301,6 +308,8 @@ final class ClientTick {
 		if (onSb) Health.guard("menu.kat", () -> screenTitle(mc), () -> dev.tige.coaltracker.pets.PetUpgrades.tick(mc));
 		// Progression guide (3.58.0): worn, inventory, /equipment, pets, HotM and attributes menus.
 		Health.guard("menu.progression", () -> screenTitle(mc), () -> dev.tige.coaltracker.progression.Progression.tick(mc, onSb));
+		// Kit viewer (4.0.0-beta.48): equipment and pets from the menus the player opens.
+		if (onSb) Health.guard("menu.kit", () -> screenTitle(mc), () -> dev.tige.coaltracker.kit.Kit.tick(mc));
 		if (onSb) TickGuard.run("notices.menus", "Dailies, forge and event notices", () -> {
 			if (dailiesReminderTicks > 0 && --dailiesReminderTicks == 0 && Mod.cfg.dailiesReminder) {
 				String r = dev.tige.coaltracker.dailies.Dailies.reminder(System.currentTimeMillis());

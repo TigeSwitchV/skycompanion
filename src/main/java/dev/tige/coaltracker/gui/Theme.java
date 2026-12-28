@@ -188,6 +188,14 @@ public final class Theme {
 		return Contrast.lift(rgb, base.lightestSurface(), Contrast.TEXT);
 	}
 
+	/**
+	 * {@code rgb} lightened just enough to read on a picture under a {@link #NAV} veil of {@code veilAlpha}, even
+	 * where the picture is white (V33). For text drawn on the menu backdrop itself, such as the kit viewer's notes.
+	 */
+	public static int veiled(int rgb, int veilAlpha) {
+		return Contrast.lift(rgb, Contrast.over(alpha(NAV, veilAlpha), 0xFFFFFF), Contrast.TEXT);
+	}
+
 	public static final int NAV_WIDTH = 118;
 	public static final int HEADER_HEIGHT = 28;
 	public static final int PAD = 10;
