@@ -124,6 +124,39 @@ public final class Ui {
 		return seq;
 	}
 
+	/**
+	 * A line of an item's tooltip in the mod's normal font, keeping its own styles (KV4, 4.0.0-beta.48). Its colours
+	 * are lightened where they would not read on a panel (V33): the game's dark grey, dark blue and dark purple.
+	 */
+	public static Component itemText(Component c) {
+		int k = sharpness(Minecraft.getInstance().getWindow().getGuiScale());
+		net.minecraft.network.chat.MutableComponent out = Component.empty();
+		c.visit((Style style, String text) -> {
+			Style now = style;
+			int from = 0;
+			for (int i = 0; i + 1 < text.length(); i++) {
+				if (text.charAt(i) != '§') continue;
+				net.minecraft.ChatFormatting f = net.minecraft.ChatFormatting.getByCode(text.charAt(i + 1));
+				if (f == null) continue;
+				if (i > from) out.append(part(text.substring(from, i), now, k));
+				now = f == net.minecraft.ChatFormatting.RESET ? style : now.applyLegacyFormat(f);
+				from = i + 2;
+				i++;
+			}
+			if (from < text.length()) out.append(part(text.substring(from), now, k));
+			return java.util.Optional.empty();
+		}, Style.EMPTY);
+		return out;
+	}
+
+	private static Component part(String text, Style s, int k) {
+		if (s.getColor() != null) s = s.withColor(Theme.readable(s.getColor().getValue()) & 0xFFFFFF);
+		// The game makes bold by drawing text twice, which smears a smooth font; that one has its own bold.
+		boolean bold = k > 0 && s.isBold();
+		if (bold) s = s.withBold(false);
+		return Component.literal(text).setStyle(s.applyTo(STYLES[(bold ? Weight.BOLD : Weight.REGULAR).ordinal()][Size.NORMAL.ordinal()][k]));
+	}
+
 	/** Draws normal-size text with its top-left corner at (x, y). */
 	public static void text(GuiGraphicsExtractor g, String s, float x, float y, int color, Weight w) {
 		text(g, s, x, y, color, w, Size.NORMAL, false);

@@ -51,6 +51,7 @@ public final class Checks {
 		c(g, "settings.shift", "Setting descriptions behind Shift", "Settings > General: hold Shift over a card", "4.0.0-beta.16");
 		c(g, "setup.firstrun", "First-run setup", "Run /skycompanion setup, untick a skill: its pages and HUD cards hide", "3.111.0");
 		c(g, "account.page", "Account page", "Open Account on SkyBlock: your character, SkyBlock level, skill average", "4.0.0-beta.17", "tab.sblevel", "menu.sbmenu");
+		c(g, "kit.viewer", "Kit viewer", "Account > Open your kit: a card per piece; click one for its full tooltip", "4.0.0-beta.48", "menu.kit");
 		c(g, "rules.page", "What it never does", "Open Me & Settings > What it never does", "4.0.0-beta.19");
 		c(g, "health.hosts", "Web hosts on Feature Health", "After a few minutes on SkyBlock: api.hypixel.net listed, nothing refused", "4.0.0-beta.9", "web.bazaar");
 		c(g, "health.costs", "Cost per feature", "Feature Health after a minute of play: a time for each feature", "4.0.0-beta.3");

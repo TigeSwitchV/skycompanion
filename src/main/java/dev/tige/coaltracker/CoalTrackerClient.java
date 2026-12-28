@@ -76,6 +76,7 @@ public class CoalTrackerClient implements ClientModInitializer {
 		dev.tige.coaltracker.analytics.OddSessionFile.init(dataDir);
 		dev.tige.coaltracker.loadout.Loadouts.init(dataDir);
 		dev.tige.coaltracker.progression.Progression.init(dataDir);
+		dev.tige.coaltracker.kit.Kit.init(dataDir);
 		dev.tige.coaltracker.dailies.Dailies.init(dataDir);
 		dev.tige.coaltracker.pets.Pets.init(dataDir);
 		dev.tige.coaltracker.pets.PetUpgrades.init(dataDir);
@@ -397,6 +398,8 @@ public class CoalTrackerClient implements ClientModInitializer {
 		hitboxKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.hitboxes", -1, keys));
 		// Fullbright on/off (FB4, 4.0.0-beta.43): unbound until set in Controls.
 		fullbrightKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.fullbright", -1, keys));
+		// Kit viewer (KV8, 4.0.0-beta.48): unbound until set in Controls.
+		dev.tige.coaltracker.kit.Kit.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.kit", -1, keys));
 		// Item list (3.21.0): only read inside menus, where it shows or hides the list. O by default.
 		dev.tige.coaltracker.itemlist.ItemPanel.toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.coaltracker.item_list", 79, keys));
 

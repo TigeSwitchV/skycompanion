@@ -39,6 +39,10 @@ final class FeatureCommands {
 				openItemListRequested = true;
 				return 1;
 			}))
+			.then(literal("kit").executes(c -> {
+				openKitRequested = true;
+				return 1;
+			}))
 			.then(literal("dailies").executes(c -> dailies(c.getSource())))
 			.then(literal("calendar").executes(c -> calendar(c.getSource())))
 			.then(literal("mayor").executes(c -> mayor(c.getSource())))

@@ -125,6 +125,7 @@ public final class CommandDocs {
 			new Cmd("HUD", "/skycompanion buffs", "Your active buffs (cookie, God Potion...)."),
 			// Tools
 			new Cmd("Tools", "/skycompanion items", "Open the item list (also the O key)."),
+			new Cmd("Tools", "/skycompanion kit", "Your kit full screen: your character with a card per armor piece, equipment, tool and pet."),
 			new Cmd("Tools", "/skycompanion dailies", "Dailies checklist and time to reset."),
 			new Cmd("Tools", "/skycompanion calendar", "Upcoming SkyBlock events."),
 			new Cmd("Tools", "/skycompanion mayor", "Mayor and minister perks, and who leads the election."),
@@ -153,6 +154,7 @@ public final class CommandDocs {
 			new Key("key.coaltracker.waypoint_add", "not set", "anywhere", "Save the block you look at as a waypoint."),
 			new Key("key.coaltracker.hitboxes", "not set", "anywhere", "Hitbox outlines on or off."),
 			new Key("key.coaltracker.fullbright", "not set", "anywhere", "Fullbright on or off."),
+			new Key("key.coaltracker.kit", "not set", "anywhere", "Open or close the kit viewer."),
 			new Key(null, "Ctrl+F", "dashboard", "Jump to the search box."),
 			new Key(null, "Esc", "dashboard search", "Clear the search (press again to close)."),
 			new Key(null, "Ctrl+Backspace", "dashboard search", "Clear the whole search."),

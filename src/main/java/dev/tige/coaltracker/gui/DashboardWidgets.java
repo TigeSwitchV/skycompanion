@@ -195,14 +195,15 @@ final class DashboardWidgets {
 		s.hits.add(new Hit(x, y, x + LO_SLOT, y + LO_SLOT, () -> lo.pick().accept(key)));
 	}
 
-	/** Height of the Account page header: two rows of account cards (PM1). */
-	static final int AVATAR_H = 2 * 38 + GAP;
-	static final int AVATAR_W = 68;
+	/** Height of the Account page header: two rows of account cards (PM1) and the kit viewer's button (KV8). */
+	static final int AVATAR_H = 2 * 38 + GAP + GAP + BUTTON_H;
+	static final int AVATAR_W = 78;
 
 	/**
 	 * The Account page header (PM1, 4.0.0-beta.17): the local player drawn by the game's own inventory
 	 * preview call (head and body follow the mouse, armor and held item as worn), cards in a 2 x 2 grid
-	 * beside it. One entity per frame, only while this page shows; no packets, nothing tracked.
+	 * beside it. One entity per frame, only while this page shows; no packets, nothing tracked. The button under
+	 * the cards opens the kit viewer (KV8, 4.0.0-beta.48); without a world there is no kit to show, so no button.
 	 */
 	void drawAvatar(GuiGraphicsExtractor g, Row.Avatar av, int ax, int y, int bx, int mx, int my) {
 		int h = AVATAR_H, px1 = ax + AVATAR_W;
@@ -219,7 +220,7 @@ final class DashboardWidgets {
 		}
 		List<Row.Card> cards = av.cards();
 		int cx0 = px1 + GAP, cols = 2, rows = Math.max(1, (cards.size() + cols - 1) / cols);
-		int cw = (bx - cx0 - GAP * (cols - 1)) / cols, ch = (h - GAP * (rows - 1)) / rows;
+		int cw = (bx - cx0 - GAP * (cols - 1)) / cols, ch = (h - BUTTON_H - GAP - GAP * (rows - 1)) / rows;
 		for (int i = 0; i < cards.size(); i++) {
 			int cx = cx0 + (i % cols) * (cw + GAP), cy = y + (i / cols) * (ch + GAP);
 			Row.Card card = cards.get(i);
@@ -227,7 +228,18 @@ final class DashboardWidgets {
 			Ui.text(g, card.label(), cx + 8, cy + 7, Theme.MUTED, Weight.REGULAR);
 			Ui.text(g, card.value(), cx + 8, cy + 18, card.color(), Weight.SEMIBOLD, Ui.Size.MEDIUM);
 		}
+		int by = y + h - BUTTON_H, bw = Math.min(bx - cx0, Ui.width(KIT_BUTTON, Weight.SEMIBOLD) + 24);
+		if (player == null) {
+			Ui.text(g, "Join a world and your kit opens from here.", cx0, by + 5, Theme.MUTED, Weight.REGULAR);
+			return;
+		}
+		boolean hover = in(mx, my, s.contentX0(), s.contentY0(), s.contentX1(), s.contentY1()) && in(mx, my, cx0, by, cx0 + bw, by + BUTTON_H);
+		Paint.panel(g, cx0, by, cx0 + bw, by + BUTTON_H, 4f, hover ? Theme.PANEL_HOVER : Theme.PANEL_2, hover ? Theme.alpha(Theme.ACCENT, 0x90) : Theme.BORDER);
+		Ui.centered(g, KIT_BUTTON, cx0 + bw / 2f, by + 5, Theme.TEXT, Weight.SEMIBOLD);
+		s.hits.add(new Hit(cx0, by, cx0 + bw, by + BUTTON_H, () -> dev.tige.coaltracker.kit.Kit.open(net.minecraft.client.Minecraft.getInstance(), s)));
 	}
+
+	private static final String KIT_BUTTON = "Open your kit";
 
 	/** Tabs across the page (3.78.0): one rounded strip, the picked tab filled with the soft accent. */
 	void drawTabs(GuiGraphicsExtractor g, Row.Tabs tb, int ax, int y, int bx, int mx, int my) {

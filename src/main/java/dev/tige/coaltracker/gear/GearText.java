@@ -124,8 +124,13 @@ public final class GearText {
 		return null;
 	}
 
-	/** True for the /equipment menu ("Your Equipment and Stats"). */
+	/**
+	 * True for the /equipment menu ("Stats & Equipment"). Not for "(1/2) Equipment Sets" (Tige's capture of
+	 * 2026-11-23): that one lists saved sets, so what it shows is not what is worn (KV7, 4.0.0-beta.48).
+	 */
 	public static boolean isEquipmentMenu(String title) {
-		return title != null && title.toLowerCase(Locale.ROOT).contains("equipment");
+		if (title == null) return false;
+		String t = title.toLowerCase(Locale.ROOT);
+		return t.contains("equipment") && !t.contains("equipment sets");
 	}
 }
